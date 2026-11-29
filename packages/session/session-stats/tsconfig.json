@@ -16,9 +16,6 @@
       "path": "../../llm/llm"
     },
     {
-      "path": "../../core/session"
-    },
-    {
       "path": "../session-projection"
     }
   ]

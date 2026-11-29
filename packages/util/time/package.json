@@ -17,11 +17,5 @@
   "dependencies": {
     "@js-temporal/polyfill": "0.5.1",
     "rrule": "2.8.1"
-  },
-  "peerDependencies": {
-    "@game-agent/kernel": "workspace:*"
-  },
-  "devDependencies": {
-    "@game-agent/kernel": "workspace:*"
   }
 }

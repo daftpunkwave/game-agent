@@ -21,15 +21,13 @@
   },
   "peerDependencies": {
     "@game-agent/kernel": "workspace:*",
-    "@game-agent/session": "workspace:*",
-    "@game-agent/timeout": "workspace:*"
+    "@game-agent/session": "workspace:*"
   },
   "devDependencies": {
     "@game-agent/brand": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/llm": "workspace:*",
     "@game-agent/scope": "workspace:*",
-    "@game-agent/session": "workspace:*",
-    "@game-agent/timeout": "workspace:*"
+    "@game-agent/session": "workspace:*"
   }
 }

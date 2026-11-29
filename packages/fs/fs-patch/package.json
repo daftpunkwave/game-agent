@@ -15,11 +15,5 @@
       "@game-agent/source": "./src/*"
     },
     "./package.json": "./package.json"
-  },
-  "peerDependencies": {
-    "@game-agent/kernel": "workspace:*"
-  },
-  "devDependencies": {
-    "@game-agent/kernel": "workspace:*"
   }
 }

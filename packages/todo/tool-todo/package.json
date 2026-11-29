@@ -27,7 +27,6 @@
     "zod": "4.6.6"
   },
   "peerDependencies": {
-    "@game-agent/agent": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*",
     "@game-agent/session-projection": "workspace:*",

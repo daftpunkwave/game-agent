@@ -20,11 +20,9 @@
     "@vscode/ripgrep": "^1.18.0"
   },
   "peerDependencies": {
-    "@game-agent/kernel": "workspace:*",
     "@game-agent/subprocess": "workspace:*"
   },
   "devDependencies": {
-    "@game-agent/kernel": "workspace:*",
     "@game-agent/subprocess": "workspace:*"
   }
 }

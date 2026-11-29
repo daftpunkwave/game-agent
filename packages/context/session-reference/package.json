@@ -26,8 +26,7 @@
     "@game-agent/brand": "workspace:*",
     "@game-agent/schema": "workspace:*",
     "@game-agent/util-text-search": "workspace:*",
-    "@game-agent/util-values": "workspace:*",
-    "zod": "4.6.6"
+    "@game-agent/util-values": "workspace:*"
   },
   "peerDependencies": {
     "@game-agent/agent": "workspace:*",

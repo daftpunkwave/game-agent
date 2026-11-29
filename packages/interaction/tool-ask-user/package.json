@@ -21,7 +21,6 @@
     "@game-agent/schema": "workspace:*"
   },
   "peerDependencies": {
-    "@game-agent/agent": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/tools": "workspace:*",
     "@game-agent/user-questions": "workspace:*"

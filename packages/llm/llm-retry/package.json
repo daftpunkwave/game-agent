@@ -29,8 +29,7 @@
     "@game-agent/kernel": "workspace:*",
     "@game-agent/llm": "workspace:*",
     "@game-agent/session": "workspace:*",
-    "@game-agent/session-projection": "workspace:*",
-    "@game-agent/timeout": "workspace:*"
+    "@game-agent/session-projection": "workspace:*"
   },
   "devDependencies": {
     "@game-agent/agent": "workspace:*",
@@ -48,7 +47,6 @@
     "@game-agent/session-persistence-jsonl": "workspace:*",
     "@game-agent/session-projection": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
-    "@game-agent/timeout": "workspace:*",
     "@game-agent/tool-executor-native": "workspace:*",
     "@game-agent/tool-testkit": "workspace:*",
     "@game-agent/tools": "workspace:*"

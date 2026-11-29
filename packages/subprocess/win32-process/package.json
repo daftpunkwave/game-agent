@@ -21,11 +21,9 @@
     "koffi": "3.1.1"
   },
   "peerDependencies": {
-    "@game-agent/error": "workspace:*",
-    "@game-agent/kernel": "workspace:*"
+    "@game-agent/error": "workspace:*"
   },
   "devDependencies": {
-    "@game-agent/error": "workspace:*",
-    "@game-agent/kernel": "workspace:*"
+    "@game-agent/error": "workspace:*"
   }
 }

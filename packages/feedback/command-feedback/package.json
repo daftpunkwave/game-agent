@@ -23,8 +23,7 @@
     "./locale/*.json": "./locale/*.json"
   },
   "dependencies": {
-    "@game-agent/brand": "workspace:*",
-    "zod": "4.6.6"
+    "@game-agent/brand": "workspace:*"
   },
   "peerDependencies": {
     "@game-agent/anonymous-user-id": "workspace:*",

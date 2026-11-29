@@ -17,8 +17,7 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@game-agent/kernel": "workspace:*",
-    "@game-agent/kernel-loader": "workspace:*"
+    "@game-agent/kernel": "workspace:*"
   },
   "devDependencies": {
     "@game-agent/kernel": "workspace:*",

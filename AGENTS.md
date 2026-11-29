@@ -50,7 +50,7 @@ scripts/                  repository gates
 pnpm install
 pnpm build              # tsc -b: type-check everything and compile each package and app from src/ to lib/
 pnpm test               # vitest
-pnpm check:boundaries   # declared deps, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement; tsconfig references match package dependencies
+pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement; tsconfig references match package dependencies
 pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
 pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; their licenses are on the allow list
 pnpm check:smoke        # every compiled package entry loads and the compiled CLI runs under Node.js

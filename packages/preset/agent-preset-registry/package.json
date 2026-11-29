@@ -41,7 +41,6 @@
     "@game-agent/session": "workspace:*",
     "@game-agent/session-projection": "workspace:*",
     "@game-agent/settings": "workspace:*",
-    "@game-agent/system-prompt": "workspace:*",
     "@game-agent/tools": "workspace:*",
     "@game-agent/typert-protocol": "workspace:*"
   },

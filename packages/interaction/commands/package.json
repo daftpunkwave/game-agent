@@ -29,8 +29,7 @@
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
-    "@game-agent/util-crypto": "workspace:*",
-    "zod": "4.6.6"
+    "@game-agent/util-crypto": "workspace:*"
   },
   "peerDependencies": {
     "@game-agent/agent": "workspace:*",

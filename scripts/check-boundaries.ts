@@ -1,15 +1,26 @@
 /**
- * Responsibilities: Enforce package boundaries: declared dependencies, imports only through declared package entries, an acyclic package graph, layer rules for the game protocol and agent runtime packages, no Node I/O modules in cognition packages, and isolation of third-party SDKs.
+ * Responsibilities: Enforce package boundaries: declared dependencies, runtime declarations that source files use, imports only through declared package entries, an acyclic package graph, layer rules for the game protocol and agent runtime packages, no Node I/O modules in cognition packages, and isolation of third-party SDKs.
  * Contracts: Scans `packages/<group>/<name>` and `apps/<name>`; prints every violation and exits with code 1 when any exists.
  * Constraints: Static text analysis of import specifiers; run with `node scripts/check-boundaries.ts` from the repository root.
+ * Service use is matched by property and string names, so a name shared with an unrelated property can keep a peer that
+ * is not needed; it never rejects a peer that is. `devDependencies` are not checked for use: they also satisfy the peers
+ * of test kits, which their names alone cannot show.
  */
 import { readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+
+/** Manifest sections whose entries ship with the package and must be used by its source files. */
+const RUNTIME_SECTIONS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
+type RuntimeSection = (typeof RUNTIME_SECTIONS)[number]
 
 interface WorkspacePackage {
   readonly name: string
   readonly group: string
   readonly dir: string
+  /** Runtime declarations and the manifest section that holds each one. */
+  readonly runtimeDeclarations: ReadonlyMap<string, RuntimeSection>
+  /** Kernel services the package adds to `Context` (for example `systemPrompt`). */
+  readonly services: ReadonlySet<string>
   readonly dependencies: ReadonlySet<string>
   readonly devDependencies: ReadonlySet<string>
   /** Subpaths declared in `exports`, such as `./types`; `./src/*` is not a public entry. */
@@ -70,6 +81,21 @@ const COGNITION_FORBIDDEN = ['node:net', 'node:http', 'node:https', 'node:child_
 
 const IMPORT_PATTERN = /(?:^|\n)\s*(?:import|export)\s(?:(?!\b(?:import|export)\b)[^'"])*?from\s+['"]([^'"]+)['"]|(?<![.\w$])import\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g
 
+/**
+ * Uses of a dependency without an import statement: run-time module lookups, and module augmentations that add
+ * fields to a dependency's declarations (for example session event types).
+ */
+const NON_IMPORT_USE_PATTERN = /(?<![.\w$])(?:require|require\.resolve|import\.meta\.resolve)\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*declare\s+module\s+['"]([^'"]+)['"]/g
+
+/** Kernel `Context` augmentations, whose fields name the services a package provides. */
+const CONTEXT_AUGMENTATION_PATTERN = /declare\s+module\s+['"]@game-agent\/kernel['"]\s*\{\s*(?:export\s+)?interface\s+Context\s*\{([\s\S]*?)\n\s*\}/g
+const SERVICE_FIELD_PATTERN = /^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)\??\s*:/gm
+
+/** Whether source text reaches a kernel service by property access or by name, as in an `inject` list. */
+function usesService(text: string, service: string): boolean {
+  return new RegExp(`\\.${service}\\b|['"]${service}['"]`).test(text)
+}
+
 async function listDirectories(path: string): Promise<string[]> {
   try {
     return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
@@ -91,21 +117,29 @@ async function listTypeScript(path: string): Promise<string[]> {
 async function loadPackage(dir: string, group: string): Promise<WorkspacePackage> {
   const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')) as {
     name: string
-    dependencies?: Record<string, string>
     devDependencies?: Record<string, string>
-    peerDependencies?: Record<string, string>
     exports?: unknown
-  }
+  } & Partial<Record<RuntimeSection, Record<string, string>>>
   const exportsField = manifest.exports
   const entries = typeof exportsField === 'object' && exportsField !== null && Object.keys(exportsField).every((key) => key.startsWith('.'))
     ? Object.keys(exportsField).filter((key) => key !== './src/*')
     : ['.']
+  const runtimeDeclarations = new Map<string, RuntimeSection>()
+  for (const section of RUNTIME_SECTIONS) for (const name of Object.keys(manifest[section] ?? {})) runtimeDeclarations.set(name, section)
+  const services = new Set<string>()
+  for (const file of await listTypeScript(join(dir, 'src'))) {
+    for (const block of (await readFile(file, 'utf8')).matchAll(CONTEXT_AUGMENTATION_PATTERN)) {
+      for (const field of (block[1] ?? '').matchAll(SERVICE_FIELD_PATTERN)) if (field[1] !== undefined) services.add(field[1])
+    }
+  }
   return {
     entries: new Set(entries),
     exposesSource: typeof exportsField === 'object' && exportsField !== null && Object.hasOwn(exportsField, './src/*'),
     name: manifest.name,
     group,
     dir,
+    runtimeDeclarations,
+    services,
     dependencies: new Set([...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {})]),
     devDependencies: new Set(Object.keys(manifest.devDependencies ?? {})),
   }
@@ -154,10 +188,18 @@ async function main(): Promise<number> {
 
   const violations: string[] = []
   for (const item of packages) {
+    /** Packages that source files import, resolve, or augment. */
+    const sourceUses = new Set<string>()
+    let sourceText = ''
     for (const kind of ['src', 'tests'] as const) {
       for (const file of await listTypeScript(join(item.dir, kind))) {
         const text = await readFile(file, 'utf8')
         const where = relative(root, file).replaceAll('\\', '/')
+        if (kind === 'src') {
+          sourceText += `\n${text}`
+          for (const match of text.matchAll(IMPORT_PATTERN)) sourceUses.add(packageNameOf(match[1] ?? match[2] ?? match[3] ?? '.'))
+          for (const match of text.matchAll(NON_IMPORT_USE_PATTERN)) sourceUses.add(packageNameOf(match[1] ?? match[2] ?? '.'))
+        }
         for (const match of text.matchAll(IMPORT_PATTERN)) {
           const specifier = match[1] ?? match[2] ?? match[3]
           // Relative paths, template-built names, and URL-scheme specifiers (for example virtual modules a test registers) are not packages.
@@ -195,6 +237,14 @@ async function main(): Promise<number> {
           }
         }
       }
+    }
+    const manifestPath = relative(root, join(item.dir, 'package.json')).replaceAll('\\', '/')
+    for (const [name, section] of item.runtimeDeclarations) {
+      if (sourceUses.has(name)) continue
+      // A peer that provides a kernel service the source uses is a run-time requirement even without an import.
+      const target = workspace.get(name)
+      if (section === 'peerDependencies' && target !== undefined && [...target.services].some((service) => usesService(sourceText, service))) continue
+      violations.push(`${manifestPath}: ${section} declares ${name}, but no source file imports, resolves, augments, or uses a service of it; declare it in devDependencies when only tests use it, otherwise remove it`)
     }
   }
   const cycle = findCycle(packages)

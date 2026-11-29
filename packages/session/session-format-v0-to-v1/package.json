@@ -21,11 +21,7 @@
     "@game-agent/util-time": "workspace:*",
     "@game-agent/util-values": "workspace:*"
   },
-  "peerDependencies": {
-    "@game-agent/kernel": "workspace:*"
-  },
   "devDependencies": {
-    "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*"
   }
 }

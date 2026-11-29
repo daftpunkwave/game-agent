@@ -40,9 +40,6 @@
       "path": "../../kernel/schema"
     },
     {
-      "path": "../../core/session"
-    },
-    {
       "path": "../../core/system-prompt"
     },
     {

@@ -13,9 +13,6 @@
       "path": "../../kernel/kernel"
     },
     {
-      "path": "../../llm/llm"
-    },
-    {
       "path": "../../native/system"
     },
     {

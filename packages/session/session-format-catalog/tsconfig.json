@@ -10,13 +10,7 @@
   ],
   "references": [
     {
-      "path": "../../util/brand"
-    },
-    {
       "path": "../../compaction/compaction-image-offload"
-    },
-    {
-      "path": "../../kernel/kernel"
     },
     {
       "path": "../../core/session"

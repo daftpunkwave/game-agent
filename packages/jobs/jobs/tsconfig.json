@@ -10,9 +10,6 @@
   ],
   "references": [
     {
-      "path": "../../core/agent"
-    },
-    {
       "path": "../../util/brand"
     },
     {

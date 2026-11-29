@@ -16,11 +16,5 @@
   "dependencies": {
     "@game-agent/package-manifest": "workspace:*",
     "fuzzysort": "4.0.2"
-  },
-  "peerDependencies": {
-    "@game-agent/kernel": "workspace:*"
-  },
-  "devDependencies": {
-    "@game-agent/kernel": "workspace:*"
   }
 }

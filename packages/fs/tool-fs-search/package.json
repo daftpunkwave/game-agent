@@ -26,7 +26,6 @@
     "@game-agent/kernel": "workspace:*",
     "@game-agent/llm": "workspace:*",
     "@game-agent/output-retention": "workspace:*",
-    "@game-agent/session": "workspace:*",
     "@game-agent/spill": "workspace:*",
     "@game-agent/subprocess": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
