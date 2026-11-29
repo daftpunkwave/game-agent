@@ -165,7 +165,7 @@ const CONSOLE_OUTPUT_FILES = new Set(['packages/kernel/logger-console/src/shared
 const LEFTOVER_PATTERNS: readonly { readonly label: string; readonly pattern: RegExp }[] = [
   { label: 'console.log', pattern: /\bconsole\.log\(/ },
   { label: 'debugger', pattern: /^\s*debugger;?\s*$/m },
-  { label: 'TODO/FIXME marker', pattern: /\/\/\s*(TODO|FIXME)\b|\*\s*(TODO|FIXME)\b/ },
+  { label: 'TODO/FIXME/XXX/HACK marker', pattern: /\/\/\s*(TODO|FIXME|XXX|HACK)\b|\*\s*(TODO|FIXME|XXX|HACK)\b/ },
 ]
 
 async function collect(path: string): Promise<string[]> {

@@ -832,7 +832,8 @@ export function loadSessionScripts(config: ReplayConfig): SessionScript[] {
     })
   }
   // Synchronous children start in creation order; the id only stabilizes timestamp ties.
-  // XXX(concurrent-subagents): concurrent children need an explicit first-call ordinal.
+  // Known issue: children that ran concurrently cannot be ordered by creation time alone; replaying them
+  // faithfully needs an explicit first-call ordinal in the log.
   children.sort((a, b) => a.createdAt - b.createdAt || a.recordedId.localeCompare(b.recordedId))
   return [primary, ...children]
 }

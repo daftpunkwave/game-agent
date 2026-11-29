@@ -19,7 +19,7 @@ Base every technical decision strictly on actual source code, runtime behavior, 
 Default to minimal, targeted, complete changes unless a broader refactor is explicitly requested. Preserve existing valid contracts and module boundaries. Do not pad code with redundant defensive branches, empty wrapper interfaces, over-abstraction, blind caching/retries, or brittle mocks. Never introduce unapproved external dependencies.
 
 ### 3. Zero Speculation & Zero Artifacts Left Behind
-When an architecture boundary, dependency version, or interface contract is unclear, stop guessing—inspect source configs first, official documentation second, and confirm with the maintainer if ambiguity remains. Before delivering, remove all temporary debug statements (`console.log`, `debugger`), commented-out dead code, temporary mocks, and leftover `TODO`/`FIXME` markers.
+When an architecture boundary, dependency version, or interface contract is unclear, stop guessing—inspect source configs first, official documentation second, and confirm with the maintainer if ambiguity remains. Before delivering, remove all temporary debug statements (`console.log`, `debugger`), commented-out dead code, temporary mocks, and leftover `TODO`/`FIXME`/`XXX`/`HACK` markers.
 
 ### 4. Self-Contained & Independent Readability
 All external outputs—user replies, commit messages, PR descriptions, issues, review comments, and code comments—must be independently readable and verifiable without private chat context. **Never reference internal project-tracking IDs, internal plan step numbers, or private drafts.** Focus strictly on concrete domain scenarios, code diffs, technical rationale (**Changed What & Why**), and verification evidence. See [Git Commit & Delivery Standards](.agents/rules/git/commit-standards.md#4-self-contained-external-deliverables).
@@ -51,7 +51,7 @@ pnpm install
 pnpm build              # tsc -b: type-check everything and compile each package and app from src/ to lib/
 pnpm test               # vitest
 pnpm check:boundaries   # declared deps, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement; tsconfig references match package dependencies
-pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, or FIXME in packages and apps, and no console.log in their source files
+pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
 pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; their licenses are on the allow list
 pnpm check:smoke        # every compiled package entry loads and the compiled CLI runs under Node.js
 pnpm check              # all of the above
