@@ -52,6 +52,7 @@ Additional rules:
 - `behavior` and `core` source must not import network, filesystem, or process modules.
 - Every group may import the `kernel` group; `kernel` imports nothing else from the workspace. `@modelcontextprotocol/*` is imported only by `transport`.
 - Packages are imported through the entries declared in their `exports`; other deep imports and undeclared dependencies are rejected. Tests may also use the test tooling in the root `devDependencies`.
+- Every entry in `dependencies`, `optionalDependencies`, and `peerDependencies` must be used by the package's source files: imported, resolved at run time, augmented with `declare module`, or, for a peer, reached through a kernel service it provides. A package only its tests use belongs in `devDependencies`.
 
 ## Capability packages
 

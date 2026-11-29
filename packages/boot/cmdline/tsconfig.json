@@ -11,9 +11,6 @@
   "references": [
     {
       "path": "../../kernel/kernel"
-    },
-    {
-      "path": "../../kernel/loader"
     }
   ]
 }

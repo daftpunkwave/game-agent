@@ -29,9 +29,6 @@
     },
     {
       "path": "../../session/session-projection"
-    },
-    {
-      "path": "../../util/timeout"
     }
   ]
 }

@@ -19,9 +19,6 @@
       "path": "../../core/session"
     },
     {
-      "path": "../../util/timeout"
-    },
-    {
       "path": "../../util/values"
     }
   ]

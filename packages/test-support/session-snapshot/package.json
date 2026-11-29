@@ -27,7 +27,6 @@
   },
   "peerDependencies": {
     "@game-agent/http-proxy": "workspace:*",
-    "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*"
   },
   "devDependencies": {

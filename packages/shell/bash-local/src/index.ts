@@ -147,7 +147,8 @@ export class LocalBashExecutor extends ShellExecutor {
   }
 
   /** Map one resolved bash spec and explicit argv onto a fully-specified subprocess spawn. */
-  // XXX(stateful-shell): evaluate persistent cwd or PTY sessions when workflows require shell state.
+  // Open issue: every command starts a fresh process, so the working directory and shell state do not carry over;
+  // persistent shells are served by the pseudo-terminal tools instead.
   private spawnSpec(
     spec: ShellExecSpec,
     argv: readonly string[],

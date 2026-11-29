@@ -23,7 +23,7 @@ Before fixing any issue, verify four items in sequence:
 
 ### 1.4 Zero Speculation & Zero Leftover Artifacts
 - Never invent unverified APIs, package versions, or configuration flags. Inspect repository files first, official docs second, and ask maintainers when unclear.
-- Strip all `console.log`, `debugger`, commented-out code, temporary mocks, and leftover `TODO`/`FIXME` markers before delivery.
+- Strip all `console.log`, `debugger`, commented-out code, temporary mocks, and leftover `TODO`/`FIXME`/`XXX`/`HACK` markers before delivery.
 
 ---
 

@@ -14,11 +14,9 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@game-agent/error": "workspace:*",
-    "@game-agent/kernel": "workspace:*"
+    "@game-agent/error": "workspace:*"
   },
   "devDependencies": {
-    "@game-agent/error": "workspace:*",
-    "@game-agent/kernel": "workspace:*"
+    "@game-agent/error": "workspace:*"
   }
 }

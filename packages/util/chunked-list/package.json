@@ -15,11 +15,5 @@
   },
   "dependencies": {
     "zod": "4.6.6"
-  },
-  "peerDependencies": {
-    "@game-agent/kernel": "workspace:*"
-  },
-  "devDependencies": {
-    "@game-agent/kernel": "workspace:*"
   }
 }

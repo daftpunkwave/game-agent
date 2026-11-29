@@ -10,9 +10,6 @@
   ],
   "references": [
     {
-      "path": "../../kernel/kernel"
-    },
-    {
       "path": "../session-format"
     },
     {

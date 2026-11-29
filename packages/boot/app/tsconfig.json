@@ -17,9 +17,6 @@
     },
     {
       "path": "../../util/ports"
-    },
-    {
-      "path": "../../telemetry/trace"
     }
   ]
 }

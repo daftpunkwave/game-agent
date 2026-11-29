@@ -34,9 +34,6 @@
       "path": "../../packages/protocol/gateway"
     },
     {
-      "path": "../../packages/kernel/kernel"
-    },
-    {
       "path": "../../packages/llm/model-openai-compatible"
     },
     {

@@ -11,9 +11,6 @@
   "references": [
     {
       "path": "../error"
-    },
-    {
-      "path": "../../kernel/kernel"
     }
   ]
 }

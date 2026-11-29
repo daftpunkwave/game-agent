@@ -22,11 +22,7 @@
     "@game-agent/session-format-v0-to-v1": "workspace:*",
     "@game-agent/util-values": "workspace:*"
   },
-  "peerDependencies": {
-    "@game-agent/kernel": "workspace:*"
-  },
   "devDependencies": {
-    "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*"
   }
 }

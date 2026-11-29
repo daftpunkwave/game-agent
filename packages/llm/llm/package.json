@@ -38,8 +38,7 @@
     "@game-agent/timeout": "workspace:*",
     "@game-agent/typert-protocol": "workspace:*",
     "@game-agent/util-crypto": "workspace:*",
-    "@game-agent/util-values": "workspace:*",
-    "zod": "4.6.6"
+    "@game-agent/util-values": "workspace:*"
   },
   "peerDependencies": {
     "@game-agent/error": "workspace:*",

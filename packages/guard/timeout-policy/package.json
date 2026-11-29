@@ -19,7 +19,6 @@
   },
   "peerDependencies": {
     "@game-agent/kernel": "workspace:*",
-    "@game-agent/llm": "workspace:*",
     "@game-agent/timeout": "workspace:*",
     "@game-agent/tools": "workspace:*"
   },

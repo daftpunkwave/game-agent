@@ -20,9 +20,6 @@
   "references": [
     {
       "path": "../kernel"
-    },
-    {
-      "path": "../kit"
     }
   ]
 }

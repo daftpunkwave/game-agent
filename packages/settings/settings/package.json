@@ -32,8 +32,7 @@
   "peerDependencies": {
     "@game-agent/brand": "workspace:*",
     "@game-agent/kernel": "workspace:*",
-    "@game-agent/schema": "workspace:*",
-    "@game-agent/session": "workspace:*"
+    "@game-agent/schema": "workspace:*"
   },
   "devDependencies": {
     "@game-agent/agent-default-model": "workspace:*",
@@ -44,7 +43,6 @@
     "@game-agent/kernel-include": "workspace:*",
     "@game-agent/kernel-timer": "workspace:*",
     "@game-agent/schema": "workspace:*",
-    "@game-agent/session": "workspace:*",
     "yaml": "^2.8.1"
   }
 }

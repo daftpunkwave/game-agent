@@ -27,7 +27,6 @@
     "./package.json": "./package.json"
   },
   "peerDependencies": {
-    "@game-agent/agent": "workspace:*",
     "@game-agent/error": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*",
@@ -39,7 +38,6 @@
     }
   },
   "devDependencies": {
-    "@game-agent/agent": "workspace:*",
     "@game-agent/brand": "workspace:*",
     "@game-agent/error": "workspace:*",
     "@game-agent/kernel": "workspace:*",

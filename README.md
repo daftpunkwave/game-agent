@@ -47,7 +47,7 @@ Each hosted agent has its own single-flight scheduler: it steps on new events, a
 
 ## Quick start
 
-Requires Node.js 24 or newer and pnpm.
+Requires Node.js 24.22.3 or a later 24.x release (or 26.13.1 and newer) and pnpm; `pnpm install` refuses other Node.js versions.
 
 ```sh
 pnpm install

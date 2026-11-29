@@ -33,7 +33,6 @@
     "@game-agent/llm": "workspace:*",
     "@game-agent/sandbox": "workspace:*",
     "@game-agent/sandbox-policy": "workspace:*",
-    "@game-agent/session": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
     "@game-agent/tools": "workspace:*",
     "@game-agent/user-approval": "workspace:*",
