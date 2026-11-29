@@ -10,7 +10,7 @@ Thank you for your interest in contributing to **game-agent**! All contributions
 ## 2. Technology Stack
 
 - **Language**: TypeScript (strict mode)
-- **Runtime**: Node.js `>=24`
+- **Runtime**: Node.js `^24.22.3 || >=26.13.1` (`pnpm install` refuses other versions)
 - **Package Manager**: `pnpm`
 
 ## 3. Getting Started

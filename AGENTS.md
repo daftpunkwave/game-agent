@@ -1,6 +1,6 @@
 # Coding Agent Instructions and Engineering Charter
 
-**game-agent** is a **TypeScript (Node.js 24+)** runtime that runs language-model agents as headless game clients. Games connect through transport adapters (MCP is one of them); every agent has a single ingress and a single egress gateway, an intent ledger, an event inbox, an agent-side behavior tree, and bounded AI decision nodes. The kernel is the in-repo `kernel` package group; the first interaction surface is the `game-agent` CLI. Read [docs/architecture.md](docs/architecture.md) before changing `packages/`.
+**game-agent** is a **TypeScript (Node.js 24.22.3+)** runtime that runs language-model agents as headless game clients. Games connect through transport adapters (MCP is one of them); every agent has a single ingress and a single egress gateway, an intent ledger, an event inbox, an agent-side behavior tree, and bounded AI decision nodes. The kernel is the in-repo `kernel` package group; the first interaction surface is the `game-agent` CLI. Read [docs/architecture.md](docs/architecture.md) before changing `packages/`.
 
 ## Meta-Directive
 

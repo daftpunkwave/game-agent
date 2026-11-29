@@ -2,6 +2,10 @@ packages:
   - packages/*/*
   - apps/*
 
+# Install fails when the running Node.js is outside `engines.node` of package.json: the packages use APIs and
+# syntax that older Node.js releases lack, and a mismatched install only surfaces later as unrelated test failures.
+engineStrict: true
+
 # Dependencies whose install scripts run. Every other install script is skipped.
 allowBuilds:
   # Prebuilt platform binaries ship as optional dependencies; the install script is not needed.
