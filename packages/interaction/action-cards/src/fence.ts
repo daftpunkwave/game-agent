@@ -66,7 +66,10 @@ interface OpenFence {
 
 /** Lowercased leading letters, digits, `_` and `-` of an info string's first word. */
 function languageOf(info: string): string {
-  return info.trim().replace(/[^\w-][\s\S]*$/u, '').toLowerCase()
+  const trimmed = info.trim()
+  let end = 0
+  while (end < trimmed.length && /[\w-]/u.test(trimmed[end]!)) end += 1
+  return trimmed.slice(0, end).toLowerCase()
 }
 
 /** The fence a line opens, or undefined when the line opens none. */
