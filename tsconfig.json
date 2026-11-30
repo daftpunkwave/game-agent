@@ -340,6 +340,9 @@
       "path": "./packages/sdk/protocol"
     },
     {
+      "path": "./packages/sdk/server"
+    },
+    {
       "path": "./packages/session/session-checkpoint-policy"
     },
     {

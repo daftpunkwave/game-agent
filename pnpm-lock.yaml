@@ -4229,6 +4229,121 @@ importers:
         specifier: workspace:*
         version: link:../../interaction/user-questions
 
+  packages/sdk/server:
+    dependencies:
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@game-agent/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@game-agent/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
+      '@game-agent/command-compact':
+        specifier: workspace:*
+        version: link:../../compaction/command-compact
+      '@game-agent/command-goal':
+        specifier: workspace:*
+        version: link:../../goal/command-goal
+      '@game-agent/commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@game-agent/compaction-basic':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-basic
+      '@game-agent/fs':
+        specifier: workspace:*
+        version: link:../../fs/fs
+      '@game-agent/goal':
+        specifier: workspace:*
+        version: link:../../goal/goal
+      '@game-agent/goal-round-driver':
+        specifier: workspace:*
+        version: link:../../goal/goal-round-driver
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/llm-messages-api-key':
+        specifier: workspace:*
+        version: link:../../llm/llm-messages-api-key
+      '@game-agent/messages-auth':
+        specifier: workspace:*
+        version: link:../../llm/messages-auth
+      '@game-agent/permission-presets':
+        specifier: workspace:*
+        version: link:../../interaction/permission-presets
+      '@game-agent/sandbox-policy':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-policy
+      '@game-agent/schedule':
+        specifier: workspace:*
+        version: link:../../schedule/schedule
+      '@game-agent/scope':
+        specifier: workspace:*
+        version: link:../../core/scope
+      '@game-agent/sdk-protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@game-agent/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@game-agent/shell':
+        specifier: workspace:*
+        version: link:../../shell/shell
+      '@game-agent/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@game-agent/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@game-agent/token-meter':
+        specifier: workspace:*
+        version: link:../../llm/token-meter
+      '@game-agent/tool-executor-native':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-native
+      '@game-agent/tool-goal':
+        specifier: workspace:*
+        version: link:../../goal/tool-goal
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@game-agent/user-approval':
+        specifier: workspace:*
+        version: link:../../interaction/user-approval
+      '@game-agent/user-questions':
+        specifier: workspace:*
+        version: link:../../interaction/user-questions
+      '@game-agent/util-time':
+        specifier: workspace:*
+        version: link:../../util/time
+      '@game-agent/working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+
   packages/session-query/session-query:
     dependencies:
       '@game-agent/kit':

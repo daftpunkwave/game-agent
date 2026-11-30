@@ -1,0 +1,80 @@
+{
+  "name": "@game-agent/sdk-jsonrpc-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stdio JSON-RPC server plugin for out-of-process game-agent SDK clients",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/schema": "workspace:*"
+  },
+  "peerDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/goal": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-messages-api-key": "workspace:*",
+    "@game-agent/messages-auth": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/schedule": "workspace:*",
+    "@game-agent/sdk-protocol": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/user-questions": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/working-directory": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/command-compact": "workspace:*",
+    "@game-agent/command-goal": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/compaction-basic": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/goal": "workspace:*",
+    "@game-agent/goal-round-driver": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-messages-api-key": "workspace:*",
+    "@game-agent/messages-auth": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/schedule": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/sdk-protocol": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence-jsonl": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/shell": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/token-meter": "workspace:*",
+    "@game-agent/tool-executor-native": "workspace:*",
+    "@game-agent/tool-goal": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/user-questions": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/working-directory": "workspace:*"
+  }
+}
