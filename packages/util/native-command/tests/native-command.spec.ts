@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { runNativeCommand } from '@game-agent/native-command'
+import { trimLineEnds } from '../src/runner.ts'
 
 const node = process.execPath
 
@@ -39,5 +40,24 @@ describe('runNativeCommand', () => {
     const failure = await pending.then(() => { throw new Error('unexpected resolve') }, (error: unknown) => error)
     expect(failure).toBeInstanceOf(Error)
     expect((failure as { code?: unknown }).code).toBe('ABORT_ERR')
+  })
+})
+
+describe('trimLineEnds', () => {
+  it('drops only the trailing CR and LF characters', () => {
+    expect(trimLineEnds('C://Users//a b\r\n')).toBe('C://Users//a b')
+    expect(trimLineEnds('value\n\n\r\n')).toBe('value')
+    expect(trimLineEnds('\n\nvalue')).toBe('\n\nvalue')
+    expect(trimLineEnds('value \t')).toBe('value \t')
+    expect(trimLineEnds('\r\n')).toBe('')
+    expect(trimLineEnds('')).toBe('')
+  })
+
+  it('stays linear on a long run of line breaks before other output', () => {
+    const output = '\n'.repeat(200_000) + 'x'
+    const started = performance.now()
+    expect(trimLineEnds(output)).toBe(output)
+    // An anchored /[\r\n]+$/ needs tens of seconds on this input; the scan is a single pass.
+    expect(performance.now() - started).toBeLessThan(1_000)
   })
 })

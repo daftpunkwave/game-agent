@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { expect, it, onTestFinished, vi } from 'vitest'
 import { desktopApplicationIcon } from '../src/desktop-entry.ts'
 import { nativeFileApplications, openNativeFileApplication } from '../src/file-applications.ts'
+import { parseGioMime } from '../src/file-applications-linux.ts'
 import type { NativeCommandRunner } from '../src/runner.ts'
 
 async function fixture() {
@@ -61,4 +62,29 @@ it('tolerates absent desktop roots and directory-shaped icon paths without a loc
     ...facts, env: { XDG_DATA_HOME: root, XDG_DATA_DIRS: join(root, 'absent') },
   })
   expect(apps[0]?.name).toBe('Player')
+})
+
+it('parses the default and listed desktop ids from gio mime output line by line', () => {
+  const stdout = [
+    'Default application for “text/plain”: org.gnome.TextEditor.desktop',
+    'Registered applications:',
+    '\torg.gnome.TextEditor.desktop',
+    '\tvim.desktop',
+    'Recommended applications:',
+    '\torg.gnome.TextEditor.desktop',
+    '',
+  ].join('\r\n')
+  expect(parseGioMime(stdout)).toEqual({
+    preferred: 'org.gnome.TextEditor.desktop',
+    listed: ['org.gnome.TextEditor.desktop', 'vim.desktop', 'org.gnome.TextEditor.desktop'],
+  })
+  expect(parseGioMime('No default applications for “application/x-foo”\n')).toEqual({ preferred: undefined, listed: [] })
+})
+
+it('parses gio mime output with long separator runs in linear time', () => {
+  const stdout = `Default application${':'.repeat(100_000)} x\n${' '.repeat(100_000)}.desktop${' '.repeat(100_000)}x\n`
+  const started = performance.now()
+  expect(parseGioMime(stdout)).toEqual({ preferred: undefined, listed: [] })
+  // The previous anchored patterns needed tens of seconds on this input; line-wise parsing is a single pass.
+  expect(performance.now() - started).toBeLessThan(1_000)
 })

@@ -196,7 +196,10 @@ async function cutPage(
  * `file:` URIs so the answer is `/`-joined on every platform. Empty for the root.
  */
 function workspacePathOf(rootUrl: string, targetUrl: string): string {
-  const root = new URL(rootUrl).pathname.replace(/\/+$/, '')
+  const rootPath = new URL(rootUrl).pathname
+  let rootEnd = rootPath.length
+  while (rootEnd > 0 && rootPath[rootEnd - 1] === '/') rootEnd -= 1
+  const root = rootPath.slice(0, rootEnd)
   const target = new URL(targetUrl).pathname
   if (target === root) return ''
   return target.slice(root.length + 1).split('/').map(decodeURIComponent).join('/')

@@ -57,10 +57,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function encodeBase64Url(value: Uint8Array): string {
-  return Buffer.from(value).toString('base64')
-    .replaceAll('+', '-')
-    .replaceAll('/', '_')
-    .replace(/=+$/u, '')
+  return Buffer.from(value).toString('base64url')
 }
 
 function decodeBase64Url(value: string): Buffer | undefined {

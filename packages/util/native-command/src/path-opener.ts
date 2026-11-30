@@ -15,7 +15,7 @@
 import { isWsl } from './host-environment.ts'
 import { dirname, extname } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { runNativeCommand, type NativeCommandRunner } from './runner.ts'
+import { runNativeCommand, trimLineEnds, type NativeCommandRunner } from './runner.ts'
 
 /** Testable command boundary; native implementations never invoke a shell. */
 export type PathOpenerRunner = NativeCommandRunner
@@ -152,7 +152,7 @@ async function openWindowsPath(path: string, signal: AbortSignal, run: PathOpene
 async function openWslPath(path: string, signal: AbortSignal, run: PathOpenerRunner): Promise<void> {
   const translated = await run('wslpath', ['-w', path], signal, 'hidden')
   signal.throwIfAborted()
-  const windowsPath = translated.stdout.replace(/[\r\n]+$/, '')
+  const windowsPath = trimLineEnds(translated.stdout)
   if (windowsPath === '') throw new Error('wslpath returned no Windows path')
   await openWindowsPath(windowsPath, signal, run)
 }
@@ -294,7 +294,7 @@ export async function revealNativePath(
     if (platform === 'linux') {
       const translated = await run('wslpath', ['-w', path], signal, 'hidden')
       signal.throwIfAborted()
-      windowsPath = translated.stdout.replace(/[\r\n]+$/, '')
+      windowsPath = trimLineEnds(translated.stdout)
       if (windowsPath === '') throw new Error('wslpath returned no Windows path')
     }
     await runExplorer(['/select,', explorerTarget(windowsPath)], signal, run)

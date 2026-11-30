@@ -108,7 +108,7 @@ async function serveStatic(
     } else {
       body = await readFile(target)
       // Weak: gzip changes the transferred bytes.
-      const cache = { 'cache-control': 'no-cache', etag: `W/"${createHash('sha1').update(body).digest('base64url')}"` }
+      const cache = { 'cache-control': 'no-cache', etag: `W/"${createHash('sha256').update(body).digest('base64url')}"` }
       if (request.headers.get('if-none-match') === cache.etag) return new Response(null, { status: 304, headers: cache })
       headers = { 'content-type': MIME[extname(target)] ?? 'application/octet-stream', ...cache }
     }

@@ -33,3 +33,15 @@ it('skips other languages, fences nested in another fence or a block quote, deep
   expect(actionCardFences('> ```action-card\n> {"h":8}\n> ```')).toEqual([])
   expect(actionCardFences('```action-card `x`\n{"g":7}\n```')).toEqual([])
 })
+
+it('does not open a fence on a line that still holds a line terminator, and stays linear on it', () => {
+  // Lines split on \r?\n, so a lone \r or U+2028 stays inside a line and must not open a fence.
+  expect(actionCardFences('```action-card\r{"a":1}\n```')).toEqual([])
+  expect(actionCardFences('```action-card\r\n{"a":1}\n```')).toEqual(['{"a":1}'])
+  expect(actionCardFences('```action-card\u2028x\n{"a":1}\n```')).toEqual([])
+  const line = `${'`'.repeat(40_000)}\r`
+  const started = performance.now()
+  expect(actionCardFences(`${line}\n${line}`)).toEqual([])
+  // The previous anchored opening pattern backtracked quadratically on this line (about 1 s per 20,000 characters).
+  expect(performance.now() - started).toBeLessThan(1_000)
+})

@@ -1,5 +1,5 @@
 /** Native file associations queried from the desktop that owns the path. */
-import { runNativeCommand } from './runner.ts'
+import { runNativeCommand, trimLineEnds } from './runner.ts'
 import { linuxFileApplications } from './file-applications-linux.ts'
 import { windowsFileApplications } from './file-applications-windows.ts'
 import { nativeFileManager } from './path-opener.ts'
@@ -192,7 +192,7 @@ async function desktopTarget(
   if (platform === 'linux' && nativeFileManager(internals) === 'explorer') {
     const translated = await (internals.run ?? runNativeCommand)('wslpath', ['-w', path], signal, 'hidden')
     signal.throwIfAborted()
-    const windowsPath = translated.stdout.replace(/[\r\n]+$/, '')
+    const windowsPath = trimLineEnds(translated.stdout)
     if (windowsPath === '') throw new Error('wslpath returned no Windows path')
     return { platform: 'win32', path: windowsPath }
   }

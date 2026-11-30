@@ -4,8 +4,58 @@ import type { ActionCardFence } from './types.ts'
 /** Language of a block that offers a card, matched after lowercasing, as the Chat client dispatches fences. */
 export const ACTION_CARD_FENCE: ActionCardFence = 'action-card'
 
+/** Code points that end a line for `.` and `$` in a regular expression; they can remain inside a `\n`-split line. */
+const LINE_TERMINATORS = /[\r\u2028\u2029]/u
+
 /** Up to three spaces, optionally the marker of the list item the fence starts, then the fence and its info string. */
-const OPENING = /^( {0,3})((?:[-+*]|\d{1,9}[.)]) {1,4})?(`{3,}|~{3,})(.*)$/u
+interface Opening {
+  readonly indent: string
+  readonly item: string | undefined
+  readonly marker: string
+  readonly info: string
+}
+
+/** Length of the run of `char` in `line` starting at `from`. */
+function runLength(line: string, from: number, char: string): number {
+  let end = from
+  while (line[end] === char) end += 1
+  return end - from
+}
+
+/** A list item marker (`-`, `+`, `*`, or 1–9 digits with `.` or `)`) and its 1–4 following spaces at `from`. */
+function listItemAt(line: string, from: number): string | undefined {
+  let end = from
+  const first = line[end]
+  if (first === '-' || first === '+' || first === '*') {
+    end += 1
+  } else {
+    let digits = 0
+    while (digits < 9 && line[end + digits] !== undefined && line[end + digits]! >= '0' && line[end + digits]! <= '9') digits += 1
+    if (digits === 0 || (line[end + digits] !== '.' && line[end + digits] !== ')')) return undefined
+    end += digits + 1
+  }
+  const spaces = runLength(line, end, ' ')
+  if (spaces === 0) return undefined
+  return line.slice(from, end + Math.min(spaces, 4))
+}
+
+/**
+ * The fence a line opens, parsed in one pass. A line that still contains a line terminator after the `\n` split never
+ * opens a fence, matching the anchored pattern `^( {0,3})((?:[-+*]|\d{1,9}[.)]) {1,4})?(`{3,}|~{3,})(.*)$` it replaces.
+ */
+function openingOf(line: string): Opening | undefined {
+  if (LINE_TERMINATORS.test(line)) return undefined
+  const indent = line.slice(0, Math.min(runLength(line, 0, ' '), 3))
+  const fenceAt = (start: number, item: string | undefined): Opening | undefined => {
+    const char = line[start]
+    if (char !== '`' && char !== '~') return undefined
+    const length = runLength(line, start, char)
+    if (length < 3) return undefined
+    return { indent, item, marker: line.slice(start, start + length), info: line.slice(start + length) }
+  }
+  const item = listItemAt(line, indent.length)
+  return (item === undefined ? undefined : fenceAt(indent.length + item.length, item)) ?? fenceAt(indent.length, undefined)
+}
 
 /** An open fence: its closing line, its content indentation and, for a card block, the content read so far. */
 interface OpenFence {
@@ -21,12 +71,9 @@ function languageOf(info: string): string {
 
 /** The fence a line opens, or undefined when the line opens none. */
 function opened(line: string): OpenFence | undefined {
-  const opening = OPENING.exec(line)
-  if (opening === null) return undefined
-  const indent = String(opening[1])
-  const item: string | undefined = opening[2]
-  const marker = String(opening[3])
-  const info = String(opening[4])
+  const opening = openingOf(line)
+  if (opening === undefined) return undefined
+  const { indent, item, marker, info } = opening
   if (marker.startsWith('`') && info.includes('`')) return undefined
   // In a list item, content lines and the closing line are indented from the item's content column.
   const width = indent.length + (item?.length ?? 0)

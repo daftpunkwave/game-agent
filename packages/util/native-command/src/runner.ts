@@ -42,3 +42,15 @@ export const runNativeCommand: NativeCommandRunner = (command, args, signal, win
       },
     )
   })
+
+/**
+ * Drop the line terminators a command prints after its value, in linear time; an anchored `/[\r\n]+$/` backtracks
+ * quadratically on long runs of line breaks that are not at the end.
+ * @param output - captured stdout of one command.
+ * @returns the output without trailing `\r` and `\n` characters.
+ */
+export function trimLineEnds(output: string): string {
+  let end = output.length
+  while (end > 0 && (output[end - 1] === '\n' || output[end - 1] === '\r')) end -= 1
+  return output.slice(0, end)
+}
