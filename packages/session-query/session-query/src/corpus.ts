@@ -8,6 +8,7 @@ import type { SessionRecord } from './types.ts'
 import { SessionQueryError } from './config.ts'
 import { readColdSessionLog, type ColdSessionLog } from './cold-read.ts'
 import { assertSessionHeadersCompatible } from './sources.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Detached source selected for one exact read. */
 export interface LogicalSession {
@@ -311,7 +312,7 @@ function snapshotLive(session: Session): LogicalSession {
 }
 
 function compareSessions(a: SessionRecord, b: SessionRecord): number {
-  return b.header.createdAt - a.header.createdAt || a.header.id.localeCompare(b.header.id)
+  return b.header.createdAt - a.header.createdAt || compareCodeUnits(a.header.id, b.header.id)
 }
 
 function notFound(sessionId: SessionId): SessionQueryError {

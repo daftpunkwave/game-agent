@@ -19,6 +19,7 @@
   "dependencies": {
     "@agentclientprotocol/sdk": "1.4.0",
     "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/llm-replay": "workspace:*",
     "@game-agent/loader-smoke": "workspace:*",
     "@game-agent/session-format": "workspace:*",

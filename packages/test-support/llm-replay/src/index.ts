@@ -39,6 +39,7 @@ import type {
 import { brandString } from '@game-agent/brand'
 import { LlmAdapter, LlmError, type ReasoningEffortId, expandAssistantStream, offloadedImageText, requestImageHandleText, resolveRetryPolicy } from '@game-agent/llm'
 import { assertNever } from '@game-agent/util-values'
+import { compareCodeUnits } from '@game-agent/kit'
 
 const PACKED_CHUNK_ROW_TYPES = new Set(['text-chunks', 'reasoning-chunks', 'tool-call-chunks'])
 const BADGE_TONES: readonly unknown[] = ['neutral', 'info', 'success', 'warning'] satisfies readonly LlmModelBadgeTone[]
@@ -834,7 +835,7 @@ export function loadSessionScripts(config: ReplayConfig): SessionScript[] {
   // Synchronous children start in creation order; the id only stabilizes timestamp ties.
   // Known issue: children that ran concurrently cannot be ordered by creation time alone; replaying them
   // faithfully needs an explicit first-call ordinal in the log.
-  children.sort((a, b) => a.createdAt - b.createdAt || a.recordedId.localeCompare(b.recordedId))
+  children.sort((a, b) => a.createdAt - b.createdAt || compareCodeUnits(a.recordedId, b.recordedId))
   return [primary, ...children]
 }
 

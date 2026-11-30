@@ -10,6 +10,7 @@ import type { ToolSchema } from '@game-agent/llm'
 import type { PtcProgramFormat } from '@game-agent/ptc-runtime'
 import { assertSupportedJsonSchema } from '@game-agent/tools'
 import type { JsonSchemaNode, JsonSchemaScalar } from '@game-agent/tools'
+import { compareCodeUnits } from '@game-agent/kit'
 /** Internal PTC mode projection: the model-facing schema plus the canonical output schema. */
 export interface ToolSdkSchema extends Readonly<ToolSchema> {
   /** Validated canonical value returned by the tool binding. */
@@ -306,7 +307,7 @@ function renderBashExample(schemas: ToolSdkSchema[]): string {
  * @returns the complete section text.
  */
 export function renderToolsSdk(schemas: readonly ToolSdkSchema[], programFormat: PtcProgramFormat = 'function-body'): string {
-  const sorted = [...schemas].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+  const sorted = [...schemas].sort((a, b) => compareCodeUnits(a.name, b.name))
   const argsMembers: string[] = []
   const outputMembers: string[] = []
   for (const schema of sorted) {

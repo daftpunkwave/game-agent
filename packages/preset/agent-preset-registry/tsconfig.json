@@ -25,6 +25,9 @@
       "path": "../../kernel/loader"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../kernel/schema"
     },
     {

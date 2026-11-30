@@ -16,6 +16,9 @@
       "path": "../../kernel/kernel"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../util/output-retention"
     },
     {

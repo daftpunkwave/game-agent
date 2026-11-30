@@ -24,6 +24,7 @@ import type { SessionActivity, Workspace, WorkspaceId as WorkspaceIdBrand } from
 export type {
   SessionActivity, SessionActivityItem, SessionActivityKind, SessionActivityKindMap, Workspace,
 } from './types.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 export { workspaceDomainState, workspaceRecord, workspaceDomainSpec } from './spec.ts'
 export type { WorkspaceDomainState, WorkspaceRecord } from './spec.ts'
 export { realpathNormalize } from './paths.ts'
@@ -175,7 +176,7 @@ const sameIds = (left: readonly WorkspaceId[], right: readonly WorkspaceId[]): b
   left.length === right.length && left.every((id, index) => id === right[index])
 
 const compareHeaders = (left: SessionHeader, right: SessionHeader): number =>
-  right.createdAt - left.createdAt || String(left.id).localeCompare(String(right.id))
+  right.createdAt - left.createdAt || compareCodeUnits(String(left.id), String(right.id))
 
 /**
  * Durable workspace registry. Startup waits for `sessionPersistence`, builds
@@ -691,7 +692,7 @@ export class WorkspaceRegistry extends Service {
       const newest = groupHeaders[0] as SessionHeader
       return { path, headers: groupHeaders, newestAt: newest.createdAt }
     }).sort((left, right) =>
-      right.newestAt - left.newestAt || left.path.localeCompare(right.path))
+      right.newestAt - left.newestAt || compareCodeUnits(left.path, right.path))
 
     const byPath = new Map<string, WorkspaceId>()
     const accounted = new Map<SessionId, WorkspaceId>()
@@ -749,7 +750,7 @@ export class WorkspaceRegistry extends Service {
         return rightTime - leftTime
           || (priorRank.get(leftId) ?? Number.MAX_SAFE_INTEGER)
             - (priorRank.get(rightId) ?? Number.MAX_SAFE_INTEGER)
-          || String(leftId).localeCompare(String(rightId))
+          || compareCodeUnits(String(leftId), String(rightId))
       })
       .map(([id]) => id)
 

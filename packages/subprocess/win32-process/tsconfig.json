@@ -13,6 +13,9 @@
       "path": "../../util/error"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../util/lazy-require"
     }
   ]

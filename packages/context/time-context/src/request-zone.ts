@@ -3,6 +3,7 @@
 import { canonicalizeTimeZone } from '@game-agent/util-time'
 import type { UserMessage } from '@game-agent/llm'
 import { assertNever } from '@game-agent/util-values'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Browser-zone facts for the messages selected while preparing a request. */
 export type BrowserTimeZoneContext =
@@ -65,7 +66,7 @@ export function deriveBrowserTimeZoneContext(
     const timeZone = reportedBrowserTimeZone(message)
     return timeZone === undefined ? [] : [timeZone]
   })
-  const timeZones = [...new Set([...enteredTimeZones, ...reported].map(browserTimeZone))].sort()
+  const timeZones = [...new Set([...enteredTimeZones, ...reported].map(browserTimeZone))].sort(compareCodeUnits)
   const [timeZone, ...remaining] = timeZones
   if (timeZone === undefined) return { kind: 'missing' }
   if (remaining.length === 0) return { kind: 'resolved', timeZone }

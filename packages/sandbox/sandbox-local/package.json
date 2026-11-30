@@ -31,6 +31,7 @@
   "devDependencies": {
     "@game-agent/brand": "workspace:*",
     "@game-agent/kernel": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/sandbox": "workspace:*",
     "@game-agent/session": "workspace:*"
   }

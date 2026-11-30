@@ -1,3 +1,6 @@
+/** Frozen top-level payload dispositions of every released-v0 event type. */
+import { compareCodeUnits } from '@game-agent/kit'
+
 /** Exact top-level payload disposition frozen for every released-v0 event type. */
 export interface ReleasedV0PayloadDisposition {
   readonly required: readonly string[]
@@ -127,5 +130,5 @@ export const RELEASED_V0_EVENT_DISPOSITIONS: Readonly<Record<string, ReleasedV0P
 
 /** Stable sorted released-v0 event inventory. */
 export const RELEASED_V0_EVENT_TYPES: readonly string[] = Object.freeze(
-  Object.keys(RELEASED_V0_EVENT_DISPOSITIONS).sort((left, right) => left.localeCompare(right, 'en')),
+  Object.keys(RELEASED_V0_EVENT_DISPOSITIONS).sort(compareCodeUnits),
 )

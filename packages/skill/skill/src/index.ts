@@ -12,6 +12,7 @@
 
 import { Context, Service } from '@game-agent/kernel'
 import type {} from '@game-agent/llm'
+import { compareCodeUnits } from '@game-agent/kit'
 import { SkillError } from './error.ts'
 import { assertNever } from '@game-agent/util-values'
 import { NamedEntries, ScopedLayers, scopeChainOf, scopeOf } from '@game-agent/scope'
@@ -589,7 +590,7 @@ export class SkillRegistry extends Service {
     const candidates: IndexedCandidate[] = []
     let cacheable = true
     let runtimeOrder = 0
-    for (const skill of [...layer.runtime.values()].sort((a, b) => compareCodePoints(a.name, b.name))) {
+    for (const skill of [...layer.runtime.values()].sort((a, b) => compareCodeUnits(a.name, b.name))) {
       candidates.push({
         candidate: runtimeCandidate(skill),
         provider: RUNTIME_SKILL_PROVIDER,
@@ -798,13 +799,7 @@ function validateInvocation(invocation: unknown, subject: string): void {
 }
 
 function compareSkillSummary(left: SkillSummary, right: SkillSummary): number {
-  return compareCodePoints(left.name, right.name)
-}
-
-function compareCodePoints(left: string, right: string): number {
-  if (left < right) return -1
-  if (left > right) return 1
-  return 0
+  return compareCodeUnits(left.name, right.name)
 }
 
 function compareIndexedCandidates(left: IndexedCandidate, right: IndexedCandidate): number {

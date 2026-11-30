@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createRuntimeResolution, type Profile } from '../src/profile.ts'
 import { barePackageName, installRuntimeInterception } from '../src/profile-resolution/resolver.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 type Layout = 'single-flat' | 'single-pnpm' | 'pnpm-monorepo'
 type Method = 'esm-resolve' | 'esm-meta-resolve' | 'esm-import' | 'cjs-resolve' | 'cjs-require' | 'cjs-paths' | 'metadata'
@@ -581,7 +582,7 @@ afterAll(() => {
   if (parent === undefined) return
   mkdirSync(parent, { recursive: true })
   const output = mkdtempSync(join(resolve(parent), 'run-'))
-  const sorted = [...rows].sort((left, right) => left.scenario.id.localeCompare(right.scenario.id))
+  const sorted = [...rows].sort((left, right) => compareCodeUnits(left.scenario.id, right.scenario.id))
   const csv = [
     ['id', 'family', 'layout', 'package', 'inRuntime', 'declarations', 'workspaceDeclarations', 'helperDeclarations',
       'variant', 'request', 'copies', 'importer', ...methods],

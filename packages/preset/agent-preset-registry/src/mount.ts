@@ -4,6 +4,7 @@ import { EntryTree, type EntryChange, type EntryOptions } from '@game-agent/kern
 import { prepareProfileEntries } from '@game-agent/app-boot'
 import type { PresetDefinition } from './definition.ts'
 import { scopeOf, type ScopeKey } from '@game-agent/scope'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** In-memory Loader tree; only the profile configuration editor persists definitions. */
 class PresetTree extends EntryTree {
@@ -79,7 +80,7 @@ export function leakedServices(ctx: Context, mount: Fiber): string[] {
     if (!withinFiber(impl.ctx.fiber, mount)) continue
     if (rootIsolate[impl.name] === key) leaked.push(impl.name)
   }
-  return leaked.sort((left, right) => left.localeCompare(right))
+  return leaked.sort(compareCodeUnits)
 }
 
 /**

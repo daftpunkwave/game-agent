@@ -7,8 +7,10 @@
  * service, event, or tagged Typert root. Packages are read from source through the project references of the root
  * `tsconfig.json`; an import that would need compiled output fails the pass. Prints one summary line and exits with
  * code 0 when every artifact was written, 1 when generation or writing failed, and 2 for unexpected arguments.
- * Constraints: Run from the repository root with `node --import tsx/esm scripts/generate-typert.ts` (the generator
- * source uses TypeScript syntax that Node.js type stripping does not accept). TypeScript diagnostics belong to the
+ * Constraints: Run from the repository root with
+ * `node --conditions=@game-agent/source --import tsx/esm scripts/generate-typert.ts`: the generator source uses
+ * TypeScript syntax that Node.js type stripping does not accept, and it runs before `tsc -b`, so the workspace
+ * packages it imports must load from `src` through the source export condition. TypeScript diagnostics belong to the
  * compiler and are not repeated here. Packages are private and never packed, so `files` lists are not required.
  */
 import { performance } from 'node:perf_hooks'

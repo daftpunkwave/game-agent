@@ -22,6 +22,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@game-agent/kit": "workspace:*",
     "@game-agent/session-format-catalog": "workspace:*",
     "zod": "4.6.6"
   },

@@ -1,4 +1,5 @@
 /** How each format version 2 event type is carried through migration. */
+import { compareCodeUnits } from '@game-agent/kit'
 import {
   RELEASED_V0_EVENT_DISPOSITIONS,
   defineReleasedPayloadDisposition,
@@ -31,5 +32,5 @@ export const RELEASED_V2_EVENT_DISPOSITIONS: Readonly<Record<string, ReleasedV0P
 
 /** Stable sorted released-v2 event inventory. */
 export const RELEASED_V2_EVENT_TYPES: readonly string[] = Object.freeze(
-  Object.keys(RELEASED_V2_EVENT_DISPOSITIONS).sort((left, right) => left.localeCompare(right, 'en')),
+  Object.keys(RELEASED_V2_EVENT_DISPOSITIONS).sort(compareCodeUnits),
 )

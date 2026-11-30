@@ -14,6 +14,7 @@ import type { SandboxExecutionPolicy } from '@game-agent/sandbox'
 import type { SandboxPolicyService } from '@game-agent/sandbox-policy'
 import { ToolArgsError, defineTool } from '@game-agent/tools'
 import type { ToolCallView, ToolRunContext } from '@game-agent/tools'
+import { compareCodeUnits } from '@game-agent/kit'
 
 const TRUNCATED_MESSAGE = '<response clipped><NOTE>To save on context only part of this file has been shown to you. You should retry this tool after you have searched inside the file with `grep -n` in order to find the line numbers of what you are looking for.</NOTE>'
 
@@ -35,10 +36,6 @@ function maybeTruncate(content: string, maxOutputChars: number): string {
   return content.length <= maxOutputChars
     ? content
     : truncateWithoutSplittingSurrogatePair(content, maxOutputChars) + TRUNCATED_MESSAGE
-}
-
-function codepointCompare(left: string, right: string): number {
-  return left < right ? -1 : left > right ? 1 : 0
 }
 
 function matchOffsets(content: string, search: string): number[] {
@@ -209,7 +206,7 @@ async function listDirectory(
   rows.sort((left, right) => {
     const leftPath = left.slice(left.indexOf('\t') + 1)
     const rightPath = right.slice(right.indexOf('\t') + 1)
-    return codepointCompare(leftPath, rightPath)
+    return compareCodeUnits(leftPath, rightPath)
   })
   const listing = maybeTruncate(rows.join('\n') + '\n', maxOutputChars)
   return `Here're the files and directories up to 2 levels deep in ${target.displayPath}, excluding hidden items, node_modules, and Python cache directories:\n${listing}\n`

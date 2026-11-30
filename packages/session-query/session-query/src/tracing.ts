@@ -16,6 +16,7 @@ import type {
   SessionLineageTrace,
   SessionRecord,
 } from './types.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 interface EventLogAnalysis {
   records: SessionEventRecord[]
@@ -159,7 +160,7 @@ export function traceSession(
     childrenByParent.set(parent, children)
   }
   for (const children of childrenByParent.values()) {
-    children.sort((a, b) => a.header.createdAt - b.header.createdAt || a.header.id.localeCompare(b.header.id))
+    children.sort((a, b) => a.header.createdAt - b.header.createdAt || compareCodeUnits(a.header.id, b.header.id))
   }
 
   const descendants = buildDescendants(childrenByParent, sessionId)

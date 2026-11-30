@@ -22,6 +22,7 @@ import { spawn } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { createInterface } from 'node:readline'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** One scripted session log: a transcript path under the sessions root plus its JSONL lines. */
 interface ScriptedLog {
@@ -154,7 +155,7 @@ async function handlePrompt(id: number | string): Promise<void> {
     })}`)
   }
   if (behavior.echoWorkspace === true) {
-    chunk(`workspace:${readdirSync(process.cwd()).sort().join(',')}`)
+    chunk(`workspace:${readdirSync(process.cwd()).sort(compareCodeUnits).join(',')}`)
   }
   if (behavior.permissionProbe === true) {
     const requestId = nextOutboundId++

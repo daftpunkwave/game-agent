@@ -15,6 +15,7 @@ import type {} from '@game-agent/session-projection'
 import { brandString } from '@game-agent/brand'
 import type { RetryId } from './brand.ts'
 import type { LlmRetryEventData } from './types.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 export type { LlmRetryEventData, LlmRetryStartedEventData } from './types.ts'
 export { RetryId } from './brand.ts'
@@ -70,7 +71,7 @@ function retryPolicyKey(policy: ResolvedRetryPolicy): string {
     : JSON.stringify([
       policy.mode,
       policy.maxRetries,
-      [...policy.retryableCodes].sort(),
+      [...policy.retryableCodes].sort(compareCodeUnits),
       policy.initialDelayMs,
       policy.maxDelayMs,
       policy.jitterRatio,

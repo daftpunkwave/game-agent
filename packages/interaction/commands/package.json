@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/util-crypto": "workspace:*",
     "zod": "4.6.6"
   },

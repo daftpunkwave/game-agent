@@ -18,6 +18,7 @@ import { ShellEnvError } from './error.ts'
 import type { ToolExecution } from '@game-agent/tools'
 // Declares `Context.profileContext`, the launcher-provided profile the built-ins read.
 import type {} from '@game-agent/app-boot'
+import { compareCodeUnits } from '@game-agent/kit'
 
 export { ShellEnvError, type ShellEnvErrorCode } from './error.ts'
 
@@ -180,7 +181,7 @@ export class ShellEnvRegistry extends Service {
       values[GAME_AGENT_INSTALL_DIR_KEY] = dirname(profile.installAnchor)
     }
 
-    for (const contributor of [...this.contributors.values()].sort((left, right) => left.name.localeCompare(right.name))) {
+    for (const contributor of [...this.contributors.values()].sort((left, right) => compareCodeUnits(left.name, right.name))) {
       const resolved = contributor.resolve(execution)
       for (const [rawKey, value] of Object.entries(resolved)) {
         const key = rawKey as GameAgentEnvironmentKey
@@ -197,7 +198,7 @@ export class ShellEnvRegistry extends Service {
       }
     }
 
-    return Object.freeze(Object.fromEntries(Object.entries(values).sort(([left], [right]) => left.localeCompare(right))))
+    return Object.freeze(Object.fromEntries(Object.entries(values).sort(([left], [right]) => compareCodeUnits(left, right))))
   }
 
   // Open issue: Include registry-owned built-ins before diagnostics,
@@ -213,7 +214,7 @@ export class ShellEnvRegistry extends Service {
         description: variable.description,
         key: key as GameAgentEnvironmentKey,
       })))
-      .sort((left, right) => left.key.localeCompare(right.key))
+      .sort((left, right) => compareCodeUnits(left.key, right.key))
   }
 }
 

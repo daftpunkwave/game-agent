@@ -12,6 +12,7 @@
     }
   },
   "dependencies": {
-    "@game-agent/contracts": "workspace:*"
+    "@game-agent/contracts": "workspace:*",
+    "@game-agent/kit": "workspace:*"
   }
 }

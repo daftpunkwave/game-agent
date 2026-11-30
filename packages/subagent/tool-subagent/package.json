@@ -25,6 +25,7 @@
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/schema": "workspace:*"
   },
   "peerDependencies": {

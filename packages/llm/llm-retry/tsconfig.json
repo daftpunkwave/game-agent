@@ -19,6 +19,9 @@
       "path": "../../kernel/kernel"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../llm"
     },
     {

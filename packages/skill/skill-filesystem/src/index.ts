@@ -32,6 +32,7 @@ import {
   type SkillProviderObservation,
   type SkillSource,
 } from '@game-agent/skill'
+import { compareCodeUnits } from '@game-agent/kit'
 
 const PROJECT_GAME_AGENT_RANK = 100
 const PROJECT_AGENTS_RANK = 200
@@ -738,7 +739,7 @@ function hasErrorCode(error: unknown, code: string): boolean {
 async function discoverRoot(root: SkillRoot, ctx: Context, provider: string): Promise<SkillCandidate[]> {
   const skills: SkillCandidate[] = []
   const entries = await listSkillRootEntries(root, ctx)
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
+  for (const entry of entries.sort((a, b) => compareCodeUnits(a.name, b.name))) {
     if (root.skipSystem && entry.name === '.system') continue
     const locator = entry.type === 'directory'
       ? { path: join(entry.path, 'SKILL.md'), directory: entry.path }

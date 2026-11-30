@@ -8,6 +8,7 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
+import { compareCodeUnits } from '@game-agent/kit'
 import { findBuildOutputLoads, findUnresolvedWorkspaceImports } from './build-output-guard.ts'
 import type { BuildOutputLoad, UnresolvedWorkspaceImport } from './build-output-guard.ts'
 import type {
@@ -477,9 +478,9 @@ export class WorkspaceAnalyzer {
       .map(([packageName, value]) => ({
         package: packageName,
         root: value.root,
-        faces: [...value.faces].sort(),
+        faces: [...value.faces].sort(compareCodeUnits),
       }))
-      .sort((left, right) => left.package.localeCompare(right.package))
+      .sort((left, right) => compareCodeUnits(left.package, right.package))
   }
 
   /**
@@ -529,8 +530,8 @@ export class WorkspaceAnalyzer {
     }
     return uniqueBy(declarations, declaration =>
       `${declaration.face}\0${declaration.location.file}\0${String(declaration.location.line)}\0${declaration.name}`)
-      .sort((left, right) => left.face.localeCompare(right.face)
-        || left.location.file.localeCompare(right.location.file)
+      .sort((left, right) => compareCodeUnits(left.face, right.face)
+        || compareCodeUnits(left.location.file, right.location.file)
         || left.location.line - right.location.line)
   }
 
@@ -581,7 +582,7 @@ export class WorkspaceAnalyzer {
     }
     const inventory = uniqueBy(registrations, registration => `${registration.face}\0${registration.name}`)
       .sort((left, right) =>
-        left.face.localeCompare(right.face) || left.name.localeCompare(right.name))
+        compareCodeUnits(left.face, right.face) || compareCodeUnits(left.name, right.name))
     this.caches.registrations.set(inventoryKey, inventory)
     return inventory
   }
@@ -730,8 +731,8 @@ class FaceAnalyzer {
       face: this.face,
       packages,
       graph: {
-        declarations: [...this.declarations.values()].sort((left, right) => left.id.localeCompare(right.id)),
-        nodes: [...this.nodes.values()].sort((left, right) => left.id.localeCompare(right.id)),
+        declarations: [...this.declarations.values()].sort((left, right) => compareCodeUnits(left.id, right.id)),
+        nodes: [...this.nodes.values()].sort((left, right) => compareCodeUnits(left.id, right.id)),
       },
     }
   }
@@ -797,14 +798,14 @@ class FaceAnalyzer {
       name: registration.name,
       root: slash(relative(this.root, registration.root)),
       exports: records.map(record => record.model)
-        .sort((left, right) => left.subpath.localeCompare(right.subpath) || left.name.localeCompare(right.name)),
+        .sort((left, right) => compareCodeUnits(left.subpath, right.subpath) || compareCodeUnits(left.name, right.name)),
       services: uniqueBy([...explicitServices, ...services], service => service.key)
-        .sort((left, right) => left.key.localeCompare(right.key)),
-      events: uniqueBy(events, event => event.name).sort((left, right) => left.name.localeCompare(right.name)),
-      objects: objects.sort((left, right) => left.export.name.localeCompare(right.export.name)),
-      schemas: schemas.sort((left, right) => left.export.name.localeCompare(right.export.name)),
+        .sort((left, right) => compareCodeUnits(left.key, right.key)),
+      events: uniqueBy(events, event => event.name).sort((left, right) => compareCodeUnits(left.name, right.name)),
+      objects: objects.sort((left, right) => compareCodeUnits(left.export.name, right.export.name)),
+      schemas: schemas.sort((left, right) => compareCodeUnits(left.export.name, right.export.name)),
       invocations: this.face === 'host'
-        ? this.collectInvocations(registration, reachable).sort((left, right) => left.id.localeCompare(right.id))
+        ? this.collectInvocations(registration, reachable).sort((left, right) => compareCodeUnits(left.id, right.id))
         : [],
     }
   }
@@ -928,7 +929,7 @@ class FaceAnalyzer {
         queue.push(this.sourceFiles.get(resolvedPath) as ts.SourceFile)
       }
     }
-    return [...reachable.values()].sort((left, right) => left.fileName.localeCompare(right.fileName))
+    return [...reachable.values()].sort((left, right) => compareCodeUnits(left.fileName, right.fileName))
   }
 
   private resolveImport(specifier: string, fromFile: string): string | undefined {
@@ -1649,7 +1650,7 @@ class FaceAnalyzer {
         acceptsUndefined,
         typeSymbol: `${imported.specifier}#${imported.name}`,
         imports: [...imports.values()].sort((left, right) =>
-          left.specifier.localeCompare(right.specifier) || left.name.localeCompare(right.name)),
+          compareCodeUnits(left.specifier, right.specifier) || compareCodeUnits(left.name, right.name)),
       }
     }
     if (requireNamed) this.fail(authoredType, 'lookup and Context wire types must be named public types')
@@ -1659,7 +1660,7 @@ class FaceAnalyzer {
       acceptsUndefined,
       typeSymbol: fallbackTypeSymbol,
       imports: [...imports.values()].sort((left, right) =>
-        left.specifier.localeCompare(right.specifier) || left.name.localeCompare(right.name)),
+        compareCodeUnits(left.specifier, right.specifier) || compareCodeUnits(left.name, right.name)),
     }
   }
 
@@ -2073,7 +2074,7 @@ class FaceAnalyzer {
       }
     }
     const selected = candidates.sort((left, right) =>
-      left.specifier.localeCompare(right.specifier) || left.name.localeCompare(right.name))[0]
+      compareCodeUnits(left.specifier, right.specifier) || compareCodeUnits(left.name, right.name))[0]
     if (selected === undefined) {
       this.fail(site, `Remote boundary type ${symbol.name} must be exported from a public non-root type subpath`)
     }
@@ -2860,10 +2861,10 @@ function mergeWorkspaceModels(models: readonly WorkspaceModel[]): WorkspaceModel
     faces: [...faces].sort(([left], [right]) =>
       (left === 'host' ? 0 : 1) - (right === 'host' ? 0 : 1)).map(([face, model]) => ({
       face,
-      packages: [...model.packages.values()].sort((left, right) => left.name.localeCompare(right.name)),
+      packages: [...model.packages.values()].sort((left, right) => compareCodeUnits(left.name, right.name)),
       graph: {
-        declarations: [...model.declarations.values()].sort((left, right) => left.id.localeCompare(right.id)),
-        nodes: [...model.nodes.values()].sort((left, right) => left.id.localeCompare(right.id)),
+        declarations: [...model.declarations.values()].sort((left, right) => compareCodeUnits(left.id, right.id)),
+        nodes: [...model.nodes.values()].sort((left, right) => compareCodeUnits(left.id, right.id)),
       },
     })),
     crossFaceLinks: [...links.values()].sort(compareCrossFaceLinks),
@@ -2984,7 +2985,7 @@ function packageExportTargets(manifest: Record<string, unknown>): [string, strin
     const target = exportTarget(value)
     if (target !== undefined) result.push([subpath, target])
   }
-  return result.sort(([left], [right]) => left.localeCompare(right))
+  return result.sort(([left], [right]) => compareCodeUnits(left, right))
 }
 
 function exportTarget(value: unknown): string | undefined {
@@ -3470,10 +3471,10 @@ function uniqueBy<T>(values: readonly T[], key: (value: T) => string): T[] {
 }
 
 function compareCrossFaceLinks(left: CrossFaceLink, right: CrossFaceLink): number {
-  return left.fromFace.localeCompare(right.fromFace)
-    || left.fromPackage.localeCompare(right.fromPackage)
-    || left.toFace.localeCompare(right.toFace)
-    || left.toPackage.localeCompare(right.toPackage)
-    || left.subpath.localeCompare(right.subpath)
-    || left.name.localeCompare(right.name)
+  return compareCodeUnits(left.fromFace, right.fromFace)
+    || compareCodeUnits(left.fromPackage, right.fromPackage)
+    || compareCodeUnits(left.toFace, right.toFace)
+    || compareCodeUnits(left.toPackage, right.toPackage)
+    || compareCodeUnits(left.subpath, right.subpath)
+    || compareCodeUnits(left.name, right.name)
 }

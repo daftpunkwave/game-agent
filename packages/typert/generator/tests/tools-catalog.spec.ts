@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from '@game-agent/kernel'
 import TypertRegistry from '@game-agent/typert-registry'
 import type { TypertContribution } from '@game-agent/typert-registry/types'
+import { compareCodeUnits } from '@game-agent/kit'
 import { WorkspaceAnalyzer } from '../src/analyzer.ts'
 import { FaceModelEmitter } from '../src/emitter.ts'
 
@@ -67,7 +68,7 @@ describe('model-driven tool package generation', () => {
 
     const events = [...record?.model.events ?? [], ...executor?.model.events ?? []]
       .filter(event => event.name.startsWith('tools/'))
-      .sort((a, b) => a.name.localeCompare(b.name))
+      .sort((a, b) => compareCodeUnits(a.name, b.name))
     expect(events.map(event => ({ name: event.name, mode: event.mode }))).toEqual(TOOL_EVENTS)
     for (const event of events) {
       expect(event.signature, event.name).toContain('(')

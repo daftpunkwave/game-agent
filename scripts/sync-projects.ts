@@ -11,6 +11,7 @@
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { compareCodeUnits } from '../packages/kernel/kit/src/order.ts'
 
 interface Project {
   readonly name: string
@@ -42,7 +43,7 @@ const toPosix = (path: string): string => path.replaceAll('\\', '/')
 
 async function listDirectories(path: string): Promise<string[]> {
   try {
-    return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort()
+    return (await readdir(path, { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort(compareCodeUnits)
   } catch {
     return []
   }
@@ -77,7 +78,7 @@ async function collectProjects(): Promise<Project[]> {
       dir,
       workspaceDependencies: [...new Set([...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {}), ...devFromSource])]
         .filter((dependency) => names.has(dependency) && dependency !== manifest.name)
-        .sort(),
+        .sort(compareCodeUnits),
     })
   }
   return projects

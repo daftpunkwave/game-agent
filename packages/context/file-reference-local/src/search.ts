@@ -9,6 +9,7 @@
 import { lstat, readdir } from 'node:fs/promises'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type { FileReferenceCandidate } from '@game-agent/file-reference'
+import { compareCodeUnits } from '@game-agent/kit'
 
 export { activeAtToken, formatFileMention } from '@game-agent/file-reference/grammar'
 
@@ -285,7 +286,7 @@ async function readWorkspaceRoot(absolute: string, signal: AbortSignal) {
   signal.throwIfAborted()
   const entries = await readdir(absolute, { withFileTypes: true })
   signal.throwIfAborted()
-  return entries.sort((left, right) => compareText(left.name, right.name))
+  return entries.sort((left, right) => compareCodeUnits(left.name, right.name))
 }
 
 async function readDirectory(absolute: string, signal: AbortSignal) {
@@ -293,7 +294,7 @@ async function readDirectory(absolute: string, signal: AbortSignal) {
   try {
     const entries = await readdir(absolute, { withFileTypes: true })
     signal.throwIfAborted()
-    return entries.sort((left, right) => compareText(left.name, right.name))
+    return entries.sort((left, right) => compareCodeUnits(left.name, right.name))
   } catch (_error: unknown) {
     /* v8 ignore start -- Windows chmod cannot make the unreadable-directory fixture fail readdir; POSIX behavior covers this fallback. */
     signal.throwIfAborted()
@@ -323,7 +324,7 @@ function rankCandidates(
     right.score - left.score
     || kindRank(left.candidate.kind) - kindRank(right.candidate.kind)
     || (query === '' ? 0 : left.candidate.path.length - right.candidate.path.length)
-    || compareText(left.candidate.path, right.candidate.path))
+    || compareCodeUnits(left.candidate.path, right.candidate.path))
   return ranked.slice(0, limit).map(entry => entry.candidate)
 }
 
@@ -355,12 +356,6 @@ function subsequenceScore(target: string, query: string): number | undefined {
 
 function kindRank(kind: FileReferenceCandidate['kind']): number {
   return kind === 'directory' ? 0 : 1
-}
-
-function compareText(left: string, right: string): number {
-  /* v8 ignore next -- entries and candidates are unique; host enumeration
-   * order determines which comparison direction sort requests. */
-  return left < right ? -1 : left > right ? 1 : 0
 }
 
 function waitForPromise<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {

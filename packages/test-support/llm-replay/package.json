@@ -18,6 +18,7 @@
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/session-format-catalog": "workspace:*",
     "@game-agent/util-values": "workspace:*"
   },

@@ -47,6 +47,7 @@ import {
   writeFileAtomic,
 } from './fsio.ts'
 import type { FsIoInternals, PathInfo } from './fsio.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Configuration for the local filesystem backend. */
 export interface Config {
@@ -128,7 +129,7 @@ export class LocalFileSystem extends FileSystem {
 
   /** Acquire distinct keys in lexical order and release inner locks before outer locks. */
   private withLocks<T>(keys: string[], op: () => Promise<T>): Promise<T> {
-    const ordered = [...new Set(keys)].sort()
+    const ordered = [...new Set(keys)].sort(compareCodeUnits)
     const acquire = async (index: number): Promise<T> => {
       const key = ordered[index]
       if (key === undefined) return op()

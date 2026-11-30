@@ -57,6 +57,7 @@ import {
   type JsonlPhysicalIdentity,
   type PreparedJsonlMigration,
 } from './generation.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Logical JSONL history retained until its destination commits under write ownership. */
 interface LegacySessionSnapshot {
@@ -235,7 +236,7 @@ function fileRevision(identity: JsonlPhysicalIdentity): PersistenceRevision {
 function corpusDigest(revisions: ReadonlyArray<readonly [string, string]>): string {
   const hash = createHash('sha256')
   const byPath = new Map(revisions)
-  for (const path of [...byPath.keys()].sort()) {
+  for (const path of [...byPath.keys()].sort(compareCodeUnits)) {
     hash.update(JSON.stringify([path, byPath.get(path)]))
   }
   return hash.digest('hex')
@@ -774,9 +775,9 @@ export class JsonlSessionPersistence extends SessionPersistence {
       for (const failure of related.failures) {
         this.ctx.logger.warn(`${name}: session "${id}" catalog retained a child with unknown descriptor (raw log: ${failure.path}): ${String(failure.error)}`)
       }
-      const membership = sources.map(source => source.path).sort()
+      const membership = sources.map(source => source.path).sort(compareCodeUnits)
       validateRelatedSources = async () => {
-        const current = (await children()).map(source => source.path).sort()
+        const current = (await children()).map(source => source.path).sort(compareCodeUnits)
         const before = new Set(membership)
         const after = new Set(current)
         const changed = current.find(path => !before.has(path)) ?? membership.find(path => !after.has(path))

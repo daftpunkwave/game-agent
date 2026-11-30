@@ -34,6 +34,7 @@ import { evaluatePluginCompatibility, pluginCompatibilityWarning } from './plugi
 import { readProfileVersionExemptions } from './profile-compatibility.ts'
 import { loadOverlayPatches } from './index.ts'
 import { realModuleDirectory } from './profile-resolution/legacy-links.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Directory under the game-agent home holding every profile. */
 export const PROFILES_DIR = 'profiles'
@@ -284,7 +285,7 @@ function linkedProfileRoots(profile: Profile, profilesDir: string): LinkedRoot[]
       || !statSync(realPath).isDirectory()) continue
     roots.push({ name: relative(modules, linkPath).split(sep).join('/'), realPath })
   }
-  return roots.sort((left, right) => left.name.localeCompare(right.name))
+  return roots.sort((left, right) => compareCodeUnits(left.name, right.name))
 }
 
 /** Whether a symlink's target directory is `root` or lies below it. */

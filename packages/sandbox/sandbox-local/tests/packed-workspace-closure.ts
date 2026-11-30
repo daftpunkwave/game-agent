@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { compareCodeUnits } from '@game-agent/kit'
 
 const RUNTIME_SECTIONS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
 
@@ -97,5 +98,5 @@ export function packedWorkspaceClosure(
     }
   }
   visit(rootName)
-  return closure.sort((left, right) => left.directory.localeCompare(right.directory))
+  return closure.sort((left, right) => compareCodeUnits(left.directory, right.directory))
 }

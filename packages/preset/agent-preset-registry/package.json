@@ -37,6 +37,7 @@
   },
   "dependencies": {
     "@game-agent/app-boot": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/schema": "workspace:*",
     "zod": "4.6.6"
   },

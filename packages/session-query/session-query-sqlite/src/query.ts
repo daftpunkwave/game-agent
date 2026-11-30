@@ -14,6 +14,7 @@ import type {
   SessionSearchCursor,
   SessionSearchRequest,
 } from '@game-agent/session-query'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Collision-free marker inserted before an FTS5 match by `highlight()`. */
 export const FTS_HIGHLIGHT_START = '\uFDD0'
@@ -451,14 +452,14 @@ function canonicalFilters(filters: readonly (SessionResultFilter | SessionEventM
       from: filter.from ?? null,
       to: filter.to ?? null,
     }
-  }).sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)))
+  }).sort((a, b) => compareCodeUnits(JSON.stringify(a), JSON.stringify(b)))
 }
 
 function compareNullable(a: string | null, b: string | null): number {
   if (a === b) return 0
   if (a === null) return -1
   if (b === null) return 1
-  return a.localeCompare(b)
+  return compareCodeUnits(a, b)
 }
 
 function unknownAvailability(value: never): never {

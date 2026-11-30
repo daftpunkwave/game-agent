@@ -9,6 +9,7 @@ import type { SubprocessSpawnSpec } from '@game-agent/subprocess'
 import { childEnv } from './spawn.ts'
 import { controlEnvironment } from './control-spawn.ts'
 import { SUBPROCESS_CONTROL_FD } from '@game-agent/subprocess/control'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** The one private environment variable consumed before target state is restored. */
 export const SUBPROCESS_RUNNER_ENV = 'GAME_AGENT_SUBPROCESS_RUNNER' as const
@@ -151,7 +152,7 @@ function windowsEnvironmentValue(
   env: Readonly<Record<string, string | undefined>>,
   name: 'PATH' | 'NODEFAULTCURRENTDIRECTORYINEXEPATH',
 ): string | undefined {
-  for (const key of Object.keys(env).sort()) {
+  for (const key of Object.keys(env).sort(compareCodeUnits)) {
     if (key.toUpperCase() === name) return env[key]
   }
   return undefined

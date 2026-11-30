@@ -16,6 +16,9 @@
       "path": "../../kernel/include"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../llm-replay"
     },
     {

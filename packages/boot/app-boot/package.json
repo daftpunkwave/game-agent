@@ -24,6 +24,7 @@
   "dependencies": {
     "@eslint-community/regexpp": "^4.12.2",
     "@game-agent/atomic-write": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/package-manifest": "workspace:*",
     "ajv": "^8.20.0",
     "node-addon-require-builtin": "^0.1.10",

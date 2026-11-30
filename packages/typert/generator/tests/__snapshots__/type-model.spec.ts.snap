@@ -358,14 +358,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
     {
       "fromFace": "client",
       "fromPackage": "@fixture/client",
-      "name": "default",
-      "subpath": ".",
-      "toFace": "host",
-      "toPackage": "@fixture/host",
-    },
-    {
-      "fromFace": "client",
-      "fromPackage": "@fixture/client",
       "name": "HostAgent",
       "subpath": ".",
       "toFace": "host",
@@ -375,6 +367,14 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
       "fromFace": "client",
       "fromPackage": "@fixture/client",
       "name": "Payload",
+      "subpath": ".",
+      "toFace": "host",
+      "toPackage": "@fixture/host",
+    },
+    {
+      "fromFace": "client",
+      "fromPackage": "@fixture/client",
+      "name": "default",
       "subpath": ".",
       "toFace": "host",
       "toPackage": "@fixture/host",
@@ -2798,51 +2798,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
         ],
         "nodes": [
           {
-            "id": "type:packages/host/src/index.ts:12:34#1",
-            "kind": "keyword",
-            "name": "object",
-          },
-          {
-            "id": "type:packages/host/src/index.ts:12:43#1",
-            "kind": "object",
-            "members": [
-              {
-                "abstract": false,
-                "async": false,
-                "id": "type:packages/host/src/index.ts:12:43#1#ready@399",
-                "kind": "property",
-                "location": {
-                  "column": 45,
-                  "file": "packages/host/src/index.ts",
-                  "line": 12,
-                },
-                "name": "ready",
-                "optional": false,
-                "readonly": false,
-                "static": false,
-                "tags": [],
-                "text": "ready: boolean",
-                "type": "type:packages/host/src/index.ts:12:52#1",
-                "visibility": "public",
-              },
-            ],
-          },
-          {
-            "id": "type:packages/host/src/index.ts:12:52#1",
-            "kind": "keyword",
-            "name": "boolean",
-          },
-          {
-            "arguments": [],
-            "id": "type:packages/host/src/index.ts:12:74#1",
-            "kind": "reference",
-            "name": "Entity",
-            "target": {
-              "kind": "declaration",
-              "symbol": "@fixture/host:packages/host/src/models.ts#Entity",
-            },
-          },
-          {
             "arguments": [
               "type:packages/host/src/index.ts:120:31#1",
             ],
@@ -3017,6 +2972,51 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             "id": "type:packages/host/src/index.ts:127:51#1",
             "kind": "keyword",
             "name": "void",
+          },
+          {
+            "id": "type:packages/host/src/index.ts:12:34#1",
+            "kind": "keyword",
+            "name": "object",
+          },
+          {
+            "id": "type:packages/host/src/index.ts:12:43#1",
+            "kind": "object",
+            "members": [
+              {
+                "abstract": false,
+                "async": false,
+                "id": "type:packages/host/src/index.ts:12:43#1#ready@399",
+                "kind": "property",
+                "location": {
+                  "column": 45,
+                  "file": "packages/host/src/index.ts",
+                  "line": 12,
+                },
+                "name": "ready",
+                "optional": false,
+                "readonly": false,
+                "static": false,
+                "tags": [],
+                "text": "ready: boolean",
+                "type": "type:packages/host/src/index.ts:12:52#1",
+                "visibility": "public",
+              },
+            ],
+          },
+          {
+            "id": "type:packages/host/src/index.ts:12:52#1",
+            "kind": "keyword",
+            "name": "boolean",
+          },
+          {
+            "arguments": [],
+            "id": "type:packages/host/src/index.ts:12:74#1",
+            "kind": "reference",
+            "name": "Entity",
+            "target": {
+              "kind": "declaration",
+              "symbol": "@fixture/host:packages/host/src/models.ts#Entity",
+            },
           },
           {
             "arguments": [
@@ -3456,19 +3456,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             "name": "string",
           },
           {
-            "id": "type:packages/host/src/models.ts:11:24#1",
-            "kind": "mapped",
-            "optional": "add",
-            "parameter": {
-              "const": false,
-              "constraint": "type:packages/host/src/models.ts:12:18#1",
-              "id": "packages/host/src/models.ts:12:13#K",
-              "name": "K",
-            },
-            "readonly": "add",
-            "value": "type:packages/host/src/models.ts:12:29#1",
-          },
-          {
             "id": "type:packages/host/src/models.ts:113:13#1",
             "kind": "keyword",
             "name": "any",
@@ -3625,25 +3612,17 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             "name": "string",
           },
           {
-            "id": "type:packages/host/src/models.ts:12:18#1",
-            "kind": "operator",
-            "operator": "keyof",
-            "type": "type:packages/host/src/models.ts:12:24#1",
-          },
-          {
-            "arguments": [],
-            "id": "type:packages/host/src/models.ts:12:24#1",
-            "kind": "reference",
-            "name": "T",
-            "target": {
-              "kind": "type-parameter",
-              "parameter": "packages/host/src/models.ts:11:19#T",
+            "id": "type:packages/host/src/models.ts:11:24#1",
+            "kind": "mapped",
+            "optional": "add",
+            "parameter": {
+              "const": false,
+              "constraint": "type:packages/host/src/models.ts:12:18#1",
+              "id": "packages/host/src/models.ts:12:13#K",
+              "name": "K",
             },
-          },
-          {
-            "id": "type:packages/host/src/models.ts:12:29#1",
-            "kind": "keyword",
-            "name": "boolean",
+            "readonly": "add",
+            "value": "type:packages/host/src/models.ts:12:29#1",
           },
           {
             "elements": [
@@ -3896,6 +3875,27 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             "id": "type:packages/host/src/models.ts:128:29#1",
             "kind": "keyword",
             "name": "void",
+          },
+          {
+            "id": "type:packages/host/src/models.ts:12:18#1",
+            "kind": "operator",
+            "operator": "keyof",
+            "type": "type:packages/host/src/models.ts:12:24#1",
+          },
+          {
+            "arguments": [],
+            "id": "type:packages/host/src/models.ts:12:24#1",
+            "kind": "reference",
+            "name": "T",
+            "target": {
+              "kind": "type-parameter",
+              "parameter": "packages/host/src/models.ts:11:19#T",
+            },
+          },
+          {
+            "id": "type:packages/host/src/models.ts:12:29#1",
+            "kind": "keyword",
+            "name": "boolean",
           },
           {
             "id": "type:packages/host/src/models.ts:130:13#1",
@@ -4614,16 +4614,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             "name": "unknown",
           },
           {
-            "arguments": [],
-            "id": "type:packages/host/src/models.ts:4:19#1",
-            "kind": "reference",
-            "name": "T",
-            "target": {
-              "kind": "type-parameter",
-              "parameter": "packages/host/src/models.ts:2:22#T",
-            },
-          },
-          {
             "id": "type:packages/host/src/models.ts:42:12#1",
             "kind": "function",
             "signature": {
@@ -4754,6 +4744,16 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             "id": "type:packages/host/src/models.ts:48:95#1",
             "kind": "keyword",
             "name": "never",
+          },
+          {
+            "arguments": [],
+            "id": "type:packages/host/src/models.ts:4:19#1",
+            "kind": "reference",
+            "name": "T",
+            "target": {
+              "kind": "type-parameter",
+              "parameter": "packages/host/src/models.ts:2:22#T",
+            },
           },
           {
             "check": "type:packages/host/src/models.ts:51:35#2",
@@ -5104,58 +5104,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             },
           },
           {
-            "check": "type:packages/host/src/models.ts:8:26#2",
-            "extends": "type:packages/host/src/models.ts:8:36#1",
-            "id": "type:packages/host/src/models.ts:8:26#1",
-            "kind": "conditional",
-            "whenFalse": "type:packages/host/src/models.ts:8:63#1",
-            "whenTrue": "type:packages/host/src/models.ts:8:55#1",
-          },
-          {
-            "arguments": [],
-            "id": "type:packages/host/src/models.ts:8:26#2",
-            "kind": "reference",
-            "name": "T",
-            "target": {
-              "kind": "type-parameter",
-              "parameter": "packages/host/src/models.ts:8:21#T",
-            },
-          },
-          {
-            "id": "type:packages/host/src/models.ts:8:36#1",
-            "kind": "union",
-            "types": [
-              "type:packages/host/src/models.ts:8:36#2",
-              "type:packages/host/src/models.ts:8:43#1",
-            ],
-          },
-          {
-            "id": "type:packages/host/src/models.ts:8:36#2",
-            "kind": "literal",
-            "text": "null",
-            "value": null,
-          },
-          {
-            "id": "type:packages/host/src/models.ts:8:43#1",
-            "kind": "keyword",
-            "name": "undefined",
-          },
-          {
-            "id": "type:packages/host/src/models.ts:8:55#1",
-            "kind": "keyword",
-            "name": "never",
-          },
-          {
-            "arguments": [],
-            "id": "type:packages/host/src/models.ts:8:63#1",
-            "kind": "reference",
-            "name": "T",
-            "target": {
-              "kind": "type-parameter",
-              "parameter": "packages/host/src/models.ts:8:21#T",
-            },
-          },
-          {
             "id": "type:packages/host/src/models.ts:82:19#1",
             "kind": "keyword",
             "name": "unknown",
@@ -5230,6 +5178,58 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
           {
             "id": "type:packages/host/src/models.ts:86:13#1",
             "kind": "this",
+          },
+          {
+            "check": "type:packages/host/src/models.ts:8:26#2",
+            "extends": "type:packages/host/src/models.ts:8:36#1",
+            "id": "type:packages/host/src/models.ts:8:26#1",
+            "kind": "conditional",
+            "whenFalse": "type:packages/host/src/models.ts:8:63#1",
+            "whenTrue": "type:packages/host/src/models.ts:8:55#1",
+          },
+          {
+            "arguments": [],
+            "id": "type:packages/host/src/models.ts:8:26#2",
+            "kind": "reference",
+            "name": "T",
+            "target": {
+              "kind": "type-parameter",
+              "parameter": "packages/host/src/models.ts:8:21#T",
+            },
+          },
+          {
+            "id": "type:packages/host/src/models.ts:8:36#1",
+            "kind": "union",
+            "types": [
+              "type:packages/host/src/models.ts:8:36#2",
+              "type:packages/host/src/models.ts:8:43#1",
+            ],
+          },
+          {
+            "id": "type:packages/host/src/models.ts:8:36#2",
+            "kind": "literal",
+            "text": "null",
+            "value": null,
+          },
+          {
+            "id": "type:packages/host/src/models.ts:8:43#1",
+            "kind": "keyword",
+            "name": "undefined",
+          },
+          {
+            "id": "type:packages/host/src/models.ts:8:55#1",
+            "kind": "keyword",
+            "name": "never",
+          },
+          {
+            "arguments": [],
+            "id": "type:packages/host/src/models.ts:8:63#1",
+            "kind": "reference",
+            "name": "T",
+            "target": {
+              "kind": "type-parameter",
+              "parameter": "packages/host/src/models.ts:8:21#T",
+            },
           },
           {
             "arguments": [],
@@ -5387,15 +5387,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             },
             {
               "aliases": [
-                "default",
-                "DefaultOnlyService",
-              ],
-              "name": "default",
-              "subpath": ".",
-              "symbol": "@fixture/host:packages/host/src/index.ts#DefaultOnlyService",
-            },
-            {
-              "aliases": [
                 "DemoService",
               ],
               "name": "DemoService",
@@ -5451,6 +5442,15 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
               "name": "PublicAliasedService",
               "subpath": ".",
               "symbol": "@fixture/host:packages/host/src/index.ts#AliasedService",
+            },
+            {
+              "aliases": [
+                "default",
+                "DefaultOnlyService",
+              ],
+              "name": "default",
+              "subpath": ".",
+              "symbol": "@fixture/host:packages/host/src/index.ts#DefaultOnlyService",
             },
             {
               "aliases": [
@@ -5510,14 +5510,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             },
             {
               "aliases": [
-                "genericFactory",
-              ],
-              "name": "genericFactory",
-              "subpath": "./models",
-              "symbol": "@fixture/host:packages/host/src/models.ts#genericFactory",
-            },
-            {
-              "aliases": [
                 "Guards",
               ],
               "name": "Guards",
@@ -5531,14 +5523,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
               "name": "Payload",
               "subpath": "./models",
               "symbol": "@fixture/host:packages/host/src/models.ts#Payload",
-            },
-            {
-              "aliases": [
-                "phaseOrder",
-              ],
-              "name": "phaseOrder",
-              "subpath": "./models",
-              "symbol": "@fixture/host:packages/host/src/models.ts#phaseOrder",
             },
             {
               "aliases": [
@@ -5635,6 +5619,22 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
               "name": "Variance",
               "subpath": "./models",
               "symbol": "@fixture/host:packages/host/src/models.ts#Variance",
+            },
+            {
+              "aliases": [
+                "genericFactory",
+              ],
+              "name": "genericFactory",
+              "subpath": "./models",
+              "symbol": "@fixture/host:packages/host/src/models.ts#genericFactory",
+            },
+            {
+              "aliases": [
+                "phaseOrder",
+              ],
+              "name": "phaseOrder",
+              "subpath": "./models",
+              "symbol": "@fixture/host:packages/host/src/models.ts#phaseOrder",
             },
           ],
           "invocations": [],
@@ -6427,15 +6427,6 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
             },
             {
               "aliases": [
-                "default",
-                "ClientBridge",
-              ],
-              "name": "default",
-              "subpath": ".",
-              "symbol": "@fixture/client:packages/client/src/index.ts#ClientBridge",
-            },
-            {
-              "aliases": [
                 "ReexportedBox",
                 "Box",
               ],
@@ -6451,6 +6442,15 @@ exports[`WorkspaceAnalyzer > builds independent face models with an explicit cro
               "name": "ReexportedZodType",
               "subpath": ".",
               "symbol": "<external>:node_modules/zod/index.d.ts#ZodType",
+            },
+            {
+              "aliases": [
+                "default",
+                "ClientBridge",
+              ],
+              "name": "default",
+              "subpath": ".",
+              "symbol": "@fixture/client:packages/client/src/index.ts#ClientBridge",
             },
           ],
           "invocations": [],
