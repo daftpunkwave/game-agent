@@ -792,6 +792,9 @@ importers:
       '@game-agent/util-values':
         specifier: workspace:*
         version: link:../../util/values
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -1374,6 +1377,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -1885,6 +1891,9 @@ importers:
       '@game-agent/util-crypto':
         specifier: workspace:*
         version: link:../../util/crypto
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -2330,6 +2339,9 @@ importers:
       '@game-agent/util-values':
         specifier: workspace:*
         version: link:../../util/values
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/attachment':
         specifier: workspace:*
@@ -5351,6 +5363,62 @@ importers:
         specifier: workspace:*
         version: link:../../util/ports
 
+  packages/typert/generator:
+    dependencies:
+      '@jridgewell/gen-mapping':
+        specifier: ^0.3.13
+        version: 0.3.13
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+    devDependencies:
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/tool-executor-ptc':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-ptc
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@game-agent/typert-registry':
+        specifier: workspace:*
+        version: link:../registry
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+
+  packages/typert/loader:
+    dependencies:
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+    devDependencies:
+      '@game-agent/app-boot':
+        specifier: workspace:*
+        version: link:../../boot/app-boot
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../protocol
+      '@game-agent/typert-registry':
+        specifier: workspace:*
+        version: link:../registry
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+
   packages/typert/protocol:
     dependencies:
       '@game-agent/brand':
@@ -5845,8 +5913,18 @@ packages:
     cpu: [x64]
     os: [win32]
 
+  '@jridgewell/gen-mapping@0.3.13':
+    resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
+
+  '@jridgewell/resolve-uri@3.1.3':
+    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
+    engines: {node: '>=6.0.0'}
+
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@js-temporal/polyfill@0.5.1':
     resolution: {integrity: sha512-hloP58zRVCRSpgDxmqCWJNlizAlUgJFqG2ypq79DCvyv9tHjRYMDOcPFjzfl/A1/YxDvRCZz8wvZvmapQnKwFQ==}
@@ -7120,7 +7198,19 @@ snapshots:
   '@img/sharp-win32-x64@0.35.5':
     optional: true
 
+  '@jridgewell/gen-mapping@0.3.13':
+    dependencies:
+      '@jridgewell/sourcemap-codec': 1.6.0
+      '@jridgewell/trace-mapping': 0.3.31
+
+  '@jridgewell/resolve-uri@3.1.3': {}
+
   '@jridgewell/sourcemap-codec@1.6.0': {}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    dependencies:
+      '@jridgewell/resolve-uri': 3.1.3
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@js-temporal/polyfill@0.5.1':
     dependencies:

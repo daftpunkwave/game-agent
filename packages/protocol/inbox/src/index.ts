@@ -71,7 +71,7 @@ export class EventInbox {
    * @param cursor - last cursor the caller has already processed.
    * @param limit - maximum number of entries returned.
    */
-  readAfter(cursor: number, limit = Number.POSITIVE_INFINITY): InboxEntry[] {
+  readAfter(cursor: number, limit: number = Number.POSITIVE_INFINITY): InboxEntry[] {
     const result: InboxEntry[] = []
     for (const entry of this.entries) {
       if (entry.cursor <= cursor) continue

@@ -48,7 +48,7 @@ scripts/                  repository gates
 
 ```sh
 pnpm install
-pnpm build              # tsc -b: type-check everything and compile each package and app from src/ to lib/
+pnpm build              # generate Typert artifacts, then tsc -b: type-check everything and compile each package and app from src/ to lib/
 pnpm test               # vitest
 pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement; tsconfig references match package dependencies
 pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
@@ -61,7 +61,7 @@ pnpm sync:notices       # regenerate the runtime dependency table of THIRD_PARTY
 pnpm game-agent help    # run the compiled CLI (after pnpm build)
 ```
 
-Every package and app is a composite TypeScript project that compiles `src/` to `lib/`; `pnpm build` builds them in dependency order. Package `exports` list three targets per entry: `@game-agent/source` (the TypeScript source, used by type checking and tests), `types`, and `default` (the compiled output, used by Node.js). Tests never need a build; running the CLI does. Use explicit `.ts` extensions in relative imports; the compiler rewrites them to `.js`.
+Every package and app is a composite TypeScript project that compiles `src/` to `lib/`; `pnpm build` builds them in dependency order. Package `exports` list three targets per entry: `@game-agent/source` (the TypeScript source, used by type checking and tests), `types`, and `default` (the compiled output, used by Node.js). Tests never need a build; running the CLI does. A package that exports `./typert` (and `./remote` when it has Remote methods) as `{ types: ./lib/typert.<face>.d.ts, default: ./lib/typert.<face>.js }` has those files generated from its source by `scripts/generate-typert.ts`, which `pnpm build` runs before compiling. Use explicit `.ts` extensions in relative imports; the compiler rewrites them to `.js`.
 
 ---
 
