@@ -16,6 +16,14 @@
       "types": "./lib/client.d.ts",
       "default": "./lib/client.js"
     },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
     "./src/*": {
       "@game-agent/source": "./src/*"
     },

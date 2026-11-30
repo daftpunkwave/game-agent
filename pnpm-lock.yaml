@@ -792,6 +792,9 @@ importers:
       '@game-agent/util-values':
         specifier: workspace:*
         version: link:../../util/values
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -1374,6 +1377,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -1885,6 +1891,9 @@ importers:
       '@game-agent/util-crypto':
         specifier: workspace:*
         version: link:../../util/crypto
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -2330,6 +2339,9 @@ importers:
       '@game-agent/util-values':
         specifier: workspace:*
         version: link:../../util/values
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
     devDependencies:
       '@game-agent/attachment':
         specifier: workspace:*

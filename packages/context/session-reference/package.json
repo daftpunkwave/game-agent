@@ -16,6 +16,14 @@
       "types": "./lib/types.d.ts",
       "default": "./lib/types.js"
     },
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    },
     "./src/*": {
       "@game-agent/source": "./src/*"
     },
@@ -26,7 +34,8 @@
     "@game-agent/brand": "workspace:*",
     "@game-agent/schema": "workspace:*",
     "@game-agent/util-text-search": "workspace:*",
-    "@game-agent/util-values": "workspace:*"
+    "@game-agent/util-values": "workspace:*",
+    "zod": "4.6.6"
   },
   "peerDependencies": {
     "@game-agent/agent": "workspace:*",
