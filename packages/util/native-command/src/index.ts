@@ -3,7 +3,7 @@
  * @module @game-agent/native-command
  */
 
-export { runNativeCommand } from './runner.ts'
+export { runNativeCommand, trimLineEnds } from './runner.ts'
 export { isWsl } from './host-environment.ts'
 export type { HostEnvironmentFacts } from './host-environment.ts'
 export type { NativeCommandRunner } from './runner.ts'

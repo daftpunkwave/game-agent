@@ -1,0 +1,79 @@
+{
+  "name": "@game-agent/schedule",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Host-wide durable reminders with shared management and delivery to existing or new Sessions",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client.ts",
+      "types": "./lib/client.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "dependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/kit": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@js-temporal/polyfill": "0.5.1",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/storage-domain": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/workspace": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/goal": "workspace:*",
+    "@game-agent/goal-round-driver": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-persistence-jsonl": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-title": "workspace:*",
+    "@game-agent/storage": "workspace:*",
+    "@game-agent/storage-domain": "workspace:*",
+    "@game-agent/storage-json": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/tool-executor-native": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/workspace": "workspace:*"
+  }
+}

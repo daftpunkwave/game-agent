@@ -1,0 +1,142 @@
+{
+  "name": "@game-agent/api-session-controller",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Session Remote commands, cold reads, and live control transport",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "@game-agent/source": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./remote-events": {
+      "@game-agent/source": "./src/remote-events.ts",
+      "types": "./lib/remote-events.d.ts",
+      "default": "./lib/remote-events.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "dependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/deque": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/timeout": "workspace:*",
+    "mime-types": "^3.0.2",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-default-model": "workspace:*",
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-file-upload": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/file-reference": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/native-command": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-projection-cache": "workspace:*",
+    "@game-agent/session-query": "workspace:*",
+    "@game-agent/session-title": "workspace:*",
+    "@game-agent/settings": "workspace:*",
+    "@game-agent/skill": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/typert-registry": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "@game-agent/working-directory": "workspace:*",
+    "@game-agent/workspace": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@game-agent/session-persistence": {
+      "optional": true
+    },
+    "@game-agent/session-projection-cache": {
+      "optional": true
+    },
+    "@game-agent/settings": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-default-model": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/api-remote-access": "workspace:*",
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/attachment-local": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-file-upload": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/compaction-basic": "workspace:*",
+    "@game-agent/credentials": "workspace:*",
+    "@game-agent/file-reference": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/fs-local": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kit": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/native-command": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-persistence-jsonl": "workspace:*",
+    "@game-agent/session-persistence-sqlite": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-projection-cache": "workspace:*",
+    "@game-agent/session-query": "workspace:*",
+    "@game-agent/session-stats": "workspace:*",
+    "@game-agent/session-title": "workspace:*",
+    "@game-agent/session-turn-outline": "workspace:*",
+    "@game-agent/settings": "workspace:*",
+    "@game-agent/skill": "workspace:*",
+    "@game-agent/storage": "workspace:*",
+    "@game-agent/storage-domain": "workspace:*",
+    "@game-agent/storage-json": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/token-meter": "workspace:*",
+    "@game-agent/tool-todo": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/typert-registry": "workspace:*",
+    "@game-agent/util-crypto": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "@game-agent/util-workspace-path": "workspace:*",
+    "@game-agent/working-directory": "workspace:*",
+    "@game-agent/workspace": "workspace:*",
+    "@types/mime-types": "^3.0.1"
+  }
+}

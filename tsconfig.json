@@ -25,10 +25,19 @@
       "path": "./packages/api/remote-gateway"
     },
     {
+      "path": "./packages/api/remotes"
+    },
+    {
+      "path": "./packages/api/session-controller"
+    },
+    {
       "path": "./packages/api/settings-controller"
     },
     {
       "path": "./packages/api/terminal-controller"
+    },
+    {
+      "path": "./packages/api/workspace-controller"
     },
     {
       "path": "./packages/api/workspace-files"
@@ -325,7 +334,16 @@
       "path": "./packages/sandbox/sandbox-windows-acl"
     },
     {
+      "path": "./packages/schedule/schedule"
+    },
+    {
+      "path": "./packages/schedule/tool-schedule"
+    },
+    {
       "path": "./packages/sdk/protocol"
+    },
+    {
+      "path": "./packages/sdk/server"
     },
     {
       "path": "./packages/session/session-checkpoint-policy"

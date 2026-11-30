@@ -63,8 +63,11 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | `api` | `api-job-controller` | Remote observation stream of background jobs |
 | | `api-remote-access` | Method-level Remote access control for non-owner peers and the per-peer access snapshot |
 | | `api-remote-gateway` | Typert Remote host dispatcher: Remote method calls, event streams, and the client API endpoint |
+| | `api-remotes` | Forwards the selected host events to Remote clients through the gateway's event stream |
+| | `api-session-controller` | Session Remote commands, cold reads, and live control transport |
 | | `api-settings-controller` | Remote owner of the configuration surfaces over the settings interfaces |
 | | `api-terminal-controller` | Session-owned interactive terminals with shell discovery, screen recovery, and Remote control |
+| | `api-workspace-controller` | Workspace Remote commands and reconnect-safe state transport |
 | | `api-workspace-files` | Workspace file service over the `workspaceFiles` Remote namespace: bounded reads, listing, search, and change feed |
 | `attachment` | `attachment` | Durable, immutable attachment storage interface |
 | | `attachment-local` | Private content-addressed attachment storage in the game-agent home, with image normalization |
@@ -144,7 +147,10 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `sandbox-local` | Local sandbox backends: bubblewrap, the Landlock launcher, or the Windows ACL runner, probed before use |
 | | `sandbox-policy` | Per-call sandbox policy from deployment defaults and each session's mode and workspace |
 | | `sandbox-windows-acl` | Windows write-restriction sandbox through restricted tokens and capability SIDs |
-| `sdk` | `sdk-protocol` | Newline-delimited JSON-RPC stdio protocol between the SDK runtime server and its clients |
+| `schedule` | `schedule` | Host-wide durable reminders with shared management and delivery to existing or new sessions |
+| | `tool-schedule` | Model-facing schedule tools (`schedule_create`, `schedule_list`, `schedule_view`, `schedule_edit`) over `ctx.schedule` |
+| `sdk` | `sdk-jsonrpc-server` | Stdio JSON-RPC server for out-of-process SDK clients |
+| | `sdk-protocol` | Newline-delimited JSON-RPC stdio protocol between the SDK runtime server and its clients |
 | `session` | `session-checkpoint-policy` | Durability checkpoints before model requests and tool side effects |
 | | `session-format` | Session storage format migration machinery |
 | | `session-format-catalog` | Catalog of session format codecs and migrations |
