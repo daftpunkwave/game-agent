@@ -5,6 +5,7 @@
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { compareCodeUnits } from '../packages/kernel/kit/src/order.ts'
 
 const NOTICES_FILE = 'THIRD_PARTY_NOTICES.md'
 const POLICY_FILE = '.github/dependency-review-config.yml'
@@ -65,8 +66,8 @@ async function writeTable(root: string, users: ReadonlyMap<string, readonly stri
   let end = separator + 1
   while (end < lines.length && lines[end]?.startsWith('| ')) end += 1
   const rows = [...users]
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([name, usedBy]) => `| \`${name}\` | ${licenses.get(name) ?? 'UNKNOWN'} | ${[...usedBy].sort().map((item) => `\`${item}\``).join(', ')} |`)
+    .sort(([a], [b]) => compareCodeUnits(a, b))
+    .map(([name, usedBy]) => `| \`${name}\` | ${licenses.get(name) ?? 'UNKNOWN'} | ${[...usedBy].sort(compareCodeUnits).map((item) => `\`${item}\``).join(', ')} |`)
   lines.splice(separator + 1, end - separator - 1, ...rows)
   await writeFile(path, lines.join('\n'))
 }
@@ -102,7 +103,7 @@ async function main(): Promise<number> {
   if (process.argv.includes('--write')) await writeTable(root, users, licenses)
   const allowed = await allowedLicenses(root)
   const table = await readTable(root)
-  for (const [name, usedBy] of [...users].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [name, usedBy] of [...users].sort(([a], [b]) => compareCodeUnits(a, b))) {
     const license = licenses.get(name)
     const row = table.get(name)
     if (license !== undefined && !licenseAllowed(license, allowed)) problems.push(`${name}: license ${license} is not in allow-licenses of ${POLICY_FILE}`)
@@ -111,8 +112,8 @@ async function main(): Promise<number> {
       continue
     }
     if (license !== undefined && row.license !== license) problems.push(`${name}: ${NOTICES_FILE} lists license ${row.license}, installed package declares ${license}`)
-    const expected = [...usedBy].sort()
-    if (expected.join(', ') !== [...row.usedBy].sort().join(', ')) problems.push(`${name}: "Used by" should list ${expected.join(', ')}`)
+    const expected = [...usedBy].sort(compareCodeUnits)
+    if (expected.join(', ') !== [...row.usedBy].sort(compareCodeUnits).join(', ')) problems.push(`${name}: "Used by" should list ${expected.join(', ')}`)
   }
   for (const name of table.keys()) if (!users.has(name)) problems.push(`${name}: listed in ${NOTICES_FILE} but no manifest uses it at runtime`)
 

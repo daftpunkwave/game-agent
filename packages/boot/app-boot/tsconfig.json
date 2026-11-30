@@ -28,6 +28,9 @@
       "path": "../../kernel/loader"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../util/launch-environment"
     },
     {

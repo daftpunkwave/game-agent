@@ -226,6 +226,26 @@ describe('WorkspaceAnalyzer', { timeout: 60_000 }, () => {
     expect(batched).toEqual(direct)
   })
 
+  it('normalizes member text with long whitespace runs in linear time', () => {
+    const root = copyFixture('padded-member-')
+    const path = join(root, 'packages/host/src/index.ts')
+    const padding = ' '.repeat(20_000)
+    writeFileSync(path, readFileSync(path, 'utf8').replace(
+      "    'demo/unmodeled'(): void\n",
+      `    'demo/unmodeled'(): void\n\n    'demo/padded'(${padding}): void /*${padding}*/  ;\n`,
+    ))
+
+    const started = performance.now()
+    const model = new WorkspaceAnalyzer({ root, packages: ['@fixture/host'] }).analyze()
+    const elapsed = performance.now() - started
+    const host = model.faces.find(face => face.face === 'host')
+
+    expect(host?.packages[0]?.events.find(candidate => candidate.name === 'demo/padded')?.text)
+      .toBe("'demo/padded'( ): void /* */")
+    // A backtracking trailing-semicolon pattern needs minutes on this input; linear normalization adds milliseconds.
+    expect(elapsed).toBeLessThan(30_000)
+  })
+
   it('discovers an explicitly keyed service implementation without a Context merge', () => {
     const root = copyFixture('explicit-service-')
     addExplicitServicePackage(root, 'service detached')

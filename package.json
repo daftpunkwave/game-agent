@@ -9,7 +9,7 @@
     "node": "^24.22.3 || >=26.13.1"
   },
   "scripts": {
-    "generate:typert": "node --import tsx/esm scripts/generate-typert.ts",
+    "generate:typert": "node --conditions=@game-agent/source --import tsx/esm scripts/generate-typert.ts",
     "build": "pnpm generate:typert && tsc -b tsconfig.json",
     "test": "vitest run",
     "sync:projects": "node scripts/sync-projects.ts",

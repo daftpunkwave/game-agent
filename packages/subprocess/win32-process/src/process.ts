@@ -1,5 +1,6 @@
 /** Typed Win32 process operations over the shared binding table. */
 
+import { compareCodeUnits } from '@game-agent/kit'
 import * as abi from './abi.ts'
 import { inheritedControlStdio } from './control-stdio.ts'
 import {
@@ -58,9 +59,7 @@ function compareWindowsEnvironmentKeys(
   [left]: readonly [string, string],
   [right]: readonly [string, string],
 ): number {
-  const foldedLeft = left.toUpperCase()
-  const foldedRight = right.toUpperCase()
-  return foldedLeft < foldedRight ? -1 : foldedLeft > foldedRight ? 1 : 0
+  return compareCodeUnits(left.toUpperCase(), right.toUpperCase())
 }
 
 function encodeWindowsEnvironment(env: Readonly<Record<string, string>>): Buffer {

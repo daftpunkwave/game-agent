@@ -4,6 +4,8 @@ export * from './array.ts'
 export * from './types.ts'
 /** Shared utility types and object helpers. */
 export * from './misc.ts'
+/** Locale-independent string order for sort comparators. */
+export * from './order.ts'
 /** String case, path, and property formatting helpers. */
 export * from './string.ts'
 /** Time constants, parsing, and formatting helpers. */

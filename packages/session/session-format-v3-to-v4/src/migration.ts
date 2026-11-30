@@ -3,6 +3,7 @@
 import { defineSessionFormatMigration, SessionFormatError, SessionFormatUnsupportedMigrationError, isSessionFormatJsonObject, sessionFormatCount } from '@game-agent/session-format'
 import type { SessionFormatEvent, SessionFormatEventRun, SessionFormatJsonObject, SessionFormatJsonValue, SessionFormatMigration, SessionFormatMigrationContext, SessionFormatMigrationStage, SessionFormatMigrationStageInput } from '@game-agent/session-format'
 import { assertReleasedV3Header } from '@game-agent/session-format-v2-to-v3'
+import { compareCodeUnits } from '@game-agent/kit'
 import { mapEventMessages, rewriteV3MessageSource } from './sources.ts'
 import { liftToolResult } from './tool-role.ts'
 import { migrateV3EventContent } from './content.ts'
@@ -55,7 +56,7 @@ class ReleasedV3ToV4Stage implements SessionFormatMigrationStage {
   constructor(private readonly input: SessionFormatMigrationStageInput, children: readonly SessionFormatJsonValue[]) {
     this.candidates = children.map(childCatalogSource).sort((left, right) =>
       (left['childCreatedAt'] as number) - (right['childCreatedAt'] as number)
-      || (left['childId'] === right['childId'] ? 0 : (left['childId'] as string) < (right['childId'] as string) ? -1 : 1))
+      || compareCodeUnits(left['childId'] as string, right['childId'] as string))
     this.cut = input.sourceHeader.isSeeded ? undefined : 0
     this.sourceCut = this.cut
     if (!input.sourceHeader.isSeeded) this.headerInheritedEventCount = 0

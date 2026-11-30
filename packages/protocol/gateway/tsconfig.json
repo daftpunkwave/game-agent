@@ -19,6 +19,9 @@
       "path": "../intent-ledger"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../util/ports"
     },
     {

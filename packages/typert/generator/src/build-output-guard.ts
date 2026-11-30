@@ -11,6 +11,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import ts from 'typescript'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** One program file that a workspace package's `lib/` holds, with the imports that load it. */
 export interface BuildOutputLoad {
@@ -62,7 +63,7 @@ export function findBuildOutputLoads(
     }
   }
   return [...outputs]
-    .sort(([left], [right]) => left.localeCompare(right))
+    .sort(([left], [right]) => compareCodeUnits(left, right))
     .map(([file, importers]) => ({ file: classifier.display(file), importers, source: classifier.sourceFor(file) }))
 }
 
@@ -112,7 +113,7 @@ export function findUnresolvedWorkspaceImports(
       })
     }
   }
-  return found.sort((left, right) => left.file.localeCompare(right.file) || left.specifier.localeCompare(right.specifier))
+  return found.sort((left, right) => compareCodeUnits(left.file, right.file) || compareCodeUnits(left.specifier, right.specifier))
 }
 
 function packageNameOf(specifier: string): string {

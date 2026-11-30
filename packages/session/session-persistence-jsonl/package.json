@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/llm": "workspace:*",
     "@game-agent/native-system": "workspace:*",
     "@game-agent/schema": "workspace:*",

@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "zod": "4.6.6"
   },
   "peerDependencies": {

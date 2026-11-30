@@ -9,6 +9,7 @@ import type { IntentLedger, LedgerEntry } from '@game-agent/intent-ledger'
 import type { Clock, IdSource, Rng } from '@game-agent/ports'
 import type { TraceSink } from '@game-agent/trace'
 import type { QuotaLimiter } from './quota.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** A command proposed by a behavior tree, a model decision, or an operator. */
 export interface ProposedCommand {
@@ -63,7 +64,7 @@ export class EgressGateway {
 
   /** Actions currently accepted, sorted by name for stable prompt ordering. */
   actions(): ActionSpec[] {
-    return [...this.catalog.values()].sort((left, right) => left.name.localeCompare(right.name))
+    return [...this.catalog.values()].sort((left, right) => compareCodeUnits(left.name, right.name))
   }
 
   /** Run one command through every stage. */

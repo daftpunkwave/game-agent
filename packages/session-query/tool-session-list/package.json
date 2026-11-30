@@ -17,6 +17,9 @@
     "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
+  "dependencies": {
+    "@game-agent/kit": "workspace:*"
+  },
   "peerDependencies": {
     "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*",

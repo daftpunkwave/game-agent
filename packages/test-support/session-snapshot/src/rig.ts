@@ -41,6 +41,7 @@ import {
   latestPersistedSessionPaths,
 } from './session-files.ts'
 import { captureWorkspaceSnapshot, type WorkspaceSnapshotEntry } from './workspace.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 export type { AgentUnderTest } from './launcher.ts'
 
@@ -840,7 +841,7 @@ async function harvestSessionLogs(root: string): Promise<HarvestedLog[]> {
   logs.sort((a, b) => {
     const ap = Number(a.parentSession !== undefined)
     const bp = Number(b.parentSession !== undefined)
-    return ap - bp || a.createdAt - b.createdAt || a.id.localeCompare(b.id)
+    return ap - bp || a.createdAt - b.createdAt || compareCodeUnits(a.id, b.id)
   })
   return logs
 }

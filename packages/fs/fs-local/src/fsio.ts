@@ -15,6 +15,7 @@ import { homedir } from 'node:os'
 import { FsError, type FsTargetKey, type FsVersion, fsErrorFromErrno } from '@game-agent/fs'
 import { copyFileDaclWin32, replaceFileWin32 } from './win32.ts'
 import { brandString } from '@game-agent/brand'
+import { compareCodeUnits } from '@game-agent/kit'
 
 const BINARY_SAMPLE_BYTES = 8192
 const realpath = promisify(realpathCallback.native)
@@ -323,7 +324,7 @@ export async function listDirectory(target: LocalTarget, signal?: AbortSignal): 
   throwIfAborted(signal, 'list')
 
   const result: LocalDirEntry[] = []
-  for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
+  for (const entry of entries.sort((left, right) => compareCodeUnits(left.name, right.name))) {
     throwIfAborted(signal, 'list')
     try {
       const childTarget = await resolveListedChildTarget(target, entry.name)

@@ -2,6 +2,7 @@
 
 import { isAbsolute } from 'node:path'
 import * as yaml from 'js-yaml'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Public `game-agent` profile used to control a recorded-session scenario. */
 export type SnapshotProfile = 'headless' | 'sdk' | 'sdk-minimal' | 'acp' | 'web'
@@ -165,7 +166,7 @@ function record(value: unknown, label: string): Record<string, unknown> {
 }
 
 function exactKeys(value: Record<string, unknown>, allowed: readonly string[], label: string): void {
-  const unknown = Object.keys(value).filter(key => !allowed.includes(key)).sort()
+  const unknown = Object.keys(value).filter(key => !allowed.includes(key)).sort(compareCodeUnits)
   if (unknown.length > 0) throw new Error(`${label} has unknown field(s): ${unknown.join(', ')}`)
 }
 

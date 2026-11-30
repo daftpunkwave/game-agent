@@ -23,6 +23,7 @@
     }
   },
   "dependencies": {
+    "@game-agent/kit": "workspace:*",
     "@game-agent/schema": "workspace:*",
     "@game-agent/util-values": "workspace:*"
   },

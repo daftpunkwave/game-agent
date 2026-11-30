@@ -13,6 +13,9 @@
       "path": "../../kernel/kernel"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../util/lazy-require"
     },
     {

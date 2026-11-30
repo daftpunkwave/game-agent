@@ -50,6 +50,7 @@ import {
   scrubToolSchemas,
   tokenizeSessionFixtureCwd,
 } from './normalize.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** The readable system-prompt snapshot beside its owning header pin. */
 const SYSTEM_PROMPT_SNAPSHOT = 'system-prompt.expected.md'
@@ -684,7 +685,7 @@ function recordMessages(record: Record<string, unknown>): Record<string, unknown
 function canonicalJson(value: unknown): string {
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
   if (isRecord(value)) {
-    return `{${Object.keys(value).sort().map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`
+    return `{${Object.keys(value).sort(compareCodeUnits).map(key => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(',')}}`
   }
   return JSON.stringify(value)
 }
@@ -1612,8 +1613,8 @@ export function defineAcpSnapshotSuite(options: SnapshotSuiteOptions): void {
       // renamed/removed scenario could leave a stale dir that nothing exercises.
       // Fail loud on any snapshots/<dir> not present in the scenario table.
       const entries = await readdir(snapshotsDir, { withFileTypes: true })
-      const onDisk = entries.filter(e => e.isDirectory()).map(e => e.name).sort()
-      const registered = scenarios.map(s => s.name).sort()
+      const onDisk = entries.filter(e => e.isDirectory()).map(e => e.name).sort(compareCodeUnits)
+      const registered = scenarios.map(s => s.name).sort(compareCodeUnits)
       expect(onDisk).toEqual(registered)
     })
 

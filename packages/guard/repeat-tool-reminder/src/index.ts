@@ -20,6 +20,7 @@ declare module '@game-agent/llm' {
 import type { MessageSource } from '@game-agent/llm'
 import type { UserMessage } from '@game-agent/session'
 import type { PostToolDecision, ToolExecution } from '@game-agent/tools'
+import { compareCodeUnits } from '@game-agent/kit'
 
 export const name = 'repeat-tool-reminder'
 
@@ -98,7 +99,7 @@ function sortJsonValue(value: unknown): unknown {
   if (value !== null && typeof value === 'object') {
     const record = value as Record<string, unknown>
     const sorted: Record<string, unknown> = {}
-    for (const key of Object.keys(record).sort()) {
+    for (const key of Object.keys(record).sort(compareCodeUnits)) {
       sorted[key] = sortJsonValue(record[key])
     }
     return sorted

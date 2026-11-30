@@ -12,6 +12,7 @@ import { createMessage } from '@game-agent/llm'
 import type { ContextSnapshotSection, SystemMessage, ToolSchema } from '@game-agent/llm'
 import type { Session, SurfaceIntent } from '@game-agent/session'
 import type { ProjectionHandle } from '@game-agent/session-projection'
+import { compareCodeUnits } from '@game-agent/kit'
 import { assembleSystemAdmission, assertDistinctSections } from './admission.ts'
 import { sectionAdmissionsDefinition } from './projection.ts'
 import type { RenderedSection } from './admission.ts'
@@ -289,7 +290,7 @@ function orderTools(tools: ToolSchema[], toolOrder: string[] | undefined, knownN
   if (toolOrder === undefined) return tools.sort(compareToolNames)
   const unknown = toolOrder.filter(name => name !== TOOL_ORDER_REST && !knownNames.has(name))
   if (unknown.length > 0) {
-    throw new Error(`toolOrder lists unregistered tool${unknown.length > 1 ? 's' : ''} ${unknown.map(name => `"${name}"`).join(', ')}; known tools: ${[...knownNames].sort().join(', ') || '(none)'}`)
+    throw new Error(`toolOrder lists unregistered tool${unknown.length > 1 ? 's' : ''} ${unknown.map(name => `"${name}"`).join(', ')}; known tools: ${[...knownNames].sort(compareCodeUnits).join(', ') || '(none)'}`)
   }
   const listed = new Set(toolOrder)
   const rest = tools.filter(tool => !listed.has(tool.name)).sort(compareToolNames)
@@ -297,19 +298,14 @@ function orderTools(tools: ToolSchema[], toolOrder: string[] | undefined, knownN
     name === TOOL_ORDER_REST ? rest : tools.filter(tool => tool.name === name))
 }
 
-/** Code-unit name comparison — locale-independent, so the order is identical on every machine. */
-function compareNames(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0
-}
-
 /** Order prompt sections by their explicit placement, then deterministically by name. */
 function comparePromptSections(a: PromptSection, b: PromptSection): number {
-  return a.order - b.order || compareNames(a.name, b.name)
+  return a.order - b.order || compareCodeUnits(a.name, b.name)
 }
 
 /** Order tool schemas lexicographically by name. */
 function compareToolNames(a: ToolSchema, b: ToolSchema): number {
-  return compareNames(a.name, b.name)
+  return compareCodeUnits(a.name, b.name)
 }
 
 /** Plugin config: the deployment-authored fragment of the system prompt (see {@link Config.personaPrefix} for its contract). */

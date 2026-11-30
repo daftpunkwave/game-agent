@@ -312,6 +312,9 @@ importers:
       '@game-agent/atomic-write':
         specifier: workspace:*
         version: link:../../util/atomic-write
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/package-manifest':
         specifier: workspace:*
         version: link:../../util/package-manifest
@@ -737,6 +740,9 @@ importers:
 
   packages/context/file-reference-local:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -871,6 +877,9 @@ importers:
 
   packages/context/time-context:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1137,6 +1146,9 @@ importers:
       '@game-agent/contracts':
         specifier: workspace:*
         version: link:../../protocol/contracts
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
 
   packages/core/scope:
     devDependencies:
@@ -1171,6 +1183,9 @@ importers:
 
   packages/core/system-prompt:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1211,6 +1226,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1272,6 +1290,9 @@ importers:
 
   packages/core/tools:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1500,6 +1521,9 @@ importers:
       '@game-agent/fs-patch':
         specifier: workspace:*
         version: link:../fs-patch
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1745,6 +1769,9 @@ importers:
 
   packages/fs/tool-str-replace-editor:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1806,6 +1833,9 @@ importers:
 
   packages/guard/repeat-tool-reminder:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -1888,6 +1918,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/util-crypto':
         specifier: workspace:*
         version: link:../../util/crypto
@@ -2504,6 +2537,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -2669,6 +2705,9 @@ importers:
       '@game-agent/app-boot':
         specifier: workspace:*
         version: link:../../boot/app-boot
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -2790,6 +2829,9 @@ importers:
       '@game-agent/intent-ledger':
         specifier: workspace:*
         version: link:../intent-ledger
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/ports':
         specifier: workspace:*
         version: link:../../util/ports
@@ -2934,6 +2976,9 @@ importers:
       '@game-agent/kernel':
         specifier: workspace:*
         version: link:../../kernel/kernel
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/sandbox':
         specifier: workspace:*
         version: link:../sandbox
@@ -3032,6 +3077,9 @@ importers:
 
   packages/session-query/session-query:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/session-format-catalog':
         specifier: workspace:*
         version: link:../../session/session-format-catalog
@@ -3072,6 +3120,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -3102,6 +3153,10 @@ importers:
         version: link:../session-query
 
   packages/session-query/tool-session-list:
+    dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
     devDependencies:
       '@game-agent/agent':
         specifier: workspace:*
@@ -3242,6 +3297,9 @@ importers:
 
   packages/session/session-format-v0-to-v1:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/session-format':
         specifier: workspace:*
         version: link:../session-format
@@ -3258,6 +3316,9 @@ importers:
 
   packages/session/session-format-v1-to-v2:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/llm':
         specifier: workspace:*
         version: link:../../llm/llm
@@ -3293,6 +3354,9 @@ importers:
 
   packages/session/session-format-v3-to-v4:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/session-format':
         specifier: workspace:*
         version: link:../session-format
@@ -3355,6 +3419,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/llm':
         specifier: workspace:*
         version: link:../../llm/llm
@@ -3886,6 +3953,9 @@ importers:
 
   packages/shell/shell-env:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -4245,6 +4315,9 @@ importers:
 
   packages/skill/skill:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -4267,6 +4340,9 @@ importers:
 
   packages/skill/skill-filesystem:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -4766,6 +4842,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
@@ -4900,6 +4979,9 @@ importers:
 
   packages/subprocess/subprocess-local:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/lazy-require':
         specifier: workspace:*
         version: link:../../util/lazy-require
@@ -4928,6 +5010,9 @@ importers:
 
   packages/subprocess/win32-process:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/lazy-require':
         specifier: workspace:*
         version: link:../../util/lazy-require
@@ -5115,6 +5200,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/session-format-catalog':
         specifier: workspace:*
         version: link:../../session/session-format-catalog
@@ -5186,6 +5274,9 @@ importers:
       '@game-agent/kernel-include':
         specifier: workspace:*
         version: link:../../kernel/include
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@game-agent/llm-replay':
         specifier: workspace:*
         version: link:../llm-replay
@@ -5365,6 +5456,9 @@ importers:
 
   packages/typert/generator:
     dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       '@jridgewell/gen-mapping':
         specifier: ^0.3.13
         version: 0.3.13
@@ -5541,6 +5635,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
       zod:
         specifier: 4.6.6
         version: 4.6.6

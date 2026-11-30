@@ -15,6 +15,7 @@ import { SessionSeq } from '@game-agent/session'
 import type { Session, SessionEvent, SessionEventMap } from '@game-agent/session'
 import { TypertRemoteService, Remote } from '@game-agent/typert-protocol'
 import { brandString } from '@game-agent/brand'
+import { compareCodeUnits } from '@game-agent/kit'
 import type { CommandDefinitionId, CommandId } from './brand.ts'
 import type {
   CommandDescriptor,
@@ -315,8 +316,7 @@ export class CommandRuntime extends TypertRemoteService {
   list(agent: Agent): readonly CommandDescriptor[] {
     return Object.freeze([...this.view(agent).values()]
       .map(command => command.descriptor)
-      // Names are unique in the effective view, so equality is impossible.
-      .sort((left, right) => left.name < right.name ? -1 : 1))
+      .sort((left, right) => compareCodeUnits(left.name, right.name)))
   }
 
   /**

@@ -6,6 +6,7 @@
 import type { ActionSpec, AgentEvent, JsonObject, Observation } from '@game-agent/contracts'
 import { validateJson } from '@game-agent/contracts'
 import type { ModelAdapter, ModelRequest, ModelUsage } from './model.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Everything one AI node may consider. */
 export interface DecisionRequest {
@@ -75,7 +76,7 @@ export class DecisionEngine {
   /** Build the model request; exported behavior so prompts can be inspected and replayed. */
   buildRequest(request: DecisionRequest): ModelRequest {
     const tools = [...request.tools]
-      .sort((left, right) => left.name.localeCompare(right.name))
+      .sort((left, right) => compareCodeUnits(left.name, right.name))
       .map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.parameters }))
     const playerText = request.recentEvents.flatMap((event) => event.untrusted.map(({ speaker, channel, text, flags }) => ({ speaker, channel, text, flags })))
     const sections = [

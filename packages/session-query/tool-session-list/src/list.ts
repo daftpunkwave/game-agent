@@ -7,6 +7,7 @@ import type {} from '@game-agent/session-projection-cache'
 import type {} from '@game-agent/session-title'
 import { ToolArgsError } from '@game-agent/tools'
 import { WorkspaceId } from '@game-agent/workspace'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Optional model pagination arguments. */
 export interface PageInput {
@@ -117,7 +118,7 @@ export async function listSessions(
     })
   }
   items.sort((left, right) => right.updatedAt - left.updatedAt
-    || (left.session_id < right.session_id ? -1 : 1))
+    || compareCodeUnits(left.session_id, right.session_id))
   return items.slice(offset, offset + limit).map(({ updatedAt, ...item }) => ({
     ...item,
     updated_at: new Date(updatedAt).toISOString(),

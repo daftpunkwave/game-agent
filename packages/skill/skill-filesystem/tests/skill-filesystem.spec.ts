@@ -7,6 +7,7 @@ import SkillRegistry from '@game-agent/skill'
 import { brandString } from '@game-agent/brand'
 import { FileSystem, FsError, type FsVersion, type FsDirEntry, type FsEditOutcome, type FsEditRequest, type FsInfo, type FsPathInfo, type FsTarget, type FsWriteOutcome } from '@game-agent/fs'
 import * as SkillFileSystem from '../src/index.ts'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** Every temp dir created by this file, removed after each test. */
 const tempDirs: string[] = []
@@ -123,7 +124,7 @@ class TestFileSystem extends FileSystem {
     if (this.failListDirPaths.has(target.displayPath)) throw new Error('list temporarily failed')
     const entries = await readdir(target.displayPath, { withFileTypes: true, encoding: 'utf8' })
     const result: FsDirEntry[] = []
-    for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
+    for (const entry of entries.sort((left, right) => compareCodeUnits(left.name, right.name))) {
       const childPath = join(target.displayPath, entry.name)
       let type: FsInfo['type'] = 'other'
       let size: number | undefined

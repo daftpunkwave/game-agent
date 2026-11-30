@@ -18,6 +18,7 @@ import type * as NodeFileSystem from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import ts from 'typescript'
 import { afterAll, afterEach, beforeAll } from 'vitest'
+import { compareCodeUnits } from '@game-agent/kit'
 
 type FileSystem = typeof NodeFileSystem
 
@@ -130,7 +131,7 @@ function memoryEntries(path: string): FileSystemEntries {
   const prefix = `${key(path)}/`
   const children = (entries: Iterable<string>): string[] => [...entries]
     .flatMap(entry => entry.startsWith(prefix) && !entry.slice(prefix.length).includes('/') ? [entry.slice(prefix.length)] : [])
-    .sort()
+    .sort(compareCodeUnits)
   return { files: children(files.keys()), directories: children(directories) }
 }
 

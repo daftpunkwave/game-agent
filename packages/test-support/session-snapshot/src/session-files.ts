@@ -2,6 +2,7 @@
 
 import { basename, dirname } from 'node:path'
 import { parseSessionFormatLogFilename, sessionFormatLogFilename } from '@game-agent/session-format'
+import { compareCodeUnits } from '@game-agent/kit'
 
 /** One canonical recorded-session fixture filename. */
 export interface SessionFixtureFile {
@@ -230,7 +231,7 @@ export function latestPersistedSessionPaths(
       selected.set(directory, { path, version: parsed.version })
     }
   }
-  return [...selected.values()].map(entry => entry.path).sort()
+  return [...selected.values()].map(entry => entry.path).sort(compareCodeUnits)
 }
 
 /**

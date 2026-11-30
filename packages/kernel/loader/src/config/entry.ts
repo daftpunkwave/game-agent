@@ -1,5 +1,5 @@
 import { Context, Fiber, FiberState, Inject, ValidationError } from '@game-agent/kernel'
-import { deepEqual, isNullable, updateVolatile, volatileEntries, type Volatile } from '@game-agent/kit'
+import { compareCodeUnits, deepEqual, isNullable, updateVolatile, volatileEntries, type Volatile } from '@game-agent/kit'
 import { Loader } from '../index.ts'
 import { EntryGroup } from './group.ts'
 import { EntryTree, ModuleNotFoundError } from './tree.ts'
@@ -35,7 +35,7 @@ function takeEntries(object: {}, keys: string[]) {
 function sortKeys<T extends {}>(object: T, prepend = ['id', 'name'], append = ['config']): T {
   const part1 = takeEntries(object, prepend)
   const part2 = takeEntries(object, append)
-  const rest = takeEntries(object, Object.keys(object)).sort(([a], [b]) => a.localeCompare(b))
+  const rest = takeEntries(object, Object.keys(object)).sort(([a], [b]) => compareCodeUnits(a, b))
   return Object.assign(object, Object.fromEntries([...part1, ...rest, ...part2]))
 }
 

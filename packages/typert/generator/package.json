@@ -17,6 +17,7 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
+    "@game-agent/kit": "workspace:*",
     "@jridgewell/gen-mapping": "^0.3.13",
     "typescript": "^6.0.3"
   },
