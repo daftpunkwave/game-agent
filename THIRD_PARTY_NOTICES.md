@@ -266,7 +266,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `acorn-walk` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `ajv` | MIT | `packages/boot/app-boot` |
 | `birpc` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
-| `chokidar` | MIT | `packages/boot/hmr`, `packages/credentials/credentials-local`, `packages/fs/fs-local`, `packages/kernel/hmr` |
+| `chokidar` | MIT | `packages/boot/hmr`, `packages/credentials/credentials-local`, `packages/fs/fs-local`, `packages/kernel/hmr`, `packages/skill/skill-filesystem` |
 | `diff` | BSD-3-Clause | `packages/fs/tool-fs` |
 | `eventsource-parser` | MIT | `packages/llm/llm-messages` |
 | `execa` | MIT | `packages/test-support/loader-smoke` |
@@ -287,5 +287,5 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `tsx` | MIT | `packages/test-support/loader-smoke` |
 | `undici` | MIT | `packages/util/http-proxy` |
 | `vitest` | MIT | `packages/test-support/session-snapshot` |
-| `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings` |
-| `zod` | MIT | `packages/compaction/compaction-basic`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/feedback/message-feedback`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/workspace/workspace` |
+| `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings`, `packages/skill/skill-filesystem` |
+| `zod` | MIT | `packages/compaction/compaction-basic`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/feedback/message-feedback`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/workspace/workspace` |

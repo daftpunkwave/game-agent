@@ -151,6 +151,7 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | `shell` | `bash-local` | Local bash executor |
 | | `bash-sandbox` | Bash executor that confines every command through the sandbox |
 | | `pwsh-local` | Local Windows shell executor |
+| | `pwsh-sandbox` | Windows shell executor that confines every command through the sandbox |
 | | `shell` | Shell executor interface |
 | | `shell-env` | Managed `GAME_AGENT_*` shell environment registry |
 | | `tool-bash` | Bash tool with optional background jobs and sandbox escalation |
@@ -158,6 +159,8 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `tool-pwsh` | Windows shell tool over the shell executor interface |
 | | `tool-pwsh-persistent` | Persistent Windows shell tool backed by a pseudo-terminal session |
 | `skill` | `skill` | Agent skill provider registry |
+| | `skill-filesystem` | Skill provider that discovers and watches skill directories on the local file system |
+| | `tool-skill` | Tool that loads a skill into the model context |
 | `spill` | `spill` | Storage for oversized tool output, returning a retrieval locator |
 | | `spill-local` | Session-scoped local files for spilled output |
 | | `spill-policy` | Token-budgeted retention of tool results with recoverable paths |
@@ -165,6 +168,11 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `storage-domain` | Schema-validated, event-emitting key-value domains |
 | | `storage-json` | JSON file key-value backend |
 | | `storage-sqlite` | SQLite key-value backend |
+| `subagent` | `subagent` | Delegation to child agents: provider registry, activation, settlement, and child catalog |
+| | `subagent-fork-in-process` | In-process child agent seeded with a prefix of the parent's session log |
+| | `subagent-spawn-in-process` | In-process child agent started with a fresh session |
+| | `tool-subagent` | Tool that delegates a task to a child agent, with model and preset selection |
+| | `tool-subagent-control` | Messaging, waiting, interruption, and child discovery tools for delegated agents |
 | `subprocess` | `subprocess` | Subprocess interface: managed process groups, bounded output, escalated kills |
 | | `subprocess-local` | Local subprocess implementation, including pseudo-terminals |
 | | `win32-process` | Win32 process, standard I/O, and job object primitives |
