@@ -30,6 +30,11 @@ interface ProjectConfig {
 const MANAGED_OPTIONS = ['rootDir', 'outDir', 'tsBuildInfoFile', 'composite', 'noEmit', 'declaration', 'emitDeclarationOnly', 'declarationMap']
 
 const ROOT_INCLUDE = ['packages/*/*/tests/**/*', 'apps/*/tests/**/*', 'scripts/**/*', 'vitest.config.ts']
+/**
+ * Test inputs that are self-contained TypeScript workspaces with their own tsconfig files and ambient module
+ * declarations; the tests compile them, and the root project must not merge their declarations into its own.
+ */
+const ROOT_EXCLUDE = ['packages/typert/generator/tests/fixtures/**']
 const ROOT_OPTIONS = { composite: false, noEmit: true, rewriteRelativeImportExtensions: false }
 
 const root = process.cwd()
@@ -113,6 +118,7 @@ function rootConfig(projects: readonly Project[]): ProjectConfig {
     extends: './tsconfig.base.json',
     compilerOptions: ROOT_OPTIONS,
     include: ROOT_INCLUDE,
+    exclude: ROOT_EXCLUDE,
     references: projects.map((project) => ({ path: `./${toPosix(relative(root, project.dir))}` })),
   }
 }

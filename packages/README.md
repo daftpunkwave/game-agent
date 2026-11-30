@@ -186,7 +186,9 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `session-snapshot` | Session log snapshots with output normalization for tests |
 | | `tool-testkit` | Tool definition and execution fixtures for tests |
 | `todo` | `tool-todo` | Todo list tool over the session log |
-| `typert` | `typert-protocol` | Remote method metadata and provider protocols |
+| `typert` | `typert-generator` | Analyzes package sources and emits Typert reflection, schemas, and Remote client bindings |
+| | `typert-loader` | Registers the generated reflection of mounted packages in the Typert registry |
+| | `typert-protocol` | Remote method metadata and provider protocols |
 | | `typert-registry` | Runtime registry of generated reflection and schemas |
 | `util` | `util-ripgrep` | Packaged ripgrep resolution and output streaming |
 | `workspace` | `workspace` | Workspace registry: durable workspace records and session attachment |

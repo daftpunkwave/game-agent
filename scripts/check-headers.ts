@@ -144,6 +144,8 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/test-support/session-snapshot/',
   'packages/test-support/tool-testkit/',
   'packages/todo/tool-todo/',
+  'packages/typert/generator/',
+  'packages/typert/loader/',
   'packages/typert/protocol/',
   'packages/typert/registry/',
   'packages/util/atomic-write/',
@@ -230,8 +232,10 @@ async function main(): Promise<number> {
     const where = relative(root, file).replaceAll('\\', '/')
     const body = text.startsWith('#!') ? text.slice(text.indexOf('\n') + 1) : text
     const header = body.startsWith('/**') ? body.slice(0, body.indexOf('*/') + 2) : ''
-    if (TSDOC_HEADER_PREFIXES.some((prefix) => where.startsWith(prefix))) {
-      if (where.includes('/src/') && header === '') violations.push(`${where}: source file does not open with a TSDoc comment`)
+    const prefix = TSDOC_HEADER_PREFIXES.find((candidate) => where.startsWith(candidate))
+    if (prefix !== undefined) {
+      // Only the package's own src/ holds source files; src/ directories inside test fixtures are test inputs.
+      if (where.startsWith(`${prefix}src/`) && header === '') violations.push(`${where}: source file does not open with a TSDoc comment`)
     } else if (!HEADER_EXEMPT_PREFIXES.some((prefix) => where.startsWith(prefix))) {
       for (const problem of headerProblems(header)) violations.push(`${where}: file header ${problem}`)
     }

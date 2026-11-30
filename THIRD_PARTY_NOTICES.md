@@ -250,6 +250,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@agentclientprotocol/sdk` | Apache-2.0 | `packages/test-support/session-snapshot` |
 | `@babel/code-frame` | MIT | `packages/boot/hmr`, `packages/kernel/hmr` |
 | `@eslint-community/regexpp` | MIT | `packages/boot/app-boot` |
+| `@jridgewell/gen-mapping` | MIT | `packages/typert/generator` |
 | `@js-temporal/polyfill` | ISC | `packages/util/time` |
 | `@modelcontextprotocol/client` | Apache-2.0 | `packages/transport/transport-mcp` |
 | `@opentelemetry/api` | Apache-2.0 | `packages/telemetry/otel` |
@@ -285,6 +286,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `sharp` | Apache-2.0 | `packages/attachment/attachment-local` |
 | `supports-color` | MIT | `packages/kernel/logger-console` |
 | `tsx` | MIT | `packages/test-support/loader-smoke` |
+| `typescript` | Apache-2.0 | `packages/typert/generator` |
 | `undici` | MIT | `packages/util/http-proxy` |
 | `vitest` | MIT | `packages/test-support/session-snapshot` |
 | `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings`, `packages/skill/skill-filesystem` |

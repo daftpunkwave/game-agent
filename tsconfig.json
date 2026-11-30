@@ -11,6 +11,9 @@
     "scripts/**/*",
     "vitest.config.ts"
   ],
+  "exclude": [
+    "packages/typert/generator/tests/fixtures/**"
+  ],
   "references": [
     {
       "path": "./packages/attachment/attachment"
@@ -455,6 +458,12 @@
     },
     {
       "path": "./packages/transport/transport-simulated"
+    },
+    {
+      "path": "./packages/typert/generator"
+    },
+    {
+      "path": "./packages/typert/loader"
     },
     {
       "path": "./packages/typert/protocol"

@@ -27,6 +27,8 @@ interface WorkspacePackage {
   readonly entries: ReadonlySet<string>
   /** Whether `exports` maps `./src/*` for the source condition, which lets tests reach individual modules. */
   readonly exposesSource: boolean
+  /** Whether `exports` declares the generated `./typert` or `./remote` entries. */
+  readonly publishesTypert: boolean
 }
 
 /**
@@ -91,6 +93,21 @@ const NON_IMPORT_USE_PATTERN = /(?<![.\w$])(?:require|require\.resolve|import\.m
 const CONTEXT_AUGMENTATION_PATTERN = /declare\s+module\s+['"]@game-agent\/kernel['"]\s*\{\s*(?:export\s+)?interface\s+Context\s*\{([\s\S]*?)\n\s*\}/g
 const SERVICE_FIELD_PATTERN = /^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)\??\s*:/gm
 
+/**
+ * Run-time imports of the modules that `pnpm build` generates for a package exporting `./typert` or `./remote`
+ * (see scripts/generate-typert.ts). The generated code ships with the package, so these count as source uses.
+ */
+const TYPERT_ARTIFACT_IMPORTS = ['zod', '@game-agent/typert-protocol'] as const
+
+/**
+ * Test inputs that are self-contained TypeScript workspaces with their own package names; their imports name
+ * packages of that workspace, not dependencies of the package under test. The tests of the owning package also
+ * write source text importing those names into copies of the workspace, so the scope is exempt there as well.
+ */
+const SELF_CONTAINED_FIXTURES: readonly { readonly dir: string; readonly scope: string }[] = [
+  { dir: 'packages/typert/generator/tests/fixtures', scope: '@fixture/' },
+]
+
 /** Whether source text reaches a kernel service by property access or by name, as in an `inject` list. */
 function usesService(text: string, service: string): boolean {
   return new RegExp(`\\.${service}\\b|['"]${service}['"]`).test(text)
@@ -135,6 +152,7 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
   return {
     entries: new Set(entries),
     exposesSource: typeof exportsField === 'object' && exportsField !== null && Object.hasOwn(exportsField, './src/*'),
+    publishesTypert: entries.includes('./typert') || entries.includes('./remote'),
     name: manifest.name,
     group,
     dir,
@@ -188,13 +206,17 @@ async function main(): Promise<number> {
 
   const violations: string[] = []
   for (const item of packages) {
-    /** Packages that source files import, resolve, or augment. */
-    const sourceUses = new Set<string>()
+    /** Packages that source files or the generated Typert modules import, resolve, or augment. */
+    const sourceUses = new Set<string>(item.publishesTypert ? TYPERT_ARTIFACT_IMPORTS : [])
     let sourceText = ''
     for (const kind of ['src', 'tests'] as const) {
       for (const file of await listTypeScript(join(item.dir, kind))) {
         const text = await readFile(file, 'utf8')
         const where = relative(root, file).replaceAll('\\', '/')
+        if (SELF_CONTAINED_FIXTURES.some((fixture) => where.startsWith(`${fixture.dir}/`))) continue
+        const fixtureScopes = SELF_CONTAINED_FIXTURES
+          .filter((fixture) => kind === 'tests' && where.startsWith(fixture.dir.slice(0, fixture.dir.lastIndexOf('/fixtures') + 1)))
+          .map((fixture) => fixture.scope)
         if (kind === 'src') {
           sourceText += `\n${text}`
           for (const match of text.matchAll(IMPORT_PATTERN)) sourceUses.add(packageNameOf(match[1] ?? match[2] ?? match[3] ?? '.'))
@@ -211,6 +233,7 @@ async function main(): Promise<number> {
           }
           // Tests may use the repository-wide test tooling declared in the root devDependencies.
           if (specifier.startsWith('node:') || kind === 'tests' && rootDevDependencies.has(name)) continue
+          if (fixtureScopes.some((scope) => specifier.startsWith(scope))) continue
           if (name === item.name) {
             // Tests may exercise the public entry of the package under test by name; sources import their own files relatively.
             if (kind !== 'tests') violations.push(`${where}: import files of the same package relatively, not as ${specifier}`)
