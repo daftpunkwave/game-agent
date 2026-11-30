@@ -169,6 +169,18 @@
       "path": "./packages/fs/tool-str-replace-editor"
     },
     {
+      "path": "./packages/goal/command-goal"
+    },
+    {
+      "path": "./packages/goal/goal"
+    },
+    {
+      "path": "./packages/goal/goal-round-driver"
+    },
+    {
+      "path": "./packages/goal/tool-goal"
+    },
+    {
       "path": "./packages/guard/repeat-tool-reminder"
     },
     {

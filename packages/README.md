@@ -106,6 +106,10 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `tool-fs` | Read, write, and edit tools over the file system interface |
 | | `tool-fs-search` | Glob and grep tools backed by the packaged ripgrep |
 | | `tool-str-replace-editor` | View, create, replace, and insert editing tool |
+| `goal` | `command-goal` | Human command for persisted same-session goals |
+| | `goal` | Event-sourced same-session goal state and lifecycle |
+| | `goal-round-driver` | Starts goal rounds in a session, fenced against concurrent turns |
+| | `tool-goal` | Model-facing goal tools with execution-time authority checks |
 | `guard` | `repeat-tool-reminder` | Reminds the agent when it repeats identical tool calls |
 | | `timeout-policy` | Per-tool deadlines for tool calls |
 | `host` | `host-authentication-token` | Default token authentication provider and its HTTP cookie exchange |
