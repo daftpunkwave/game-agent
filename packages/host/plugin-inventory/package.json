@@ -1,0 +1,57 @@
+{
+  "name": "@game-agent/host-plugin-inventory",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Read-only Remote projection of current Kernel Loader plugin state",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "@game-agent/source": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "dependencies": {
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@game-agent/agent-preset-registry": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/app-boot": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/package-manifest": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*"
+  }
+}

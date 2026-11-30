@@ -66,6 +66,8 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `cmdline` | Immutable command-line handoff from the launcher to app plugins |
 | | `config-editor` | Persist plugin configuration through profile patches |
 | | `hmr` | Coordinated hot reload of modules and profile configuration |
+| `client` | `client-connection` | Authenticated RPC transport and connection lifecycle on the host side |
+| | `client-file-upload` | Session-scoped file upload: streaming intake and staged receipts |
 | `compaction` | `command-compact` | Command that compacts a session on request |
 | | `compaction` | Context compaction interface |
 | | `compaction-basic` | Token-driven compaction policy with model summarization |
@@ -100,6 +102,11 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `tool-str-replace-editor` | View, create, replace, and insert editing tool |
 | `guard` | `repeat-tool-reminder` | Reminds the agent when it repeats identical tool calls |
 | | `timeout-policy` | Per-tool deadlines for tool calls |
+| `host` | `host-authentication-token` | Default token authentication provider and its HTTP cookie exchange |
+| | `host-directory-picker` | Workspace directory picking interface for the web host |
+| | `host-frontend-static` | Static file server for the web shell: index entries, assets, traversal rejection, and 404 misses |
+| | `host-plugin-inventory` | Read-only Remote projection of the loader's current plugin state |
+| | `host-webserver` | HTTP and upgrade route registration, index transform taps, and static fallback |
 | `identity` | `anonymous-user-id` | Random identifier of one installation, kept in the game-agent home |
 | `interaction` | `commands` | Registry of human commands contributed by plugins |
 | | `permission-presets` | Permission presets that bundle the sandbox mode and approval policy |
@@ -126,9 +133,7 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `sandbox-local` | Local sandbox backends: bubblewrap, the Landlock launcher, or the Windows ACL runner, probed before use |
 | | `sandbox-policy` | Per-call sandbox policy from deployment defaults and each session's mode and workspace |
 | | `sandbox-windows-acl` | Windows write-restriction sandbox through restricted tokens and capability SIDs |
-| `session-query` | `session-query` | Session query interface: reads, traces, and filters |
-| | `session-query-sqlite` | Session query backend with SQLite full-text search |
-| | `tool-session-list` | Read-only workspace and session listing tools |
+| `sdk` | `sdk-protocol` | Newline-delimited JSON-RPC stdio protocol between the SDK runtime server and its clients |
 | `session` | `session-checkpoint-policy` | Durability checkpoints before model requests and tool side effects |
 | | `session-format` | Session storage format migration machinery |
 | | `session-format-catalog` | Catalog of session format codecs and migrations |
@@ -147,6 +152,9 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `session-title` | Session titles derived from the log, with pluggable title providers |
 | | `session-turn-outline` | Turn outline of a session |
 | | `working-directory` | Session working directories with durable changes and model context |
+| `session-query` | `session-query` | Session query interface: reads, traces, and filters |
+| | `session-query-sqlite` | Session query backend with SQLite full-text search |
+| | `tool-session-list` | Read-only workspace and session listing tools |
 | `settings` | `settings` | User settings interface |
 | `shell` | `bash-local` | Local bash executor |
 | | `bash-sandbox` | Bash executor that confines every command through the sandbox |
@@ -190,5 +198,6 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `typert-loader` | Registers the generated reflection of mounted packages in the Typert registry |
 | | `typert-protocol` | Remote method metadata and provider protocols |
 | | `typert-registry` | Runtime registry of generated reflection and schemas |
-| `util` | `util-ripgrep` | Packaged ripgrep resolution and output streaming |
+| `util` | `native-command` | Host-native commands and path opening without a shell: cancellation, desktop detection, and WSL handoff |
+| | `util-ripgrep` | Packaged ripgrep resolution and output streaming |
 | `workspace` | `workspace` | Workspace registry: durable workspace records and session attachment |

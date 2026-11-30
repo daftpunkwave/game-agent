@@ -40,6 +40,12 @@
       "path": "./packages/boot/hmr"
     },
     {
+      "path": "./packages/client/connection"
+    },
+    {
+      "path": "./packages/client/file-upload"
+    },
+    {
       "path": "./packages/compaction/command-compact"
     },
     {
@@ -149,6 +155,21 @@
     },
     {
       "path": "./packages/guard/timeout-policy"
+    },
+    {
+      "path": "./packages/host/authentication-token"
+    },
+    {
+      "path": "./packages/host/directory-picker"
+    },
+    {
+      "path": "./packages/host/frontend-static"
+    },
+    {
+      "path": "./packages/host/plugin-inventory"
+    },
+    {
+      "path": "./packages/host/webserver"
     },
     {
       "path": "./packages/identity/anonymous-user-id"
@@ -269,6 +290,9 @@
     },
     {
       "path": "./packages/sandbox/sandbox-windows-acl"
+    },
+    {
+      "path": "./packages/sdk/protocol"
     },
     {
       "path": "./packages/session/session-checkpoint-policy"
@@ -506,6 +530,9 @@
     },
     {
       "path": "./packages/util/lazy-require"
+    },
+    {
+      "path": "./packages/util/native-command"
     },
     {
       "path": "./packages/util/output-retention"
