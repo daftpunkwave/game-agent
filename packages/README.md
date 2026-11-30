@@ -60,6 +60,12 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 
 | Group | Package | Responsibility |
 |---|---|---|
+| `api` | `api-job-controller` | Remote observation stream of background jobs |
+| | `api-remote-access` | Method-level Remote access control for non-owner peers and the per-peer access snapshot |
+| | `api-remote-gateway` | Typert Remote host dispatcher: Remote method calls, event streams, and the client API endpoint |
+| | `api-settings-controller` | Remote owner of the configuration surfaces over the settings interfaces |
+| | `api-terminal-controller` | Session-owned interactive terminals with shell discovery, screen recovery, and Remote control |
+| | `api-workspace-files` | Workspace file service over the `workspaceFiles` Remote namespace: bounded reads, listing, search, and change feed |
 | `attachment` | `attachment` | Durable, immutable attachment storage interface |
 | | `attachment-local` | Private content-addressed attachment storage in the game-agent home, with image normalization |
 | `boot` | `app-boot` | Boot sequence: `.env` loading, configuration resolution, loader guards |
@@ -108,7 +114,8 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `host-plugin-inventory` | Read-only Remote projection of the loader's current plugin state |
 | | `host-webserver` | HTTP and upgrade route registration, index transform taps, and static fallback |
 | `identity` | `anonymous-user-id` | Random identifier of one installation, kept in the game-agent home |
-| `interaction` | `commands` | Registry of human commands contributed by plugins |
+| `interaction` | `action-cards` | Optional action cards below answers: card state, user actions, and status notices |
+| | `commands` | Registry of human commands contributed by plugins |
 | | `permission-presets` | Permission presets that bundle the sandbox mode and approval policy |
 | | `tool-ask-user` | Tool that asks the person a question |
 | | `user-approval` | One-shot approval decisions, denied unless an answerer allows them |

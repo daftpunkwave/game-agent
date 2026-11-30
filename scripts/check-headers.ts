@@ -18,7 +18,12 @@ const HEADER_EXEMPT_PREFIXES = ['packages/kernel/']
  * Their test files carry no header.
  */
 const TSDOC_HEADER_PREFIXES = [
+  'packages/api/job-controller/',
   'packages/api/remote-access/',
+  'packages/api/remote-gateway/',
+  'packages/api/settings-controller/',
+  'packages/api/terminal-controller/',
+  'packages/api/workspace-files/',
   'packages/attachment/attachment-local/',
   'packages/attachment/attachment/',
   'packages/boot/app-boot/',

@@ -16,6 +16,24 @@
   ],
   "references": [
     {
+      "path": "./packages/api/job-controller"
+    },
+    {
+      "path": "./packages/api/remote-access"
+    },
+    {
+      "path": "./packages/api/remote-gateway"
+    },
+    {
+      "path": "./packages/api/settings-controller"
+    },
+    {
+      "path": "./packages/api/terminal-controller"
+    },
+    {
+      "path": "./packages/api/workspace-files"
+    },
+    {
       "path": "./packages/attachment/attachment"
     },
     {
@@ -173,6 +191,9 @@
     },
     {
       "path": "./packages/identity/anonymous-user-id"
+    },
+    {
+      "path": "./packages/interaction/action-cards"
     },
     {
       "path": "./packages/interaction/commands"
