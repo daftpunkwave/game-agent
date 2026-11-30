@@ -1,0 +1,38 @@
+{
+  "name": "@game-agent/host-webserver",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web route-registration plugin: HTTP and upgrade routes, per-Peer index transform taps, and static dist fallback",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dependencies": {
+    "@game-agent/schema": "workspace:*",
+    "compression": "^1.8.1",
+    "ipaddr.js": "^2.5.0",
+    "negotiator": "^1.1.0"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@types/compression": "^1.8.1",
+    "@types/negotiator": "^0.6.5",
+    "selfsigned": "^4.0.1"
+  }
+}

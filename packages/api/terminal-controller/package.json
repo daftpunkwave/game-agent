@@ -1,0 +1,63 @@
+{
+  "name": "@game-agent/api-terminal-controller",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Session-owned interactive terminals with shell discovery, screen recovery and typed Remote control",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "@game-agent/source": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "dependencies": {
+    "@game-agent/deque": "workspace:*",
+    "@game-agent/lazy-require": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "@xterm/addon-serialize": "^0.14.0",
+    "@xterm/headless": "^6.0.0",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/subprocess": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/sandbox": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/subprocess": "workspace:*",
+    "@game-agent/subprocess-local": "workspace:*",
+    "@game-agent/util-crypto": "workspace:*",
+    "@game-agent/working-directory": "workspace:*"
+  }
+}

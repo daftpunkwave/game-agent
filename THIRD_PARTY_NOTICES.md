@@ -262,20 +262,24 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@opentelemetry/sdk-logs` | Apache-2.0 | `packages/telemetry/otel` |
 | `@standard-schema/spec` | MIT | `packages/kernel/kernel`, `packages/kernel/schema` |
 | `@vscode/ripgrep` | MIT | `packages/util/ripgrep` |
-| `@xterm/headless` | MIT | `packages/terminal/terminal-bash` |
+| `@xterm/addon-serialize` | MIT | `packages/api/terminal-controller` |
+| `@xterm/headless` | MIT | `packages/api/terminal-controller`, `packages/terminal/terminal-bash` |
 | `acorn` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `acorn-walk` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `ajv` | MIT | `packages/boot/app-boot` |
 | `birpc` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `chokidar` | MIT | `packages/boot/hmr`, `packages/credentials/credentials-local`, `packages/fs/fs-local`, `packages/kernel/hmr`, `packages/skill/skill-filesystem` |
+| `compression` | MIT | `packages/host/webserver` |
 | `diff` | BSD-3-Clause | `packages/fs/tool-fs` |
 | `eventsource-parser` | MIT | `packages/llm/llm-messages` |
 | `execa` | MIT | `packages/test-support/loader-smoke` |
 | `fuzzysort` | MIT | `packages/util/text-search` |
 | `got` | MIT | `packages/telemetry/otel` |
+| `ipaddr.js` | MIT | `packages/host/webserver` |
 | `js-yaml` | MIT | `packages/test-support/session-snapshot` |
 | `koffi` | MIT | `packages/fs/fs-local`, `packages/native/system`, `packages/sandbox/sandbox-windows-acl`, `packages/session/session-persistence-jsonl`, `packages/session/session-persistence-sqlite`, `packages/subprocess/subprocess-local`, `packages/subprocess/win32-process` |
 | `mime` | MIT | `packages/util/file-drag` |
+| `negotiator` | MIT | `packages/host/webserver` |
 | `node-addon-require-builtin` | MIT | `packages/boot/app-boot`, `packages/boot/hmr`, `packages/kernel/loader` |
 | `node-pty` | MIT | `packages/subprocess/subprocess-local` |
 | `p-limit` | MIT | `packages/session/session-persistence-jsonl`, `packages/session/session-persistence-sqlite` |
@@ -289,5 +293,6 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `typescript` | Apache-2.0 | `packages/typert/generator` |
 | `undici` | MIT | `packages/util/http-proxy` |
 | `vitest` | MIT | `packages/test-support/session-snapshot` |
+| `ws` | MIT | `packages/api/remote-gateway` |
 | `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings`, `packages/skill/skill-filesystem` |
-| `zod` | MIT | `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/workspace/workspace` |
+| `zod` | MIT | `packages/api/job-controller`, `packages/api/remote-access`, `packages/api/settings-controller`, `packages/api/terminal-controller`, `packages/api/workspace-files`, `packages/client/connection`, `packages/client/file-upload`, `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/goal/goal`, `packages/host/plugin-inventory`, `packages/interaction/action-cards`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/workspace/workspace` |
