@@ -29,10 +29,12 @@ Use Conventional Commits with an imperative verb:
 ### 2.2 Dynamic PR Body Principles
 Keep the PR body focused on **Changed What & Why** from a code/diff perspective:
 - **Omit Empty Sections**: If no related issues/PRs exist, omit the "Related Issues" heading entirely. For small self-evident changes, omit optional sections ("Implementation Approach", "Notes for Reviewer", "Additional Context").
+- **Template Headings**: Use the template headings as written. The what, why, and how that a section answers live in its template comment; never add them to the heading (e.g., never write `## Summary (What)`).
 - **Required Core Content**:
-  1. **Summary (What)** and **Motivation (Why)**
+  1. **Summary** (what changed) and **Motivation** (why it changed)
   2. **Testing & Verification** (exact commands run and observed results)
   3. **Compatibility & Impact** (explicitly state breaking changes, or state `"No breaking changes"` with technical rationale)
+- **Tailored Self-Review Checklist**: The checklist is not a fixed form. Keep the items that apply, delete those that do not, and add an item for every further check the change calls for, either from the candidates in the template comment or written for the change. Check an item only after doing what it says.
 
 ---
 
