@@ -63,8 +63,10 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | `api` | `api-job-controller` | Remote observation stream of background jobs |
 | | `api-remote-access` | Method-level Remote access control for non-owner peers and the per-peer access snapshot |
 | | `api-remote-gateway` | Typert Remote host dispatcher: Remote method calls, event streams, and the client API endpoint |
+| | `api-session-controller` | Session Remote commands, cold reads, and live control transport |
 | | `api-settings-controller` | Remote owner of the configuration surfaces over the settings interfaces |
 | | `api-terminal-controller` | Session-owned interactive terminals with shell discovery, screen recovery, and Remote control |
+| | `api-workspace-controller` | Workspace Remote commands and reconnect-safe state transport |
 | | `api-workspace-files` | Workspace file service over the `workspaceFiles` Remote namespace: bounded reads, listing, search, and change feed |
 | `attachment` | `attachment` | Durable, immutable attachment storage interface |
 | | `attachment-local` | Private content-addressed attachment storage in the game-agent home, with image normalization |

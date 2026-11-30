@@ -25,10 +25,16 @@
       "path": "./packages/api/remote-gateway"
     },
     {
+      "path": "./packages/api/session-controller"
+    },
+    {
       "path": "./packages/api/settings-controller"
     },
     {
       "path": "./packages/api/terminal-controller"
+    },
+    {
+      "path": "./packages/api/workspace-controller"
     },
     {
       "path": "./packages/api/workspace-files"
