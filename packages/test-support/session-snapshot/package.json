@@ -43,6 +43,7 @@
     "@game-agent/sandbox": "workspace:*",
     "@game-agent/sandbox-policy": "workspace:*",
     "@game-agent/session": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
     "@game-agent/tool-testkit": "workspace:*",
     "@game-agent/tools": "workspace:*",

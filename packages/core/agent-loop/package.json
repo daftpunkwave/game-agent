@@ -35,6 +35,7 @@
   "devDependencies": {
     "@game-agent/agent": "workspace:*",
     "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/brand": "workspace:*",
     "@game-agent/compaction": "workspace:*",
     "@game-agent/file-reference-local": "workspace:*",
     "@game-agent/jobs-local": "workspace:*",
@@ -50,9 +51,12 @@
     "@game-agent/session-persistence-jsonl": "workspace:*",
     "@game-agent/session-persistence-sqlite": "workspace:*",
     "@game-agent/session-projection": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/subagent-spawn-in-process": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
     "@game-agent/tool-executor-native": "workspace:*",
     "@game-agent/tool-executor-ptc": "workspace:*",
+    "@game-agent/tool-subagent": "workspace:*",
     "@game-agent/tool-testkit": "workspace:*",
     "@game-agent/tools": "workspace:*"
   }

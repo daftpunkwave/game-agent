@@ -40,6 +40,7 @@
     "@game-agent/session-query": "workspace:*",
     "@game-agent/session-title": "workspace:*",
     "@game-agent/spill": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
     "@game-agent/typert-protocol": "workspace:*"
   },
@@ -68,6 +69,7 @@
     "@game-agent/session-title": "workspace:*",
     "@game-agent/spill": "workspace:*",
     "@game-agent/spill-local": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
     "@game-agent/tool-executor-native": "workspace:*",
     "@game-agent/tool-fs": "workspace:*",

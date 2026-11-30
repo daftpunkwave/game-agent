@@ -841,6 +841,9 @@ importers:
       '@game-agent/spill-local':
         specifier: workspace:*
         version: link:../../spill/spill-local
+      '@game-agent/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
       '@game-agent/system-prompt':
         specifier: workspace:*
         version: link:../../core/system-prompt
@@ -1070,6 +1073,12 @@ importers:
       '@game-agent/session-projection':
         specifier: workspace:*
         version: link:../../session/session-projection
+      '@game-agent/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@game-agent/subagent-spawn-in-process':
+        specifier: workspace:*
+        version: link:../../subagent/subagent-spawn-in-process
       '@game-agent/system-prompt':
         specifier: workspace:*
         version: link:../system-prompt
@@ -1079,6 +1088,9 @@ importers:
       '@game-agent/tool-executor-ptc':
         specifier: workspace:*
         version: link:../tool-executor-ptc
+      '@game-agent/tool-subagent':
+        specifier: workspace:*
+        version: link:../../subagent/tool-subagent
       '@game-agent/tool-testkit':
         specifier: workspace:*
         version: link:../../test-support/tool-testkit
@@ -5217,6 +5229,9 @@ importers:
       '@game-agent/session':
         specifier: workspace:*
         version: link:../../core/session
+      '@game-agent/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
       '@game-agent/system-prompt':
         specifier: workspace:*
         version: link:../../core/system-prompt
