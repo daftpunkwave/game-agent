@@ -343,6 +343,9 @@
       "path": "./packages/shell/pwsh-local"
     },
     {
+      "path": "./packages/shell/pwsh-sandbox"
+    },
+    {
       "path": "./packages/shell/shell"
     },
     {
@@ -364,6 +367,12 @@
       "path": "./packages/skill/skill"
     },
     {
+      "path": "./packages/skill/skill-filesystem"
+    },
+    {
+      "path": "./packages/skill/tool-skill"
+    },
+    {
       "path": "./packages/spill/spill"
     },
     {
@@ -383,6 +392,21 @@
     },
     {
       "path": "./packages/storage/storage-sqlite"
+    },
+    {
+      "path": "./packages/subagent/subagent"
+    },
+    {
+      "path": "./packages/subagent/subagent-fork-in-process"
+    },
+    {
+      "path": "./packages/subagent/subagent-spawn-in-process"
+    },
+    {
+      "path": "./packages/subagent/tool-subagent"
+    },
+    {
+      "path": "./packages/subagent/tool-subagent-control"
     },
     {
       "path": "./packages/subprocess/subprocess"

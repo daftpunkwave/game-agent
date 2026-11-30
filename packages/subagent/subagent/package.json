@@ -1,0 +1,117 @@
+{
+  "name": "@game-agent/subagent",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Abstract subagent seam (ctx.subagents): named-provider registry for delegating to child agents",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client.ts",
+      "types": "./lib/client.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/chunked-list": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/sandbox": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-query": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/working-directory": "workspace:*",
+    "@game-agent/workspace": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@game-agent/agent-preset-registry": {
+      "optional": true
+    },
+    "@game-agent/permission-presets": {
+      "optional": true
+    },
+    "@game-agent/sandbox": {
+      "optional": true
+    },
+    "@game-agent/sandbox-policy": {
+      "optional": true
+    },
+    "@game-agent/session-persistence": {
+      "optional": true
+    },
+    "@game-agent/session-query": {
+      "optional": true
+    },
+    "@game-agent/user-approval": {
+      "optional": true
+    },
+    "@game-agent/workspace": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/anonymous-user-id": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/error": "workspace:*",
+    "@game-agent/fs-sandbox": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-messages": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/ptc-runtime": "workspace:*",
+    "@game-agent/sandbox": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-persistence-jsonl": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-query": "workspace:*",
+    "@game-agent/subagent-fork-in-process": "workspace:*",
+    "@game-agent/subagent-spawn-in-process": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/tool-fs": "workspace:*",
+    "@game-agent/tool-subagent-control": "workspace:*",
+    "@game-agent/tool-testkit": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/util-time": "workspace:*",
+    "@game-agent/working-directory": "workspace:*",
+    "@game-agent/workspace": "workspace:*"
+  }
+}
