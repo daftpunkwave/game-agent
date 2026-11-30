@@ -331,6 +331,12 @@
       "path": "./packages/sandbox/sandbox-windows-acl"
     },
     {
+      "path": "./packages/schedule/schedule"
+    },
+    {
+      "path": "./packages/schedule/tool-schedule"
+    },
+    {
       "path": "./packages/sdk/protocol"
     },
     {

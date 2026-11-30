@@ -146,6 +146,8 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `sandbox-local` | Local sandbox backends: bubblewrap, the Landlock launcher, or the Windows ACL runner, probed before use |
 | | `sandbox-policy` | Per-call sandbox policy from deployment defaults and each session's mode and workspace |
 | | `sandbox-windows-acl` | Windows write-restriction sandbox through restricted tokens and capability SIDs |
+| `schedule` | `schedule` | Host-wide durable reminders with shared management and delivery to existing or new sessions |
+| | `tool-schedule` | Model-facing schedule tools (`schedule_create`, `schedule_list`, `schedule_view`, `schedule_edit`) over `ctx.schedule` |
 | `sdk` | `sdk-protocol` | Newline-delimited JSON-RPC stdio protocol between the SDK runtime server and its clients |
 | `session` | `session-checkpoint-policy` | Durability checkpoints before model requests and tool side effects |
 | | `session-format` | Session storage format migration machinery |

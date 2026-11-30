@@ -102,6 +102,8 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/sandbox/sandbox-policy/',
   'packages/sandbox/sandbox-windows-acl/',
   'packages/sandbox/sandbox/',
+  'packages/schedule/schedule/',
+  'packages/schedule/tool-schedule/',
   'packages/sdk/protocol/',
   'packages/session-query/session-query-sqlite/',
   'packages/session-query/session-query/',
