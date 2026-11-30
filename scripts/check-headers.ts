@@ -21,6 +21,7 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/api/job-controller/',
   'packages/api/remote-access/',
   'packages/api/remote-gateway/',
+  'packages/api/remotes/',
   'packages/api/session-controller/',
   'packages/api/settings-controller/',
   'packages/api/terminal-controller/',

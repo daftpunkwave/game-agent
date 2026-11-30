@@ -25,6 +25,9 @@
       "path": "./packages/api/remote-gateway"
     },
     {
+      "path": "./packages/api/remotes"
+    },
+    {
       "path": "./packages/api/session-controller"
     },
     {

@@ -1,0 +1,67 @@
+{
+  "name": "@game-agent/api-remotes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Remote BFF assembly for application-selected Host capabilities",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./types": {
+      "@game-agent/source": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dependencies": {
+    "@game-agent/deque": "workspace:*",
+    "@game-agent/util-values": "workspace:*"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/scope": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/action-cards": "workspace:*",
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-preset-registry": "workspace:*",
+    "@game-agent/api-job-controller": "workspace:*",
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/api-settings-controller": "workspace:*",
+    "@game-agent/api-terminal-controller": "workspace:*",
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/api-workspace-files": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-file-upload": "workspace:*",
+    "@game-agent/command-feedback": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/credentials": "workspace:*",
+    "@game-agent/file-reference": "workspace:*",
+    "@game-agent/goal": "workspace:*",
+    "@game-agent/host-plugin-inventory": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/message-feedback": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/schedule": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-reference": "workspace:*",
+    "@game-agent/settings": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/user-questions": "workspace:*",
+    "zod": "4.6.6"
+  }
+}

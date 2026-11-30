@@ -63,6 +63,7 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | `api` | `api-job-controller` | Remote observation stream of background jobs |
 | | `api-remote-access` | Method-level Remote access control for non-owner peers and the per-peer access snapshot |
 | | `api-remote-gateway` | Typert Remote host dispatcher: Remote method calls, event streams, and the client API endpoint |
+| | `api-remotes` | Forwards the selected host events to Remote clients through the gateway's event stream |
 | | `api-session-controller` | Session Remote commands, cold reads, and live control transport |
 | | `api-settings-controller` | Remote owner of the configuration surfaces over the settings interfaces |
 | | `api-terminal-controller` | Session-owned interactive terminals with shell discovery, screen recovery, and Remote control |
