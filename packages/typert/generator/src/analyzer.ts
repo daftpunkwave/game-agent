@@ -2164,7 +2164,7 @@ class FaceAnalyzer {
     const existing = this.declarations.get(id)
     if (existing !== undefined) return existing
     const declarationParts = (resolved.declarations as ts.Declaration[]).filter(isTypeDeclaration)
-    if (declarationParts.length > 1 && !declarationParts.every(ts.isInterfaceDeclaration)) {
+    if (declarationParts.length > 1 && !declarationParts.every(part => ts.isInterfaceDeclaration(part))) {
       this.fail(
         selected,
         `merged ${ts.SyntaxKind[selected.kind]} declaration ${resolved.name} is not supported`,
@@ -3050,7 +3050,9 @@ function memberText(member: ts.TypeElement | ts.ClassElement): string {
   const full = member.getText(sourceFile)
   const body = (member as { body?: ts.Node }).body
   const signature = body === undefined ? full : full.slice(0, full.length - body.getText(sourceFile).length)
-  return signature.replace(/\s*;?\s*$/, '').replace(/\s+/g, ' ').trim()
+  const trimmed = signature.trimEnd()
+  const statement = trimmed.endsWith(';') ? trimmed.slice(0, -1) : trimmed
+  return statement.replace(/\s+/g, ' ').trim()
 }
 
 function declarationText(
