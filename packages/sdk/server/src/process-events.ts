@@ -27,7 +27,8 @@ const FAILURE_TEXT_LIMIT = 200
 function failureText(reason: unknown): string {
   try {
     const text = reason instanceof Error ? reason.message : String(reason)
-    return text.replace(/\n[\s\S]*$/, '').slice(0, FAILURE_TEXT_LIMIT)
+    const lineEnd = text.indexOf('\n')
+    return (lineEnd === -1 ? text : text.slice(0, lineEnd)).slice(0, FAILURE_TEXT_LIMIT)
   } catch (_unprintable: unknown) {
     // The value has no string form, such as an object without a prototype or an Error whose message is not a string.
     return '<unprintable>'

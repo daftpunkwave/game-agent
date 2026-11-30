@@ -2,7 +2,7 @@
 
 import { homedir } from 'node:os'
 import { posix, win32 } from 'node:path'
-import { runNativeCommand, type NativeCommandRunner } from '@game-agent/native-command'
+import { runNativeCommand, trimLineEnds, type NativeCommandRunner } from '@game-agent/native-command'
 import { DEFAULT_WORKSPACE_DIRECTORY } from './default-workspace.ts'
 
 /** Platform observations replaceable in directory-resolution tests. */
@@ -66,7 +66,7 @@ export async function defaultWorkspaceDirectory(
       default:
         throw new Error(`system Documents directory is unavailable on ${platform}`)
     }
-    directory = stdout.replace(/[\r\n]+$/, '')
+    directory = trimLineEnds(stdout)
     // XDG reports the home directory when this user directory is disabled.
     if (directory === '' || (platform === 'linux' && paths.normalize(directory) === (internals.home ?? homedir()))) {
       throw new Error('system Documents directory is unavailable')
