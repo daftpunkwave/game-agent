@@ -67,4 +67,4 @@ Use `pnpm run verify:translation-pairing --list` to inspect pairing status acros
 
 ## CI workflows
 
-Pull requests to `main` are gated by required checks defined in [`.github/workflows/`](../.github/README.md): `hygiene`, `check (ubuntu-latest)`, `conventions`, and `dependency-review`. `check (ubuntu-latest)` runs the complete `pnpm check` gate; a pull request that changes only documentation runs only `pnpm check:static`. Every push to `main` runs `check (ubuntu-latest)` and `check (windows-latest)`, where Windows runs the platform-sensitive portion (`pnpm check:runtime`); a failure there is fixed by a follow-up pull request.
+Pull requests to `main` must pass the required checks of the workflows in [`.github/workflows/`](../.github/README.md): `hygiene`, `check (ubuntu-latest)`, `conventions`, and `dependency-review`. Pull requests run `check` on Linux only; Windows runs `pnpm check:runtime` after the merge, on every push to `main`. [Quality Gates](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates) owns the trigger rules, the documentation-only fast path, and what to do when `check` fails on `main`.

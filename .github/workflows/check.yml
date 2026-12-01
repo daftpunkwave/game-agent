@@ -42,9 +42,9 @@ jobs:
         run: |
           # Documentation: the docs/ and .agents/ trees, issue and pull request templates, LICENSE, Markdown files and
           # translation records outside packages/, apps/, and examples/, and README or AGENTS files (with their
-          # translations) at the root of packages/, apps/, a package group, a package, or an app. Markdown deeper in
-          # a package can be a runtime asset or a test fixture, so it is not documentation.
-          package_doc='^(packages(/[^/]+){0,2}|apps(/[^/]+)?)/(README|AGENTS)(\.[a-z-]+)?\.(md|i18n\.yaml)$'
+          # translations) at the root of packages/, apps/, examples/, a package group, a package, an app, or an
+          # example. Markdown deeper in a package can be a runtime asset or a test fixture, so it is not documentation.
+          package_doc='^(packages(/[^/]+){0,2}|apps(/[^/]+)?|examples(/[^/]+)?)/(README|AGENTS)(\.[a-z-]+)?\.(md|i18n\.yaml)$'
           is_documentation() {
             case "$1" in
               docs/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/PULL_REQUEST_TEMPLATE/* | LICENSE) return 0 ;;

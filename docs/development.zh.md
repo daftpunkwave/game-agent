@@ -67,4 +67,4 @@ pnpm check:docs
 
 ## CI 工作流
 
-合并入 `main` 分支的 Pull Request 受 [`.github/workflows/`](../.github/README.zh.md) 中的必需检查门禁保护：`hygiene`、`check (ubuntu-latest)`、`conventions` 与 `dependency-review`。其中 `check (ubuntu-latest)` 运行完整的 `pnpm check`；仅修改文档的 Pull Request 只运行 `pnpm check:static`。每次推送到 `main` 都会运行 `check (ubuntu-latest)` 与 `check (windows-latest)`，其中 Windows 运行平台敏感部分（`pnpm check:runtime`）；在 `main` 上出现的失败通过后续 Pull Request 修复。
+合并入 `main` 的 PR（Pull Request）必须通过 [`.github/workflows/`](../.github/README.zh.md) 中各工作流的必需检查：`hygiene`、`check (ubuntu-latest)`、`conventions` 与 `dependency-review`。PR 只在 Linux 上运行 `check`；Windows 在合并后、每次推送到 `main` 时运行 `pnpm check:runtime`。触发规则、仅文档变更的快速通道，以及 `check` 在 `main` 上失败时的处理方式，以[质量门禁](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)为准。

@@ -29,8 +29,8 @@
    pnpm install
    pnpm check
    ```
-   `pnpm check` 先执行静态检查（`pnpm check:static`：包边界与项目引用校验、文件头校验、第三方许可声明校验与文档门禁校验 `pnpm check:docs`），再执行全量构建（含类型检查）、单元测试以及编译产物的冒烟测试（smoke test）（`pnpm check:runtime`）。新增包或调整工作区依赖后，请运行 `pnpm sync:projects` 重新生成 `tsconfig.json` 文件。`pnpm check:conventions` 会校验当前分支相对 `origin/main` 的提交信息格式。包间协作关系与门禁细节请参见 [docs/architecture.zh.md](docs/architecture.zh.md) 与 [docs/development.zh.md](docs/development.zh.md)。
-5. 仅当分支与 `main` 保持最新同步且所有必需检查通过时才允许合并：`hygiene`、`check (ubuntu-latest)`、`conventions`（标题、描述与提交）以及 `dependency-review`。仅修改文档的 Pull Request 会跳过构建与测试。Windows 在合并后于 `main` 上运行 `check`；若在 `main` 上失败，请通过后续 Pull Request 修复。详见[质量门禁](.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)。
+   `pnpm check` 先执行静态检查（`pnpm check:static`：包边界与项目引用校验、文件头校验、第三方许可声明校验与文档门禁校验 `pnpm check:docs`），再执行运行时检查（`pnpm check:runtime`：全量构建（含类型检查）、单元测试以及编译产物的冒烟测试）。新增包或调整工作区依赖后，请运行 `pnpm sync:projects` 重新生成 `tsconfig.json` 文件。`pnpm check:conventions` 会校验当前分支相对 `origin/main` 的提交信息格式。包间协作关系与门禁细节请参见 [docs/architecture.zh.md](docs/architecture.zh.md) 与 [docs/development.zh.md](docs/development.zh.md)。
+5. 仅当分支与 `main` 保持最新同步且所有必需检查通过时才允许合并：`hygiene`、`check (ubuntu-latest)`、`conventions`（标题、描述与提交）以及 `dependency-review`。仅修改文档的 PR 会跳过构建与测试。Windows 在合并后于 `main` 上运行 `check`；若在 `main` 上失败，请通过后续 PR 修复。详见[质量门禁](.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)。
 
 ## 4. 提交规范
 
