@@ -27,7 +27,7 @@ Every cross-package import must target a declared `exports` entry in `package.js
 | Group | May depend on | Layer notes |
 |---|---|---|
 | `kernel`, `util` | Own group (`util` may use `kernel`) | Foundational runtime, injected ports, value/error helpers |
-| `protocol`, `telemetry`, `behavior`, `transport` | `kernel`, `util`, `protocol` (plus `telemetry` for `protocol`) | `@modelcontextprotocol/*` confined to `transport`; `behavior` forbids Node I/O |
+| `protocol`, `telemetry`, `behavior`, `transport` | `kernel`, `util`, `protocol` (plus `telemetry` for `protocol`) | `@modelcontextprotocol/*` confined to `transport` and the `mcp` capability group; `behavior` forbids Node I/O |
 | `core` | `kernel`, `util`, `protocol`, `telemetry`, `behavior`, `core` | `decision` and `agent-runtime` forbid direct network, fs, or process I/O |
 | `llm` | `kernel`, `util`, `protocol`, `core` | Confines vendor model SDKs behind `ModelAdapter` / `LlmRuntime` |
 | `fleet` | `kernel`, `util`, `protocol`, `behavior` | Operator fleet state, rollouts, atomic storage |

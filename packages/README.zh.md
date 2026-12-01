@@ -27,7 +27,7 @@ kind: "package-group"
 | 分组 | 允许依赖的分组 | 分层说明 |
 |---|---|---|
 | `kernel`、`util` | 仅同组（`util` 可用 `kernel`） | 基础设施、显式端口、不可变值与错误基类 |
-| `protocol`、`telemetry`、`behavior`、`transport` | `kernel`、`util`、`protocol`（`protocol` 可用 `telemetry`） | `@modelcontextprotocol/*` 仅限于 `transport`；`behavior` 禁止 Node I/O |
+| `protocol`、`telemetry`、`behavior`、`transport` | `kernel`、`util`、`protocol`（`protocol` 可用 `telemetry`） | `@modelcontextprotocol/*` 仅限于 `transport` 与 `mcp` 能力分组；`behavior` 禁止 Node I/O |
 | `core` | `kernel`、`util`、`protocol`、`telemetry`、`behavior`、`core` | `decision` 与 `agent-runtime` 严禁直接网络、文件或进程 I/O |
 | `llm` | `kernel`、`util`、`protocol`、`core` | 将厂商模型 SDK 隔离在 `ModelAdapter` / `LlmRuntime` 背后 |
 | `fleet` | `kernel`、`util`、`protocol`、`behavior` | 运维集群状态、灰度发布与原子持久化 |
