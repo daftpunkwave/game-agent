@@ -6,12 +6,19 @@
  * 4. An in-process NodeStreamableHTTPServerTransport server over Streamable HTTP
  *
  * No API key needed — all servers are local/keyless.
+ *
+ * The two reference servers are not workspace dependencies. Install them outside the workspace and point
+ * GAME_AGENT_MCP_REFERENCE_BIN at the directory holding their executables, for example:
+ *   npm install --prefix <dir> @modelcontextprotocol/server-everything @modelcontextprotocol/server-filesystem
+ *   GAME_AGENT_MCP_REFERENCE_BIN=<dir>/node_modules/.bin
+ * A reference-server suite is skipped when its executable is not in that directory.
  */
 import SessionProjectionRegistry from '@game-agent/session-projection'
 import { executeToolFixture } from '@game-agent/tool-testkit'
 
 import * as NativeToolExecutor from '@game-agent/tool-executor-native'
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
+import { existsSync } from 'node:fs'
 import { mkdtemp, rm, writeFile, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,9 +43,22 @@ const testToolSignal = new AbortController().signal
 
 const fixtureServerPath = fileURLToPath(new URL('./fixture-server.ts', import.meta.url))
 
-// Resolve package-local .bin for pnpm-hoisted MCP server binaries.
 const packageDir = fileURLToPath(new URL('..', import.meta.url))
-const localBin = join(packageDir, 'node_modules', '.bin')
+
+/**
+ * Resolve a reference-server executable from GAME_AGENT_MCP_REFERENCE_BIN.
+ * @param name - executable name as installed in a `node_modules/.bin` directory.
+ * @returns the executable path, or undefined when the variable is unset or the executable is absent.
+ */
+function referenceServer(name: string): string | undefined {
+  const bin = process.env.GAME_AGENT_MCP_REFERENCE_BIN
+  if (bin === undefined || bin === '') return undefined
+  const command = join(bin, name)
+  return existsSync(command) ? command : undefined
+}
+
+const everythingServer = referenceServer('mcp-server-everything')
+const filesystemServer = referenceServer('mcp-server-filesystem')
 
 // ---- Helpers ----
 
@@ -333,13 +353,13 @@ describe('fixture server — crash recovery', () => {
 
 // ---- @modelcontextprotocol/server-everything ----
 
-describe('server-everything — official test server', () => {
+describe.skipIf(everythingServer === undefined)('server-everything — official test server', () => {
   let ctx: Context
 
   const config: Config = Config({
     transport: 'stdio',
     serverName: 'everything',
-    command: join(localBin, 'mcp-server-everything'),
+    command: everythingServer ?? 'mcp-server-everything',
     args: ['stdio'],
     env: {},
     cwd: '',
@@ -398,7 +418,7 @@ describe('server-everything — official test server', () => {
 
 // ---- @modelcontextprotocol/server-filesystem ----
 
-describe('server-filesystem — real filesystem operations', () => {
+describe.skipIf(filesystemServer === undefined)('server-filesystem — real filesystem operations', () => {
   let ctx: Context
   let tempDir: string
 
@@ -409,7 +429,7 @@ describe('server-filesystem — real filesystem operations', () => {
     const config: Config = Config({
       transport: 'stdio',
       serverName: 'filesystem',
-      command: join(localBin, 'mcp-server-filesystem'),
+      command: filesystemServer ?? 'mcp-server-filesystem',
       args: [tempDir],
       env: {},
       cwd: '',

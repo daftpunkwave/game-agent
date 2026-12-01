@@ -135,6 +135,7 @@ kind: "package-reference"
 - 不支持 MCP 提示词模板与资源订阅。
 - 一个插件实例只连接一个服务器；多个服务器需要多行配置或使用管理器。
 - 连续 `maxAttempts` 次重连失败后，工具保持注销，直到重新加载插件或重启宿主。
+- 端到端测试 [`tests/mcp-client.e2e.ts`](tests/mcp-client.e2e.ts) 还会对接 `@modelcontextprotocol/server-everything` 与 `server-filesystem` 两个参考服务器，它们不是工作区依赖；安装方法与 `GAME_AGENT_MCP_REFERENCE_BIN` 的设置见该文件开头的注释，未安装时这两组用例跳过。
 
 <a id="dev-note"></a>
 ### 开发备注

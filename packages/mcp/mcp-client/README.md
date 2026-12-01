@@ -135,6 +135,7 @@ Current behavior verified in [`src/index.ts`](src/index.ts), [`src/connection.ts
 - MCP prompt templates and resource subscriptions are not supported.
 - One plugin instance connects one server; several servers need several rows or the manager.
 - After `maxAttempts` failed reconnects the tools stay unregistered until the plugin is reloaded or the host restarts.
+- The end-to-end suite [`tests/mcp-client.e2e.ts`](tests/mcp-client.e2e.ts) also runs against the `@modelcontextprotocol/server-everything` and `server-filesystem` reference servers, which are not workspace dependencies; its header explains how to install them and set `GAME_AGENT_MCP_REFERENCE_BIN`, and without them those two suites are skipped.
 
 <a id="dev-note"></a>
 ### Dev Note

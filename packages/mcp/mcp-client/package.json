@@ -87,8 +87,6 @@
     "@game-agent/tool-testkit": "workspace:*",
     "@game-agent/tools": "workspace:*",
     "@modelcontextprotocol/node": "^2.1.2",
-    "@modelcontextprotocol/server": "^2.4.0",
-    "@modelcontextprotocol/server-everything": "^2026.8.31",
-    "@modelcontextprotocol/server-filesystem": "^2026.8.31"
+    "@modelcontextprotocol/server": "^2.4.0"
   }
 }
