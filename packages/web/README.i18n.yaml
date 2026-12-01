@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/web/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/web/README.md
+/:
+  en: 3def70164b98f5d5
+  zh: 6bac74f90b83f2f0
+/web-web-search-and-fetch:
+  en: 6f59c0a640d214bb
+  zh: d20e124d4180389c
+/web-web-search-and-fetch/summary:
+  en: d7ea564bc4a3ef5e
+  zh: 168f2a478ab0bb4f
+/web-web-search-and-fetch/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/web-web-search-and-fetch/packages:
+  en: 56c71b3f5e716127
+  zh: 2b70fb590fad99b7
+/web-web-search-and-fetch/related-documentation:
+  en: 753ceac62ccf1a5e
+  zh: 4918a87379dcc157
+/web-web-search-and-fetch/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

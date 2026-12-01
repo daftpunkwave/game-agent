@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/mcp/mcp-client/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/mcp/mcp-client/README.md
+/:
+  en: 376c2fda8418f6fd
+  zh: 137964d429689f5a
+/game-agent-mcp-client:
+  en: b2fa4d9137f6c4c4
+  zh: 9d0ea3a7b7cd2740
+/game-agent-mcp-client/summary:
+  en: 5f7ae0765e761917
+  zh: 3971d5d5a377a526
+/game-agent-mcp-client/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-mcp-client/use-this-package:
+  en: a169165dd4014f3f
+  zh: 815818532fe07a75
+/game-agent-mcp-client/use-this-package/when-to-choose-it:
+  en: 4b86773b1c31891d
+  zh: 3c47e34b7f472aa2
+/game-agent-mcp-client/use-this-package/minimal-configuration:
+  en: 8723c1920c6a62fc
+  zh: 9afdfa4fb58a5beb
+/game-agent-mcp-client/understand-the-implementation:
+  en: df8a93a2fdd40fa4
+  zh: 9f401a2ddd4546fb
+/game-agent-mcp-client/understand-the-implementation/design-concept:
+  en: d31e6314d324a888
+  zh: b52ca9f3a1fe1e74
+/game-agent-mcp-client/understand-the-implementation/source-map:
+  en: d4d5a836881416aa
+  zh: a086b8bdaf1183cc
+/game-agent-mcp-client/further-exploration:
+  en: 0bbc66cdd20d6591
+  zh: b09786cf12d2fc60
+/game-agent-mcp-client/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-mcp-client/model-experience/mcp-tools-and-server-instructions:
+  en: 79ee06120f80ec3e
+  zh: 0f71d729e39e0ecf
+/game-agent-mcp-client/model-experience/mcp-tools-and-server-instructions/what-the-model-sees:
+  en: 1710aa650ad6c7aa
+  zh: 646503196fb53879
+/game-agent-mcp-client/model-experience/mcp-tools-and-server-instructions/token-effect:
+  en: c2816e31c5d2d3b2
+  zh: e778c5c41555cd5f
+/game-agent-mcp-client/model-experience/mcp-tools-and-server-instructions/kv-cache-effect:
+  en: dd9d35231da39681
+  zh: ab7b029c61f1e3e4
+/game-agent-mcp-client/known-limitations-and-deferred-work:
+  en: e452b67902a90baa
+  zh: f52bdb039e813aa5
+/game-agent-mcp-client/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

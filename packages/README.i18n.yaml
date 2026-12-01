@@ -3,14 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/README.md
 /:
-  en: e9c648e8d2b24856
-  zh: 3862f7535c711a21
+  en: 6ef81d0d848e4a5b
+  zh: 944e0300a8933128
 /packages-workspace-package-groups:
   en: a3f38f1e4270e575
   zh: 6b007927bcb3ee6b
 /packages-workspace-package-groups/summary:
-  en: 4627d9ce88eb4258
-  zh: 67327948a672b5d3
+  en: 1ec1e8baca6138a7
+  zh: ad5aeece74cc140d
 /packages-workspace-package-groups/table-of-contents:
   en: 6e4ac79dae9b17aa
   zh: 1eadf962e523194c
@@ -18,8 +18,8 @@
   en: 628d3ad5abc7dbaf
   zh: ec04ff009b262326
 /packages-workspace-package-groups/package-groups:
-  en: aa978653b061a377
-  zh: 0ca4c27da6c90955
+  en: d5ef12ec1d0d96b8
+  zh: 50adefb820ef21cc
 /packages-workspace-package-groups/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

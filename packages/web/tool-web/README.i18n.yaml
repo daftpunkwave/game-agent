@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/web/tool-web/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/web/tool-web/README.md
+/:
+  en: a365f5df1a9d6f54
+  zh: d387bb661d56b56a
+/game-agent-tool-web:
+  en: 3362a324a3aad9a1
+  zh: c344df091d9c0782
+/game-agent-tool-web/summary:
+  en: 9e0d29ffaab1925a
+  zh: b90876bc51833259
+/game-agent-tool-web/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-web/use-this-package:
+  en: 6869e6aaebcf5b09
+  zh: 631e81d6b9141f83
+/game-agent-tool-web/use-this-package/when-to-choose-it:
+  en: bbafb3b91bc493d0
+  zh: 9ac60b4baa50a666
+/game-agent-tool-web/use-this-package/minimal-configuration:
+  en: a7febdf1065c140b
+  zh: 8e5f4297b29a2be5
+/game-agent-tool-web/understand-the-implementation:
+  en: c0c7f092c6661c81
+  zh: e2bbab33a1a9248c
+/game-agent-tool-web/understand-the-implementation/design-concept:
+  en: 68aed897b1254f52
+  zh: 7aef7b698d8fac9f
+/game-agent-tool-web/understand-the-implementation/source-map:
+  en: d6998b8c81ece689
+  zh: 6581b5f46e721b05
+/game-agent-tool-web/further-exploration:
+  en: 4f2690e9b0e4f273
+  zh: ab56da8b86ca8e42
+/game-agent-tool-web/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-web/model-experience/websearch-webfetch-tool-websearch-and-tool-webfetch:
+  en: c639a5f104b54ecc
+  zh: d9163c9181a04de2
+/game-agent-tool-web/model-experience/websearch-webfetch-tool-websearch-and-tool-webfetch/what-the-model-sees:
+  en: dfffb8dc55168fff
+  zh: b77defb8d1fb3de3
+/game-agent-tool-web/model-experience/websearch-webfetch-tool-websearch-and-tool-webfetch/token-effect:
+  en: 901f9d943f02ed1a
+  zh: 2c70e97833ec606b
+/game-agent-tool-web/model-experience/websearch-webfetch-tool-websearch-and-tool-webfetch/kv-cache-effect:
+  en: 296ff15d9dbb7abe
+  zh: 9bb7f865a083dd77
+/game-agent-tool-web/known-limitations-and-deferred-work:
+  en: 0fd53ac07b79dd31
+  zh: 7221e6cf64ab5ee8
+/game-agent-tool-web/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

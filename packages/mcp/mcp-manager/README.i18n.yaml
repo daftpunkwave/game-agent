@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/mcp/mcp-manager/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/mcp/mcp-manager/README.md
+/:
+  en: f9584d1ab93e9793
+  zh: c49a3a1d282b7ec5
+/game-agent-mcp-manager:
+  en: 2f7c5b73b19f7bad
+  zh: ac21af8c63d86d16
+/game-agent-mcp-manager/summary:
+  en: 95148894a7549d7a
+  zh: 336e378faf8360d1
+/game-agent-mcp-manager/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-mcp-manager/use-this-package:
+  en: 22bb68c68748b9aa
+  zh: f097ff07665b79e5
+/game-agent-mcp-manager/use-this-package/when-to-choose-it:
+  en: bfbfdbc759a31354
+  zh: d850ed8dd69dcd73
+/game-agent-mcp-manager/use-this-package/minimal-configuration:
+  en: e5006f2af03b6162
+  zh: e5cac713799f20eb
+/game-agent-mcp-manager/understand-the-implementation:
+  en: b43bb099762b5d1b
+  zh: efc41f56542e5ac3
+/game-agent-mcp-manager/understand-the-implementation/design-concept:
+  en: 563fb63329b5256c
+  zh: 4d6b90e2571d4da6
+/game-agent-mcp-manager/understand-the-implementation/source-map:
+  en: 587c2db150379bd4
+  zh: 989de6fc05357318
+/game-agent-mcp-manager/further-exploration:
+  en: 9977704e1fef39e2
+  zh: 44cda18446a28c15
+/game-agent-mcp-manager/model-experience:
+  en: aff6b647a2ca77cd
+  zh: bd8c048caa2f6542
+/game-agent-mcp-manager/model-experience/kv-cache-effect:
+  en: 4c7f0b47e318e063
+  zh: 7b061063a0b23cd7
+/game-agent-mcp-manager/known-limitations-and-deferred-work:
+  en: e6e3bdb1388984bb
+  zh: 1f93b76622a05d70
+/game-agent-mcp-manager/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f
