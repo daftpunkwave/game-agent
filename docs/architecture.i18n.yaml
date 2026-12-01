@@ -11,6 +11,9 @@
 /architecture/2-transport-adapters:
   en: b0c6299b386a50af
   zh: 30964ee2f13597bf
+/architecture/2-transport-adapters/serving-a-game-over-mcp:
+  en: 093ac4d4f0ebb57c
+  zh: 2d31560b16aa3143
 /architecture/3-ingress-settle-crop-tag-store:
   en: 24d87231d4adb63c
   zh: 5000311ece7b53dc

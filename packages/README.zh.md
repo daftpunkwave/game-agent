@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 209 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 212 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -44,7 +44,7 @@ kind: "package-group"
 |---|---|---|
 | [`protocol/`](protocol/README.zh.md) | 游戏协议词汇、单一入站/出站网关、收件箱、意图账本 | 4 |
 | [`behavior/`](behavior/README.zh.md) | `game-agent.tree/v1` 行为树（behavior tree）校验与步进执行器 | 1 |
-| [`transport/`](transport/README.zh.md) | `TransportAdapter` 适配器实现（`transport-mcp`、`transport-simulated`） | 2 |
+| [`transport/`](transport/README.zh.md) | 游戏接入的两端：`TransportAdapter` 适配器实现（`transport-mcp`、`transport-simulated`）、MCP 游戏服务端绑定，以及模拟游戏与其服务端 | 5 |
 | [`fleet/`](fleet/README.zh.md) | 批量 agent 档案、灰度发布、接管租约与审计 | 1 |
 | [`telemetry/`](telemetry/README.zh.md) | 结构化追踪记录与 OpenTelemetry 日志通道 | 2 |
 | [`kernel/`](kernel/README.zh.md) | 响应式 `Context`、加载器、YAML 包含、schema、HMR 与定时器 | 9 |

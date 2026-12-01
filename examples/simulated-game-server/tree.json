@@ -1,0 +1,44 @@
+{
+  "format": "game-agent.tree/v1",
+  "id": "simulated-game-server-routine",
+  "version": 1,
+  "title": "Rule-only routine for the simulated game server",
+  "description": "Active hours, then one session per cooldown: raise a shield against a known raid, upgrade the farm when wood allows, otherwise gather. No model is needed.",
+  "root": {
+    "type": "schedule",
+    "name": "active hours",
+    "windows": [
+      { "start": "00:00", "end": "23:59" }
+    ],
+    "utcOffsetMinutes": 0,
+    "child": {
+      "type": "cooldown",
+      "name": "one session every two minutes",
+      "ms": 120000,
+      "child": {
+        "type": "selector",
+        "children": [
+          {
+            "type": "sequence",
+            "name": "shield when a raid is coming",
+            "children": [
+              { "type": "condition", "check": "blackboard.atLeast", "args": { "key": "threats.incomingCount", "value": 1 } },
+              { "type": "condition", "check": "blackboard.equals", "args": { "key": "army.shieldActive", "value": false } },
+              { "type": "action", "action": "raise_shield", "args": {} }
+            ]
+          },
+          {
+            "type": "sequence",
+            "name": "upgrade the farm when idle and wood allows",
+            "children": [
+              { "type": "condition", "check": "blackboard.equals", "args": { "key": "city.upgrading", "value": [] } },
+              { "type": "condition", "check": "blackboard.atLeast", "args": { "key": "city.wood", "value": 80 } },
+              { "type": "action", "action": "upgrade", "args": { "building": "farm" } }
+            ]
+          },
+          { "type": "action", "name": "gather wood", "action": "gather", "args": { "resource": "wood" } }
+        ]
+      }
+    }
+  }
+}

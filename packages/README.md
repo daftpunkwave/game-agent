@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 209 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 212 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 
@@ -44,7 +44,7 @@ Each group directory contains a bilingual map covering every package in that gro
 |---|---|---|
 | [`protocol/`](protocol/README.md) | Game contracts, ingress/egress gateways, inbox, intent ledger | 4 |
 | [`behavior/`](behavior/README.md) | `game-agent.tree/v1` behavior tree validation and tick runner | 1 |
-| [`transport/`](transport/README.md) | `TransportAdapter` implementations (`transport-mcp`, `transport-simulated`) | 2 |
+| [`transport/`](transport/README.md) | Game access on both sides: `TransportAdapter` implementations (`transport-mcp`, `transport-simulated`), the MCP game server binding, and the simulated game and its server | 5 |
 | [`fleet/`](fleet/README.md) | Multi-agent profiles, rollouts, takeover leases, audit | 1 |
 | [`telemetry/`](telemetry/README.md) | Structured trace records and OpenTelemetry log channels | 2 |
 | [`kernel/`](kernel/README.md) | Reactive `Context`, loader, YAML include, schema, HMR, timer | 9 |

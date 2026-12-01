@@ -1,0 +1,21 @@
+{
+  "name": "@game-agent/simulated-game",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    }
+  },
+  "dependencies": {
+    "@game-agent/atomic-write": "workspace:*",
+    "@game-agent/contracts": "workspace:*",
+    "@game-agent/error": "workspace:*",
+    "@game-agent/kit": "workspace:*",
+    "@game-agent/ports": "workspace:*"
+  }
+}

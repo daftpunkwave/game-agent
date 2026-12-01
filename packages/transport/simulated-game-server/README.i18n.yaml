@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/transport/simulated-game-server/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/transport/simulated-game-server/README.md
+/:
+  en: 6d6c288db0be198a
+  zh: a155c56bbfba1a9c
+/game-agent-simulated-game-server:
+  en: 0f53c28918977807
+  zh: 0f53c28918977807
+/game-agent-simulated-game-server/summary:
+  en: 625eb4cd2776a486
+  zh: 8957c5fa6765bcdc
+/game-agent-simulated-game-server/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-simulated-game-server/use-this-package:
+  en: a9eb33e0b579f0d5
+  zh: 971bd671b76c8fb7
+/game-agent-simulated-game-server/use-this-package/when-to-choose-it:
+  en: f70dcd333171ffc4
+  zh: 9af3ce1d650568b2
+/game-agent-simulated-game-server/use-this-package/entry-point:
+  en: 7edc64f588c38711
+  zh: 1f688bed53d26cc2
+/game-agent-simulated-game-server/understand-the-implementation:
+  en: 3fb28d26e79368a2
+  zh: 449d331a7388c1c0
+/game-agent-simulated-game-server/understand-the-implementation/design-notes:
+  en: 0283254d3ca37d06
+  zh: feffef0e0f6ef805
+/game-agent-simulated-game-server/understand-the-implementation/source-map:
+  en: c00873f2e074741c
+  zh: 08ff00ec210e0715
+/game-agent-simulated-game-server/further-exploration:
+  en: 5dfda76e769345ba
+  zh: d046670a2f302c5e
+/game-agent-simulated-game-server/model-experience:
+  en: 788281aa15790ba4
+  zh: bba01861b748210d
+/game-agent-simulated-game-server/model-experience/kv-cache-effect:
+  en: 048a106c42572bcd
+  zh: a583a98125a753c0
+/game-agent-simulated-game-server/known-limitations-and-deferred-work:
+  en: a6a96c6064a96f95
+  zh: f4079f9abe79a847
+/game-agent-simulated-game-server/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

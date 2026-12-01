@@ -22,4 +22,9 @@
 - **手动加速时钟**：严格读取注入 `Clock`（在 CLI 模拟中为 `ManualClock`）；调用方推进时钟后调用 `advance()` 以释放到期的 `farm.upgraded` 结算事件。
 - **隐藏视野裁剪验证**：快照除 `city` 外故意附带未列白名单的 `intel` 视角，用于验证 `VisibilityPolicy` 会在进入认知层前彻底剔除不可见数据。
 
+## 通过 MCP 提供游戏
+
+- **服务端绑定**：[`@game-agent/mcp-game-server`](../../packages/transport/mcp-game-server/README.zh.md) 以上述保留工具与回执结构提供任意 `GameService`（动作、可带幂等键的指令、快照、游标之后的事件、指令状态），每个请求服务一个已认证账号。
+- **模拟游戏服务端**：[`@game-agent/simulated-game-server`](../../packages/transport/simulated-game-server/README.zh.md)（`game-agent sim-server`）在回环端口上提供多账号的 [`@game-agent/simulated-game`](../../packages/transport/simulated-game/README.zh.md)；协议时间使用共享时钟，游戏时间可以更快。
+
 编写新的传输适配器请参考[新增游戏传输适配器](../cookbook/adding-a-game-adapter.zh.md)。

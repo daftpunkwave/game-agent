@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { GameAgentError } from '@game-agent/error'
 import { fleetCommand } from './commands/fleet.ts'
 import { runCommand } from './commands/run.ts'
+import { simServerCommand } from './commands/sim-server.ts'
 import { simulateCommand } from './commands/simulate.ts'
 import { treeCommand } from './commands/tree.ts'
 import { processOutput, type Output } from './io.ts'
@@ -24,6 +25,8 @@ Usage:
                                             Manage agents: list, create, release, pause, resume,
                                             takeover, handback, spending, publish, rollout
   game-agent run --config <agent.json>      Run one agent against a game over MCP
+  game-agent sim-server [--port 18090] [--rate 1] [--accounts <file>] [--data-dir <dir>] [--hidden-view]
+                                            Serve the simulated game to agents over MCP on a loopback port
   game-agent --profile <name> [--patch <file>...] [app-args...]
                                             Boot a profile under $GAME_AGENT_HOME/profiles, for example
                                             --profile headless "<task>"; --dump-config prints its tree
@@ -54,6 +57,8 @@ export async function main(argv: readonly string[], out: Output = processOutput)
         return await fleetCommand(rest, out)
       case 'run':
         return await runCommand(rest, out)
+      case 'sim-server':
+        return await simServerCommand(rest, out)
       case undefined:
       case 'help':
       case '--help':

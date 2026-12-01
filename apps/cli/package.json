@@ -38,6 +38,8 @@
     "@game-agent/ports": "workspace:*",
     "@game-agent/sdk-app": "workspace:*",
     "@game-agent/sdk-minimal": "workspace:*",
+    "@game-agent/simulated-game": "workspace:*",
+    "@game-agent/simulated-game-server": "workspace:*",
     "@game-agent/trace": "workspace:*",
     "@game-agent/transport-mcp": "workspace:*",
     "@game-agent/transport-simulated": "workspace:*",

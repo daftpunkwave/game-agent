@@ -262,6 +262,12 @@ importers:
       '@game-agent/sdk-minimal':
         specifier: workspace:*
         version: link:../../packages/bundle/sdk-minimal
+      '@game-agent/simulated-game':
+        specifier: workspace:*
+        version: link:../../packages/transport/simulated-game
+      '@game-agent/simulated-game-server':
+        specifier: workspace:*
+        version: link:../../packages/transport/simulated-game-server
       '@game-agent/trace':
         specifier: workspace:*
         version: link:../../packages/telemetry/trace
@@ -7489,6 +7495,77 @@ importers:
         specifier: workspace:*
         version: link:../../interaction/user-questions
 
+  packages/transport/mcp-game-server:
+    dependencies:
+      '@game-agent/contracts':
+        specifier: workspace:*
+        version: link:../../protocol/contracts
+      '@modelcontextprotocol/server':
+        specifier: ^2.4.0
+        version: 2.4.0
+    devDependencies:
+      '@modelcontextprotocol/client':
+        specifier: ^2.2.0
+        version: 2.4.0
+
+  packages/transport/simulated-game:
+    dependencies:
+      '@game-agent/atomic-write':
+        specifier: workspace:*
+        version: link:../../util/atomic-write
+      '@game-agent/contracts':
+        specifier: workspace:*
+        version: link:../../protocol/contracts
+      '@game-agent/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
+      '@game-agent/ports':
+        specifier: workspace:*
+        version: link:../../util/ports
+
+  packages/transport/simulated-game-server:
+    dependencies:
+      '@game-agent/contracts':
+        specifier: workspace:*
+        version: link:../../protocol/contracts
+      '@game-agent/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@game-agent/mcp-game-server':
+        specifier: workspace:*
+        version: link:../mcp-game-server
+      '@game-agent/ports':
+        specifier: workspace:*
+        version: link:../../util/ports
+      '@game-agent/simulated-game':
+        specifier: workspace:*
+        version: link:../simulated-game
+    devDependencies:
+      '@game-agent/agent-runtime':
+        specifier: workspace:*
+        version: link:../../core/agent-runtime
+      '@game-agent/behavior-tree':
+        specifier: workspace:*
+        version: link:../../behavior/behavior-tree
+      '@game-agent/decision':
+        specifier: workspace:*
+        version: link:../../core/decision
+      '@game-agent/gateway':
+        specifier: workspace:*
+        version: link:../../protocol/gateway
+      '@game-agent/trace':
+        specifier: workspace:*
+        version: link:../../telemetry/trace
+      '@game-agent/transport-mcp':
+        specifier: workspace:*
+        version: link:../transport-mcp
+      '@modelcontextprotocol/client':
+        specifier: ^2.2.0
+        version: 2.4.0
+
   packages/transport/transport-mcp:
     dependencies:
       '@game-agent/contracts':
@@ -8176,6 +8253,10 @@ packages:
 
   '@modelcontextprotocol/core@2.4.0':
     resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/server@2.4.0':
+    resolution: {integrity: sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q==}
     engines: {node: '>=20'}
 
   '@napi-rs/wasm-runtime@1.2.6':
@@ -9584,6 +9665,11 @@ snapshots:
 
   '@modelcontextprotocol/core@2.4.0':
     dependencies:
+      zod: 4.6.7
+
+  '@modelcontextprotocol/server@2.4.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.4.0
       zod: 4.6.7
 
   '@napi-rs/wasm-runtime@1.2.6(@emnapi/core@2.0.0-beta.2)(@emnapi/runtime@2.0.0-beta.2)':

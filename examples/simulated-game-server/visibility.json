@@ -1,0 +1,22 @@
+{
+  "views": {
+    "clock": { "fields": [{ "path": "gameTime" }] },
+    "city": {
+      "fields": [
+        { "path": "food" }, { "path": "wood" }, { "path": "stone" },
+        { "path": "farm" }, { "path": "lumber_mill" }, { "path": "quarry" }, { "path": "wall" }, { "path": "barracks" },
+        { "path": "upgrading" }
+      ]
+    },
+    "army": { "fields": [{ "path": "troops" }, { "path": "inTraining" }, { "path": "shieldActive" }] },
+    "threats": { "fields": [{ "path": "incomingCount" }, { "path": "nextArrivalAt" }] }
+  },
+  "events": {
+    "building.upgraded": { "fields": [{ "path": "building" }, { "path": "level" }], "tags": ["spending"] },
+    "troops.trained": { "fields": [{ "path": "trained" }, { "path": "troops" }], "tags": ["combat"] },
+    "raid.incoming": { "fields": [{ "path": "attacker" }, { "path": "size" }, { "path": "arrivesAt" }], "tags": ["combat"] },
+    "raid.resolved": { "fields": [{ "path": "attacker" }, { "path": "result" }, { "path": "lost" }, { "path": "troopsLost" }], "tags": ["combat"] },
+    "chat.message": { "fields": [{ "path": "channel" }, { "path": "speaker" }], "tags": ["social"] }
+  },
+  "budget": { "maxStringLength": 300, "maxArrayItems": 20, "maxFieldsPerView": 20 }
+}
