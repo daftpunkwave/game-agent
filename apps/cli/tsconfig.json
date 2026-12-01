@@ -67,6 +67,12 @@
       "path": "../../packages/util/ports"
     },
     {
+      "path": "../../packages/bundle/sdk-app"
+    },
+    {
+      "path": "../../packages/bundle/sdk-minimal"
+    },
+    {
       "path": "../../packages/telemetry/trace"
     },
     {

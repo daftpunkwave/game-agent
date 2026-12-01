@@ -73,6 +73,12 @@
       "path": "./packages/bundle/headless"
     },
     {
+      "path": "./packages/bundle/sdk-app"
+    },
+    {
+      "path": "./packages/bundle/sdk-minimal"
+    },
+    {
       "path": "./packages/client/config"
     },
     {
@@ -350,6 +356,9 @@
     },
     {
       "path": "./packages/schedule/tool-schedule"
+    },
+    {
+      "path": "./packages/sdk/client"
     },
     {
       "path": "./packages/sdk/protocol"

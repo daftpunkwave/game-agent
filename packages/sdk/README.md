@@ -1,5 +1,5 @@
 ---
-description: "The sdk package group: shared newline-delimited JSON-RPC stdio wire protocol (sdk-protocol) and out-of-process JSON-RPC runtime server plugin (sdk-jsonrpc-server)."
+description: "The sdk package group: shared newline-delimited JSON-RPC stdio wire protocol (sdk-protocol) out-of-process JSON-RPC runtime server plugin (sdk-jsonrpc-server), and the TypeScript client that spawns it (sdk-client)."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `sdk/` group exposes **game-agent** over newline-delimited JSON-RPC 2.0 on stdio for out-of-process TypeScript and Python SDK clients. `@game-agent/sdk-protocol` defines the stream line transport and typed request, response, and notification payloads (`game-agent-sdk-runtime`), while `@game-agent/sdk-jsonrpc-server` mounts as a Kernel plugin to drive sessions, native commands, approvals, user questions, and clean shutdown. Choose this group when embedding **game-agent** as a subprocess runtime. Production wiring reserves `process.stdout` for protocol frames, so profiles must omit stdout loggers.
+The `sdk/` group exposes **game-agent** over newline-delimited JSON-RPC 2.0 on stdio for out-of-process TypeScript and Python SDK clients. `@game-agent/sdk-protocol` defines the stream line transport and typed request, response, and notification payloads (`game-agent-sdk-runtime`), while `@game-agent/sdk-jsonrpc-server` mounts as a Kernel plugin to drive sessions, native commands, approvals, user questions, and clean shutdown, and `@game-agent/sdk-client` spawns the runtime and drives it from another Node program. Choose this group when embedding **game-agent** as a subprocess runtime. Production wiring reserves `process.stdout` for protocol frames, so profiles must omit stdout loggers.
 
 ## Table of Contents
 
@@ -22,12 +22,13 @@ The `sdk/` group exposes **game-agent** over newline-delimited JSON-RPC 2.0 on s
 <a id="packages"></a>
 ## Packages
 
-Two packages divide the shared wire contract from the server-side Kernel plugin:
+Three packages divide the shared wire contract, the server-side Kernel plugin, and the client library:
 
 | Package | Role | Key Exports |
 |---|---|---|
 | [`protocol/`](protocol/README.md) | Shared stdio JSON-RPC line transport and named wire types (`package-library`) | `JsonRpcLineTransport`, `JsonRpcResponseError`, `RigSdkRequestMap`, `RigSdkNotificationMap` |
 | [`server/`](server/README.md) | Kernel plugin serving `initialize`, `session/*`, `shutdown`, and host callbacks (`package-reference`) | `name`, `inject`, `Config`, `apply`, `RigSdkJsonRpcServer` |
+| [`client/`](client/README.md) | TypeScript client that spawns `game-agent --profile sdk` and drives sessions (`package-library`) | `GameAgent`, `RigSession`, `RigClient` |
 
 <a id="related-documentation"></a>
 ## Related documentation

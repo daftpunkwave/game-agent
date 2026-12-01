@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/bundle/sdk-minimal/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/bundle/sdk-minimal/README.md
+/:
+  en: 55f10c238fc4a15f
+  zh: 3a781cf30542af9f
+/game-agent-sdk-minimal:
+  en: d038c5ed8681b269
+  zh: d038c5ed8681b269
+/game-agent-sdk-minimal/summary:
+  en: ff56108e17399940
+  zh: fd2933947cb83e71
+/game-agent-sdk-minimal/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sdk-minimal/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-sdk-minimal/use-this-package/using-this-bundle-in-a-profile:
+  en: ef1d67547a9ec47f
+  zh: d71f8cd3de6162ea
+/game-agent-sdk-minimal/use-this-package/what-you-get:
+  en: d88c6a45cefab46e
+  zh: ea46dce0d3cf921b
+/game-agent-sdk-minimal/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-sdk-minimal/understand-the-implementation/design-concept:
+  en: 07abc2a7891ae0c7
+  zh: 6d04efb68914ad1a
+/game-agent-sdk-minimal/understand-the-implementation/source-map:
+  en: f3654ab4de82c822
+  zh: af92acb030b2b60a
+/game-agent-sdk-minimal/further-exploration:
+  en: 460d73b0f93fc8a8
+  zh: e91c95ec48c74ba7
+/game-agent-sdk-minimal/model-experience:
+  en: 4597425b3bc4f3d8
+  zh: a7af4d045b02f836
+/game-agent-sdk-minimal/model-experience/kv-cache-effect:
+  en: d5b740582993b24f
+  zh: 751e720179396e32
+/game-agent-sdk-minimal/known-limitations-and-deferred-work:
+  en: 9e19f646c2f6475f
+  zh: 62943763b2fdebea
+/game-agent-sdk-minimal/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

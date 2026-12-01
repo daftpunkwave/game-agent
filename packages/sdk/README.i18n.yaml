@@ -3,20 +3,20 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/sdk/README.md
 /:
-  en: 1236eae31f4488e0
-  zh: 622b825f31b919a9
+  en: f50bb905ded38519
+  zh: 6888df11dbbbadd4
 /sdk-out-of-process-sdk-protocol-and-server:
   en: 97aba4ac8874e2d7
   zh: 06a666bb493765b3
 /sdk-out-of-process-sdk-protocol-and-server/summary:
-  en: 73fb3d13e3ed189a
-  zh: 787701244dc3604d
+  en: d0027983cfcda7dc
+  zh: 799a0f471f30dc4a
 /sdk-out-of-process-sdk-protocol-and-server/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 22f60732c2660ab3
 /sdk-out-of-process-sdk-protocol-and-server/packages:
-  en: 705c555dc9463d87
-  zh: 914f58d9f52475d3
+  en: 5d029317e2b8291f
+  zh: f6e877bccd7208ec
 /sdk-out-of-process-sdk-protocol-and-server/related-documentation:
   en: 7d15639a2d48b977
   zh: 7c2655cad2d00aee

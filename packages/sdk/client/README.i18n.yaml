@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/sdk/client/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/sdk/client/README.md
+/:
+  en: b8f885e796c126ef
+  zh: afc1e64185edd3fa
+/game-agent-sdk-client:
+  en: c0040e1ab5017f95
+  zh: c0040e1ab5017f95
+/game-agent-sdk-client/summary:
+  en: 717ff94ea826da0d
+  zh: 365dfa16029c4946
+/game-agent-sdk-client/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sdk-client/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-sdk-client/use-this-package/when-to-use-it:
+  en: 8cb1f600bba15096
+  zh: 21f6f78ce6e9312e
+/game-agent-sdk-client/use-this-package/entry-point:
+  en: 61c22ee49140d1ee
+  zh: f608cb0c22ae135d
+/game-agent-sdk-client/understand-the-implementation:
+  en: 42b15ac6321706aa
+  zh: 6eb78656420aa552
+/game-agent-sdk-client/understand-the-implementation/design-concept:
+  en: 397aefa57d91accd
+  zh: 1236072c7532f367
+/game-agent-sdk-client/understand-the-implementation/source-map:
+  en: 3844a16c83cd76b3
+  zh: b00fe18520378db0
+/game-agent-sdk-client/further-exploration:
+  en: 4a123ebf7bc365ea
+  zh: 50726958880c5a49
+/game-agent-sdk-client/model-experience:
+  en: 1872d0f957f20f1f
+  zh: e07d46a114ed544b
+/game-agent-sdk-client/model-experience/kv-cache-effect:
+  en: c7156517a2f9d757
+  zh: 79722ba4b0972bb9
+/game-agent-sdk-client/known-limitations-and-deferred-work:
+  en: 733fcb886f359695
+  zh: 29be1d2212363b7e
+/game-agent-sdk-client/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

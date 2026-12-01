@@ -1,0 +1,170 @@
+# Standalone minimal SDK application. Unlike the ordinary SDK profile, this
+# bundle does not layer over the base bundle: this insert is the complete Kernel tree.
+# User profile, home, and invocation patches still apply above it.
+
+- insert:
+    - id: sdk-app-startup
+      name: '@game-agent/sdk-app'
+      config:
+        profile: sdk-minimal
+
+    - id: sdk-jsonrpc-server
+      name: '@game-agent/sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: false
+
+    - id: llm-api-extensions
+      name: '@game-agent/llm-api-extensions'
+
+    - id: messages-auth
+      name: '@game-agent/messages-auth'
+
+    - id: llm-messages
+      name: '@game-agent/llm-messages-api-key'
+      config:
+        apiKeyEnv: MODEL_API_KEY
+        defaultContextWindow: !!js Number(process.env.GAME_AGENT_CONTEXT_WINDOW ?? 1000000)
+        streamIdleTimeoutMs: 172800000
+
+    - id: sandbox
+      name: '@game-agent/sandbox-local'
+
+    # Shared projection registry: sandbox-policy and terminal-bash fold
+    # sandbox-mode state through its units and require it as a hard injection.
+    - id: filesystem
+      name: '@game-agent/fs-local'
+
+    - id: attachment-local
+      name: '@game-agent/attachment-local'
+
+    - id: tool-fs
+      name: '@game-agent/tool-fs'
+      config:
+        read: false
+        readImage: true
+        write: false
+        edit: false
+
+    - id: working-directory
+      name: '@game-agent/working-directory'
+
+    - id: session-projection
+      name: '@game-agent/session-projection'
+
+    - id: token-meter
+      name: '@game-agent/token-meter'
+
+    - id: compaction-basic
+      name: '@game-agent/compaction-basic'
+
+    - id: image-offload
+      name: '@game-agent/compaction-image-offload'
+
+    - id: sandbox-policy
+      name: '@game-agent/sandbox-policy'
+      config:
+        mode: danger-full-access
+        workspaceRoot: !!js process.cwd()
+
+    - id: subprocess
+      name: '@game-agent/subprocess-local'
+
+    - id: pty
+      name: '@game-agent/terminal'
+
+    - id: terminal-bash
+      name: '@game-agent/terminal-bash'
+      disabled: !!js process.platform === 'win32'
+      config:
+        timeoutMs: 300000
+
+    - id: terminal-pwsh
+      name: '@game-agent/terminal-bash'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        shellDialect: pwsh
+        timeoutMs: 300000
+
+    # Keep the minimal agent kernel explicit: unlike the base bundle, this profile
+    # owns each service row and omits every optional producer it does not use.
+    - id: timer
+      name: '@game-agent/kernel-timer'
+
+    - id: llm
+      name: '@game-agent/llm'
+
+    - id: session
+      name: '@game-agent/session'
+
+    - id: session-title
+      name: '@game-agent/session-title'
+      config:
+        fallbackMaxWords: 5
+        fallbackMaxBytes: 40
+        maxTitleBytes: 80
+
+    - id: system-prompt
+      name: '@game-agent/system-prompt'
+      config:
+        includeRuntimeIdentity: false
+        includeRuntimeContext: false
+        personaPrefix: !!js process.env.GAME_AGENT_SYSTEM_PROMPT ?? 'You are a helpful software engineer assistant.'
+
+    - id: tools
+      name: '@game-agent/tools'
+
+    - id: tool-executor-native
+      name: '@game-agent/tool-executor-native'
+
+    - id: agent
+      name: '@game-agent/agent'
+
+
+    - id: llm-retry
+      name: '@game-agent/llm-retry'
+
+    - id: jobs
+      name: '@game-agent/jobs-local'
+
+    - id: agent-loop
+      name: '@game-agent/agent-loop'
+      config:
+        agents: []
+
+    - id: persistent-bash
+      name: '@game-agent/tool-bash-persistent'
+      disabled: !!js process.platform === 'win32'
+      config:
+        timeoutMs: 300000
+        description: |-
+          Run commands in a bash shell
+          * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+          * Network access depends on the task environment. Prefer configured mirrors/proxies when they are available.
+          * State is persistent across command calls and discussions with the user.
+          * To inspect a particular line range of a file, e.g. lines 10-25, try 'sed -n 10,25p /path/to/the/file'.
+          * Please avoid commands that may produce a very large amount of output.
+          * Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.
+
+    - id: persistent-pwsh
+      name: '@game-agent/tool-pwsh-persistent'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        timeoutMs: 300000
+        description: |-
+          Run commands in a PowerShell shell
+          * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+          * You don't have access to the internet via this tool.
+          * State is persistent across command calls and discussions with the user.
+          * Use native Windows paths (C:\...) and $env:NAME variables; this is PowerShell, not bash.
+          * Please avoid commands that may produce a very large amount of output.
+          * Please run long lived commands in the background, e.g. 'Start-Job' or start a server with Start-Process.
+
+    - id: sessions
+      name: '@game-agent/session-persistence-jsonl'
+      config:
+        root: !!js gameAgentHomePath('sessions')
+        compression: none
+
+    - id: session-checkpoint-policy
+      name: '@game-agent/session-checkpoint-policy'

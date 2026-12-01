@@ -9,7 +9,7 @@
 | 包分组 | 包含的包 | 职责 |
 |---|---|---|
 | [`boot`](../../packages/boot/README.zh.md) | `app`（`GameAgentHost`、`createAppContext`）、`app-boot`、`cmdline`、`config-editor`、`hmr` | 基于 `$GAME_AGENT_HOME` 的有序 profile 引导、分层 `.env` 加载、CLI 参数透传、配置补丁写入与游戏 agent 调度宿主 |
-| [`bundle`](../../packages/bundle/README.zh.md) | `base`（`@game-agent/base`）、`headless`（`@game-agent/headless`） | 声明式 `game-agent.patch.yml` profile 配置层（`base` 提供核心栈；`headless` 在无 HTTP/浏览器宿主下直接驱动单次运行） |
+| [`bundle`](../../packages/bundle/README.zh.md) | `base`（`@game-agent/base`）、`headless`（`@game-agent/headless`）、`sdk-app`（`@game-agent/sdk-app`）、`sdk-minimal`（`@game-agent/sdk-minimal`） | 声明式 `game-agent.patch.yml` profile 配置层（`base` 提供核心栈；`headless` 在无 HTTP/浏览器宿主下直接驱动单次运行；`sdk-app` 与 `sdk-minimal` 是供 SDK 客户端使用的 stdio JSON-RPC 运行时） |
 | [`host`](../../packages/host/README.zh.md) | `webserver`、`authentication-token`、`directory-picker`、`frontend-static`、`plugin-inventory` | HTTP/HTTPS 与升级路由、令牌认证、目录选择器、静态前端服务以及 Loader 插件状态投影 |
 
 ## Typert RPC、BFF 控制器与 SDK 传输
@@ -18,7 +18,7 @@
 |---|---|---|
 | [`typert`](../../packages/typert/README.zh.md) | `protocol`、`generator`、`registry`、`loader` | 构建期 TypeScript 类型反射（`scripts/generate-typert.ts`）、`./typert`/`./remote` 产物、`@Remote` 元数据与自动挂载 |
 | [`api`](../../packages/api/README.zh.md) | `remote-gateway`、`remote-access`、`remotes`、`job-controller`、`session-controller`、`settings-controller`、`terminal-controller`、`workspace-controller`、`workspace-files` | 方法级访问控制与覆盖会话、后台任务、设置、终端及工作区文件的强类型 Remote 控制器 |
-| [`sdk`](../../packages/sdk/README.zh.md) 与 [`client`](../../packages/client/README.zh.md) | `sdk-protocol`、`sdk-jsonrpc-server`、`config`、`connection`、`file-upload`、`store` | 基于 stdio 的换行分隔 JSON-RPC 协议服务端（管理 `shutdown`/EOF 优雅停机）、宿主与浏览器/Node 客户端传输、同步配置类型、客户端存储与文件上传绑定 |
+| [`sdk`](../../packages/sdk/README.zh.md) 与 [`client`](../../packages/client/README.zh.md) | `sdk-protocol`、`sdk-jsonrpc-server`、`sdk-client`、`config`、`connection`、`file-upload`、`store` | 基于 stdio 的换行分隔 JSON-RPC 协议服务端（管理 `shutdown`/EOF 优雅停机）及启动它的 TypeScript 客户端、宿主与浏览器/Node 客户端传输、同步配置类型、客户端存储与文件上传绑定 |
 
 ## 存储、设置、标识与测试支持
 

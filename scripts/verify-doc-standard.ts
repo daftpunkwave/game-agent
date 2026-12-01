@@ -48,6 +48,7 @@ export const PACKAGE_LIBRARIES = new Set<string>([
   'packages/protocol/inbox',
   'packages/protocol/intent-ledger',
   'packages/sandbox/sandbox-windows-acl',
+  'packages/sdk/client',
   'packages/sdk/protocol',
   'packages/session/session-format',
   'packages/session/session-format-catalog',
