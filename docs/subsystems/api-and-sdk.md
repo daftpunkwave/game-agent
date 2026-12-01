@@ -9,7 +9,7 @@ These groups handle configuration boot, profile composition bundles, generated T
 | Group | Packages | Responsibility |
 |---|---|---|
 | [`boot`](../../packages/boot/README.md) | `app` (`GameAgentHost`, `createAppContext`), `app-boot`, `cmdline`, `config-editor`, `hmr` | Ordered profile bootstrapping from `$GAME_AGENT_HOME`, layered `.env` loading, CLI arg handoff, patch config editing, and kernel game-agent scheduling |
-| [`bundle`](../../packages/bundle/README.md) | `base` (`@game-agent/base`), `headless` (`@game-agent/headless`) | Declarative `game-agent.patch.yml` profile layers (`base` core stack; `headless` direct CLI runner without Web/HTTP host) |
+| [`bundle`](../../packages/bundle/README.md) | `base` (`@game-agent/base`), `headless` (`@game-agent/headless`), `sdk-app` (`@game-agent/sdk-app`), `sdk-minimal` (`@game-agent/sdk-minimal`) | Declarative `game-agent.patch.yml` profile layers (`base` core stack; `headless` direct CLI runner without Web/HTTP host; `sdk-app` and `sdk-minimal` stdio JSON-RPC runtimes for SDK clients) |
 | [`host`](../../packages/host/README.md) | `webserver`, `authentication-token`, `directory-picker`, `frontend-static`, `plugin-inventory` | HTTP/HTTPS/upgrade routing, token authentication, native/browse workspace picking, static SPA serving, and loader projection |
 
 ## Typert RPC, BFF controllers, and SDK transport
@@ -18,7 +18,7 @@ These groups handle configuration boot, profile composition bundles, generated T
 |---|---|---|
 | [`typert`](../../packages/typert/README.md) | `protocol`, `generator`, `registry`, `loader` | Build-time TypeScript reflection (`scripts/generate-typert.ts`), `./typert` / `./remote` artifacts, `@Remote` metadata, and automatic loader mounting |
 | [`api`](../../packages/api/README.md) | `remote-gateway`, `remote-access`, `remotes`, `job-controller`, `session-controller`, `settings-controller`, `terminal-controller`, `workspace-controller`, `workspace-files` | Method-level access control and typed Remote BFF owners across sessions, jobs, settings, terminals, and workspace files |
-| [`sdk`](../../packages/sdk/README.md) & [`client`](../../packages/client/README.md) | `sdk-protocol`, `sdk-jsonrpc-server`, `config`, `connection`, `file-upload`, `store` | Newline-delimited JSON-RPC over stdio (`shutdown` / EOF lifecycle), host and browser/Node client transport, synced config types, client stores, and upload bindings |
+| [`sdk`](../../packages/sdk/README.md) & [`client`](../../packages/client/README.md) | `sdk-protocol`, `sdk-jsonrpc-server`, `sdk-client`, `config`, `connection`, `file-upload`, `store` | Newline-delimited JSON-RPC over stdio (`shutdown` / EOF lifecycle) and the TypeScript client that spawns it, host and browser/Node client transport, synced config types, client stores, and upload bindings |
 
 ## Storage, settings, identity, and test support
 
