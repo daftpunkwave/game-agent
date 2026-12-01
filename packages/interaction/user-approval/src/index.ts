@@ -323,8 +323,10 @@ export class ApprovalService extends Service {
     const answerSignal = signal === undefined ? deadline.signal : AbortSignal.any([signal, deadline.signal])
     try {
       const outcome = await this.race(this.dispatch({ ...req, signal: answerSignal }), answerSignal)
-      // An expired wait is the absence of an answerer, never a grant.
-      return outcome === 'cancelled' && signal?.aborted !== true ? 'unavailable' : outcome
+      // An expired wait is the absence of an answerer, never a grant. Only the
+      // deadline's own abort maps here; an answerer that returns 'cancelled'
+      // in time keeps its outcome.
+      return outcome === 'cancelled' && deadline.signal.aborted && signal?.aborted !== true ? 'unavailable' : outcome
     } finally {
       clearTimeout(timer)
     }

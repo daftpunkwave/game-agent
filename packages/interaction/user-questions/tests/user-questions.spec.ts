@@ -427,6 +427,21 @@ describe('blocking ask deadline (Config.timeoutMs and onTimeout)', () => {
       .resolves.toEqual({ answers: [{ id: 'plan', selected: ['Keep planning'] }], auto: 'timeout' })
   })
 
+  it.each([
+    ['skip', []],
+    ['recommended', ['Revise (Recommended)']],
+    ['first', ['Keep planning']],
+  ] as const)('applies the %s rule to a plan review without its approve label', async (onTimeout, selected) => {
+    const ctx = await timedService({ timeoutMs: 20, onTimeout })
+    silentAnswerer(ctx)
+    const review = { id: 'plan', question: 'Approve the plan?', detail: '# Plan',
+      options: [{ label: 'Approve (Recommended)' }, { label: 'Keep planning' }, { label: 'Revise (Recommended)' }],
+      intent: { kind: 'plan-review' as const, approve: 'Approve (Recommended)' } }
+
+    await expect(ctx.userQuestions.ask({ questions: [review] }))
+      .resolves.toEqual({ answers: [{ id: 'plan', selected: [...selected] }], auto: 'timeout' })
+  })
+
   it('fails with ASK_TIMED_OUT under the fail rule', async () => {
     const ctx = await timedService({ timeoutMs: 20, onTimeout: 'fail' })
     silentAnswerer(ctx)

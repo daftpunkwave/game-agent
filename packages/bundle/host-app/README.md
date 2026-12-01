@@ -69,7 +69,7 @@ The host prints one line such as `gameAgent web: http://127.0.0.1:3080/?token=â€
 
 `host-runtime` also accepts `Config` fields `printUrl` (default `true`), `accessFileHome` (absent disables the file), `accessFileName` (default `host`), and `publicUrl`.
 
-Approvals and questions are forwarded to clients, and a forwarded request waits for one to answer, so without a deadline an agent stalls whenever nobody is connected. Set either timeout variable to `0` to wait indefinitely.
+Approvals and questions are forwarded to clients, and a forwarded request waits for one to answer, so without a deadline an agent stalls whenever nobody is connected. Set either timeout variable to exactly `0` to wait indefinitely; any other value that is not a positive integer fails that row's config check at startup.
 
 -----
 

@@ -44,7 +44,7 @@ kind: "package-reference"
 | 字段 | 默认值 | 用途 |
 |---|---|---|
 | `timeoutMs` | 无 | 阻塞式 `ask()` 的等待毫秒数；到点时中止应答方的 signal。限时提问沿用自己的等待。省略表示不限时 |
-| `onTimeout` | `'skip'` | `'recommended'` 选标签以 `(Recommended)` 或 `（推荐）` 结尾的选项，`'first'` 选第一个，`'skip'` 空选择，`'fail'` 以 `ASK_TIMED_OUT` 失败。审批意图回答其拒绝标签，计划审查绝不回答其批准标签 |
+| `onTimeout` | `'skip'` | `'recommended'` 选标签以 `(Recommended)` 或 `（推荐）` 结尾的选项，`'first'` 选第一个，`'skip'` 空选择，`'fail'` 以 `ASK_TIMED_OUT` 失败。审批意图回答其拒绝标签；计划审查在去掉其批准标签后再按规则选择 |
 
 自动回答带 `auto: 'timeout'`。`isRecommendedLabel`（`./types`）是共用的后缀判断。
 

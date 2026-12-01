@@ -3,8 +3,8 @@
  *
  * Responsibilities: Turn one question batch and the configured rule into a complete answer batch, one item per question.
  * Contracts: Selected values are the option labels exactly as asked, the same values a person would return. An
- *   approval intent always answers its reject label and a plan-review intent never answers its approve label, so an
- *   expired wait can never grant access or approve a plan.
+ *   approval intent always answers its reject label. A plan-review intent applies the rule to its options without
+ *   the approve label, so an expired wait can never grant access or approve a plan.
  * Constraints: Pure and synchronous; the caller owns the deadline and marks the batch as automatic.
  */
 
@@ -30,9 +30,8 @@ function autoSelection(question: AskUserQuestionItem, rule: Exclude<UnansweredQu
   const labels = (question.options ?? []).map(option => option.label)
   const intent = question.intent
   if (intent?.kind === 'approval') return [intent.reject]
-  // A plan review declines by choosing any option other than its approve label.
+  // A plan review's approve label is never eligible; the rule chooses among the rest.
   const eligible = intent?.kind === 'plan-review' ? labels.filter(label => label !== intent.approve) : labels
-  if (intent?.kind === 'plan-review') return eligible.slice(0, 1)
   if (rule === 'recommended') {
     const recommended = eligible.filter(isRecommendedLabel)
     return question.multiSelect === true ? recommended : recommended.slice(0, 1)

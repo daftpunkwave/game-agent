@@ -69,7 +69,7 @@ pnpm game-agent --profile host --tls-cert ./server-chain.pem --tls-key ./server-
 
 `host-runtime` 还接受 `Config` 字段 `printUrl`（默认 `true`）、`accessFileHome`（缺省时不写文件）、`accessFileName`（默认 `host`）与 `publicUrl`。
 
-审批与提问会转发给客户端，转发出去的请求要等客户端回答，所以不设时限时，只要没人连着，agent 就会停住。把任一时限变量设为 `0` 表示无限等待。
+审批与提问会转发给客户端，转发出去的请求要等客户端回答，所以不设时限时，只要没人连着，agent 就会停住。把任一时限变量设为 `0` 表示无限等待；其他不是正整数的值会让该行在启动时配置校验失败。
 
 -----
 

@@ -44,7 +44,7 @@ Mount `@game-agent/user-questions` whenever enabling interactive human clarifica
 | Field | Default | Purpose |
 |---|---|---|
 | `timeoutMs` | none | Milliseconds a blocking `ask()` waits; on expiry the answerers' signal aborts. Timed asks keep their own wait. Omitted means no deadline |
-| `onTimeout` | `'skip'` | `'recommended'` selects options whose label ends in `(Recommended)` or `（推荐）`, `'first'` the first option, `'skip'` an empty selection, `'fail'` rejects `ASK_TIMED_OUT`. An approval intent answers its reject label and a plan review never its approve label |
+| `onTimeout` | `'skip'` | `'recommended'` selects options whose label ends in `(Recommended)` or `（推荐）`, `'first'` the first option, `'skip'` an empty selection, `'fail'` rejects `ASK_TIMED_OUT`. An approval intent answers its reject label; a plan review applies the rule without its approve label |
 
 An automatic answer carries `auto: 'timeout'`. `isRecommendedLabel` (`./types`) is the shared suffix test.
 

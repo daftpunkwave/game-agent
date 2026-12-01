@@ -91,8 +91,8 @@ export interface AskUserQuestionAnswer {
   auto?: 'timeout'
 }
 
-/** The conventional label suffix that marks an option as the asker's recommendation. */
-const RECOMMENDED_SUFFIX = /\s*(?:\((?:recommended|推荐)\)|（(?:recommended|推荐)）)\s*$/iu
+/** The conventional label suffix that marks an option as the asker's recommendation, after trailing spaces. */
+const RECOMMENDED_SUFFIX = /(?:\((?:recommended|推荐)\)|（(?:recommended|推荐)）)$/iu
 
 /**
  * Whether an option label carries the conventional recommendation suffix, such
@@ -101,7 +101,8 @@ const RECOMMENDED_SUFFIX = /\s*(?:\((?:recommended|推荐)\)|（(?:recommended|�
  * @returns True when the label ends with the suffix in ASCII or full-width parentheses.
  */
 export function isRecommendedLabel(label: string): boolean {
-  return RECOMMENDED_SUFFIX.test(label)
+  // Trimming instead of a leading `\s*` keeps the match linear in the label length.
+  return RECOMMENDED_SUFFIX.test(label.trimEnd())
 }
 
 /** `open` while the tool call may still return the answer; `continued` once the answer can only arrive as a new turn. */

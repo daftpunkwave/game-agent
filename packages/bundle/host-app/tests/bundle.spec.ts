@@ -59,6 +59,21 @@ describe('game-agent host-app bundle', () => {
     expect(approval?.config?.['policy']).toEqual(baseApproval?.config?.['policy'])
   })
 
+  it.each([
+    ['approval', 'GAME_AGENT_APPROVAL_TIMEOUT_MS', 300_000],
+    ['user-questions', 'GAME_AGENT_QUESTION_TIMEOUT_MS', 120_000],
+  ] as const)('reads the %s deadline from %s: exactly 0 disables it, and a malformed value is not mistaken for 0', (id, variable, fallback) => {
+    const expression = (patches.find(patch => patch.id === id)?.config?.['timeoutMs'] as { __jsExpr: string }).__jsExpr
+    const evaluate = (value: string | undefined): unknown => new Function('process', `return (${expression})`)({ env: value === undefined ? {} : { [variable]: value } })
+    expect(evaluate(undefined)).toBe(fallback)
+    expect(evaluate('45000')).toBe(45_000)
+    expect(evaluate('0')).toBeUndefined()
+    expect(evaluate(' 0 ')).toBeUndefined()
+    // NaN reaches the service's Config check, which rejects it instead of running without a deadline.
+    expect(evaluate('5m')).toBeNaN()
+    expect(evaluate('')).toBe(0)
+  })
+
   it('serves no browser front end and no remote shell', () => {
     const names = rows.map(row => row.name ?? '')
     expect(names.filter(name => name.includes('frontend') || name.includes('client-ui') || name.includes('client-modules'))).toEqual([])

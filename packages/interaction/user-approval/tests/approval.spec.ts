@@ -395,6 +395,15 @@ describe('approval deadline (Config.timeoutMs)', () => {
     expect(received?.aborted).toBe(false)
   })
 
+  it('keeps an answerer\'s own cancelled outcome inside the window', async () => {
+    const ctx = await timed({ timeoutMs: 60_000 })
+    const { agent, appended } = fakeAgent(ctx)
+    ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('cancelled'))
+
+    await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('cancelled')
+    expect(appended[1]?.data).toMatchObject({ outcome: 'cancelled' })
+  })
+
   it('reports a caller cancellation as cancelled even with a deadline configured', async () => {
     const ctx = await timed({ timeoutMs: 60_000 })
     const { agent } = fakeAgent(ctx)
@@ -426,6 +435,8 @@ describe('approval deadline (Config.timeoutMs)', () => {
     expect(() => ApprovalService.Config({ timeoutMs: 0 })).toThrow()
     expect(() => ApprovalService.Config({ timeoutMs: 1.5 })).toThrow()
     expect(() => ApprovalService.Config({ timeoutMs: 2_147_483_648 })).toThrow()
+    // A malformed deployment value such as Number('5m') must fail, not silently remove the deadline.
+    expect(() => ApprovalService.Config({ timeoutMs: Number.NaN })).toThrow()
     expect(ApprovalService.Config({ timeoutMs: 1 })).toMatchObject({ policy: 'ask', timeoutMs: 1 })
     expect(ApprovalService.Config({})).toEqual({ policy: 'ask' })
   })
