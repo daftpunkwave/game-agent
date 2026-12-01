@@ -97,6 +97,9 @@
       "path": "../../llm/llm-retry"
     },
     {
+      "path": "../../mcp/mcp-resources"
+    },
+    {
       "path": "../../llm/messages-auth"
     },
     {
@@ -229,6 +232,12 @@
       "path": "../../todo/tool-todo"
     },
     {
+      "path": "../../web/tool-web"
+    },
+    {
+      "path": "../../workflow/tool-workflow"
+    },
+    {
       "path": "../../core/tools"
     },
     {
@@ -242,6 +251,15 @@
     },
     {
       "path": "../../interaction/user-questions"
+    },
+    {
+      "path": "../../web/web"
+    },
+    {
+      "path": "../../web/web-fetch-http"
+    },
+    {
+      "path": "../../workflow/workflow-ptc"
     },
     {
       "path": "../../session/working-directory"

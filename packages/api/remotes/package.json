@@ -62,6 +62,7 @@
     "@game-agent/typert-protocol": "workspace:*",
     "@game-agent/user-approval": "workspace:*",
     "@game-agent/user-questions": "workspace:*",
+    "@game-agent/web": "workspace:*",
     "zod": "4.6.6"
   }
 }
