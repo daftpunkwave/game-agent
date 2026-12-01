@@ -62,7 +62,7 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 |---|---|---|
 | `api` | `api-job-controller` | Remote observation stream of background jobs |
 | | `api-remote-access` | Method-level Remote access control for non-owner peers and the per-peer access snapshot |
-| | `api-remote-gateway` | Typert Remote host dispatcher: Remote method calls, event streams, and the client API endpoint |
+| | `api-remote-gateway` | Typert Remote host dispatcher: Remote method calls, event streams, and the client API endpoint; its `./client` entry installs `ctx.remote` in a browser or Node client |
 | | `api-remotes` | Forwards the selected host events to Remote clients through the gateway's event stream |
 | | `api-session-controller` | Session Remote commands, cold reads, and live control transport |
 | | `api-settings-controller` | Remote owner of the configuration surfaces over the settings interfaces |
@@ -77,8 +77,10 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `hmr` | Coordinated hot reload of modules and profile configuration |
 | `bundle` | `base` | Profile bundle with the shared core rows every base-backed profile starts from |
 | | `headless` | Profile bundle and runner for one-shot tasks: `game-agent --profile headless "<task>"` prints the final answer or JSON run events |
-| `client` | `client-connection` | Authenticated RPC transport and connection lifecycle on the host side |
+| `client` | `client-config` | Types of plugin configuration synced from the host to clients |
+| | `client-connection` | Authenticated RPC transport and connection lifecycle on the host side; its `./client` entry is the client carrier (HTTP calls, WebSocket factory, reconnect loop) for a browser or Node client |
 | | `client-file-upload` | Session-scoped file upload: streaming intake and staged receipts |
+| | `client-store` | Observable snapshot-store contracts and the shared store engine for clients |
 | `compaction` | `command-compact` | Command that compacts a session on request |
 | | `compaction` | Context compaction interface |
 | | `compaction-basic` | Token-driven compaction policy with model summarization |
@@ -210,6 +212,7 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `llm-mock-server` | Scriptable model HTTP server with injectable faults for recovery tests |
 | | `llm-replay` | Replays model output recorded in a session log, for tests without a model key |
 | | `loader-smoke` | Runtime for smoke tests of real configuration loading |
+| | `remote-mock` | Endpoint-named mock of Typert Remote traffic for client tests: unary answers, stream scripts, and a call log |
 | | `session-snapshot` | Session log snapshots with output normalization for tests |
 | | `tool-testkit` | Tool definition and execution fixtures for tests |
 | `todo` | `tool-todo` | Todo list tool over the session log |

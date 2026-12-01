@@ -73,10 +73,16 @@
       "path": "./packages/bundle/headless"
     },
     {
+      "path": "./packages/client/config"
+    },
+    {
       "path": "./packages/client/connection"
     },
     {
       "path": "./packages/client/file-upload"
+    },
+    {
+      "path": "./packages/client/store"
     },
     {
       "path": "./packages/compaction/command-compact"
@@ -524,6 +530,9 @@
     },
     {
       "path": "./packages/test-support/loader-smoke"
+    },
+    {
+      "path": "./packages/test-support/remote-mock"
     },
     {
       "path": "./packages/test-support/session-snapshot"
