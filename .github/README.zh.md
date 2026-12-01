@@ -8,7 +8,7 @@
 
 | 文件 | 必需检查项 | 触发时机 | 用途 |
 |---|---|---|---|
-| [`workflows/check.yml`](workflows/check.yml) | `check (ubuntu-latest)`、`check (windows-latest)` | Pull Request 与手动 `workflow_dispatch` | 在 Linux 上运行 `pnpm check`，在 Windows 上运行 `pnpm build && pnpm test && pnpm check:smoke` |
+| [`workflows/check.yml`](workflows/check.yml) | `check (ubuntu-latest)` | Pull Request 在 Linux 上运行；推送到 `main` 与手动 `workflow_dispatch` 在 Linux 与 Windows 上运行 | 在 Linux 上运行 `pnpm check`，在 Windows 上运行 `pnpm check:runtime`；`check (windows-latest)` 不是必需检查项 |
 | [`workflows/pull-request.yml`](workflows/pull-request.yml) | `conventions` | Pull Request 创建、编辑、重新打开与同步 | 通过 `scripts/check-conventions.ts` 校验标题、描述与非合并提交的 Conventional Commits 及英文规范 |
 | [`workflows/repo-hygiene.yml`](workflows/repo-hygiene.yml) | `hygiene` | Pull Request 与手动 `workflow_dispatch` | 使用 `git diff --check` 检查空白符与冲突标记，并拒绝提交追踪的 `.env` 文件 |
 | [`workflows/dependencies.yml`](workflows/dependencies.yml) | `dependency-review` | Pull Request | 依据 [`dependency-review-config.yml`](dependency-review-config.yml) 校验漏洞等级与许可白名单 |
