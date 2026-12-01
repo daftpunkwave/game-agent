@@ -179,11 +179,30 @@ describe('TreeRunner', () => {
   it('blocks a cooled-down branch and reports when to wake', () => {
     const host = new ScriptedHost()
     const runner = new TreeRunner(tree({ type: 'cooldown', ms: 60_000, child: { type: 'set', key: 'x', value: 1 } }), host, ConditionRegistry.withBuiltins())
-    expect(runner.tick().status).toBe('success')
+    expect(runner.tick()).toMatchObject({ status: 'success', wakeAt: 60_000 })
     host.time = 30_000
     expect(runner.tick()).toMatchObject({ status: 'failure', wakeAt: 60_000 })
     host.time = 60_000
-    expect(runner.tick().status).toBe('success')
+    expect(runner.tick()).toMatchObject({ status: 'success', wakeAt: 120_000 })
+  })
+
+  it('wakes at the earlier of a cooldown that just started and the end of the active window', () => {
+    const host = new ScriptedHost()
+    const runner = new TreeRunner(
+      tree({
+        type: 'schedule',
+        windows: [{ start: '00:00', end: '02:00' }],
+        utcOffsetMinutes: 0,
+        child: { type: 'cooldown', ms: 45 * 60_000, child: { type: 'set', key: 'session', value: 1 } },
+      }),
+      host,
+      ConditionRegistry.withBuiltins(),
+    )
+    expect(runner.tick()).toMatchObject({ status: 'success', wakeAt: 45 * 60_000 })
+    host.time = 45 * 60_000
+    expect(runner.tick()).toMatchObject({ status: 'success', wakeAt: 90 * 60_000 })
+    host.time = 90 * 60_000
+    expect(runner.tick()).toMatchObject({ status: 'success', wakeAt: 120 * 60_000 })
   })
 
   it('waits for an inbox event or times out', () => {
