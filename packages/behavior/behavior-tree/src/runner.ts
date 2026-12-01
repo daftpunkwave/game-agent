@@ -129,7 +129,11 @@ export class TreeRunner {
           return 'failure'
         }
         const status = this.evaluate(node.child, childPath(path, 0))
-        if (status === 'success') this.cooldowns.set(path, now + node.ms)
+        if (status === 'success') {
+          // Report the cooldown that starts now: a scheduler that sleeps until `wakeAt` would otherwise miss its end.
+          this.cooldowns.set(path, now + node.ms)
+          this.noteWake(now + node.ms)
+        }
         return status
       }
       case 'schedule': {
