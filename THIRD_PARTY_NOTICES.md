@@ -261,6 +261,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@opentelemetry/resources` | Apache-2.0 | `packages/telemetry/otel` |
 | `@opentelemetry/sdk-logs` | Apache-2.0 | `packages/telemetry/otel` |
 | `@standard-schema/spec` | MIT | `packages/kernel/kernel`, `packages/kernel/schema` |
+| `@vitest/spy` | MIT | `packages/test-support/remote-mock` |
 | `@vscode/ripgrep` | MIT | `packages/util/ripgrep` |
 | `@xterm/addon-serialize` | MIT | `packages/api/terminal-controller` |
 | `@xterm/headless` | MIT | `packages/api/terminal-controller`, `packages/terminal/terminal-bash` |
@@ -276,6 +277,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `execa` | MIT | `packages/test-support/loader-smoke` |
 | `fuzzysort` | MIT | `packages/util/text-search` |
 | `got` | MIT | `packages/telemetry/otel` |
+| `immer` | MIT | `packages/client/store` |
 | `ipaddr.js` | MIT | `packages/host/webserver` |
 | `js-yaml` | MIT | `packages/test-support/session-snapshot` |
 | `koffi` | MIT | `packages/fs/fs-local`, `packages/native/system`, `packages/sandbox/sandbox-windows-acl`, `packages/session/session-persistence-jsonl`, `packages/session/session-persistence-sqlite`, `packages/subprocess/subprocess-local`, `packages/subprocess/win32-process` |
@@ -298,3 +300,4 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `ws` | MIT | `packages/api/remote-gateway` |
 | `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings`, `packages/skill/skill-filesystem` |
 | `zod` | MIT | `packages/api/job-controller`, `packages/api/remote-access`, `packages/api/session-controller`, `packages/api/settings-controller`, `packages/api/terminal-controller`, `packages/api/workspace-controller`, `packages/api/workspace-files`, `packages/client/connection`, `packages/client/file-upload`, `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/goal/goal`, `packages/host/plugin-inventory`, `packages/interaction/action-cards`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/schedule/schedule`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/workspace/workspace` |
+| `zustand` | MIT | `packages/client/store` |

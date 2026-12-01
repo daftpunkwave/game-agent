@@ -1,0 +1,34 @@
+{
+  "name": "@game-agent/remote-mock",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Endpoint-named mock for Typert Remote traffic: unary answers and stream scripts per <namespace>/<method>, live stream control, a log, and the Connection carrier face whole-client specs install",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@game-agent/kit": "workspace:*",
+    "@vitest/spy": "^4.1.11"
+  },
+  "peerDependencies": {
+    "@game-agent/typert-protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/api-settings-controller": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "typescript": "^6.0.3"
+  }
+}
