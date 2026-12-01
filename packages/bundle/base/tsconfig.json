@@ -1,0 +1,250 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../core/agent"
+    },
+    {
+      "path": "../../core/agent-default-model"
+    },
+    {
+      "path": "../../context/agent-instructions"
+    },
+    {
+      "path": "../../core/agent-loop"
+    },
+    {
+      "path": "../../api/remote-access"
+    },
+    {
+      "path": "../../api/remote-gateway"
+    },
+    {
+      "path": "../../attachment/attachment-local"
+    },
+    {
+      "path": "../../credentials/authorization"
+    },
+    {
+      "path": "../../shell/bash-sandbox"
+    },
+    {
+      "path": "../../compaction/command-compact"
+    },
+    {
+      "path": "../../feedback/command-feedback"
+    },
+    {
+      "path": "../../goal/command-goal"
+    },
+    {
+      "path": "../../interaction/commands"
+    },
+    {
+      "path": "../../compaction/compaction-basic"
+    },
+    {
+      "path": "../../compaction/compaction-image-offload"
+    },
+    {
+      "path": "../../compaction/compaction-tool-result-pruner"
+    },
+    {
+      "path": "../../boot/config-editor"
+    },
+    {
+      "path": "../../credentials/credentials-local"
+    },
+    {
+      "path": "../../fs/fs-observation-policy"
+    },
+    {
+      "path": "../../fs/fs-sandbox"
+    },
+    {
+      "path": "../../goal/goal"
+    },
+    {
+      "path": "../../goal/goal-round-driver"
+    },
+    {
+      "path": "../../boot/hmr"
+    },
+    {
+      "path": "../../jobs/jobs-local"
+    },
+    {
+      "path": "../../kernel/timer"
+    },
+    {
+      "path": "../../llm/llm"
+    },
+    {
+      "path": "../../llm/llm-api-extensions"
+    },
+    {
+      "path": "../../llm/llm-messages-api-key"
+    },
+    {
+      "path": "../../llm/llm-retry"
+    },
+    {
+      "path": "../../llm/messages-auth"
+    },
+    {
+      "path": "../../telemetry/otel"
+    },
+    {
+      "path": "../../interaction/permission-presets"
+    },
+    {
+      "path": "../../ptc-runtime/ptc-runtime-node"
+    },
+    {
+      "path": "../../shell/pwsh-sandbox"
+    },
+    {
+      "path": "../../guard/repeat-tool-reminder"
+    },
+    {
+      "path": "../../sandbox/sandbox-local"
+    },
+    {
+      "path": "../../sandbox/sandbox-policy"
+    },
+    {
+      "path": "../../core/session"
+    },
+    {
+      "path": "../../session/session-checkpoint-policy"
+    },
+    {
+      "path": "../../session/session-persistence-jsonl"
+    },
+    {
+      "path": "../../session/session-projection"
+    },
+    {
+      "path": "../../session/session-projection-cache"
+    },
+    {
+      "path": "../../session-query/session-query-sqlite"
+    },
+    {
+      "path": "../../session/session-telemetry-otel"
+    },
+    {
+      "path": "../../session/session-title"
+    },
+    {
+      "path": "../../settings/settings"
+    },
+    {
+      "path": "../../shell/shell-env"
+    },
+    {
+      "path": "../../skill/skill"
+    },
+    {
+      "path": "../../skill/skill-filesystem"
+    },
+    {
+      "path": "../../spill/spill-local"
+    },
+    {
+      "path": "../../spill/spill-policy"
+    },
+    {
+      "path": "../../storage/storage"
+    },
+    {
+      "path": "../../storage/storage-domain"
+    },
+    {
+      "path": "../../storage/storage-json"
+    },
+    {
+      "path": "../../subagent/subagent"
+    },
+    {
+      "path": "../../subagent/subagent-fork-in-process"
+    },
+    {
+      "path": "../../subagent/subagent-spawn-in-process"
+    },
+    {
+      "path": "../../subprocess/subprocess-local"
+    },
+    {
+      "path": "../../core/system-prompt"
+    },
+    {
+      "path": "../../llm/token-meter"
+    },
+    {
+      "path": "../../shell/tool-bash"
+    },
+    {
+      "path": "../../guard/timeout-policy"
+    },
+    {
+      "path": "../../core/tool-executor-native"
+    },
+    {
+      "path": "../../core/tool-executor-ptc"
+    },
+    {
+      "path": "../../fs/tool-fs"
+    },
+    {
+      "path": "../../fs/tool-fs-search"
+    },
+    {
+      "path": "../../goal/tool-goal"
+    },
+    {
+      "path": "../../jobs/tool-jobs"
+    },
+    {
+      "path": "../../shell/tool-pwsh"
+    },
+    {
+      "path": "../../skill/tool-skill"
+    },
+    {
+      "path": "../../subagent/tool-subagent"
+    },
+    {
+      "path": "../../subagent/tool-subagent-control"
+    },
+    {
+      "path": "../../todo/tool-todo"
+    },
+    {
+      "path": "../../core/tools"
+    },
+    {
+      "path": "../../typert/loader"
+    },
+    {
+      "path": "../../typert/registry"
+    },
+    {
+      "path": "../../interaction/user-approval"
+    },
+    {
+      "path": "../../interaction/user-questions"
+    },
+    {
+      "path": "../../session/working-directory"
+    }
+  ]
+}

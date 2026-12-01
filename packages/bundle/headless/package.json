@@ -1,0 +1,81 @@
+{
+  "name": "@game-agent/headless",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The one-shot game-agent bundle: a direct core Agent and Session runner over the base bundle with no Host, HTTP, or browser layer",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./startup": {
+      "@game-agent/source": "./src/startup.ts",
+      "types": "./lib/startup.d.ts",
+      "default": "./lib/startup.js"
+    },
+    "./game-agent.patch.yml": "./game-agent.patch.yml",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/cmdline": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "commander": "^15.0.0"
+  },
+  "peerDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-default-model": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-query": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/user-approval": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@game-agent/permission-presets": {
+      "optional": true
+    },
+    "@game-agent/sandbox-policy": {
+      "optional": true
+    },
+    "@game-agent/subagent": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-default-model": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-query": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/user-approval": "workspace:*"
+  }
+}

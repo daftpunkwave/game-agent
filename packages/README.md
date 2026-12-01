@@ -75,6 +75,8 @@ Capability packages are plugins of the kernel. They are constrained by declared 
 | | `cmdline` | Immutable command-line handoff from the launcher to app plugins |
 | | `config-editor` | Persist plugin configuration through profile patches |
 | | `hmr` | Coordinated hot reload of modules and profile configuration |
+| `bundle` | `base` | Profile bundle with the shared core rows every base-backed profile starts from |
+| | `headless` | Profile bundle and runner for one-shot tasks: `game-agent --profile headless "<task>"` prints the final answer or JSON run events |
 | `client` | `client-connection` | Authenticated RPC transport and connection lifecycle on the host side |
 | | `client-file-upload` | Session-scoped file upload: streaming intake and staged receipts |
 | `compaction` | `command-compact` | Command that compacts a session on request |

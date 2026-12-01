@@ -33,6 +33,8 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/boot/cmdline/',
   'packages/boot/config-editor/',
   'packages/boot/hmr/',
+  'packages/bundle/base/',
+  'packages/bundle/headless/',
   'packages/client/connection/',
   'packages/client/file-upload/',
   'packages/compaction/command-compact/',

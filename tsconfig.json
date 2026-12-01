@@ -67,6 +67,12 @@
       "path": "./packages/boot/hmr"
     },
     {
+      "path": "./packages/bundle/base"
+    },
+    {
+      "path": "./packages/bundle/headless"
+    },
+    {
       "path": "./packages/client/connection"
     },
     {

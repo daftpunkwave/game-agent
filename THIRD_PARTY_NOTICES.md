@@ -269,6 +269,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `ajv` | MIT | `packages/boot/app-boot` |
 | `birpc` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `chokidar` | MIT | `packages/boot/hmr`, `packages/credentials/credentials-local`, `packages/fs/fs-local`, `packages/kernel/hmr`, `packages/skill/skill-filesystem` |
+| `commander` | MIT | `packages/bundle/headless` |
 | `compression` | MIT | `packages/host/webserver` |
 | `diff` | BSD-3-Clause | `packages/fs/tool-fs` |
 | `eventsource-parser` | MIT | `packages/llm/llm-messages` |
