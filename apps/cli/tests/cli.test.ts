@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify the CLI end to end: tree validation and outline, a deterministic simulation of the example tree, and fleet operations on a file.
+ * Responsibilities: Verify the CLI end to end: tree validation and outline, a deterministic simulation of the example tree, fleet operations on a file, and which invocations go to the profile launcher.
  * Contracts: Calls `main` in-process with a capturing output; fleet tests use a fresh temporary directory.
  * Constraints: No network access; the `run` command is not exercised here because it needs a live game and model.
  */
@@ -7,7 +7,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { main } from '../src/main.ts'
+import { isLauncherInvocation, main } from '../src/main.ts'
 import type { Output } from '../src/io.ts'
 
 const EXAMPLE_TREE = resolve(import.meta.dirname, '../../../examples/simulated-farm/tree.json')
@@ -86,5 +86,14 @@ describe('game-agent CLI', () => {
     expect(await main(['help'], out)).toBe(0)
     expect(out.lines[0]).toMatch(/^game-agent: run language-model agents/)
     expect(await main(['launch'], capture())).toBe(2)
+  })
+
+  it('hands only invocations that start with a launcher flag to the profile launcher', () => {
+    for (const argv of [['--profile', 'headless', 'task'], ['--profile=headless'], ['--patch', 'a.yml', '--profile', 'headless'], ['--dump-config'], ['--from-default-profile=headless'], ['--version'], ['-V']]) {
+      expect(isLauncherInvocation(argv), JSON.stringify(argv)).toBe(true)
+    }
+    for (const argv of [[], ['help'], ['--help'], ['-h'], ['tree', 'validate', 'x.json'], ['run', '--profile', 'headless'], ['headless'], ['--profiles']]) {
+      expect(isLauncherInvocation(argv), JSON.stringify(argv)).toBe(false)
+    }
   })
 })

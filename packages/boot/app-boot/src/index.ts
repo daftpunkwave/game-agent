@@ -22,6 +22,7 @@ import { gameAgentHomePath, gameAgentPath, resolveGameAgentHome } from '@game-ag
 import { createLaunchEnvironmentSnapshot, type LaunchEnvironmentSnapshot } from '@game-agent/launch-environment'
 export { readBundlePatches, readProfilePatches, resolveTelemetryPatch, type ProfileContext, type ProfilePnpmInvocation } from './profile-context.ts'
 export { sanitizeProfile } from './profile-sanitize.ts'
+export { PROFILE_TEMPLATES, type ProfileTemplate } from './profile-templates.ts'
 export { getGameAgentRuntimeVersion, evaluatePluginCompatibility, pluginCompatibilityWarning, type PluginCompatibility } from './plugin-compatibility.ts'
 export {
   PROFILE_COMPATIBILITY_FILENAME, readProfileCompatibility, readProfileVersionExemptions,
