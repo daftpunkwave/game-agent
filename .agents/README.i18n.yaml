@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for .agents/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write .agents/README.md
+/agent-instructions-skills-agents:
+  en: 6ae46b6a362f83a0
+  zh: 98ccb86b26c89c9f
+/agent-instructions-skills-agents/structure:
+  en: d387de3f6a6a48ad
+  zh: 5df506bbfe0ba010

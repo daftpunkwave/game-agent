@@ -1,11 +1,13 @@
 # Contributing to game-agent
 
+English | [中文](CONTRIBUTING.zh.md)
+
 Thank you for your interest in contributing to **game-agent**! All contributions—code, documentation, bug reports, feature proposals, and reviews—follow the repository engineering standards defined in [AGENTS.md](AGENTS.md) and [.agents/rules/](.agents/rules/README.md).
 
 ## 1. Language Policy
 
-- This repository is **English-only** across source code, comments, file headers, documentation, commit messages, pull requests, and issues (unless explicitly implementing an `i18n` localization package).
-- Dedicated `i18n` support will be added as a separate capability once the core TypeScript runtime stabilizes.
+- Source code, identifiers, comments, file headers, default prompts, commit messages, pull request titles and descriptions, issues, and agent instructions (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `docs/AGENTS.md`, `packages/AGENTS.md`) are **English-only** (except explicit `locale/` bundles).
+- Human-facing documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`, `.github/README.md`, `.agents/README.md`) is maintained in aligned English and Simplified Chinese pairs under [docs/i18n/README.md](docs/i18n/README.md).
 
 ## 2. Technology Stack
 
@@ -27,7 +29,7 @@ Thank you for your interest in contributing to **game-agent**! All contributions
    pnpm install
    pnpm check
    ```
-   `pnpm check` runs the build (which type-checks everything), tests, the package boundary and project reference check, the file header check, the third-party notices check, and the smoke check of the compiled output. After adding a package or changing workspace dependencies, run `pnpm sync:projects` to regenerate the `tsconfig.json` files. `pnpm check:conventions` checks the commit messages on your branch against `origin/main`. See [docs/architecture.md](docs/architecture.md) for how the packages fit together.
+   `pnpm check` runs the build (which type-checks everything), tests, the package boundary and project reference check, the file header check, the third-party notices check, the documentation check (`pnpm check:docs`), and the smoke check of the compiled output. After adding a package or changing workspace dependencies, run `pnpm sync:projects` to regenerate the `tsconfig.json` files. `pnpm check:conventions` checks the commit messages on your branch against `origin/main`. See [docs/architecture.md](docs/architecture.md) and [docs/development.md](docs/development.md) for how the packages and gates fit together.
 5. A pull request can merge only when its branch is up to date with `main` and the required checks pass: `hygiene`, `check (ubuntu-latest)`, `check (windows-latest)`, `conventions` (title, description, and commits), and `dependency-review`. CI runs on pull requests only; see [Quality Gates](.agents/rules/review/gates-and-triage.md#1-repository-defined-gates).
 
 ## 4. Commit Conventions
@@ -38,8 +40,7 @@ Commits must follow **Conventional Commits** in English:
 <type>(<scope>): <imperative description>
 ```
 
-Allowed types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `style`, `build`, `ci`, `chore`, `revert`.
-See [.agents/rules/git/commit-standards.md](.agents/rules/git/commit-standards.md) for full details.
+Allowed types: `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `style`, `build`, `ci`, `chore`, `revert`. See [.agents/rules/git/commit-standards.md](.agents/rules/git/commit-standards.md) for full details.
 
 ## 5. Pull Request Workflow
 

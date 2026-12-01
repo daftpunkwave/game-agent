@@ -8,8 +8,8 @@ This document defines change-scoped verification tiers, test quality rules, and 
 
 Match local checks to the actual scope of your changes:
 
-- **Documentation-Only Changes (`*.md`, docs)**:
-  - Verify relative links, heading anchors, Markdown table column alignment, English-only compliance, and `git diff --check`.
+- **Documentation-Only Changes (`*.md`, `*.i18n.yaml`, docs)**:
+  - Run `pnpm check:docs` (pairing completeness/hashes, single-line paragraph wrapping, relative links and heading anchors, wordcount budgets, package README summaries and templates) and `git diff --check`.
   - Skip unrelated runtime unit/build suites.
 - **Comments / File-Header-Only Changes (no executable changes)**:
   - Run the build, which type-checks everything (`pnpm build`), and the boundary and header checks (`pnpm check:boundaries`, `pnpm check:headers`); after changing dependencies or package entries, also run `pnpm check:notices` and `pnpm check:smoke`.
