@@ -3,23 +3,23 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/test-support/README.md
 /:
-  en: 05c0f5852fbdea7c
+  en: a5e09643e97bb160
   zh: a15aaa13de1a5055
-/test-support-testing-harnesses-mocks-and-replay:
-  en: 8e5faa0cd0d38b9a
+/test-support-testing-rigs-mocks-and-replay:
+  en: e804a5a224350d08
   zh: 1edb46d9cc694ce1
-/test-support-testing-harnesses-mocks-and-replay/summary:
+/test-support-testing-rigs-mocks-and-replay/summary:
   en: 9a4e0da562e1946b
   zh: 0a3d328eab098982
-/test-support-testing-harnesses-mocks-and-replay/table-of-contents:
+/test-support-testing-rigs-mocks-and-replay/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 496dfb6c6a139b4f
-/test-support-testing-harnesses-mocks-and-replay/packages:
+/test-support-testing-rigs-mocks-and-replay/packages:
   en: d890491110dcc4b3
   zh: df2dc3d45f8638bb
-/test-support-testing-harnesses-mocks-and-replay/related-documentation:
-  en: 01ca4e18ca881ef9
+/test-support-testing-rigs-mocks-and-replay/related-documentation:
+  en: 6f1f2ef233fcb411
   zh: 7b37e5e7ee68ba0d
-/test-support-testing-harnesses-mocks-and-replay/dev-note:
+/test-support-testing-rigs-mocks-and-replay/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

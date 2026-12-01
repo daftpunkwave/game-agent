@@ -90,7 +90,7 @@ import {
 - [`@game-agent/cmdline`](../cmdline/README.zh.md)：与 `boot()` 配合使用的命令行参数解析库。
 - [`@game-agent/config-editor`](../config-editor/README.zh.md)：基于 `reconcileProfilePatches` 写入经校验的 profile 编辑。
 - [`@game-agent/loader`](../../kernel/loader/README.zh.md)：由 `mountRootInclude` 挂载的底层内核配置加载器。
-- [内核子系统](../../../docs/subsystems/kernel.zh.md)：了解 Cordis 作用域、加载器与插件条目的组合方式。
+- [内核子系统](../../../docs/subsystems/kernel.zh.md)：了解 kernel 作用域、加载器与插件条目的组合方式。
 
 -----
 

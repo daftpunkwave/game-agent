@@ -63,7 +63,7 @@ All fixture builders and execution helpers live in [`src/index.ts`](src/index.ts
 ## Further Exploration
 
 - [Core Tools Package](../../core/tools/README.md) — tool contracts and registry under test.
-- [Agent Loop Testkit Package](../agent-loop-testkit/README.md) — multi-turn loop stub harness.
+- [Agent Loop Testkit Package](../agent-loop-testkit/README.md) — multi-turn loop stub rig.
 
 -----
 

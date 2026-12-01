@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Use `@game-agent/model-openai-compatible` in headless game runtimes (`apps/cli` `run`, `AgentRuntime` + `DecisionEngine`) when calling OpenAI-compatible inference servers (vLLM, DeepSeek, OpenAI, local proxies). For multi-turn kernel streaming loops, use `@game-agent/llm-messages` with `@game-agent/llm`.
+Use `@game-agent/model-openai-compatible` in headless game runtimes (`apps/cli` `run`, `AgentRuntime` + `DecisionEngine`) when calling OpenAI-compatible inference servers (vLLM, OpenAI, Ollama, local proxies). For multi-turn kernel streaming loops, use `@game-agent/llm-messages` with `@game-agent/llm`.
 
 ### Entry point
 
@@ -39,7 +39,7 @@ import { OpenAiCompatibleModelAdapter } from '@game-agent/model-openai-compatibl
 
 const model = new OpenAiCompatibleModelAdapter({
   baseUrl: 'https://api.example.com/v1',
-  model: 'deepseek-chat',
+  model: 'gpt-4o',
   apiKey: process.env.MODEL_API_KEY!,
 })
 const decision = new DecisionEngine({ model, gameRules: '...' })

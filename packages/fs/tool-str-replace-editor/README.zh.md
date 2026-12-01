@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 何时选用
 
-在预期 `str_replace_editor`（`view`、`create`、`str_replace`、`insert`）绝对路径工具约定的基准测试或测试 harness 中选用 `@game-agent/tool-str-replace-editor`。对于需要 `read_image`、`apply_patch` 或单次沙箱提权的标准 **game-agent** 组合，请改用 `@game-agent/tool-fs`。
+在预期 `str_replace_editor`（`view`、`create`、`str_replace`、`insert`）绝对路径工具约定的基准测试或评测套件中选用 `@game-agent/tool-str-replace-editor`。对于需要 `read_image`、`apply_patch` 或单次沙箱提权的标准 **game-agent** 组合，请改用 `@game-agent/tool-fs`。
 
 ### 最小配置
 

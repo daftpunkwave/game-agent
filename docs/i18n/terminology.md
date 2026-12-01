@@ -48,7 +48,7 @@
 | fiber | fiber | | | kernel 插件实例的生命周期载体 |
 | fixture | fixture | fixture（测试前置数据） | | |
 | fork | fork | | | |
-| harness | harness | | | |
+| test rig | 测试脚手架 | | | |
 | in-doubt | in-doubt | `in-doubt`（状态存疑） | 失败 | 指令已发往传输层但发送过程抛错、无法确认服务端是否执行的状态 |
 | kernel | kernel | kernel（插件内核） | | 指 `@game-agent/kernel` 组及其微内核运行时 |
 | lint | lint | | | |

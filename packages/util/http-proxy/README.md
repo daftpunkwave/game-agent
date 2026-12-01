@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Use `@game-agent/http-proxy` at process startup (`@game-agent/cli`), in subprocess launchers (`@game-agent/subprocess`) forwarding or stripping proxy variables, or in test harnesses isolating replay traffic. Because outbound transport policy is process-wide, it is a plain library with no kernel plugin interface.
+Use `@game-agent/http-proxy` at process startup (`@game-agent/cli`), in subprocess launchers (`@game-agent/subprocess`) forwarding or stripping proxy variables, or in test rigs isolating replay traffic. Because outbound transport policy is process-wide, it is a plain library with no kernel plugin interface.
 
 ### Entry point
 

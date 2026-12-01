@@ -3,7 +3,7 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/test-support/loader-smoke/README.md
 /:
-  en: ef92c8fa412a07f4
+  en: 081314ec1c5436b0
   zh: f46538ac7f60d43f
 /game-agent-loader-smoke:
   en: c7f84d318784ca34

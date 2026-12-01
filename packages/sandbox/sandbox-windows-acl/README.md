@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Use `@game-agent/sandbox-windows-acl` inside `@game-agent/sandbox-local` (or Win32 sandbox harnesses) to prepare capability SIDs, apply directory DACLs, and spawn `WRITE_RESTRICTED` child processes.
+Use `@game-agent/sandbox-windows-acl` inside `@game-agent/sandbox-local` (or Win32 sandbox test rigs) to prepare capability SIDs, apply directory DACLs, and spawn `WRITE_RESTRICTED` child processes.
 
 ### When to choose it
 

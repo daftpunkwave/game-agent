@@ -1,5 +1,5 @@
 ---
-description: "ACP snapshot test suite harness that launches test agents, normalizes logs, redacts IDs, and captures workspace diffs."
+description: "ACP snapshot test suite runner that launches test agents, normalizes logs, redacts IDs, and captures workspace diffs."
 kind: "package-library"
 ---
 

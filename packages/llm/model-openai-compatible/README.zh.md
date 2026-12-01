@@ -27,7 +27,7 @@ kind: "package-library"
 
 ### 适用场景
 
-当无头游戏客户端运行时（`apps/cli` `run` 命令、`AgentRuntime` 搭配 `DecisionEngine`）需要对接 OpenAI 兼容模型网关（如 vLLM、DeepSeek、OpenAI 或本地代理）时选用本包。若驱动基于微内核的多轮流式对话循环，请改用 `@game-agent/llm` 配合 `@game-agent/llm-messages`。
+当无头游戏客户端运行时（`apps/cli` `run` 命令、`AgentRuntime` 搭配 `DecisionEngine`）需要对接 OpenAI 兼容模型网关（如 vLLM、OpenAI、Ollama 或本地代理）时选用本包。若驱动基于微内核的多轮流式对话循环，请改用 `@game-agent/llm` 配合 `@game-agent/llm-messages`。
 
 ### 入口点
 
@@ -39,7 +39,7 @@ import { OpenAiCompatibleModelAdapter } from '@game-agent/model-openai-compatibl
 
 const model = new OpenAiCompatibleModelAdapter({
   baseUrl: 'https://api.example.com/v1',
-  model: 'deepseek-chat',
+  model: 'gpt-4o',
   apiKey: process.env.MODEL_API_KEY!,
 })
 const decision = new DecisionEngine({ model, gameRules: '...' })

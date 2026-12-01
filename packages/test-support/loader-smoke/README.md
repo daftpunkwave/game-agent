@@ -1,5 +1,5 @@
 ---
-description: "Smoke-test harness that boots example launches and verifies single agent turns against live or mock endpoints."
+description: "Smoke-test runner that boots example launches and verifies single agent turns against live or mock endpoints."
 kind: "package-library"
 ---
 

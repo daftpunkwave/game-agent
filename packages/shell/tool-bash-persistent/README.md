@@ -29,7 +29,7 @@ Mount `@game-agent/tool-bash-persistent` instead of `@game-agent/tool-bash` alon
 
 ### When to choose it
 
-Choose `@game-agent/tool-bash-persistent` for harnesses or benchmarks expecting `cd` and shell variables to persist across `bash` tool calls. Choose `@game-agent/tool-bash` when you want per-call `workdir`, `run_in_background`, `ctx.jobs` promotion, `ctx.shellEnv`, or per-call sandbox escalation.
+Choose `@game-agent/tool-bash-persistent` for evaluation runners or benchmarks expecting `cd` and shell variables to persist across `bash` tool calls. Choose `@game-agent/tool-bash` when you want per-call `workdir`, `run_in_background`, `ctx.jobs` promotion, `ctx.shellEnv`, or per-call sandbox escalation.
 
 ### Minimal configuration
 

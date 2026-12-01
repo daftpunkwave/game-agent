@@ -57,7 +57,7 @@ ctx.plugin(GameAgentHost, {
 
 | Symbol | Role | Source |
 |---|---|---|
-| `createAppContext()` | Instantiates a fresh Cordis `Context` initialized for app hosting | [index.ts](src/index.ts) |
+| `createAppContext()` | Instantiates a fresh kernel `Context` initialized for app hosting | [index.ts](src/index.ts) |
 | `GameAgentHost` | Host service tracking spawned agents by ID (`spawn`, `get`, `list`, `wake`, `stop`, `stopAll`, `wakeAll`) | [host.ts](src/host.ts) |
 | `AgentScheduler` | Single-flight execution loop coordinating `wake()`, heartbeat timers, `wakeAt` deadlines, and exponential fault backoff | [scheduler.ts](src/scheduler.ts) |
 | `TimerPort`, `SchedulableAgent`, `SchedulerOptions`, `GameAgentHostConfig` | Structural contracts for clocks, timers, and schedulable agent instances | [scheduler.ts](src/scheduler.ts) |

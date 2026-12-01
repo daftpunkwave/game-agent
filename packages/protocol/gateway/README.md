@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Use `@game-agent/gateway` inside an agent runtime (`@game-agent/agent-runtime`) or simulation harness whenever connecting a `TransportAdapter` to cognition. No code outside this package should call `TransportAdapter.send` or expose uncropped raw game payloads to a behavior tree or LLM. It is a pure library with no kernel plugin interface.
+Use `@game-agent/gateway` inside an agent runtime (`@game-agent/agent-runtime`) or simulation runner whenever connecting a `TransportAdapter` to cognition. No code outside this package should call `TransportAdapter.send` or expose uncropped raw game payloads to a behavior tree or LLM. It is a pure library with no kernel plugin interface.
 
 ### Entry point
 

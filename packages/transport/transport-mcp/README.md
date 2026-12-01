@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Construct `McpTransportAdapter` directly when wiring a game-client composition root or test harness to an MCP server.
+Construct `McpTransportAdapter` directly when wiring a game-client composition root or test rig to an MCP server.
 
 ### When to choose it
 

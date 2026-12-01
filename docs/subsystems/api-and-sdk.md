@@ -2,7 +2,7 @@
 
 English | [中文](api-and-sdk.zh.md)
 
-These groups handle configuration boot, profile composition bundles, generated Typert RPC contracts, Web/SDK transport servers, persistent settings/storage, and test support harnesses.
+These groups handle configuration boot, profile composition bundles, generated Typert RPC contracts, Web/SDK transport servers, persistent settings/storage, and test support utilities.
 
 ## Profile boot, bundles, and host runtime
 
@@ -25,4 +25,4 @@ These groups handle configuration boot, profile composition bundles, generated T
 | Group | Packages | Responsibility |
 |---|---|---|
 | [`settings`](../../packages/settings/README.md), [`storage`](../../packages/storage/README.md), [`identity`](../../packages/identity/README.md) | `settings`, `storage`, `storage-domain`, `storage-json`, `storage-sqlite`, `anonymous-user-id` | Domain-partitioned JSON/SQLite storage, layered runtime settings, and anonymous installation IDs |
-| [`test-support`](../../packages/test-support/README.md) | `agent-loop-testkit`, `llm-mock-server`, `llm-replay`, `loader-smoke`, `session-snapshot`, `tool-testkit` | Deterministic harnesses, mock/replay LLM servers, loader smoke helpers, and snapshot utilities for workspace tests |
+| [`test-support`](../../packages/test-support/README.md) | `agent-loop-testkit`, `llm-mock-server`, `llm-replay`, `loader-smoke`, `session-snapshot`, `tool-testkit` | Deterministic test rigs, mock/replay LLM servers, loader smoke helpers, and snapshot utilities for workspace tests |

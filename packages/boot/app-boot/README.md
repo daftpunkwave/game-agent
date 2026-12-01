@@ -90,7 +90,7 @@ import {
 - [`@game-agent/cmdline`](../cmdline/README.md): CLI argument parsing paired with `boot()`.
 - [`@game-agent/config-editor`](../config-editor/README.md): Writes validated profile edits using `reconcileProfilePatches`.
 - [`@game-agent/loader`](../../kernel/loader/README.md): Underlying kernel configuration loader mounted by `mountRootInclude`.
-- [Kernel Subsystem](../../../docs/subsystems/kernel.md): How Cordis scopes, loaders, and plugin entries compose.
+- [Kernel Subsystem](../../../docs/subsystems/kernel.md): How kernel scopes, loaders, and plugin entries compose.
 
 -----
 

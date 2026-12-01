@@ -29,7 +29,7 @@ Mount `@game-agent/tool-str-replace-editor` alongside `tools` and `fs` when an a
 
 ### When to choose it
 
-Choose `@game-agent/tool-str-replace-editor` for benchmarks or harnesses expecting the `str_replace_editor` (`view`, `create`, `str_replace`, `insert`) tool contract with absolute paths. For standard **game-agent** compositions needing `read_image`, `apply_patch`, or per-call sandbox escalation, use `@game-agent/tool-fs`.
+Choose `@game-agent/tool-str-replace-editor` for benchmarks or evaluation suites expecting the `str_replace_editor` (`view`, `create`, `str_replace`, `insert`) tool contract with absolute paths. For standard **game-agent** compositions needing `read_image`, `apply_patch`, or per-call sandbox escalation, use `@game-agent/tool-fs`.
 
 ### Minimal configuration
 

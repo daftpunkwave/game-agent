@@ -1,9 +1,9 @@
 ---
-description: "The test-support package group: harnesses, mock LLM servers, replay plugins, and snapshot test suites for game-agent tests."
+description: "The test-support package group: test rigs, mock LLM servers, replay plugins, and snapshot test suites for game-agent tests."
 kind: "package-group"
 ---
 
-# test-support/ — Testing Harnesses, Mocks, and Replay
+# test-support/ — Testing Rigs, Mocks, and Replay
 
 English | [中文](README.zh.md)
 
@@ -37,7 +37,7 @@ All six packages under `packages/test-support/` support automated testing and sm
 ## Related documentation
 
 - [Testing Guide](../../docs/testing.md) — covers test tiers, fixtures, and repository verification gates.
-- [Core Package Group](../core/README.md) — documents `agent-loop` and `tools` tested by these harnesses.
+- [Core Package Group](../core/README.md) — documents `agent-loop` and `tools` tested by these test rigs.
 
 <a id="dev-note"></a>
 ## Dev Note

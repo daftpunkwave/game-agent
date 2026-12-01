@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Use `@game-agent/agent-runtime` from booters (`@game-agent/app-boot`), simulation runners, or test harnesses whenever running one `TreeDefinition` against a `TransportAdapter` under deterministic visibility and quota policies. Because it is a cognition package with no Node I/O and no plugin registration, callers construct and drive `AgentRuntime` directly.
+Use `@game-agent/agent-runtime` from booters (`@game-agent/app-boot`), simulation runners, or test rigs whenever running one `TreeDefinition` against a `TransportAdapter` under deterministic visibility and quota policies. Because it is a cognition package with no Node I/O and no plugin registration, callers construct and drive `AgentRuntime` directly.
 
 ### Entry point
 

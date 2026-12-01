@@ -69,7 +69,7 @@ Each test dependency is split into a dedicated module so callers can compose eit
 <a id="model-experience"></a>
 ## Model Experience
 
-None, as `@game-agent/agent-loop-testkit` is a test harness that stubs model and inbox dependencies rather than formatting live prompts.
+None, as `@game-agent/agent-loop-testkit` is a test rig that stubs model and inbox dependencies rather than formatting live prompts.
 
 #### KV Cache effect
 

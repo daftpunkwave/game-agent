@@ -3,7 +3,7 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/test-support/session-snapshot/README.md
 /:
-  en: 13897c3074649cf5
+  en: cc646dc47d4522f1
   zh: 8f7c0a1909933458
 /game-agent-session-snapshot:
   en: ce19974f63b5cc5b

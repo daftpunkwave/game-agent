@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Import `@game-agent/trace` wherever a runtime, gateway, or test harness emits or filters structured agent execution events.
+Import `@game-agent/trace` wherever a runtime, gateway, or test rig emits or filters structured agent execution events.
 
 ### When to use it
 

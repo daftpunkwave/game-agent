@@ -57,7 +57,7 @@ ctx.plugin(GameAgentHost, {
 
 | 符号 | 职责 | 源码 |
 |---|---|---|
-| `createAppContext()` | 创建用于应用托管的全新 Cordis `Context` 实例 | [index.ts](src/index.ts) |
+| `createAppContext()` | 创建用于应用托管的全新 kernel `Context` 实例 | [index.ts](src/index.ts) |
 | `GameAgentHost` | 按 ID 追踪已启动 agent 的宿主服务（`spawn`、`get`、`list`、`wake`、`stop`、`stopAll`、`wakeAll`） | [host.ts](src/host.ts) |
 | `AgentScheduler` | 单飞步进循环，协调 `wake()`、心跳定时器、`wakeAt` 截止时间与指数故障退避 | [scheduler.ts](src/scheduler.ts) |
 | `TimerPort`、`SchedulableAgent`、`SchedulerOptions`、`GameAgentHostConfig` | 时钟、定时器与可调度 agent 实例的结构契约 | [scheduler.ts](src/scheduler.ts) |
