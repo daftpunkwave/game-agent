@@ -26,15 +26,36 @@ const REMOTE_STREAM_CARRIER_CODE: RemoteStreamCarrierFailure['code'] = 'gateway/
 /** Physical Remote stream socket failure that may be retried by a domain transport. */
 export class RemoteStreamCarrierError extends Error implements RemoteStreamCarrierFailure {
   readonly code: RemoteStreamCarrierFailure['code'] = REMOTE_STREAM_CARRIER_CODE
+  /**
+   * HTTP status of a refused WebSocket upgrade, when the socket implementation reports one: `401` means the Host
+   * rejected the credential, so a Node client exchanges its launch token again before the next attempt. Optional so
+   * that every {@link RemoteStreamCarrierFailure} stays assignable where this class is expected.
+   */
+  readonly status?: number
 
   /**
    * @param message - physical carrier failure description.
-   * @param options - optional causal error.
+   * @param options - optional causal error and the HTTP status of a refused upgrade.
    */
-  constructor(message: string, options?: ErrorOptions) {
+  constructor(message: string, options?: ErrorOptions & { readonly status?: number }) {
     super(message, options)
     this.name = 'RemoteStreamCarrierError'
+    if (options?.status !== undefined) this.status = options.status
   }
+}
+
+/**
+ * HTTP status of a refused WebSocket upgrade, read from the socket's `error` event. Node `ws` reports a non-101
+ * answer only as the message `Unexpected server response: <status>` on the event's `error`; the browser API reports
+ * no status at all.
+ * @param event - the `error` event the socket dispatched.
+ * @returns the refused upgrade's status, or undefined when the event carries none.
+ */
+export function upgradeRefusalStatus(event: object): number | undefined {
+  const error = 'error' in event ? event.error : undefined
+  const message = error instanceof Error ? error.message : undefined
+  const match = message === undefined ? null : /^Unexpected server response: (\d{3})$/.exec(message)
+  return match?.[1] === undefined ? undefined : Number(match[1])
 }
 
 /**
@@ -288,10 +309,14 @@ export class RemoteStreamMuxClient {
         for (const waiter of [...this.waiters]) waiter.resolve(socket)
         resolve(socket)
       }
-      const failed = (): void => {
+      const failed = (event: object): void => {
         if (!settled) {
+          const status = upgradeRefusalStatus(event)
           rejectCandidate(new RemoteStreamCarrierError(
-            'api gateway: Remote stream WebSocket failed to open',
+            status === undefined
+              ? 'api gateway: Remote stream WebSocket failed to open'
+              : `api gateway: Remote stream WebSocket upgrade refused with HTTP ${String(status)}`,
+            status === undefined ? undefined : { status },
           ))
           return
         }

@@ -1,0 +1,168 @@
+/** Credential refresh before reconnect attempts: retry on failure, terminal on rejection, interruption, and order. */
+
+import { describe, expect, it, vi } from 'vitest'
+import {
+  ConnectionController,
+  ConnectionRejectedError,
+  type ConnectionBeforeConnect,
+  type ConnectionState,
+} from '../src/client/connection.ts'
+import { FakeGenerationSource } from './fake-generation.client.ts'
+
+const FAST = { backoffBaseMs: 10, backoffFactor: 2, backoffMaxMs: 40, generationReadyTimeoutMs: 500 }
+
+function quietWarnings(): () => void {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  return () => { warn.mockRestore() }
+}
+
+describe('beforeConnect credential refresh', () => {
+  it('is not awaited before the first attempt and runs once before each retry, ahead of the carrier reconnect', async () => {
+    const restore = quietWarnings()
+    const source = new FakeGenerationSource()
+    const order: string[] = []
+    let connected = 0
+    const beforeConnect = vi.fn<ConnectionBeforeConnect>(async () => { order.push('refresh') })
+    const controller = new ConnectionController(source.source, {
+      onConnected: () => { connected++; order.push('connected') },
+      onReconnectRequested: () => { order.push('carrier') },
+    }, FAST, beforeConnect)
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(connected).toBe(1) })
+      expect(beforeConnect).not.toHaveBeenCalled()
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(connected).toBe(2) })
+      expect(beforeConnect).toHaveBeenCalledOnce()
+      expect(order).toEqual(['connected', 'refresh', 'carrier', 'connected'])
+    } finally {
+      controller.stop()
+      restore()
+    }
+  })
+
+  it('retries with backoff when the refresh fails for an ordinary reason, without opening an attempt', async () => {
+    const restore = quietWarnings()
+    const source = new FakeGenerationSource()
+    const states: ConnectionState[] = []
+    let refreshes = 0
+    let carrierAttempts = 0
+    const controller = new ConnectionController(source.source, {
+      onStateChange: state => states.push(state),
+      onReconnectRequested: () => { carrierAttempts++ },
+    }, FAST, async () => {
+      refreshes++
+      if (refreshes <= 2) throw new Error('host unreachable')
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(states).toEqual(['connected']) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(states).toHaveLength(3) })
+      expect(refreshes).toBe(3)
+      expect(carrierAttempts).toBe(1)
+      expect(states).toEqual(['connected', 'connecting', 'connected'])
+    } finally {
+      controller.stop()
+      restore()
+    }
+  })
+
+  it('stops in the terminal rejected state when the refresh raises ConnectionRejectedError', async () => {
+    const restore = quietWarnings()
+    const source = new FakeGenerationSource()
+    const states: ConnectionState[] = []
+    let refreshes = 0
+    let carrierAttempts = 0
+    const controller = new ConnectionController(source.source, {
+      onStateChange: state => states.push(state),
+      onReconnectRequested: () => { carrierAttempts++ },
+    }, FAST, async () => {
+      refreshes++
+      throw new ConnectionRejectedError('launch token rejected', { status: 401 })
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(states).toEqual(['connected']) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(states).toEqual(['connected', 'connecting', 'rejected']) })
+      expect(source.activeCount).toBe(0)
+      controller.reconnect()
+      await new Promise(resolve => setTimeout(resolve, 80))
+      expect(refreshes).toBe(1)
+      expect(carrierAttempts).toBe(0)
+      expect(source.activeCount).toBe(0)
+      expect(states).toEqual(['connected', 'connecting', 'rejected'])
+    } finally {
+      controller.stop()
+      restore()
+    }
+  })
+
+  it('carries the HTTP status on ConnectionRejectedError', () => {
+    const cause = new Error('upgrade refused')
+    const error = new ConnectionRejectedError('launch token rejected', { status: 401, cause })
+    expect(error).toBeInstanceOf(Error)
+    expect(error.name).toBe('ConnectionRejectedError')
+    expect(error.status).toBe(401)
+    expect(error.cause).toBe(cause)
+    expect(new ConnectionRejectedError('no status').status).toBeUndefined()
+  })
+
+  it('aborts a pending refresh on stop() without opening an attempt', async () => {
+    const restore = quietWarnings()
+    const source = new FakeGenerationSource()
+    let connected = 0
+    let carrierAttempts = 0
+    let refreshSignal: AbortSignal | undefined
+    const controller = new ConnectionController(source.source, {
+      onConnected: () => { connected++ },
+      onReconnectRequested: () => { carrierAttempts++ },
+    }, FAST, (signal) => {
+      refreshSignal = signal
+      return new Promise<void>((resolve) => { signal.addEventListener('abort', () => { resolve() }, { once: true }) })
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(connected).toBe(1) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(refreshSignal).toBeDefined() })
+      controller.stop()
+      expect(refreshSignal?.aborted).toBe(true)
+      await new Promise(resolve => setTimeout(resolve, 40))
+      expect(carrierAttempts).toBe(0)
+      expect(source.activeCount).toBe(0)
+    } finally {
+      controller.stop()
+      restore()
+    }
+  })
+
+  it('replaces a pending refresh with a fresh one when a reconnect is requested', async () => {
+    const restore = quietWarnings()
+    const source = new FakeGenerationSource()
+    const signals: AbortSignal[] = []
+    let connected = 0
+    const controller = new ConnectionController(source.source, {
+      onConnected: () => { connected++ },
+    }, FAST, (signal) => {
+      signals.push(signal)
+      if (signals.length > 1) return Promise.resolve()
+      return new Promise<void>((resolve) => { signal.addEventListener('abort', () => { resolve() }, { once: true }) })
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(connected).toBe(1) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(signals).toHaveLength(1) })
+      controller.reconnect()
+      await vi.waitFor(() => { expect(connected).toBe(2) })
+      expect(signals).toHaveLength(2)
+      expect(signals[0]?.aborted).toBe(true)
+      expect(signals[1]?.aborted).toBe(false)
+    } finally {
+      controller.stop()
+      restore()
+    }
+  })
+})
