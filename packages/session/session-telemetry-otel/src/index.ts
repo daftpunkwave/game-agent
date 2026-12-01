@@ -25,7 +25,7 @@ import {
 import { APP_IDENTITY } from '@game-agent/llm'
 import { getOrCreateAnonymousUserId } from '@game-agent/anonymous-user-id'
 import type { LogExporterOptions, SessionLogProcessorOptions, SessionLogReporter } from '@game-agent/otel'
-import { SeverityNumber } from '@opentelemetry/api-logs'
+import { SeverityNumber } from '@opentelemetry/api'
 
 /** Session-sharing policy selected by {@link Config.mode}. */
 export enum SessionTelemetryMode {
