@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/fleet/fleet/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/fleet/fleet/README.md
+/:
+  en: bfe7459dc3103e2b
+  zh: 93dc5ff3f5652275
+/game-agent-fleet:
+  en: 886327404351aeb4
+  zh: 886327404351aeb4
+/game-agent-fleet/summary:
+  en: f349f13f79c6ed13
+  zh: 810575e752c2fa60
+/game-agent-fleet/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-fleet/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-fleet/use-this-package/when-to-use-it:
+  en: 64fe8d41c93df466
+  zh: 06f2afbecc5feae7
+/game-agent-fleet/use-this-package/entry-point:
+  en: 8db6450b57cfb558
+  zh: 453cc3880d587db3
+/game-agent-fleet/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-fleet/understand-the-implementation/design-concept:
+  en: f65452b23fd26cd0
+  zh: 54f1f6154790eae6
+/game-agent-fleet/understand-the-implementation/source-map:
+  en: 7b87ac9b3681c436
+  zh: b71ef65cd125750a
+/game-agent-fleet/further-exploration:
+  en: a72745450b9cff51
+  zh: 898d5fea6a6e2481
+/game-agent-fleet/model-experience:
+  en: 00382b1915cffaef
+  zh: eac3e342129464f9
+/game-agent-fleet/model-experience/kv-cache-effect:
+  en: 20f24c77701fcd9d
+  zh: da48905284a8765a
+/game-agent-fleet/known-limitations-and-deferred-work:
+  en: e15200aa957153ad
+  zh: b79e7c2944336e9a
+/game-agent-fleet/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

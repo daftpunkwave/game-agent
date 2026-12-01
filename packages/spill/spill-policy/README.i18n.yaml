@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/spill/spill-policy/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/spill/spill-policy/README.md
+/:
+  en: 619b8a75ab737f75
+  zh: f4b3762311ef148a
+/game-agent-spill-policy:
+  en: 9229bbc11c17ec4e
+  zh: 9229bbc11c17ec4e
+/game-agent-spill-policy/summary:
+  en: aaaf65c95a1dae1c
+  zh: be56f8e890040686
+/game-agent-spill-policy/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-spill-policy/use-this-package:
+  en: 37044a66ea203670
+  zh: 16ea15f5d116e367
+/game-agent-spill-policy/use-this-package/when-to-choose-it:
+  en: 104345461c89903a
+  zh: f76acd6ff00d1e7b
+/game-agent-spill-policy/use-this-package/minimal-configuration:
+  en: b6b61d8777659c11
+  zh: 2a0e16885c6fca8c
+/game-agent-spill-policy/understand-the-implementation:
+  en: 33d2a54f93764e79
+  zh: 6cb5f3d93e709492
+/game-agent-spill-policy/understand-the-implementation/design-concept:
+  en: c824f189ec88fe94
+  zh: c1dd98037ec8c594
+/game-agent-spill-policy/understand-the-implementation/source-map:
+  en: 10fc223a7a0a3540
+  zh: 15d22ba7c4ffefa9
+/game-agent-spill-policy/further-exploration:
+  en: 9a5d324b865d9430
+  zh: fa94230ca5a0cf43
+/game-agent-spill-policy/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-spill-policy/model-experience/tool-result-bounding:
+  en: b8e0a557c0c26ce9
+  zh: 76ffa56051c42c59
+/game-agent-spill-policy/model-experience/tool-result-bounding/what-the-model-sees:
+  en: a2220b31245fab6c
+  zh: a40c6f7bb995d838
+/game-agent-spill-policy/model-experience/tool-result-bounding/token-effect:
+  en: cc53611f4be59658
+  zh: 9fc00f2cda9a7591
+/game-agent-spill-policy/model-experience/tool-result-bounding/kv-cache-effect:
+  en: f9a68818e0b37317
+  zh: f270e6c816cc31a6
+/game-agent-spill-policy/known-limitations-and-deferred-work:
+  en: 6c663ac062bae68a
+  zh: 52e57ae37e2c13cf
+/game-agent-spill-policy/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

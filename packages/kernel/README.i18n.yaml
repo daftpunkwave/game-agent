@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/kernel/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/kernel/README.md
+/:
+  en: 4bc6dd1142f3c0ba
+  zh: 3f5ec71df6cf6fad
+/kernel-reactive-microkernel-plugin-loader:
+  en: 39f8896bd7603e4b
+  zh: c5fdd2efcab65bbe
+/kernel-reactive-microkernel-plugin-loader/summary:
+  en: 1d49e7aa000749a2
+  zh: 6ff2dbe0433577a2
+/kernel-reactive-microkernel-plugin-loader/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/kernel-reactive-microkernel-plugin-loader/packages:
+  en: c930c2044f8476ca
+  zh: 9d1d50f2196165a1
+/kernel-reactive-microkernel-plugin-loader/related-documentation:
+  en: 124fd7574f5225db
+  zh: 5048b8ae70ad81a0
+/kernel-reactive-microkernel-plugin-loader/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

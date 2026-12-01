@@ -13,7 +13,7 @@ This document governs CI check interpretation, static analysis triage, and revie
   | Check | Workflow | Runs when the pull request | What it verifies |
   |---|---|---|---|
   | `hygiene` | `repo-hygiene.yml` | is opened, reopened, or gets new commits | Whitespace errors, conflict markers, tracked `.env` files |
-  | `check (ubuntu-latest)` | `check.yml` | is opened, reopened, or gets new commits | `pnpm check`: first `pnpm check:static` (package boundaries and project references, file headers, third-party notices), then `pnpm check:runtime` (build with type checking, tests, running the compiled output) |
+  | `check (ubuntu-latest)` | `check.yml` | is opened, reopened, or gets new commits | `pnpm check`: first `pnpm check:static` (package boundaries and project references, file headers, third-party notices, documentation gates (`pnpm check:docs`)), then `pnpm check:runtime` (build with type checking, tests, running the compiled output) |
   | `conventions` | `pull-request.yml` | is opened, reopened, gets new commits, or has its title or description edited | Conventional Commits and English-only title, description, and non-merge commits (`pnpm check:conventions`) |
   | `dependency-review` | `dependencies.yml` | is opened, reopened, or gets new commits | No added dependency with a known vulnerability of moderate or higher severity or with a license outside `allow-licenses` in `.github/dependency-review-config.yml` |
 

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/attachment/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/attachment/README.md
+/:
+  en: 5ca255e97b9b344b
+  zh: 426eb152ff2e6765
+/attachment:
+  en: ffc192182f46f064
+  zh: ffc192182f46f064
+/attachment/summary:
+  en: 9b3e506c9bd7a128
+  zh: e6aaa27ac61750d4
+/attachment/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/attachment/packages:
+  en: 3eff83bbc92ce343
+  zh: b5b5dbb68cd762a3
+/attachment/related-documentation:
+  en: 534861c3b768c213
+  zh: dce5d831c8ddd58e
+/attachment/dev-note:
+  en: 79eca86ca277bbc5
+  zh: 49240febdbc5e600

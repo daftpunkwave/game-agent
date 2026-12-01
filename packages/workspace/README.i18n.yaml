@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/workspace/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/workspace/README.md
+/:
+  en: 394f03693b65e90b
+  zh: 5db4fcc60f6cdc9b
+/workspace-workspace-entity-registry:
+  en: 58784f6b06797835
+  zh: c93defade7dc0dc6
+/workspace-workspace-entity-registry/summary:
+  en: be83e7c2106faf95
+  zh: 05384bdda4f6ece2
+/workspace-workspace-entity-registry/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/workspace-workspace-entity-registry/packages:
+  en: 127f6fff04c3df33
+  zh: 11df369370ae5561
+/workspace-workspace-entity-registry/related-documentation:
+  en: b45f849c36b2e600
+  zh: 1bf6b39710b3fd98
+/workspace-workspace-entity-registry/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

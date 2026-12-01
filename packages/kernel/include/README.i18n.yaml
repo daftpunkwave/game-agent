@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/kernel/include/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/kernel/include/README.md
+/:
+  en: 066c65c94f7073a4
+  zh: 2c0024b4aed71bec
+/game-agent-kernel-include:
+  en: fbf334a342c26361
+  zh: fbf334a342c26361
+/game-agent-kernel-include/summary:
+  en: a4714b708f795883
+  zh: 1986f421448f27cb
+/game-agent-kernel-include/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-kernel-include/use-this-package:
+  en: c7554491e039a0b8
+  zh: 3a9191b921f0c3ed
+/game-agent-kernel-include/use-this-package/when-to-choose-it:
+  en: 4232ff41dc7ec40d
+  zh: 84dabfe80070b314
+/game-agent-kernel-include/use-this-package/minimal-configuration:
+  en: 7a614de982f54bbe
+  zh: 0df1925ab72ca282
+/game-agent-kernel-include/understand-the-implementation:
+  en: 0ee90725de38d12a
+  zh: 51a610af9daa053f
+/game-agent-kernel-include/understand-the-implementation/design-concept:
+  en: 0186a4ac1cf9f19d
+  zh: 37ccdff8a8c66476
+/game-agent-kernel-include/understand-the-implementation/source-map:
+  en: d0078a94afd969bf
+  zh: 619f7f4da803f34e
+/game-agent-kernel-include/further-exploration:
+  en: 5960ebcb72fd25ff
+  zh: a65538e12f970e99
+/game-agent-kernel-include/model-experience:
+  en: e03578104d19fa9b
+  zh: 43ad9886a98c6d5b
+/game-agent-kernel-include/model-experience/kv-cache-effect:
+  en: 152620e116e2d5fc
+  zh: 23c719681c170272
+/game-agent-kernel-include/known-limitations-and-deferred-work:
+  en: 2ced5f2b88280739
+  zh: 544d2a585a679264
+/game-agent-kernel-include/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

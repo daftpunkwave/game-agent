@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/context/file-reference/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/context/file-reference/README.md
+/:
+  en: 34466fdc0163aa70
+  zh: adddb372573a3f47
+/game-agent-file-reference:
+  en: 0e17cadef4d0243e
+  zh: 0e17cadef4d0243e
+/game-agent-file-reference/summary:
+  en: 398231fa9d518f71
+  zh: 5e9bf0783436b81c
+/game-agent-file-reference/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-file-reference/use-this-package:
+  en: 19a885beab32bd20
+  zh: b5d55757fc955399
+/game-agent-file-reference/use-this-package/when-to-choose-it:
+  en: 1af1fe6324e1066f
+  zh: 459e2dd93520e119
+/game-agent-file-reference/use-this-package/minimal-configuration:
+  en: 1fb07a6a4bf649c1
+  zh: 400aee9ac2b62ad9
+/game-agent-file-reference/understand-the-implementation:
+  en: aafc8f9a5da8fee2
+  zh: 50c1c7a7b4eeb1ee
+/game-agent-file-reference/understand-the-implementation/design-concept:
+  en: 349bf50edafa75a9
+  zh: 3ae573640b680ed7
+/game-agent-file-reference/understand-the-implementation/source-map:
+  en: 41ec1e5ec32ff858
+  zh: add627e12b7301d7
+/game-agent-file-reference/further-exploration:
+  en: 3e7607a569d2a67f
+  zh: 53a7de0ce55f79e9
+/game-agent-file-reference/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-file-reference/model-experience/filereferenceprompt:
+  en: 0142cbf7b19c60a4
+  zh: 0142cbf7b19c60a4
+/game-agent-file-reference/model-experience/filereferenceprompt/what-the-model-sees:
+  en: d06e8c1d3c0f8f0d
+  zh: c3b524e18cdf05df
+/game-agent-file-reference/model-experience/filereferenceprompt/token-effect:
+  en: 8b8e2c39ffc4e7f4
+  zh: 7de0e889a892598c
+/game-agent-file-reference/model-experience/filereferenceprompt/kv-cache-effect:
+  en: 0a1519d9aac08dc5
+  zh: a59c41c782a604d2
+/game-agent-file-reference/known-limitations-and-deferred-work:
+  en: f3f0f72494d9e511
+  zh: 03a908efe6ea8fdc
+/game-agent-file-reference/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

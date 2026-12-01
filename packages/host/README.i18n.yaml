@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/host/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/host/README.md
+/:
+  en: e3d08cde25924da4
+  zh: acd54c3153c3474c
+/host-web-host-services-and-authentication:
+  en: 46bbc8741c767a1c
+  zh: 2b6b9ec8ed598193
+/host-web-host-services-and-authentication/summary:
+  en: bea2171a062df1f4
+  zh: 3bdc165b5fa8c87a
+/host-web-host-services-and-authentication/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/host-web-host-services-and-authentication/packages:
+  en: f8553ff1d59ae215
+  zh: f0ffd13daf274a5b
+/host-web-host-services-and-authentication/related-documentation:
+  en: 24a333fa63c393da
+  zh: a707008ffdf8c1b0
+/host-web-host-services-and-authentication/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/transport/transport-simulated/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/transport/transport-simulated/README.md
+/:
+  en: fe681036bf70b272
+  zh: 5287b4c9929c8e27
+/game-agent-transport-simulated:
+  en: 845d3aba5c9f2665
+  zh: 845d3aba5c9f2665
+/game-agent-transport-simulated/summary:
+  en: ae39b702b363b43a
+  zh: ab88eedcaea66802
+/game-agent-transport-simulated/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-transport-simulated/use-this-package:
+  en: f9831ffbd8972f6f
+  zh: a2baba682297bcef
+/game-agent-transport-simulated/use-this-package/when-to-choose-it:
+  en: 3530a3fe7710a837
+  zh: 999b2f28bc9f9753
+/game-agent-transport-simulated/use-this-package/entry-point:
+  en: e90db60cff96c373
+  zh: 123143850750adf9
+/game-agent-transport-simulated/understand-the-implementation:
+  en: 0297994403b33de9
+  zh: 14ec2f5f939ec957
+/game-agent-transport-simulated/understand-the-implementation/design-notes:
+  en: ff9c611fad39ec98
+  zh: e04dde9432c2b8c8
+/game-agent-transport-simulated/understand-the-implementation/source-map:
+  en: 3297afc0948eba92
+  zh: abf704f4ea3ff89c
+/game-agent-transport-simulated/further-exploration:
+  en: 81f6a8fb2ea26565
+  zh: 2f3efa616ef87a71
+/game-agent-transport-simulated/model-experience:
+  en: 82a94c4e24b38f0c
+  zh: 83baedfa8cf1cb0d
+/game-agent-transport-simulated/model-experience/kv-cache-effect:
+  en: 8f47b4be885242ec
+  zh: 60da67a4a3a4cdf9
+/game-agent-transport-simulated/known-limitations-and-deferred-work:
+  en: b164b0122e0efb7b
+  zh: eb55910ebd1c6bc6
+/game-agent-transport-simulated/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

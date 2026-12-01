@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/deque/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/deque/README.md
+/:
+  en: f089c1a25ac10147
+  zh: 75ff75f72bbf1021
+/game-agent-deque:
+  en: 7d1635b9f8027d90
+  zh: 7d1635b9f8027d90
+/game-agent-deque/summary:
+  en: a426a562ba739a9e
+  zh: 1ade506a3086848c
+/game-agent-deque/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-deque/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-deque/use-this-package/when-to-use-it:
+  en: 0b4a761c62ea8c67
+  zh: 3345bdb27556c482
+/game-agent-deque/use-this-package/entry-point:
+  en: 7ad3dcb635d8397a
+  zh: 4750673eabd1f127
+/game-agent-deque/understand-the-implementation:
+  en: dcaaf97431aac3a0
+  zh: ac1612095087ab18
+/game-agent-deque/understand-the-implementation/design-concept:
+  en: 48d434ecc7ff3884
+  zh: d865fd795e949dca
+/game-agent-deque/understand-the-implementation/source-map:
+  en: c2292f25ebd44485
+  zh: cc80d99923c3280b
+/game-agent-deque/further-exploration:
+  en: 650343234b6d1f72
+  zh: 245b585db44d2c4a
+/game-agent-deque/model-experience:
+  en: 93331bd8df59bdb7
+  zh: 15c0c8efb01b14b2
+/game-agent-deque/model-experience/kv-cache-effect:
+  en: 79ac17d729838d5b
+  zh: 025fa9cab45c405b
+/game-agent-deque/known-limitations-and-deferred-work:
+  en: cb3b010d3a0dce74
+  zh: c7db9557cfff58c0
+/game-agent-deque/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

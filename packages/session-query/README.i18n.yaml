@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/session-query/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session-query/README.md
+/:
+  en: 30e92342e9e40548
+  zh: e50a5e02b34eafa9
+/session-query-session-query-search-and-listing:
+  en: 9263735ac1606e8a
+  zh: 0e99a128d6b58f2d
+/session-query-session-query-search-and-listing/summary:
+  en: b7775f0ac3786374
+  zh: bd9962b9f9f19460
+/session-query-session-query-search-and-listing/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/session-query-session-query-search-and-listing/packages:
+  en: ad43a40e901c2bf2
+  zh: edd6a211b45ff48a
+/session-query-session-query-search-and-listing/related-documentation:
+  en: eb2b8de2d7efa891
+  zh: cffad49b30371041
+/session-query-session-query-search-and-listing/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

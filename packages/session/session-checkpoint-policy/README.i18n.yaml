@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-checkpoint-policy/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-checkpoint-policy/README.md
+/:
+  en: 29271220d2a97ab5
+  zh: bb066b47dec838da
+/game-agent-session-checkpoint-policy:
+  en: 78e5cb3331244501
+  zh: 78e5cb3331244501
+/game-agent-session-checkpoint-policy/summary:
+  en: e19a2209fd313211
+  zh: 7160963b651c2916
+/game-agent-session-checkpoint-policy/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-checkpoint-policy/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-checkpoint-policy/use-this-package/when-to-choose-it:
+  en: 2a965e4f159082b3
+  zh: e1afd454846e3255
+/game-agent-session-checkpoint-policy/use-this-package/minimal-configuration:
+  en: a58e77f70aa79a3d
+  zh: e1515c9ab462625c
+/game-agent-session-checkpoint-policy/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-checkpoint-policy/understand-the-implementation/design-concept:
+  en: 15de242edb723d38
+  zh: cf87c0b2360bd66f
+/game-agent-session-checkpoint-policy/understand-the-implementation/source-map:
+  en: 071f257e0ad41324
+  zh: 6eb4754fe07688fc
+/game-agent-session-checkpoint-policy/further-exploration:
+  en: 612cec93387e7aa3
+  zh: 6f73e85b91469d7a
+/game-agent-session-checkpoint-policy/model-experience:
+  en: 5f37aa5d0d7ec65f
+  zh: ff57358bb9214479
+/game-agent-session-checkpoint-policy/model-experience/kv-cache-effect:
+  en: 3e21d57b2fdac976
+  zh: 835bff15aba38369
+/game-agent-session-checkpoint-policy/known-limitations-and-deferred-work:
+  en: 22545fa397b6db1a
+  zh: 4aa6420f74fb6c8d
+/game-agent-session-checkpoint-policy/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -4,14 +4,14 @@
  * profile adapter names its own agent-under-test paths.
  *
  * It boots the REAL agent bin subprocess via the kernel Loader (so the
- * export-shape bug class stays guarded — see docs/postmortem/0001), drives it
+ * export-shape bug class stays guarded: a plugin export that loses its
+ * `inject` declaration passes hand-mounted tests and fails only under the
+ * real Loader), drives it
  * over real ACP JSON-RPC stdio with a deterministic input script, tees raw
  * stdout (for the expected-output and purity checks) into an SDK client app,
  * and — in record mode — harvests the persisted session JSONL after a graceful
  * shutdown flush. The pure normalizers in ./normalize.ts turn the captured
  * stdout frames and the session-log events into stable, snapshot-able text.
- *
- * See packages/test-support/session-snapshot/README.md.
  *
  * @module @game-agent/session-snapshot/runtime
  */

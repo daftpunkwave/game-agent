@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/goal/goal-round-driver/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/goal/goal-round-driver/README.md
+/:
+  en: b60c09309a82edb8
+  zh: 3900e2dd807b7e1f
+/game-agent-goal-round-driver:
+  en: cb6a3e8c0daa6ca5
+  zh: cb6a3e8c0daa6ca5
+/game-agent-goal-round-driver/summary:
+  en: 5d7b7cbff431971c
+  zh: 8eed64d7f1000fa6
+/game-agent-goal-round-driver/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-goal-round-driver/use-this-package:
+  en: e3c5a30f2ec0d83b
+  zh: 8e4c3d9014a57d0c
+/game-agent-goal-round-driver/use-this-package/when-to-choose-it:
+  en: 421df0a78fdbbf51
+  zh: 9cce8f7186d991df
+/game-agent-goal-round-driver/use-this-package/minimal-configuration:
+  en: cd55bd7603f620bc
+  zh: 9a161ed83151064e
+/game-agent-goal-round-driver/understand-the-implementation:
+  en: 094a13cbcaa0cf0c
+  zh: 94e51d0e9164912d
+/game-agent-goal-round-driver/understand-the-implementation/design-concept:
+  en: 8ee728655a32db94
+  zh: 6defbd861dc65d19
+/game-agent-goal-round-driver/understand-the-implementation/source-map:
+  en: d4bda0152889b0dc
+  zh: b873eef22f5a9154
+/game-agent-goal-round-driver/further-exploration:
+  en: c296e818131c8c62
+  zh: 4a27c21a98a30a8f
+/game-agent-goal-round-driver/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-goal-round-driver/model-experience/continuation-prompt:
+  en: fb342f3627b7976e
+  zh: 6ebb89e6e977a488
+/game-agent-goal-round-driver/model-experience/continuation-prompt/what-the-model-sees:
+  en: bf0ef463bc35c6bd
+  zh: 8c25c1a6371d5c08
+/game-agent-goal-round-driver/model-experience/continuation-prompt/token-effect:
+  en: 3d43577e5e555032
+  zh: ce92ff2b97f7e845
+/game-agent-goal-round-driver/model-experience/continuation-prompt/kv-cache-effect:
+  en: 5c2daa6282675f19
+  zh: 961f9ccf64518ff3
+/game-agent-goal-round-driver/known-limitations-and-deferred-work:
+  en: 19574292a16e7c30
+  zh: b5ce413c8522332c
+/game-agent-goal-round-driver/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write README.md
+/game-agent:
+  en: 63ac659b471d24c4
+  zh: 5755eedb4a0f31ef
+/game-agent/why-a-new-runtime:
+  en: b58dd82f35625daf
+  zh: 043da28dd1095d4f
+/game-agent/architecture:
+  en: 6f4801304d648fca
+  zh: 17372fefe850e59d
+/game-agent/two-ways-to-run:
+  en: 295600e10dfba22d
+  zh: af283f480b4ea1b5
+/game-agent/quick-start:
+  en: d79aae4f27cad4c0
+  zh: aa51af10dc3c652d
+/game-agent/behavior-trees-are-data:
+  en: 64436c050c8b0b1c
+  zh: 0f811a2136bbb62e
+/game-agent/repository-map:
+  en: b59c5bf0a06dae28
+  zh: 3de36c4dc802bffe
+/game-agent/roadmap:
+  en: f4526028d4dca89d
+  zh: 577837dfaf640ffc
+/game-agent/responsible-use:
+  en: 6b6ae86aaad25e16
+  zh: f8669fbd80b5496c
+/game-agent/contributing:
+  en: 1f49f0f1c3af2da3
+  zh: 0f034e25a880df7e
+/game-agent/license:
+  en: c3f20f28c90cb41d
+  zh: 0e82e78a81d052cf

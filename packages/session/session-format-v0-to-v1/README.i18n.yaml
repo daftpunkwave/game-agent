@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-format-v0-to-v1/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-format-v0-to-v1/README.md
+/:
+  en: c66be6ee43a49b1d
+  zh: 409b75b077959efe
+/game-agent-session-format-v0-to-v1:
+  en: 02dd681e517c1a5a
+  zh: 02dd681e517c1a5a
+/game-agent-session-format-v0-to-v1/summary:
+  en: acd34a18fe39b23f
+  zh: 0f113f626cb8fd34
+/game-agent-session-format-v0-to-v1/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-format-v0-to-v1/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-format-v0-to-v1/use-this-package/when-to-use-it:
+  en: 7e5f55b9feb0c104
+  zh: 0356adcaddc11646
+/game-agent-session-format-v0-to-v1/use-this-package/entry-point:
+  en: 93c17c9c209d9fca
+  zh: 1f77f70e586cb97b
+/game-agent-session-format-v0-to-v1/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-format-v0-to-v1/understand-the-implementation/design-concept:
+  en: ef01174404f23301
+  zh: 4c73779b9a2d4925
+/game-agent-session-format-v0-to-v1/understand-the-implementation/source-map:
+  en: cc4e8430012ea160
+  zh: 6c7051e1b2b056e0
+/game-agent-session-format-v0-to-v1/further-exploration:
+  en: 1b052371dd82ee62
+  zh: d2d74d29501fb050
+/game-agent-session-format-v0-to-v1/model-experience:
+  en: 856980241f23c040
+  zh: fdf556efda04bc24
+/game-agent-session-format-v0-to-v1/model-experience/kv-cache-effect:
+  en: 99a6eaaec5533354
+  zh: 74b541f9ad63c384
+/game-agent-session-format-v0-to-v1/known-limitations-and-deferred-work:
+  en: 3f2b4946be79da45
+  zh: fc48d9aa9a55b32a
+/game-agent-session-format-v0-to-v1/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

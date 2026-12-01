@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/feedback/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/feedback/README.md
+/:
+  en: 247e68556033cace
+  zh: a49c3519ce90d6f7
+/feedback-session-and-message-feedback:
+  en: a64f912f17502d37
+  zh: ce53cacb7fca3b4d
+/feedback-session-and-message-feedback/summary:
+  en: 782aa095c9f24ee7
+  zh: 8febea8e56330dd9
+/feedback-session-and-message-feedback/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/feedback-session-and-message-feedback/packages:
+  en: e55d986596d677d4
+  zh: b5fc51bc5342aa58
+/feedback-session-and-message-feedback/related-documentation:
+  en: 0417611ac91ee6b9
+  zh: 4bea7186676d3927
+/feedback-session-and-message-feedback/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

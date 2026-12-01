@@ -29,9 +29,10 @@ Avoid bare generic words unless paired with a clear domain qualifier or nested u
 
 ## 2. Language, Comments & Self-Documenting Code
 
-### 2.1 English-Only Policy (With Future i18n Readiness)
-- **Strict English Default**: All code identifiers, string literals, error messages, comments, file headers, docs, commits, PRs, and default agent prompts must be written in clear **English**.
-- **Prompt & Locale Separation**: Keep model prompt templates and user-facing strings isolated in dedicated prompt/locale resource modules so future `i18n` packs can be mounted cleanly without touching business logic.
+### 2.1 English Code & Bilingual Documentation Policy
+- **Strict English Code & Operations**: All code identifiers, string literals, error messages, comments, file headers, commits, PR titles/descriptions, issues, default agent prompts, and agent instructions (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`) must be written in clear **English**.
+- **Prompt & Locale Separation**: Keep model prompt templates and user-facing strings isolated in dedicated prompt/`locale/` resource modules so localization packs mount cleanly without touching business logic.
+- **Bilingual Human-Facing Documentation**: Human-facing Markdown documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`) is maintained in aligned English (`foo.md`) and Simplified Chinese (`foo.zh.md`) sibling pairs with `foo.i18n.yaml` consistency records under [docs/i18n/README.md](../../../docs/i18n/README.md).
 
 ### 2.2 Explain "Why", Not "What"
 - Code structure and naming must clearly express **what** the code does.

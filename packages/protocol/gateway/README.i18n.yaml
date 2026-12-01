@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/protocol/gateway/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/protocol/gateway/README.md
+/:
+  en: ee48e6688691439a
+  zh: ff32491db6ffb87c
+/game-agent-gateway:
+  en: 996e05e9d8d57430
+  zh: 996e05e9d8d57430
+/game-agent-gateway/summary:
+  en: 3ba0957865eace17
+  zh: f8e71e7e425b68aa
+/game-agent-gateway/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-gateway/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-gateway/use-this-package/when-to-use-it:
+  en: bf8e93e556e2aec2
+  zh: 88aba77f6a7b1184
+/game-agent-gateway/use-this-package/entry-point:
+  en: 4f1cd90d37aa9daf
+  zh: 7e6f184ed2c15942
+/game-agent-gateway/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-gateway/understand-the-implementation/design-concept:
+  en: 87c52db7c958b01c
+  zh: ed1641038335783c
+/game-agent-gateway/understand-the-implementation/source-map:
+  en: d091f45b0c6b0357
+  zh: 19074cda9d7d65f0
+/game-agent-gateway/further-exploration:
+  en: 7e453b99944323f1
+  zh: 6d5bfd62154a6913
+/game-agent-gateway/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-gateway/model-experience/ingressgateway-and-egressgateway-actions:
+  en: 7bda34509a83c802
+  zh: 73700c485cb82d6b
+/game-agent-gateway/model-experience/ingressgateway-and-egressgateway-actions/what-the-model-sees:
+  en: ac26e7146d8cae53
+  zh: c762930de159c951
+/game-agent-gateway/model-experience/ingressgateway-and-egressgateway-actions/token-effect:
+  en: dc24917c13a64480
+  zh: 3c8dc19331f6651b
+/game-agent-gateway/model-experience/ingressgateway-and-egressgateway-actions/kv-cache-effect:
+  en: 087d93304f4b9fec
+  zh: fbcb1f08988fcbdf
+/game-agent-gateway/known-limitations-and-deferred-work:
+  en: 96f645cf8ae45ef1
+  zh: d11e5020b4430e93
+/game-agent-gateway/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

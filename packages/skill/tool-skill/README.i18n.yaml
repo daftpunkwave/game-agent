@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/skill/tool-skill/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/skill/tool-skill/README.md
+/:
+  en: 4f7bf5e23112fb34
+  zh: a843c57385bbcd3b
+/game-agent-tool-skill:
+  en: 519a0d6ef05642b8
+  zh: 6deb3f2e7bb8ee7f
+/game-agent-tool-skill/summary:
+  en: 75b06f47eaff3861
+  zh: f3ad33edbd440b8c
+/game-agent-tool-skill/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-tool-skill/use-this-package:
+  en: 4713ad11727bec26
+  zh: 7bbf63044f51ef1f
+/game-agent-tool-skill/use-this-package/when-to-choose-it:
+  en: 4ec0fbc6ec1da215
+  zh: 71bf0768cba06478
+/game-agent-tool-skill/use-this-package/minimal-configuration:
+  en: ec7018a3dc841128
+  zh: f45b5fc1c4652f11
+/game-agent-tool-skill/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-tool-skill/understand-the-implementation/design-concept:
+  en: c8b81dd90b970228
+  zh: 0d8e6a790b909d16
+/game-agent-tool-skill/understand-the-implementation/source-map:
+  en: b61a68e0257c86b7
+  zh: f780190d67c1b135
+/game-agent-tool-skill/further-exploration:
+  en: c18338fa0cb4d4dc
+  zh: e204f09a17d3f852
+/game-agent-tool-skill/model-experience:
+  en: a34cc0b86152c75e
+  zh: 816fe854e3823c17
+/game-agent-tool-skill/model-experience/skill-tool-session-catalog-and-gesture-injection:
+  en: 172421850100220f
+  zh: 423c083d98c83d13
+/game-agent-tool-skill/model-experience/skill-tool-session-catalog-and-gesture-injection/what-the-model-sees:
+  en: 51356585ff588767
+  zh: 1d9299ddfda076de
+/game-agent-tool-skill/model-experience/skill-tool-session-catalog-and-gesture-injection/token-effect:
+  en: f7d600bc266f4f37
+  zh: 996ec24d2dca5312
+/game-agent-tool-skill/model-experience/skill-tool-session-catalog-and-gesture-injection/kv-cache-effect:
+  en: a1c31231b1d65d7b
+  zh: 7df7f6447bb6a500
+/game-agent-tool-skill/known-limitations-and-deferred-work:
+  en: 38187c22761e5576
+  zh: b0b47fe7db5a0b37
+/game-agent-tool-skill/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/telemetry/trace/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/telemetry/trace/README.md
+/:
+  en: c921b411d2f9a477
+  zh: 3a704c65063e089b
+/game-agent-trace:
+  en: 7b2a88d92649335c
+  zh: 7b2a88d92649335c
+/game-agent-trace/summary:
+  en: 26c5df6021848539
+  zh: 0bf0c37b9911f5d4
+/game-agent-trace/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-trace/use-this-package:
+  en: 1ee7189be97d18fa
+  zh: da78cf9f48be035b
+/game-agent-trace/use-this-package/when-to-use-it:
+  en: 8e0de89783766139
+  zh: 8fca54edc9a5bf9a
+/game-agent-trace/use-this-package/entry-point:
+  en: 36cbec7b15318f11
+  zh: 91f8725c5bab18fd
+/game-agent-trace/understand-the-implementation:
+  en: 10e94c7516070737
+  zh: 3418ac8bb04519a7
+/game-agent-trace/understand-the-implementation/design-concept:
+  en: 71dca5d6028136b1
+  zh: e55e579f5fe01c94
+/game-agent-trace/understand-the-implementation/source-map:
+  en: cb04307a0b024605
+  zh: 5812149c0493b3f8
+/game-agent-trace/further-exploration:
+  en: bc097a2fd0f813f9
+  zh: 0beb3336b6a78f09
+/game-agent-trace/model-experience:
+  en: 4ca1348ec9bd37f9
+  zh: 6a5129167eb0e84e
+/game-agent-trace/model-experience/kv-cache-effect:
+  en: 1cf608fe7dd62c92
+  zh: d0a545dfaf919950
+/game-agent-trace/known-limitations-and-deferred-work:
+  en: 70f7fac2eb1b2853
+  zh: e1897f7c639038ef
+/game-agent-trace/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/context/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/context/README.md
+/:
+  en: 44b538076816d74e
+  zh: eb1e650f08af1077
+/context-turn-and-workspace-context-injectors:
+  en: 313f1f4df2dce203
+  zh: a00b14ef77644249
+/context-turn-and-workspace-context-injectors/summary:
+  en: 6cefc4a0dc8e790d
+  zh: 36b26ed0f872efaf
+/context-turn-and-workspace-context-injectors/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/context-turn-and-workspace-context-injectors/packages:
+  en: 1004c6a02be26fa7
+  zh: ddbf0614d07540fc
+/context-turn-and-workspace-context-injectors/related-documentation:
+  en: 6a24caee2cda3457
+  zh: c09dfc8db6ea8e92
+/context-turn-and-workspace-context-injectors/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

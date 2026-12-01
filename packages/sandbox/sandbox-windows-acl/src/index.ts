@@ -9,8 +9,8 @@
  * inherits the ambient write ACEs of the other restricting SIDs — the
  * keep-alive group logon SID + Everyone; Authenticated Users, INTERACTIVE,
  * and LOCAL are absent from both lists — see the seam's dual-list contract
- * in `packages/sandbox/sandbox-local` and the package README's Modes section
- * for the complete boundary). The intersection covers only the object's own
+ * in `packages/sandbox/sandbox-local` and the per-mode token lists in
+ * `./runner.ts` for the complete boundary). The intersection covers only the object's own
  * access check, so the token is also lowered to Low integrity and every
  * granted directory carries a Low no-write-up label and the ambient-delete
  * deny the `acl` module documents. The write SID is the per-WORKSPACE identity

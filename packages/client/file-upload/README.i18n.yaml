@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/client/file-upload/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/file-upload/README.md
+/:
+  en: f98e4fc3bd66282b
+  zh: fb01bb6d17a58c5c
+/game-agent-client-file-upload:
+  en: f8aa9c602f51dba2
+  zh: f8aa9c602f51dba2
+/game-agent-client-file-upload/summary:
+  en: b9c6bcd8ca2d69dd
+  zh: c89ed6777ed4a331
+/game-agent-client-file-upload/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-client-file-upload/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-client-file-upload/use-this-package/when-to-choose-it:
+  en: 850ca5159a266196
+  zh: fe8f0dc9786fa659
+/game-agent-client-file-upload/use-this-package/minimal-configuration:
+  en: ad7683e5f33c787a
+  zh: a7ce305d5cd9cbf4
+/game-agent-client-file-upload/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-client-file-upload/understand-the-implementation/design-concept:
+  en: 424c21bd84b92c12
+  zh: 26adaccdbe66156a
+/game-agent-client-file-upload/understand-the-implementation/source-map:
+  en: 4fa9a1cc62eb98e8
+  zh: fc879a580c689931
+/game-agent-client-file-upload/further-exploration:
+  en: fb469a68746cb66f
+  zh: bb7a2602dd10149b
+/game-agent-client-file-upload/model-experience:
+  en: 46a9972ae69e9440
+  zh: 86072db9fd4c2027
+/game-agent-client-file-upload/model-experience/kv-cache-effect:
+  en: b62bc995d0aa3695
+  zh: fb3459cdc1060335
+/game-agent-client-file-upload/known-limitations-and-deferred-work:
+  en: 45e902addf72367e
+  zh: 8eacf7069c4dec63
+/game-agent-client-file-upload/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

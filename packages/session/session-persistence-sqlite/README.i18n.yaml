@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-persistence-sqlite/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-persistence-sqlite/README.md
+/:
+  en: 0e653e01164580ff
+  zh: 04fb5780fa06b3fc
+/game-agent-session-persistence-sqlite:
+  en: e8aa7f6ff90f9156
+  zh: e8aa7f6ff90f9156
+/game-agent-session-persistence-sqlite/summary:
+  en: 083effaf4050dc1a
+  zh: 872bed31c3efeba7
+/game-agent-session-persistence-sqlite/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-persistence-sqlite/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-persistence-sqlite/use-this-package/when-to-choose-it:
+  en: fb0dbd19fd7f3c99
+  zh: e46aac17000cc327
+/game-agent-session-persistence-sqlite/use-this-package/minimal-configuration:
+  en: 926ba379673bfdcf
+  zh: 0d5e939edd29498f
+/game-agent-session-persistence-sqlite/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-persistence-sqlite/understand-the-implementation/design-concept:
+  en: 3d10a2bf98646de3
+  zh: d7a23b11b8ef2f5f
+/game-agent-session-persistence-sqlite/understand-the-implementation/source-map:
+  en: 13c7ffaf1d20b2b5
+  zh: 5c1805cd08a81c39
+/game-agent-session-persistence-sqlite/further-exploration:
+  en: 106c9df513f51567
+  zh: 98a16b73ba8fea55
+/game-agent-session-persistence-sqlite/model-experience:
+  en: 2c5fa2c61160516f
+  zh: 8c7ba469de827876
+/game-agent-session-persistence-sqlite/model-experience/kv-cache-effect:
+  en: 643adebf020e47f9
+  zh: 9b14b8c6e9d1eccb
+/game-agent-session-persistence-sqlite/known-limitations-and-deferred-work:
+  en: 3b4826c3c2503d5b
+  zh: aa7db82824f776e6
+/game-agent-session-persistence-sqlite/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

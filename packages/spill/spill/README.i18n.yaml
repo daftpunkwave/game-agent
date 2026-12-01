@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/spill/spill/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/spill/spill/README.md
+/:
+  en: ca0de967132f864c
+  zh: f23098cc34a31588
+/game-agent-spill:
+  en: 096eeed513c0bc61
+  zh: 096eeed513c0bc61
+/game-agent-spill/summary:
+  en: f01b267ad311e33a
+  zh: f3d3bf52f0e03ec9
+/game-agent-spill/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-spill/use-this-package:
+  en: c4b2aa1a3787de3b
+  zh: 4098fc06db8161ff
+/game-agent-spill/use-this-package/when-to-choose-it:
+  en: 8bac3584cbe73650
+  zh: aa2e3e779fb1fef5
+/game-agent-spill/use-this-package/minimal-configuration:
+  en: d805219bc0d3541a
+  zh: 58cec8b5f00a9df5
+/game-agent-spill/understand-the-implementation:
+  en: 19f6764f11f25c0c
+  zh: 9c5714080a3d9272
+/game-agent-spill/understand-the-implementation/design-concept:
+  en: ddc5adafd76bf1f7
+  zh: e09a13eaaa5f47b9
+/game-agent-spill/understand-the-implementation/source-map:
+  en: ee48beb322b15f13
+  zh: 026d1220acc6b910
+/game-agent-spill/further-exploration:
+  en: c084250ef33bb3e5
+  zh: 1606241cfe0206cb
+/game-agent-spill/model-experience:
+  en: a472afaa13c8c803
+  zh: 0ba8d003e486f442
+/game-agent-spill/model-experience/kv-cache-effect:
+  en: b2ab709fc5051fc5
+  zh: befae7b3ea6f7e7f
+/game-agent-spill/known-limitations-and-deferred-work:
+  en: 5cdb6745273b654e
+  zh: d33c5bcbb733541a
+/game-agent-spill/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

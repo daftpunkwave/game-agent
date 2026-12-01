@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/context/session-reference/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/context/session-reference/README.md
+/:
+  en: 76051ad96c4db298
+  zh: 91818fd465431f61
+/game-agent-session-reference:
+  en: 2168b95c82f04bfc
+  zh: 2168b95c82f04bfc
+/game-agent-session-reference/summary:
+  en: 96300f1daf369410
+  zh: 6198ed90b019f994
+/game-agent-session-reference/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-reference/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-reference/use-this-package/when-to-choose-it:
+  en: b0d54ebf36cc8800
+  zh: 7cbe777b3b0da42e
+/game-agent-session-reference/use-this-package/minimal-configuration:
+  en: 18a5b36bc2b51dd8
+  zh: cf852b79e4214323
+/game-agent-session-reference/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-reference/understand-the-implementation/design-concept:
+  en: e3d29149e38e37ad
+  zh: 1e5e6bf5a2b638ab
+/game-agent-session-reference/understand-the-implementation/source-map:
+  en: 30bbabe89516d213
+  zh: c0b7d8d0ee7b7e96
+/game-agent-session-reference/further-exploration:
+  en: 04ee5e52db8849e7
+  zh: b27ac1fc58260a09
+/game-agent-session-reference/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-session-reference/model-experience/user-message-session-reference-blocks-prepare:
+  en: 8dd2ae0248f28e70
+  zh: 218a9f730ef8911c
+/game-agent-session-reference/model-experience/user-message-session-reference-blocks-prepare/what-the-model-sees:
+  en: e7d1fdfc854c1bf0
+  zh: 57ca93255ac2ec9b
+/game-agent-session-reference/model-experience/user-message-session-reference-blocks-prepare/token-effect:
+  en: a78a606c5b5ce034
+  zh: 90f9015b10bc4273
+/game-agent-session-reference/model-experience/user-message-session-reference-blocks-prepare/kv-cache-effect:
+  en: 3b55ee412dbc4280
+  zh: 549ef9104ed0d48a
+/game-agent-session-reference/known-limitations-and-deferred-work:
+  en: 1bfb22c0acf469f8
+  zh: b570198af35b1787
+/game-agent-session-reference/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for CONTRIBUTING.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write CONTRIBUTING.md
+/contributing-to-game-agent:
+  en: 4414aee831e126d5
+  zh: 9f6bb39e903ad989
+/contributing-to-game-agent/1-language-policy:
+  en: 7c29038bcafd7f44
+  zh: bd54c00165897494
+/contributing-to-game-agent/2-technology-stack:
+  en: 0ccb36c09e37a4a6
+  zh: f96b9c41320d7974
+/contributing-to-game-agent/3-getting-started:
+  en: eeeffbfdf9450503
+  zh: 106bb1b8c7242d76
+/contributing-to-game-agent/4-commit-conventions:
+  en: 5c026ccf4b77680c
+  zh: df5b70b9c598e58c
+/contributing-to-game-agent/5-pull-request-workflow:
+  en: 249f9d88f27e1aaf
+  zh: 64994c60ca94dcf8
+/contributing-to-game-agent/6-reporting-issues:
+  en: a657c16972ad9d6a
+  zh: b0dc5fdb6d16c880

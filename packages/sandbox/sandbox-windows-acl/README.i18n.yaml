@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/sandbox/sandbox-windows-acl/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/sandbox/sandbox-windows-acl/README.md
+/:
+  en: 4d681207686cf4b8
+  zh: 931ebfb0ad5d6f7e
+/game-agent-sandbox-windows-acl:
+  en: 528758b78a4b0dcd
+  zh: 528758b78a4b0dcd
+/game-agent-sandbox-windows-acl/summary:
+  en: 82aa005551e1e400
+  zh: 2824ab1434ee9813
+/game-agent-sandbox-windows-acl/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sandbox-windows-acl/use-this-package:
+  en: f0e75b0433734548
+  zh: 56257e23607b8c05
+/game-agent-sandbox-windows-acl/use-this-package/when-to-choose-it:
+  en: ae04c29414859246
+  zh: 8f6c25cff1b0747e
+/game-agent-sandbox-windows-acl/use-this-package/entry-point:
+  en: 5ab93f6f862bec42
+  zh: 5644b7c6f67d8a7e
+/game-agent-sandbox-windows-acl/understand-the-implementation:
+  en: 79c37ae3d46cae17
+  zh: a88e3cebb654cd04
+/game-agent-sandbox-windows-acl/understand-the-implementation/design-notes:
+  en: 40b310fb80cbae90
+  zh: 281dfdc2ca199120
+/game-agent-sandbox-windows-acl/understand-the-implementation/source-map:
+  en: e2ebeffa915f9e1b
+  zh: ca93dc8adf6014ef
+/game-agent-sandbox-windows-acl/further-exploration:
+  en: 3176661907abaa26
+  zh: d2fdfb6e78372ea2
+/game-agent-sandbox-windows-acl/model-experience:
+  en: d28f8763e8f56711
+  zh: c85517797518acca
+/game-agent-sandbox-windows-acl/model-experience/kv-cache-effect:
+  en: 2655abe6d63068b8
+  zh: 19eb93e297dbdb58
+/game-agent-sandbox-windows-acl/known-limitations-and-deferred-work:
+  en: 89f26bf64030a1fb
+  zh: d3b0c17a85a98feb
+/game-agent-sandbox-windows-acl/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

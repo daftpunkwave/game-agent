@@ -473,8 +473,9 @@ describe('tool-pwsh-persistent', () => {
     expect(crlfPromptFallback).toContain('pwsh: synt')
 
     // The stdin_read fallback returns captured output without resetting the
-    // shell, so later calls keep the same session; the README names the
-    // interactive-child consequence of that retention.
+    // shell, so later calls keep the same session; a child still waiting for
+    // input can therefore consume the next call's command until that call
+    // times out and resets the shell.
     expect(session.closed).toEqual([])
     expect(stub.sessions).toHaveLength(1)
 

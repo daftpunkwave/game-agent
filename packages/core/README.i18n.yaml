@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/core/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/README.md
+/:
+  en: 0ce7ebb132e1eebb
+  zh: 12b6f7015d1f514a
+/core-game-runtime-modular-agent-loop:
+  en: 122cfee4d1d26f86
+  zh: 955e9a1aa75eb392
+/core-game-runtime-modular-agent-loop/summary:
+  en: 964cef1f34207417
+  zh: c55ce25170c0bd7f
+/core-game-runtime-modular-agent-loop/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/core-game-runtime-modular-agent-loop/packages:
+  en: 45b00fe056c9e9a6
+  zh: eb765a4903dbc971
+/core-game-runtime-modular-agent-loop/related-documentation:
+  en: 338f5471c5c0142a
+  zh: 083e491e16e682ff
+/core-game-runtime-modular-agent-loop/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

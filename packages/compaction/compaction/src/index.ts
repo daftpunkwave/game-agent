@@ -2,8 +2,9 @@
  * Compaction Service Definition (`ctx.compaction`): providers decide when to
  * compact and replace a history range with one summary node by subclassing
  * {@link CompactionEngine}. This interface necessarily depends on session and LLM
- * vocabulary; the dependency rule is documented in the
- * [compaction reference](../README.md#understand-the-implementation).
+ * vocabulary: its operations act on a `Session` and the summary is made of LLM
+ * `ContentBlock`s, so it imports `@game-agent/session` and `@game-agent/llm`
+ * instead of depending on the kernel alone.
  * @module @game-agent/compaction
  */
 

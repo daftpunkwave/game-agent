@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/fs/tool-str-replace-editor/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/fs/tool-str-replace-editor/README.md
+/:
+  en: 522b9e83c9d9b4bd
+  zh: 67bdfa7bd620e7ee
+/game-agent-tool-str-replace-editor:
+  en: efeaf2000be2c366
+  zh: efeaf2000be2c366
+/game-agent-tool-str-replace-editor/summary:
+  en: c2f1373d05b67ce8
+  zh: c9571e7c35c41265
+/game-agent-tool-str-replace-editor/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-str-replace-editor/use-this-package:
+  en: 834b15480e336fc4
+  zh: a1802456b2e32cb3
+/game-agent-tool-str-replace-editor/use-this-package/when-to-choose-it:
+  en: 97b64c243aab7da3
+  zh: 95fb8f8ff615ca2c
+/game-agent-tool-str-replace-editor/use-this-package/minimal-configuration:
+  en: 118f970c9040147c
+  zh: a15afbc963874392
+/game-agent-tool-str-replace-editor/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-tool-str-replace-editor/understand-the-implementation/design-concept:
+  en: dd8177cd8de8d090
+  zh: 66049c1d53ac757f
+/game-agent-tool-str-replace-editor/understand-the-implementation/source-map:
+  en: ccc3434a8a8310fe
+  zh: 15128cfdc275e716
+/game-agent-tool-str-replace-editor/further-exploration:
+  en: eb6db9125ba98eb8
+  zh: 50fa13fbc756c2ef
+/game-agent-tool-str-replace-editor/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-str-replace-editor/model-experience/strreplaceeditor:
+  en: 0a8cb9b5a7465733
+  zh: 0a8cb9b5a7465733
+/game-agent-tool-str-replace-editor/model-experience/strreplaceeditor/what-the-model-sees:
+  en: 87167ddbd507fc43
+  zh: 13c4be6adb89f206
+/game-agent-tool-str-replace-editor/model-experience/strreplaceeditor/token-effect:
+  en: 90bc40469f25df75
+  zh: 62b8f4afc682a632
+/game-agent-tool-str-replace-editor/model-experience/strreplaceeditor/kv-cache-effect:
+  en: 75e534f6273fe584
+  zh: 2d2f443291eb3b4d
+/game-agent-tool-str-replace-editor/known-limitations-and-deferred-work:
+  en: 1cd5851904753466
+  zh: 79ac69dcc8828fe1
+/game-agent-tool-str-replace-editor/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/api/remotes/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/api/remotes/README.md
+/:
+  en: 47981d3a9420ef57
+  zh: be5178180c75996d
+/game-agent-api-remotes:
+  en: fb1ebf3dbf853a86
+  zh: fb1ebf3dbf853a86
+/game-agent-api-remotes/summary:
+  en: 0edc87367f146c7a
+  zh: d59060ae8f8c1860
+/game-agent-api-remotes/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-api-remotes/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-api-remotes/use-this-package/when-to-choose-it:
+  en: 5b27ec604659ff61
+  zh: 949c108bf570224a
+/game-agent-api-remotes/use-this-package/minimal-configuration:
+  en: 53c92a1e40a2e535
+  zh: 478359eba0c106ae
+/game-agent-api-remotes/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-api-remotes/understand-the-implementation/design-concept:
+  en: 78c694ccdf32e68f
+  zh: 3f0c29c3764ac746
+/game-agent-api-remotes/understand-the-implementation/source-map:
+  en: 191861c7e38509a2
+  zh: 724571ed99adf3fa
+/game-agent-api-remotes/further-exploration:
+  en: 932d1e1e8d9ff8b7
+  zh: e866ad275f4612aa
+/game-agent-api-remotes/model-experience:
+  en: 78cb4895b2cf475b
+  zh: 7266f2c0142f8a93
+/game-agent-api-remotes/model-experience/kv-cache-effect:
+  en: 12914bbd524c96ca
+  zh: 6c0577561a305d7f
+/game-agent-api-remotes/known-limitations-and-deferred-work:
+  en: 7391566239d98886
+  zh: 6c76e190ea16add8
+/game-agent-api-remotes/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

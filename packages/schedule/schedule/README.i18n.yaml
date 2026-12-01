@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/schedule/schedule/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/schedule/schedule/README.md
+/:
+  en: 44037de61593ab2b
+  zh: 9973b652729842ef
+/game-agent-schedule:
+  en: baf25d09bc22b885
+  zh: baf25d09bc22b885
+/game-agent-schedule/summary:
+  en: 6fb63214692a87aa
+  zh: 4ac0f2f99f0a5c99
+/game-agent-schedule/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-schedule/use-this-package:
+  en: 1b96c719bb62eb3b
+  zh: e8b6fd591e1ab0f1
+/game-agent-schedule/use-this-package/when-to-choose-it:
+  en: 9ba102dc987740cd
+  zh: 0d9d0748c69857cc
+/game-agent-schedule/use-this-package/minimal-configuration:
+  en: b62de3b667ec8d05
+  zh: 0f8766eb62a28753
+/game-agent-schedule/understand-the-implementation:
+  en: 094de4b8f3160bfd
+  zh: ba361ffead08c573
+/game-agent-schedule/understand-the-implementation/design-concept:
+  en: 6791b41a65dd8787
+  zh: 731926aabb012b92
+/game-agent-schedule/understand-the-implementation/source-map:
+  en: 03f95a2a1415d6a1
+  zh: 4841af9b1cb1d2b4
+/game-agent-schedule/further-exploration:
+  en: 2cb32d594c1a6c82
+  zh: 8f499d291cbf4a42
+/game-agent-schedule/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-schedule/model-experience/scheduled-reminder-delivery-and-schedule-change-notices:
+  en: 52bacb64f1fe9a8b
+  zh: 5216d3ede923b0e8
+/game-agent-schedule/model-experience/scheduled-reminder-delivery-and-schedule-change-notices/what-the-model-sees:
+  en: c1a6b9aea5f6c663
+  zh: 49fdbc16338d73ac
+/game-agent-schedule/model-experience/scheduled-reminder-delivery-and-schedule-change-notices/token-effect:
+  en: 31d1814af16c1878
+  zh: 53557decf9e9a99b
+/game-agent-schedule/model-experience/scheduled-reminder-delivery-and-schedule-change-notices/kv-cache-effect:
+  en: d2548a4f62d607a7
+  zh: 1ff8cbbea44ce845
+/game-agent-schedule/known-limitations-and-deferred-work:
+  en: d8e4332090184dc0
+  zh: 324da58c652d45a6
+/game-agent-schedule/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

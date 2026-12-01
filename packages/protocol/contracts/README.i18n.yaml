@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/protocol/contracts/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/protocol/contracts/README.md
+/:
+  en: 96d96e2fd65ef4ab
+  zh: f3c800d6b5f66db5
+/game-agent-contracts:
+  en: 70ea7474a2315745
+  zh: 70ea7474a2315745
+/game-agent-contracts/summary:
+  en: a3076067b8af20ed
+  zh: a30f1451aa02b72e
+/game-agent-contracts/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-contracts/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-contracts/use-this-package/when-to-use-it:
+  en: 059ad445462ebf71
+  zh: 227645b91d12e578
+/game-agent-contracts/use-this-package/entry-point:
+  en: 43b50a98c632875b
+  zh: df6b813aee0e1b57
+/game-agent-contracts/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-contracts/understand-the-implementation/design-concept:
+  en: a8958745a559a257
+  zh: babccbb7844609be
+/game-agent-contracts/understand-the-implementation/source-map:
+  en: f5002e217ce45c4f
+  zh: 81a9a4b0ff5dfa49
+/game-agent-contracts/further-exploration:
+  en: 4602e709814b132b
+  zh: bd11f9fc6acbf864
+/game-agent-contracts/model-experience:
+  en: 4a88992c6e8762ba
+  zh: 61eeb91edd1cf3bd
+/game-agent-contracts/model-experience/kv-cache-effect:
+  en: e08e9f23ebc96f75
+  zh: 6e5de2eff49b5557
+/game-agent-contracts/known-limitations-and-deferred-work:
+  en: 5e04fa3fbb600a95
+  zh: eec3d72ac0292c73
+/game-agent-contracts/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

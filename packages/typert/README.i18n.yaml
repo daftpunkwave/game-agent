@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/typert/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/typert/README.md
+/:
+  en: c809297eae44c32c
+  zh: 0a9b1ec18db0b1c5
+/typert-type-reflection-remote-protocol:
+  en: f215eb838ddd8d4f
+  zh: 60964d94acd1f965
+/typert-type-reflection-remote-protocol/summary:
+  en: 5974632f2dba9674
+  zh: 0e97b8d10253e2d7
+/typert-type-reflection-remote-protocol/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/typert-type-reflection-remote-protocol/packages:
+  en: c1db460f7136e59f
+  zh: 584248cbb2baa7fd
+/typert-type-reflection-remote-protocol/related-documentation:
+  en: f9d9e420b7a510c4
+  zh: 069512bacef6ebfa
+/typert-type-reflection-remote-protocol/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

@@ -29,10 +29,12 @@ All external outputs—user replies, commit messages, PR descriptions, issues, r
 
 ---
 
-## Language Policy (English-Only Repository)
+## Language Policy (English Code, Bilingual Documentation)
 
-This repository is strictly **English-only** across all source code, comments, file headers, documentation, commit messages, pull requests, issues, and default prompts.
-- Do not introduce non-English text into tracked files unless explicitly implementing an `i18n` localization module or locale bundle under a dedicated `i18n`/`locale` boundary.
+Source code, identifiers, comments, file headers, default agent prompts, commit messages, pull request titles and descriptions, issues, and agent instructions (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `docs/AGENTS.md`, `packages/AGENTS.md`) are strictly **English-only**.
+- Do not introduce non-English text into source code, comments, commit metadata, or agent instructions unless explicitly implementing an `i18n` localization module or `locale/` resource bundle.
+- Human-facing documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`, `.github/README.md`, `.agents/README.md`) is maintained as **bilingual English and Simplified Chinese sibling pairs** (`<name>.md`, `<name>.zh.md`, `<name>.i18n.yaml`) under [docs/i18n/README.md](docs/i18n/README.md).
+- Follow [docs/AGENTS.md](docs/AGENTS.md) when authoring or updating documentation, and follow [packages/AGENTS.md](packages/AGENTS.md) when changing or documenting workspace packages.
 
 ---
 
@@ -42,8 +44,8 @@ This repository is strictly **English-only** across all source code, comments, f
 packages/<group>/<name>   @game-agent/<name> workspaces; group rules in packages/README.md
 apps/cli                  the game-agent command line
 examples/                 runnable behavior trees and agent configs
-docs/                     architecture and design documents
-scripts/                  repository gates
+docs/                     architecture, subsystem references, cookbooks, user guides, and i18n standards
+scripts/                  repository and documentation gates
 ```
 
 ```sh
@@ -53,8 +55,9 @@ pnpm test               # vitest
 pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement; tsconfig references match package dependencies
 pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
 pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; their licenses are on the allow list
+pnpm check:docs         # translation pairing, line wrapping, relative links/anchors, doc budgets, package README summaries and standards
 pnpm check:smoke        # every compiled package entry loads and the compiled CLI runs under Node.js
-pnpm check:static       # boundaries, headers, and notices: platform-independent, needs no build
+pnpm check:static       # boundaries, headers, notices, and docs: platform-independent, needs no build
 pnpm check:runtime      # build, test, and smoke: the platform-sensitive part
 pnpm check              # all of the above: check:static first, then check:runtime
 pnpm check:conventions  # Conventional Commits and English-only commit messages in origin/main..HEAD (CI also checks PR title and description)
@@ -74,7 +77,8 @@ Read only the specifications relevant to the current task to minimize context no
 | Task Type | Relevant Specifications | Core Focus |
 |---|---|---|
 | **Bug Fix / Targeted Diagnosis** | Target module source & tests; [Architecture Iron Laws](.agents/rules/architecture/engineering-iron-laws.md) | Four-step root-cause verification, minimal fix, preserve contracts |
-| **New Module / Protocol Adapter / Refactor** | [Architecture Iron Laws](.agents/rules/architecture/engineering-iron-laws.md), [Naming & Headers](.agents/rules/conventions/naming-and-headers.md) | Decoupling over cohesion, single ingress/egress boundary, unidirectional deps |
+| **New Module / Protocol Adapter / Refactor** | [Architecture Iron Laws](.agents/rules/architecture/engineering-iron-laws.md), [Naming & Headers](.agents/rules/conventions/naming-and-headers.md), [packages/AGENTS.md](packages/AGENTS.md) | Decoupling over cohesion, single ingress/egress boundary, unidirectional deps, package contracts |
+| **Documentation & Bilingual Pairing** | [docs/AGENTS.md](docs/AGENTS.md), [docs/i18n/README.md](docs/i18n/README.md), [packages/AGENTS.md](packages/AGENTS.md) | One home per fact, bilingual sibling pairs (`*.md` / `*.zh.md` / `*.i18n.yaml`), doc gates (`pnpm check:docs`) |
 | **Code Review & Quality Triage** | [Twelve-Dimensional Review](.agents/rules/review/twelve-dimensional-criteria.md), [Gates & Triage](.agents/rules/review/gates-and-triage.md) | Red-line zero tolerance, non-blocking alert tracking, thread resolution |
 | **Git / Commit / PR / Issue** | [Commit Standards](.agents/rules/git/commit-standards.md), [PR Lifecycle](.agents/rules/git/pr-lifecycle.md), [Issue Workflow](.agents/rules/issue/issue-workflow.md) | Conventional Commits, official templates, squash merge, sidebar metadata |
 | **Testing & Verification** | [Verification & Testing](.agents/rules/testing/verification-and-testing.md) | Targeted check tiers, strong assertions, anti-fragile tests |

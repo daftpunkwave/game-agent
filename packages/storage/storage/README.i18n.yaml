@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/storage/storage/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/storage/storage/README.md
+/:
+  en: 8637eef6dcf3a706
+  zh: 91e0ad7d4da5c813
+/game-agent-storage:
+  en: 08b5383d0d48e936
+  zh: 276ee93de2f8d0aa
+/game-agent-storage/summary:
+  en: 37779854f152e8f5
+  zh: 7719e9173413cf81
+/game-agent-storage/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-storage/use-this-package:
+  en: 2edb879e646353d6
+  zh: 7c76ebe6018185e2
+/game-agent-storage/use-this-package/when-to-choose-it:
+  en: fda971d65e0d8943
+  zh: bfb0580a6fdcf440
+/game-agent-storage/use-this-package/minimal-configuration:
+  en: 747c7f158a5695df
+  zh: 93fe2f73f28c1b00
+/game-agent-storage/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-storage/understand-the-implementation/design-concept:
+  en: 9a4b8414f1b4d5c9
+  zh: d937d4a7200dd838
+/game-agent-storage/understand-the-implementation/source-map:
+  en: 905f1eaa1fe2acdd
+  zh: 5f872d10aea5ed67
+/game-agent-storage/further-exploration:
+  en: 4a3e9fc861db627c
+  zh: c3ce88ef09aefdeb
+/game-agent-storage/model-experience:
+  en: aa827b6511948bcf
+  zh: f99f4ded2c01fe66
+/game-agent-storage/model-experience/kv-cache-effect:
+  en: a718e22f28156d3b
+  zh: 3e4dd4a710509f25
+/game-agent-storage/known-limitations-and-deferred-work:
+  en: 47e3a93bbf45fe00
+  zh: 84f319fa2b5030f5
+/game-agent-storage/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

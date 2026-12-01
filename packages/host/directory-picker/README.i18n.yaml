@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/host/directory-picker/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/host/directory-picker/README.md
+/:
+  en: 6080c20cc91d5f5f
+  zh: 68a96fe273b365eb
+/game-agent-host-directory-picker:
+  en: 1b8073bdc1834c5a
+  zh: 1b8073bdc1834c5a
+/game-agent-host-directory-picker/summary:
+  en: c4be2e0cba071b6f
+  zh: fc544b92caf483c1
+/game-agent-host-directory-picker/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-host-directory-picker/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-host-directory-picker/use-this-package/when-to-choose-it:
+  en: 87c91bca688f4162
+  zh: a38e45222ed38c90
+/game-agent-host-directory-picker/use-this-package/minimal-configuration:
+  en: eb42a991ec98a38a
+  zh: 07d2ebeba61a4a4d
+/game-agent-host-directory-picker/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-host-directory-picker/understand-the-implementation/design-concept:
+  en: 9df603c44d6bbbc8
+  zh: 3af2e51faee93671
+/game-agent-host-directory-picker/understand-the-implementation/source-map:
+  en: a4809a36d2ca4ebd
+  zh: b07d2eb0ecbd6407
+/game-agent-host-directory-picker/further-exploration:
+  en: 0b4ba758f57556f4
+  zh: df188c5030cd93a4
+/game-agent-host-directory-picker/model-experience:
+  en: 54c850d6f5fc29e3
+  zh: 26dbc51f48eebb65
+/game-agent-host-directory-picker/model-experience/kv-cache-effect:
+  en: f023a2e3e2d65f97
+  zh: 0b7f07a15779dc96
+/game-agent-host-directory-picker/known-limitations-and-deferred-work:
+  en: 1a290426a05c6ce6
+  zh: 61c3238c722ee5fd
+/game-agent-host-directory-picker/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/sdk/server/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/sdk/server/README.md
+/:
+  en: 4039fffaf6c1f024
+  zh: 8098a48a7d330edc
+/game-agent-sdk-jsonrpc-server:
+  en: 5a004049b18256ed
+  zh: 5a004049b18256ed
+/game-agent-sdk-jsonrpc-server/summary:
+  en: 70a22e3ada0227cf
+  zh: 0f565c7e1100953a
+/game-agent-sdk-jsonrpc-server/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sdk-jsonrpc-server/use-this-package:
+  en: 0bd353169d29bebd
+  zh: 07a5ff4cc445d1f6
+/game-agent-sdk-jsonrpc-server/use-this-package/when-to-choose-it:
+  en: 8c6b7ed6218baa3a
+  zh: 6b5959ab87781dfa
+/game-agent-sdk-jsonrpc-server/use-this-package/minimal-configuration:
+  en: ca36e329707085ef
+  zh: 6ada9fb36a70feb1
+/game-agent-sdk-jsonrpc-server/understand-the-implementation:
+  en: dfa225f46f74303e
+  zh: 70a284c319452214
+/game-agent-sdk-jsonrpc-server/understand-the-implementation/design-concept:
+  en: 35ee04f35cb933b9
+  zh: de87a5862e6dbc36
+/game-agent-sdk-jsonrpc-server/understand-the-implementation/source-map:
+  en: e6de0b97ddeafc47
+  zh: d3cc1db8f645580c
+/game-agent-sdk-jsonrpc-server/further-exploration:
+  en: 2ffd837babbb38a6
+  zh: ed2454b4b2d77b9b
+/game-agent-sdk-jsonrpc-server/model-experience:
+  en: 3e950ae0977fb286
+  zh: fe5592483d6d1d50
+/game-agent-sdk-jsonrpc-server/model-experience/kv-cache-effect:
+  en: 7817da7fca341dff
+  zh: 932279484a66d8e7
+/game-agent-sdk-jsonrpc-server/known-limitations-and-deferred-work:
+  en: c9032fca82d47986
+  zh: d14110ebd514db1d
+/game-agent-sdk-jsonrpc-server/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

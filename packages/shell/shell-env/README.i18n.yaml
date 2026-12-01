@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/shell/shell-env/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/shell-env/README.md
+/:
+  en: c4387662554c8311
+  zh: 8194c1fa7b9fff3e
+/game-agent-shell-env:
+  en: 321f223323c66027
+  zh: 321f223323c66027
+/game-agent-shell-env/summary:
+  en: 80d401b2ca103a08
+  zh: 7f556acd99744aa7
+/game-agent-shell-env/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-shell-env/use-this-package:
+  en: b66e6d22a0b4b708
+  zh: 8193f9c8e1a695b2
+/game-agent-shell-env/use-this-package/when-to-choose-it:
+  en: 0d40a9b4763bf0ce
+  zh: 498cb9fe4c7b3ef2
+/game-agent-shell-env/use-this-package/minimal-configuration:
+  en: 3ebc067d699b2af4
+  zh: 022932c250e4d3b8
+/game-agent-shell-env/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-shell-env/understand-the-implementation/design-concept:
+  en: cea746ad3e989cf8
+  zh: 694e9de5b04c7b69
+/game-agent-shell-env/understand-the-implementation/source-map:
+  en: 23414fd13ad6e51c
+  zh: 28d7bde7c040def8
+/game-agent-shell-env/further-exploration:
+  en: 0c16a79c4be9fdb6
+  zh: 24af6f30aec30bf5
+/game-agent-shell-env/model-experience:
+  en: 6d56cbbe27976ab7
+  zh: 9fe4e994e6407297
+/game-agent-shell-env/model-experience/kv-cache-effect:
+  en: 2cade81fc715ae15
+  zh: f896a136527aaa33
+/game-agent-shell-env/known-limitations-and-deferred-work:
+  en: 1ba75c3746ae0c86
+  zh: 7f64347a7a39a7c6
+/game-agent-shell-env/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,104 @@
+---
+description: "Atomic file replacement via exclusive-create sibling temp file and rename (writeFileAtomic) plus PID-tracked cross-process writer lock (withFileLock)."
+kind: "package-library"
+---
+
+# @game-agent/atomic-write
+
+English | [中文](README.zh.md)
+
+## Summary
+
+`@game-agent/atomic-write` provides atomic file replacement (`writeFileAtomic`) and cross-process writer serialization (`withFileLock`) for **game-agent** configuration, credential, fleet, and boot stores. `writeFileAtomic` writes to a random-suffix sibling file opened with exclusive create (`wx`) and explicit permission bits before renaming it over the target, keeping readers lock-free. `withFileLock` coordinates read-modify-write cycles through a `<filename>.lock` sibling and takes over locks whose recorded PID exited. It omits `fsync` durability and assumes writers share one host PID namespace.
+
+## Table of Contents
+
+- [Use this package](#use-this-package)
+- [Understand the implementation](#understand-the-implementation)
+- [Further Exploration](#further-exploration)
+- [Model Experience](#model-experience)
+- [Known Limitations and Deferred Work](#known-limitations-and-deferred-work)
+- [Dev Note](#dev-note)
+
+-----
+
+<a id="use-this-package"></a>
+## Use this package
+
+### When to use it
+
+Use `@game-agent/atomic-write` whenever persisting critical files (`@game-agent/app-boot`, `@game-agent/config-editor`, `@game-agent/credentials-local`, `@game-agent/fleet`, `@game-agent/llm-messages`) so concurrent readers never observe partial writes and concurrent writers do not clobber updates. It is a plain utility library with no kernel plugin interface.
+
+### Entry point
+
+Combine `withFileLock` around read-modify-write cycles with `writeFileAtomic` for the commit step, passing explicit `mode` permission bits. See [`src/index.ts`](src/index.ts) for full option and error contracts.
+
+```ts
+import { withFileLock, writeFileAtomic } from '@game-agent/atomic-write'
+
+await withFileLock('/path/to/state.json', async () => {
+  await writeFileAtomic('/path/to/state.json', '{"ok":true}\n', { mode: 0o600, dirMode: 0o700 })
+})
+```
+
+`writeFileAtomic` resolves after renaming the temp file and removes the temp file on failure. `withFileLock` returns the `operation` result and removes `<filename>.lock` in `finally`, or throws `FileLockError` (`code: 'FILE_LOCK_TIMEOUT'`) when contention outlasts `waitMs` (default `2000` ms).
+
+-----
+
+<a id="understand-the-implementation"></a>
+## Understand the implementation
+
+<details>
+<summary>Implementation internals — click to expand</summary>
+
+This section explains how atomic commits, Windows retries, and stale-lock takeover work; public contracts are covered in [Use this package](#use-this-package).
+
+### Design concept
+
+`writeFileAtomic` creates parent directories (`mkdir` with optional `dirMode`), opens `<filename>.<12-hex>.tmp` with flag `'wx'` and `options.mode` so symlinks are never followed and permissions narrow without a `chmod` race, and renames over `filename`. On Windows, `renameAtomicTemp` retries transient `EACCES`, `EBUSY`, and `EPERM` errors with exponential backoff (`20` ms to `200` ms, up to `8` retries). `withFileLock` writes `${process.pid}\n` to `<filename>.lock` (`mode: 0o600`, flag `'wx'`), distinguishes `EEXIST` and confirmed Windows `EPERM` contention via `lstat`, and probes the holder PID with `process.kill(pid, 0)`. When `ESRCH` proves the holder exited, contenders serialize takeover through a SHA-256-keyed `.takeover-<hash>` claim file before removing the dead lock.
+
+### Source map
+
+| File | Role |
+|---|---|
+| [`src/index.ts`](src/index.ts) | `writeFileAtomic`, `WriteFileAtomicOptions`, `withFileLock`, `FileLockOptions`, and `FileLockError` |
+
+</details>
+
+-----
+
+<a id="further-exploration"></a>
+## Further Exploration
+
+- [`packages/util/`](../README.md) — overview of the `util` package group.
+- [`@game-agent/error`](../error/README.md) — `GameAgentError` base class extended by `FileLockError`.
+
+-----
+
+<a id="model-experience"></a>
+## Model Experience
+
+None, as `@game-agent/atomic-write` handles filesystem atomicity and lock coordination with no model-facing prompts, messages, or tools.
+
+#### KV Cache effect
+
+None, as `@game-agent/atomic-write` emits no model-facing prompt sections or tool definitions.
+
+<a id="known-limitations-and-deferred-work"></a>
+## Known Limitations and Deferred Work
+
+Current constraints reflect host OS semantics and the intentionally lightweight lock protocol:
+
+- **No `fsync` crash durability**: Neither the replacement file nor its parent directory is `fsync`ed before or after `rename`, and Windows does not enforce POSIX owner-only `mode` bits.
+- **Single-host PID namespace assumption**: `withFileLock` probes holder liveness via `process.kill(pid, 0)` on the local host; writers on remote hosts (such as shared network mounts) or separate PID namespaces are unsupported, and PID reuse by another live process prevents automatic takeover.
+- **Parent directory must exist for locking**: Unlike `writeFileAtomic` (which creates parent directories recursively), `withFileLock` requires the target file's parent directory to exist beforehand.
+
+<a id="dev-note"></a>
+### Dev Note
+
+<details>
+<summary>Working context for maintainers — click to expand</summary>
+
+None.
+
+</details>

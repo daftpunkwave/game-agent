@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/transport/transport-mcp/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/transport/transport-mcp/README.md
+/:
+  en: 53e354a1cddfca90
+  zh: 1d8af918a12996c7
+/game-agent-transport-mcp:
+  en: c71fb3e7d439398b
+  zh: c71fb3e7d439398b
+/game-agent-transport-mcp/summary:
+  en: 9339ba63ca92c1dd
+  zh: 57f126852dc793a7
+/game-agent-transport-mcp/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-transport-mcp/use-this-package:
+  en: 42697d14dd51e11d
+  zh: 6983bef8e3666792
+/game-agent-transport-mcp/use-this-package/when-to-choose-it:
+  en: aa05876be99fcca0
+  zh: 8be9c22a49ec7d55
+/game-agent-transport-mcp/use-this-package/entry-point:
+  en: 616ef086504c66d0
+  zh: 28b72f77cb004958
+/game-agent-transport-mcp/understand-the-implementation:
+  en: 1743fbcdf77f7ea8
+  zh: 8c12912eee37b9b8
+/game-agent-transport-mcp/understand-the-implementation/design-notes:
+  en: 2d635267b1748955
+  zh: 545600ce6beaf8db
+/game-agent-transport-mcp/understand-the-implementation/source-map:
+  en: 1ee7984d8e816bb6
+  zh: 2b8d95a97c1d9b49
+/game-agent-transport-mcp/further-exploration:
+  en: 6ddbe2fb5f166f1a
+  zh: 1f6cbb83b7984d5b
+/game-agent-transport-mcp/model-experience:
+  en: 0f57e739eac67069
+  zh: d996d359aebf6946
+/game-agent-transport-mcp/model-experience/kv-cache-effect:
+  en: 055bd3971db0560c
+  zh: 42cfa93bc0586762
+/game-agent-transport-mcp/known-limitations-and-deferred-work:
+  en: 80227715f8e9184b
+  zh: 7e32e68cf9f7e892
+/game-agent-transport-mcp/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/jobs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/jobs/README.md
+/:
+  en: b943e83856fa83f7
+  zh: 3f33055c1522fc3b
+/jobs-background-job-registry-and-model-controls:
+  en: a29118f21b2a798a
+  zh: 0f2eb3e6bb1179d9
+/jobs-background-job-registry-and-model-controls/summary:
+  en: d7f9f254e46619b7
+  zh: c212fc6f179a2ff2
+/jobs-background-job-registry-and-model-controls/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/jobs-background-job-registry-and-model-controls/packages:
+  en: 309791d96c1108ba
+  zh: 37f50e8fad58d705
+/jobs-background-job-registry-and-model-controls/related-documentation:
+  en: 0635379a04dd0d19
+  zh: bc2afa4a49010a8d
+/jobs-background-job-registry-and-model-controls/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

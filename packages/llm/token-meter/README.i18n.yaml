@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/llm/token-meter/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/token-meter/README.md
+/:
+  en: 78068353fb596c5d
+  zh: 3ad82fe187fcd404
+/game-agent-token-meter:
+  en: d8559902e393ab56
+  zh: d8559902e393ab56
+/game-agent-token-meter/summary:
+  en: 515bc20f918a8fab
+  zh: 5aa248830f87e989
+/game-agent-token-meter/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-token-meter/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-token-meter/use-this-package/when-to-choose-it:
+  en: a4fc0266bb82d61b
+  zh: ecce4a33ac12f788
+/game-agent-token-meter/use-this-package/minimal-configuration:
+  en: e9305853b3f50857
+  zh: 08f6627d6f288fbc
+/game-agent-token-meter/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-token-meter/understand-the-implementation/design-concept:
+  en: dbfd92a51d9340d7
+  zh: 4933089eccf3f6e9
+/game-agent-token-meter/understand-the-implementation/source-map:
+  en: b2be047c6526e584
+  zh: ea498749d6eef076
+/game-agent-token-meter/further-exploration:
+  en: 0b4cdc001a5ec4ac
+  zh: 74a8dfa4717b4a9a
+/game-agent-token-meter/model-experience:
+  en: deaf0a83ddcb7c75
+  zh: 2f05c51fa68e2133
+/game-agent-token-meter/model-experience/kv-cache-effect:
+  en: 805b9436a4bc4eef
+  zh: 000173efd5571d21
+/game-agent-token-meter/known-limitations-and-deferred-work:
+  en: 1aa0953043c16603
+  zh: 6bac9756814c3823
+/game-agent-token-meter/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

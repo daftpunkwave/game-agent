@@ -1,0 +1,104 @@
+---
+description: "通过独占创建同级临时文件并原子重命名替换文件（writeFileAtomic），以及基于 PID 探测的跨进程写锁（withFileLock）。"
+kind: "package-library"
+---
+
+# @game-agent/atomic-write
+
+[English](README.md) | 中文
+
+## 概述
+
+`@game-agent/atomic-write` 为 **game-agent** 的配置、凭证、集群（fleet）与启动存储提供原子文件替换（`writeFileAtomic`）与跨进程写序列化（`withFileLock`）。`writeFileAtomic` 先以独占创建（`wx`）及显式权限位写入带随机后缀的同级临时文件，再将其重命名覆盖目标文件，使读操作保持无锁。`withFileLock` 通过 `<filename>.lock` 同级文件串行化「读-改-写」周期，并在记录的持有者 PID 退出后接管锁。本包不包含 `fsync` 落盘保障，且假定写进程处于同一宿主机 PID 命名空间。
+
+## 目录
+
+- [使用本包](#use-this-package)
+- [理解实现](#understand-the-implementation)
+- [延伸阅读](#further-exploration)
+- [模型体验](#model-experience)
+- [已知限制与延期工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
+
+-----
+
+<a id="use-this-package"></a>
+## 使用本包
+
+### 适用场景
+
+当持久化关键文件（`@game-agent/app-boot`、`@game-agent/config-editor`、`@game-agent/credentials-local`、`@game-agent/fleet`、`@game-agent/llm-messages`）时选用 `@game-agent/atomic-write`，以确保并发读操作不会读到半写内容，并发写操作也不会互相覆盖。本包是纯工具库，不提供 kernel（插件内核）插件接口。
+
+### 入口点
+
+在「读-改-写」操作外层包裹 `withFileLock`，并在提交阶段调用 `writeFileAtomic` 显式传入 `mode` 权限位。完整选项与错误约定见 [`src/index.ts`](src/index.ts)。
+
+```ts
+import { withFileLock, writeFileAtomic } from '@game-agent/atomic-write'
+
+await withFileLock('/path/to/state.json', async () => {
+  await writeFileAtomic('/path/to/state.json', '{"ok":true}\n', { mode: 0o600, dirMode: 0o700 })
+})
+```
+
+`writeFileAtomic` 在重命名完成后返回，并在失败时清理临时文件。`withFileLock` 返回 `operation` 的执行结果并在 `finally` 中移除 `<filename>.lock`；若锁竞争超过 `waitMs`（默认 `2000` ms），则抛出 `FileLockError`（`code: 'FILE_LOCK_TIMEOUT'`）。
+
+-----
+
+<a id="understand-the-implementation"></a>
+## 理解实现
+
+<details>
+<summary>实现内部细节 — 点击展开</summary>
+
+本节说明原子提交、Windows 重试与失效锁接管机制；公共约定见[使用本包](#use-this-package)。
+
+### 设计概念
+
+`writeFileAtomic` 会创建父目录（`mkdir` 配合可选 `dirMode`），使用 `'wx'` 标志与 `options.mode` 打开 `<filename>.<12-hex>.tmp`（防止符号链接跟随并避免 `chmod` 竞态），随后重命名覆盖 `filename`。在 Windows 上，`renameAtomicTemp` 会对瞬态 `EACCES`、`EBUSY` 与 `EPERM` 错误执行指数退避重试（`20` ms 至 `200` ms，最多 `8` 次）。`withFileLock` 以 `mode: 0o600` 和 `'wx'` 标志向 `<filename>.lock` 写入 `${process.pid}\n`，通过 `EEXIST` 或经 `lstat` 确认的 Windows `EPERM` 判定锁竞争，并使用 `process.kill(pid, 0)` 探测持有者进程。当 `ESRCH` 证明原进程已退出时，竞争者通过基于记录 SHA-256 命名的 `.takeover-<hash>` 认领文件串行接管，再清理旧锁。
+
+### 源码映射
+
+| 文件 | 职责 |
+|---|---|
+| [`src/index.ts`](src/index.ts) | `writeFileAtomic`、`WriteFileAtomicOptions`、`withFileLock`、`FileLockOptions` 与 `FileLockError` |
+
+</details>
+
+-----
+
+<a id="further-exploration"></a>
+## 延伸阅读
+
+- [`packages/util/`](../README.zh.md) — `util` 包分组总览。
+- [`@game-agent/error`](../error/README.zh.md) — `FileLockError` 继承的 `GameAgentError` 基类。
+
+-----
+
+<a id="model-experience"></a>
+## 模型体验
+
+无。`@game-agent/atomic-write` 仅处理文件系统原子替换与写锁协调，不生成面向模型的提示词、消息或工具。
+
+#### KV Cache 影响
+
+无。`@game-agent/atomic-write` 不产生任何面向模型的提示词段落或工具定义。
+
+<a id="known-limitations-and-deferred-work"></a>
+## 已知限制与延期工作
+
+当前限制源于宿主机操作系统语义与刻意保持轻量的锁协议：
+
+- **无 `fsync` 崩溃持久化保障**：`rename` 前后均不对替换文件或其父目录调用 `fsync`，且 Windows 不强制执行 POSIX 仅限所有者的 `mode` 权限位。
+- **单机 PID 命名空间假定**：`withFileLock` 通过本机 `process.kill(pid, 0)` 探测锁持有者存活状态，不支持跨越不同主机（如共享网络文件系统）或独立 PID 命名空间的写者；若旧 PID 被另一存活进程复用，也不会自动接管。
+- **加锁前父目录必须存在**：与自动递归建目录的 `writeFileAtomic` 不同，`withFileLock` 要求目标文件的父目录已预先存在。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>面向维护者的工作上下文 — 点击展开</summary>
+
+无。
+
+</details>

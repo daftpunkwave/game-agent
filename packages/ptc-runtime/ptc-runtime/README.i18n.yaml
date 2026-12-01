@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/ptc-runtime/ptc-runtime/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/ptc-runtime/ptc-runtime/README.md
+/:
+  en: 4d01b7e09c3ad7d3
+  zh: c057caeb1bd7a65c
+/game-agent-ptc-runtime:
+  en: 5825a227f45d0b97
+  zh: 5825a227f45d0b97
+/game-agent-ptc-runtime/summary:
+  en: ea6338e6a5d52b70
+  zh: 7c3203a9a4a5814e
+/game-agent-ptc-runtime/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-ptc-runtime/use-this-package:
+  en: c17e79bffc28af67
+  zh: 6da902c571b5a994
+/game-agent-ptc-runtime/use-this-package/when-to-choose-it:
+  en: d96d46c829389fbc
+  zh: 39ab0ea3dc7565fb
+/game-agent-ptc-runtime/use-this-package/minimal-configuration:
+  en: 593b2cb940c5ecf9
+  zh: 897a8d8d0bcc5c9a
+/game-agent-ptc-runtime/understand-the-implementation:
+  en: b470402c6ce51a4f
+  zh: bb68199b42969512
+/game-agent-ptc-runtime/understand-the-implementation/design-concept:
+  en: 116af0cfff940758
+  zh: 126940c036faa733
+/game-agent-ptc-runtime/understand-the-implementation/source-map:
+  en: 4882a52f85641198
+  zh: 3041b94ab305ac81
+/game-agent-ptc-runtime/further-exploration:
+  en: f0b0ca57045d7f4f
+  zh: 1d084dedeccf06ea
+/game-agent-ptc-runtime/model-experience:
+  en: db571d51832347aa
+  zh: 94f2142f16adefb5
+/game-agent-ptc-runtime/model-experience/kv-cache-effect:
+  en: 5fa587f0c8e05c79
+  zh: 9ac4fb9966e0e15b
+/game-agent-ptc-runtime/known-limitations-and-deferred-work:
+  en: 028602c53498f1ff
+  zh: e85d7b8c84223c6e
+/game-agent-ptc-runtime/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

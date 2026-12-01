@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/test-support/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/test-support/README.md
+/:
+  en: fde9e927eb77a34b
+  zh: 28df2a0a8ac5e17f
+/test-support-testing-rigs-mocks-and-replay:
+  en: e804a5a224350d08
+  zh: 1edb46d9cc694ce1
+/test-support-testing-rigs-mocks-and-replay/summary:
+  en: 14c2d333d7d17fd8
+  zh: 778e099d02a1618a
+/test-support-testing-rigs-mocks-and-replay/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 496dfb6c6a139b4f
+/test-support-testing-rigs-mocks-and-replay/packages:
+  en: f2bc1f34b3265a5d
+  zh: f2ea4a116a4d7db8
+/test-support-testing-rigs-mocks-and-replay/related-documentation:
+  en: 6f1f2ef233fcb411
+  zh: 7b37e5e7ee68ba0d
+/test-support-testing-rigs-mocks-and-replay/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

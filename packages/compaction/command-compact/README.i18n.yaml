@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/compaction/command-compact/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/compaction/command-compact/README.md
+/:
+  en: e6fe9f315091c4cf
+  zh: 6a4df2b550ceff59
+/game-agent-command-compact:
+  en: 63a0d70c683c1efc
+  zh: a5315491fbbb8e2f
+/game-agent-command-compact/summary:
+  en: 75a376728292232d
+  zh: 6e7facbf09bbc418
+/game-agent-command-compact/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-command-compact/use-this-package:
+  en: bc93e1c9cdd3e8d1
+  zh: 21d7d962cb7fea46
+/game-agent-command-compact/use-this-package/when-to-choose-it:
+  en: 9d35ca13cc5c4092
+  zh: 44730e4c3415ac94
+/game-agent-command-compact/use-this-package/minimal-configuration:
+  en: 7e1810319aa081c4
+  zh: 97ab54c08af0aa1b
+/game-agent-command-compact/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-command-compact/understand-the-implementation/design-concept:
+  en: a9d2f727994f220b
+  zh: 3e0e97efe63694e8
+/game-agent-command-compact/understand-the-implementation/source-map:
+  en: 7dd0f3fa04ad7852
+  zh: 5dafca7d851d8f8d
+/game-agent-command-compact/further-exploration:
+  en: 498cd955da6082fa
+  zh: 4da5207529077865
+/game-agent-command-compact/model-experience:
+  en: 24e56a43095fd7cb
+  zh: b731dfa80fe4ced7
+/game-agent-command-compact/model-experience/kv-cache-effect:
+  en: 41c16ab245ca293b
+  zh: 3268a8c76611dad5
+/game-agent-command-compact/known-limitations-and-deferred-work:
+  en: b4b0774f1fb3cffb
+  zh: f25c9f3759343395
+/game-agent-command-compact/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

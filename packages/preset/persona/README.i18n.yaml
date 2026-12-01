@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/preset/persona/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/preset/persona/README.md
+/:
+  en: d5e15770fcaad83d
+  zh: fb3e2ade651e18ac
+/game-agent-persona:
+  en: ec6f1906d6f4e633
+  zh: ec6f1906d6f4e633
+/game-agent-persona/summary:
+  en: 7fa0bff28809fba2
+  zh: 329e2aafe2ec0369
+/game-agent-persona/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-persona/use-this-package:
+  en: 796fe49e64e55fa9
+  zh: aa9416edba37b69f
+/game-agent-persona/use-this-package/when-to-choose-it:
+  en: a57e6af84a2b40fa
+  zh: 9c8d135b1b78aa66
+/game-agent-persona/use-this-package/minimal-configuration:
+  en: b1a4d02950f437e1
+  zh: ea6047711bd16857
+/game-agent-persona/understand-the-implementation:
+  en: 59c5e04d33691b65
+  zh: d7a0873790b505a7
+/game-agent-persona/understand-the-implementation/design-concept:
+  en: 365b0e5a16b99ee9
+  zh: 4e847d76e5ebbb64
+/game-agent-persona/understand-the-implementation/source-map:
+  en: 190691d5ca6d0325
+  zh: 0a69ee2b86dc359d
+/game-agent-persona/further-exploration:
+  en: 7652c57a97ee635f
+  zh: 0d3ec8e63acb7650
+/game-agent-persona/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-persona/model-experience/persona-system-prompt-sections:
+  en: a759eff20847c0fe
+  zh: 4e3c20d04bb3437a
+/game-agent-persona/model-experience/persona-system-prompt-sections/what-the-model-sees:
+  en: 4dac336dff4f57c1
+  zh: b1dec139acbc8c29
+/game-agent-persona/model-experience/persona-system-prompt-sections/token-effect:
+  en: c004025ac4e1b52e
+  zh: 81851cef036ada6d
+/game-agent-persona/model-experience/persona-system-prompt-sections/kv-cache-effect:
+  en: 0c8da8124c88dbe7
+  zh: 82359e8197f7e8b0
+/game-agent-persona/known-limitations-and-deferred-work:
+  en: 24ef50ff482f6234
+  zh: 9f2b3efe695eefaa
+/game-agent-persona/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

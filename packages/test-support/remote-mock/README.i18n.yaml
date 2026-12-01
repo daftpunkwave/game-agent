@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/test-support/remote-mock/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/test-support/remote-mock/README.md
+/:
+  en: 4b396060ce5bb7d7
+  zh: 072a54b1a27cb98f
+/game-agent-remote-mock:
+  en: a053df122333e2ed
+  zh: a053df122333e2ed
+/game-agent-remote-mock/summary:
+  en: 07491fbb75baa6f8
+  zh: 28e0a0732f517bc1
+/game-agent-remote-mock/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-remote-mock/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-remote-mock/use-this-package/when-to-use-it:
+  en: 9d3351eecafc5a3b
+  zh: a6640ed8d1a946fe
+/game-agent-remote-mock/use-this-package/entry-point:
+  en: 68003c46b330c73e
+  zh: 891465016447021b
+/game-agent-remote-mock/understand-the-implementation:
+  en: def6f1aecb29f6ac
+  zh: b552d68ea49f1856
+/game-agent-remote-mock/further-exploration:
+  en: 62a56b2c4f7519aa
+  zh: 355392b619ad81bc
+/game-agent-remote-mock/model-experience:
+  en: b97bfbd27569d04d
+  zh: b360ba12ccafef10
+/game-agent-remote-mock/model-experience/kv-cache-effect:
+  en: d750ae307d68643d
+  zh: 83a8b9297c7b4814
+/game-agent-remote-mock/known-limitations-and-deferred-work:
+  en: 0c67024a1fa722a4
+  zh: 26749fcfcee5fabf
+/game-agent-remote-mock/known-limitations-and-deferred-work/dev-note:
+  en: fafcd13b9c770781
+  zh: b0eb24bfe1bdcff2

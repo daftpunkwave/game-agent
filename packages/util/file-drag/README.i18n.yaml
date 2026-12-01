@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/file-drag/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/file-drag/README.md
+/:
+  en: 97197e6939239b25
+  zh: e9ba3b05e1d757b1
+/game-agent-util-file-drag:
+  en: 3af1a951e01f1bbb
+  zh: 3af1a951e01f1bbb
+/game-agent-util-file-drag/summary:
+  en: 476c7f189d6f10bd
+  zh: c3d6fec093e6f733
+/game-agent-util-file-drag/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-util-file-drag/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-util-file-drag/use-this-package/when-to-use-it:
+  en: ae5a9e92c0c0164d
+  zh: c4ed82e1b1dca16a
+/game-agent-util-file-drag/use-this-package/entry-point:
+  en: 90f74e5adc430c0e
+  zh: b2160672898fe61b
+/game-agent-util-file-drag/understand-the-implementation:
+  en: 59b2676d63e5c48f
+  zh: 3a31f12bb851931c
+/game-agent-util-file-drag/understand-the-implementation/design-concept:
+  en: b2d23a4967bfc90c
+  zh: 4af502d5f982cc5a
+/game-agent-util-file-drag/understand-the-implementation/source-map:
+  en: 8a7ad8e6119c5eef
+  zh: 619cf7158fdc1b97
+/game-agent-util-file-drag/further-exploration:
+  en: fe0e5dcd9790104e
+  zh: dbda8a07edee0eb4
+/game-agent-util-file-drag/model-experience:
+  en: 467afc4e99d603d5
+  zh: 0dd41c2457b3726a
+/game-agent-util-file-drag/model-experience/kv-cache-effect:
+  en: 9f4f3c2e03ff84ea
+  zh: db8caf326c3cc81e
+/game-agent-util-file-drag/known-limitations-and-deferred-work:
+  en: c85a99da970e8f1d
+  zh: aa28b7fdc10d2adb
+/game-agent-util-file-drag/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/preset/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/preset/README.md
+/:
+  en: 839e04230a7aec64
+  zh: b431f014c8f68740
+/preset-agent-presets-and-scoped-personas:
+  en: 26b569968f3c445d
+  zh: de367b24266cf6b4
+/preset-agent-presets-and-scoped-personas/summary:
+  en: b6ed152c9d127d55
+  zh: 8dd3d363e87044fe
+/preset-agent-presets-and-scoped-personas/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/preset-agent-presets-and-scoped-personas/packages:
+  en: 4d2aba7f88a5f496
+  zh: 77ee5a844e216595
+/preset-agent-presets-and-scoped-personas/related-documentation:
+  en: 50b5e4704ec630bb
+  zh: a497179c37329363
+/preset-agent-presets-and-scoped-personas/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

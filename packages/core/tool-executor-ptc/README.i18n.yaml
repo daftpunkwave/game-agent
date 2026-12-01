@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/core/tool-executor-ptc/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/tool-executor-ptc/README.md
+/:
+  en: 820fd6fdbb42adf5
+  zh: 84c0253dd5fd6268
+/game-agent-tool-executor-ptc:
+  en: 93a0c86f35e14166
+  zh: 93a0c86f35e14166
+/game-agent-tool-executor-ptc/summary:
+  en: d464f57d88b0bf06
+  zh: 2d3ed41f92e56ff5
+/game-agent-tool-executor-ptc/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-executor-ptc/use-this-package:
+  en: e5ff20a3b86dfdd3
+  zh: 78e8d0cbd9803a77
+/game-agent-tool-executor-ptc/use-this-package/when-to-choose-it:
+  en: d70d28d6056240a3
+  zh: ea4bbc88590ffd3f
+/game-agent-tool-executor-ptc/use-this-package/minimal-configuration:
+  en: 93040e51551a0991
+  zh: b9e883552aae974c
+/game-agent-tool-executor-ptc/understand-the-implementation:
+  en: 3578a1f623d65269
+  zh: 8a716e0eec9dead2
+/game-agent-tool-executor-ptc/understand-the-implementation/design-concept:
+  en: c33f325f91511385
+  zh: bf925f142a93165a
+/game-agent-tool-executor-ptc/understand-the-implementation/source-map:
+  en: 5ba43fdee6dbb183
+  zh: 9bfb77c74f2bf546
+/game-agent-tool-executor-ptc/further-exploration:
+  en: 7a19bd9b570d8278
+  zh: 823b0392d168601d
+/game-agent-tool-executor-ptc/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-executor-ptc/model-experience/run-code-tools-ptc-only-and-tools-sdk:
+  en: e2147d1e09669f31
+  zh: f858e0beaf0bd126
+/game-agent-tool-executor-ptc/model-experience/run-code-tools-ptc-only-and-tools-sdk/what-the-model-sees:
+  en: abb87aa195bd650f
+  zh: c444240a2939347f
+/game-agent-tool-executor-ptc/model-experience/run-code-tools-ptc-only-and-tools-sdk/token-effect:
+  en: 9d2bf659f271220b
+  zh: 278f7e3741cf0f53
+/game-agent-tool-executor-ptc/model-experience/run-code-tools-ptc-only-and-tools-sdk/kv-cache-effect:
+  en: cad61eea9e9d116c
+  zh: 8374f7914999e7ff
+/game-agent-tool-executor-ptc/known-limitations-and-deferred-work:
+  en: f96acd3d84ed9920
+  zh: 3371e3702ee69a9d
+/game-agent-tool-executor-ptc/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

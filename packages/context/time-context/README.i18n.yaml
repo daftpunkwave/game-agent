@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/context/time-context/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/context/time-context/README.md
+/:
+  en: fdc213df4f8ee09f
+  zh: 4dec380b87dc6156
+/game-agent-time-context:
+  en: bd121bb96d2546b8
+  zh: bd121bb96d2546b8
+/game-agent-time-context/summary:
+  en: 97f077a79dcba1a4
+  zh: 9d2e06d28f09d33a
+/game-agent-time-context/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-time-context/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-time-context/use-this-package/when-to-choose-it:
+  en: f01ac418b1353e6b
+  zh: 37cc00de51aff42a
+/game-agent-time-context/use-this-package/minimal-configuration:
+  en: 60b1781f668b6dd0
+  zh: 4cc5402451fa1e7d
+/game-agent-time-context/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-time-context/understand-the-implementation/design-concept:
+  en: 3b3b62799764f927
+  zh: 7bc3f94401ed236f
+/game-agent-time-context/understand-the-implementation/source-map:
+  en: a8b0ce909c1b4324
+  zh: 3ee8fb02afa81fba
+/game-agent-time-context/further-exploration:
+  en: ea8c6869a2fc376b
+  zh: 24e8a468b9f1518a
+/game-agent-time-context/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-time-context/model-experience/pre-step-durable-time-message-time-context:
+  en: e8aa3980ea0b8296
+  zh: 7a68f42071469b02
+/game-agent-time-context/model-experience/pre-step-durable-time-message-time-context/what-the-model-sees:
+  en: c73d4bc16b0b594d
+  zh: 614b1e25aea9e29d
+/game-agent-time-context/model-experience/pre-step-durable-time-message-time-context/token-effect:
+  en: 3dc97a55b41e5c62
+  zh: 191f3806db232d21
+/game-agent-time-context/model-experience/pre-step-durable-time-message-time-context/kv-cache-effect:
+  en: e77a0236299a7e4b
+  zh: adba795e50fe33ac
+/game-agent-time-context/known-limitations-and-deferred-work:
+  en: d1fea1ab945c48e4
+  zh: 30ad773cd71bba5d
+/game-agent-time-context/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

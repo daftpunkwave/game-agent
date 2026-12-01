@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/output-retention/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/output-retention/README.md
+/:
+  en: 4ab168cace028d19
+  zh: 8e2c5914840a2f95
+/game-agent-output-retention:
+  en: 491ee44de7312999
+  zh: 491ee44de7312999
+/game-agent-output-retention/summary:
+  en: b54ee85621b236d4
+  zh: af346a1e1a81d825
+/game-agent-output-retention/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-output-retention/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-output-retention/use-this-package/when-to-use-it:
+  en: 291ab32f3e892658
+  zh: eea832e58122c2bb
+/game-agent-output-retention/use-this-package/entry-point:
+  en: cb60b9322e1c3b64
+  zh: 73f4e133e44cc86d
+/game-agent-output-retention/understand-the-implementation:
+  en: 0f2f0133c64ea5f7
+  zh: 29ddb195b1f22d3d
+/game-agent-output-retention/understand-the-implementation/design-concept:
+  en: e462b6442523ef5a
+  zh: 6b00cff57b2fc8fe
+/game-agent-output-retention/understand-the-implementation/source-map:
+  en: c7f2c8f7bf8c501a
+  zh: 9dca713815280869
+/game-agent-output-retention/further-exploration:
+  en: 7951495398bd892a
+  zh: 98250f7e037d5b77
+/game-agent-output-retention/model-experience:
+  en: 1c03fddd1b032c24
+  zh: 6c4c6f6dce04e101
+/game-agent-output-retention/model-experience/kv-cache-effect:
+  en: 7fb8cfe14a81a654
+  zh: 98cc6e127e7ea187
+/game-agent-output-retention/known-limitations-and-deferred-work:
+  en: 50e1830cc86e16dc
+  zh: 8edd900b9f47418d
+/game-agent-output-retention/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/shell/bash-local/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/bash-local/README.md
+/:
+  en: a9877e68cedad489
+  zh: f810d755ab175951
+/game-agent-bash-local:
+  en: 61ac6fdc438da085
+  zh: 61ac6fdc438da085
+/game-agent-bash-local/summary:
+  en: bafdf46f3604d58c
+  zh: 714b6d40aae9a0fc
+/game-agent-bash-local/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-bash-local/use-this-package:
+  en: b2a27e8993f26e59
+  zh: 6d4209e2934e641a
+/game-agent-bash-local/use-this-package/when-to-choose-it:
+  en: abbb289dc841bcac
+  zh: 4c245a32c066c744
+/game-agent-bash-local/use-this-package/minimal-configuration:
+  en: 700691d29bab8101
+  zh: 3a9c118c5fb2dcb9
+/game-agent-bash-local/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-bash-local/understand-the-implementation/design-concept:
+  en: 681d8c25235c37b3
+  zh: b997041fc612023d
+/game-agent-bash-local/understand-the-implementation/source-map:
+  en: b566bc6f87d6ba29
+  zh: b14ae38b06571ee9
+/game-agent-bash-local/further-exploration:
+  en: 88b2721e5ea9c9da
+  zh: 6cd467d6fce5ea76
+/game-agent-bash-local/model-experience:
+  en: 69dad085c1e0b5ab
+  zh: 42fee7b4e1b71d93
+/game-agent-bash-local/model-experience/kv-cache-effect:
+  en: 2d47a2d663e77441
+  zh: a63b7b3ecfb90be3
+/game-agent-bash-local/known-limitations-and-deferred-work:
+  en: 6322acfd9d863626
+  zh: a0fb09b35b652213
+/game-agent-bash-local/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/core/tool-executor-native/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/tool-executor-native/README.md
+/:
+  en: e750f21696290d09
+  zh: 058ccd5512e55ff5
+/game-agent-tool-executor-native:
+  en: d60acbb0cfb343c4
+  zh: d60acbb0cfb343c4
+/game-agent-tool-executor-native/summary:
+  en: 5d8aa4932f168c56
+  zh: 258cac2864a74546
+/game-agent-tool-executor-native/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-executor-native/use-this-package:
+  en: 989ac06a733644e5
+  zh: 9e1407de94ecc37b
+/game-agent-tool-executor-native/use-this-package/when-to-choose-it:
+  en: e102496a624beba3
+  zh: 4a2e3e1e83ffa1e3
+/game-agent-tool-executor-native/use-this-package/minimal-configuration:
+  en: 7da16a3d1c3eb6fd
+  zh: 592d2b1323eca84f
+/game-agent-tool-executor-native/understand-the-implementation:
+  en: 4c0874961df48f95
+  zh: 6a6521220c41900f
+/game-agent-tool-executor-native/understand-the-implementation/design-concept:
+  en: 8d0e1610fe34fc9d
+  zh: aa4f770249da4395
+/game-agent-tool-executor-native/understand-the-implementation/source-map:
+  en: af6c2cd1ab3b712a
+  zh: 6362a89f778a7398
+/game-agent-tool-executor-native/further-exploration:
+  en: 3619d5c9778f2e24
+  zh: 26483d49102d3ea9
+/game-agent-tool-executor-native/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-executor-native/model-experience/nativetoolexecutor-describe:
+  en: 74f64056e18d2900
+  zh: 74f64056e18d2900
+/game-agent-tool-executor-native/model-experience/nativetoolexecutor-describe/what-the-model-sees:
+  en: 243b87e2d72991d0
+  zh: 3f86601034dc5992
+/game-agent-tool-executor-native/model-experience/nativetoolexecutor-describe/token-effect:
+  en: 6694345ffc976dd8
+  zh: b6aa862143d4c2d7
+/game-agent-tool-executor-native/model-experience/nativetoolexecutor-describe/kv-cache-effect:
+  en: a56b8e206bd03bfe
+  zh: 7ba6e9e585cccc81
+/game-agent-tool-executor-native/known-limitations-and-deferred-work:
+  en: 42ed314c5f5ca630
+  zh: ce4b4be6a7368b59
+/game-agent-tool-executor-native/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

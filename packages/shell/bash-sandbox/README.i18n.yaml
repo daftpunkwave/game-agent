@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/shell/bash-sandbox/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/bash-sandbox/README.md
+/:
+  en: cd55bde8c09a76c2
+  zh: f3a149ae05bfec19
+/game-agent-bash-sandbox:
+  en: 644998326de8a2c5
+  zh: 644998326de8a2c5
+/game-agent-bash-sandbox/summary:
+  en: 7ddb7be38efcd137
+  zh: cccec6ce3bf44a60
+/game-agent-bash-sandbox/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-bash-sandbox/use-this-package:
+  en: af6da4a879d5004e
+  zh: 9bdafe2d698a262c
+/game-agent-bash-sandbox/use-this-package/when-to-choose-it:
+  en: 232f61be6d64b09d
+  zh: 49b22a3e5edceca7
+/game-agent-bash-sandbox/use-this-package/minimal-configuration:
+  en: 3f518353d28ec4df
+  zh: 3d2e52c56481cb9e
+/game-agent-bash-sandbox/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-bash-sandbox/understand-the-implementation/design-concept:
+  en: 0c925862b80dc609
+  zh: a4173bbfb36d6915
+/game-agent-bash-sandbox/understand-the-implementation/source-map:
+  en: e7ead9d74d335a32
+  zh: dfbf6235ef7143f6
+/game-agent-bash-sandbox/further-exploration:
+  en: 8ec1d9a2feaa1227
+  zh: 2bf47d8180bcf3b1
+/game-agent-bash-sandbox/model-experience:
+  en: 12e0dc15670e477e
+  zh: 5771971c0f24a574
+/game-agent-bash-sandbox/model-experience/kv-cache-effect:
+  en: 14fc2d58fbc7a764
+  zh: a6244a544d51873d
+/game-agent-bash-sandbox/known-limitations-and-deferred-work:
+  en: bd589273e753183e
+  zh: 8d4e75c69b0e8677
+/game-agent-bash-sandbox/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

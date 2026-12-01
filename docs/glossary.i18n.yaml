@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for docs/glossary.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/glossary.md
+/glossary:
+  en: 137330342a82552a
+  zh: b00f7ccece519d90
+/glossary/game-client-and-protocol:
+  en: 7c05c52a8de2a492
+  zh: 56b39d909fdeee45
+/glossary/cognition-and-fleet:
+  en: 6b9e8bb1d2e134ba
+  zh: adeca02de97326df
+/glossary/kernel-and-capability-seams:
+  en: 587bd53978602ec5
+  zh: 5c9e53995b467dde

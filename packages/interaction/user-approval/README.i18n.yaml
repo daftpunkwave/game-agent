@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/interaction/user-approval/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/interaction/user-approval/README.md
+/:
+  en: 35425d1b58973fdb
+  zh: caba2c0975220b29
+/game-agent-user-approval:
+  en: 1471b56bab46181f
+  zh: 1471b56bab46181f
+/game-agent-user-approval/summary:
+  en: 92a6df8727ed4832
+  zh: 6b36100258fc1288
+/game-agent-user-approval/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-user-approval/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-user-approval/use-this-package/when-to-choose-it:
+  en: 19b57bfc921fa039
+  zh: d9481b9e1af78001
+/game-agent-user-approval/use-this-package/minimal-configuration:
+  en: 9afcf235ba3b7b91
+  zh: 634148686a3de3f4
+/game-agent-user-approval/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-user-approval/understand-the-implementation/design-concept:
+  en: 7738165ee19e1fb9
+  zh: b6d8d526e93e0ecc
+/game-agent-user-approval/understand-the-implementation/source-map:
+  en: 48f6e80614b8af56
+  zh: 906eaecd0a00e533
+/game-agent-user-approval/further-exploration:
+  en: c5120c956328741d
+  zh: dcfa9af2b6113ee8
+/game-agent-user-approval/model-experience:
+  en: 0400b7263f225920
+  zh: 9950baef962f0d37
+/game-agent-user-approval/model-experience/kv-cache-effect:
+  en: b54a5ae1b36bb719
+  zh: 8c1f6e819505a541
+/game-agent-user-approval/known-limitations-and-deferred-work:
+  en: 5a257e105c15b810
+  zh: 64363346b20c37be
+/game-agent-user-approval/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

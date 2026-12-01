@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/test-support/tool-testkit/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/test-support/tool-testkit/README.md
+/:
+  en: 72d5e27027769f79
+  zh: decce0ae3d53210f
+/game-agent-tool-testkit:
+  en: a32d1fb36100ac20
+  zh: a32d1fb36100ac20
+/game-agent-tool-testkit/summary:
+  en: a39c51e17bd29431
+  zh: 90a835b6cbf58fb2
+/game-agent-tool-testkit/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-testkit/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-tool-testkit/use-this-package/when-to-use-it:
+  en: 6b2603c1b023151e
+  zh: cf61b778181ae15a
+/game-agent-tool-testkit/use-this-package/entry-point:
+  en: dbee5e77e9613777
+  zh: 120e1a9d12fb2379
+/game-agent-tool-testkit/understand-the-implementation:
+  en: bc449c1d4f6c491d
+  zh: 00666dd820ef4baa
+/game-agent-tool-testkit/further-exploration:
+  en: a09bc7c0e4afc411
+  zh: 4450fc623f696536
+/game-agent-tool-testkit/model-experience:
+  en: 1d675f49fc82d545
+  zh: 6afd7bf4e2e98bc4
+/game-agent-tool-testkit/model-experience/kv-cache-effect:
+  en: b9061d51e46b2ff7
+  zh: f15d3bbd25aa29c9
+/game-agent-tool-testkit/known-limitations-and-deferred-work:
+  en: 3af01eb0ffe55b89
+  zh: 6d6feb7030877dec
+/game-agent-tool-testkit/known-limitations-and-deferred-work/dev-note:
+  en: fafcd13b9c770781
+  zh: b0eb24bfe1bdcff2

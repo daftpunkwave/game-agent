@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/compaction/compaction-basic/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/compaction/compaction-basic/README.md
+/:
+  en: 97fafb856d6eb909
+  zh: b16cbcdabc1f8287
+/game-agent-compaction-basic:
+  en: 25602aef672c599d
+  zh: 3f5a9a39156d7798
+/game-agent-compaction-basic/summary:
+  en: b841dc8ea9ace0a8
+  zh: a78def51a5bdfd28
+/game-agent-compaction-basic/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-compaction-basic/use-this-package:
+  en: 801fd2f5494eee4c
+  zh: 1cdd1cbcba7eaed9
+/game-agent-compaction-basic/use-this-package/when-to-choose-it:
+  en: 3c2ef44fda682678
+  zh: c129febd33053406
+/game-agent-compaction-basic/use-this-package/minimal-configuration:
+  en: 28d484b45123f5de
+  zh: a4e75f514bc972c2
+/game-agent-compaction-basic/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-compaction-basic/understand-the-implementation/design-concept:
+  en: a89a11590ada3057
+  zh: 08348a3dd4cf2be6
+/game-agent-compaction-basic/understand-the-implementation/source-map:
+  en: f0ae13e536e519bc
+  zh: 54e705aa9e6ae736
+/game-agent-compaction-basic/further-exploration:
+  en: 46eb6942e0feab43
+  zh: 3581259b150208ad
+/game-agent-compaction-basic/model-experience:
+  en: 44ca212ff5627be3
+  zh: 1cb13351de6203f8
+/game-agent-compaction-basic/model-experience/basiccompactionengine:
+  en: 69e9320058faeb25
+  zh: 4562ea9e12bd4c24
+/game-agent-compaction-basic/model-experience/basiccompactionengine/what-the-model-sees:
+  en: 759a140405bb384f
+  zh: 72bbd31472738f1f
+/game-agent-compaction-basic/model-experience/basiccompactionengine/token-effect:
+  en: 2ea1a6201f86ddd4
+  zh: b6e5631b562553c3
+/game-agent-compaction-basic/model-experience/basiccompactionengine/kv-cache-effect:
+  en: e633537b19b7dc91
+  zh: 5d85e4f6cab2b753
+/game-agent-compaction-basic/known-limitations-and-deferred-work:
+  en: 63e8fd8cbb2c245b
+  zh: da091a75caae3f18
+/game-agent-compaction-basic/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

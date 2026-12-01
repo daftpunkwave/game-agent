@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/subagent/subagent-fork-in-process/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subagent/subagent-fork-in-process/README.md
+/:
+  en: 9f970e3f414ddbe7
+  zh: b35f71e246a88158
+/game-agent-subagent-fork-in-process:
+  en: 7cae09427c39c52e
+  zh: 7cae09427c39c52e
+/game-agent-subagent-fork-in-process/summary:
+  en: 79e4a3a410c4414d
+  zh: 582d214d18d13b01
+/game-agent-subagent-fork-in-process/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-subagent-fork-in-process/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-subagent-fork-in-process/use-this-package/when-to-choose-it:
+  en: abb20eae85a363e0
+  zh: 8fa66695265ba268
+/game-agent-subagent-fork-in-process/use-this-package/minimal-configuration:
+  en: 69e10b4e469e6a6a
+  zh: a7487585674ad0be
+/game-agent-subagent-fork-in-process/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-subagent-fork-in-process/understand-the-implementation/design-concept:
+  en: 427783dfce021ee6
+  zh: 75fa1776ba5eb655
+/game-agent-subagent-fork-in-process/understand-the-implementation/source-map:
+  en: cb0c0ea91c023590
+  zh: 3e993e75253db5ac
+/game-agent-subagent-fork-in-process/further-exploration:
+  en: 35a525000c659d86
+  zh: 011bc69dd33cf040
+/game-agent-subagent-fork-in-process/model-experience:
+  en: 196b12a8fae7ddb3
+  zh: b3080a55455c4baa
+/game-agent-subagent-fork-in-process/model-experience/kv-cache-effect:
+  en: bf697d5dd353bcd6
+  zh: 3938c585a241a6cd
+/game-agent-subagent-fork-in-process/known-limitations-and-deferred-work:
+  en: 4900587abfdfcd06
+  zh: 86175b0922db91ac
+/game-agent-subagent-fork-in-process/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

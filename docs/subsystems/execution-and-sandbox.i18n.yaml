@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/execution-and-sandbox.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/execution-and-sandbox.md
+/execution-and-sandbox-subsystem:
+  en: 979df02db411176a
+  zh: bb81939bd0b08742
+/execution-and-sandbox-subsystem/filesystem-shell-and-os-confinement:
+  en: 300969ac2a5fbc0c
+  zh: 911a413374dbdfb5
+/execution-and-sandbox-subsystem/programmatic-tool-calling-spill-jobs-and-utilities:
+  en: 7a360e5654c7c889
+  zh: b1dad8368305295a

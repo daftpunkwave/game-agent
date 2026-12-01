@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/kernel/logger-console/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/kernel/logger-console/README.md
+/:
+  en: 50e2b51f625d06e0
+  zh: df41ece466d7d4ed
+/game-agent-kernel-logger-console:
+  en: 8504a57a0439345a
+  zh: 8504a57a0439345a
+/game-agent-kernel-logger-console/summary:
+  en: 05854c0ebe6cfda4
+  zh: b7a0f4b663dcd436
+/game-agent-kernel-logger-console/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-kernel-logger-console/use-this-package:
+  en: 747ac3855bc1e6b5
+  zh: b234b156c3bfbb0f
+/game-agent-kernel-logger-console/use-this-package/when-to-choose-it:
+  en: d44cbedd2ff1d0a6
+  zh: fb6cce4295484820
+/game-agent-kernel-logger-console/use-this-package/minimal-configuration:
+  en: 2e7393ae51af5fe4
+  zh: d84ab0a31dcd21ba
+/game-agent-kernel-logger-console/understand-the-implementation:
+  en: 892d52a54c67748b
+  zh: fa2ab9c2ef7c0d5f
+/game-agent-kernel-logger-console/understand-the-implementation/design-concept:
+  en: 0242fc411cb1be33
+  zh: 4551ad06034afac6
+/game-agent-kernel-logger-console/understand-the-implementation/source-map:
+  en: 687b8f1381490226
+  zh: 4d0fb2ebabf0a746
+/game-agent-kernel-logger-console/further-exploration:
+  en: 7b7107fa4c28558e
+  zh: 6a2d0c36dfd2ada1
+/game-agent-kernel-logger-console/model-experience:
+  en: 07ece18a9c508d1e
+  zh: edc6780639037907
+/game-agent-kernel-logger-console/model-experience/kv-cache-effect:
+  en: 78efd24c9223ef40
+  zh: 2fc13b2e3d802b5b
+/game-agent-kernel-logger-console/known-limitations-and-deferred-work:
+  en: 0753407f6b374aad
+  zh: 7adbe38c098f8259
+/game-agent-kernel-logger-console/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

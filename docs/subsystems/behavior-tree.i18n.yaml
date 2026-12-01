@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/behavior-tree.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/behavior-tree.md
+/behavior-tree-subsystem:
+  en: 63651707d880ec34
+  zh: 9fe46f4ddc1250bd
+/behavior-tree-subsystem/boundaries-and-invariants:
+  en: 8c930ccd4202d63d
+  zh: d0ddcc9cce5b59de
+/behavior-tree-subsystem/core-modules:
+  en: 5b99c8689ec01409
+  zh: 9e7a9c712ad28a20

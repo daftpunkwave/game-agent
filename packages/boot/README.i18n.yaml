@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/boot/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/boot/README.md
+/:
+  en: e9cf04960b612aab
+  zh: 87a38f6f850236ce
+/boot:
+  en: 7459adf4ccec94fa
+  zh: 7459adf4ccec94fa
+/boot/summary:
+  en: 72e619b9fab7869a
+  zh: de11a4e32476af76
+/boot/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/boot/packages:
+  en: 5d1b2a492be2bb4f
+  zh: a14010b8be4781fe
+/boot/related-documentation:
+  en: 5fe04d0043e9d3fd
+  zh: e5c079c4d561b898
+/boot/dev-note:
+  en: 79eca86ca277bbc5
+  zh: 49240febdbc5e600

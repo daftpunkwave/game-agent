@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/cookbook/adding-a-tool.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/cookbook/adding-a-tool.md
+/adding-a-tool:
+  en: dd717644adf47673
+  zh: 9d74528618ec3d2b
+/adding-a-tool/1-kernel-agent-tool-definetool-ctx-tools-register:
+  en: 93ef0139518f91a1
+  zh: 1972c3fba58652bb
+/adding-a-tool/2-game-action-tool-actionspec:
+  en: dfc91c0a7df7d707
+  zh: 27beb866de9214b3

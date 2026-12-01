@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for docs/user/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/user/README.md
+/user-guides:
+  en: 8d7d1b32af5c0ae6
+  zh: 49f545dd646ce12e
+/user-guides/prerequisites:
+  en: b8ffdafcd83328cd
+  zh: da8f499827d29a84
+/user-guides/validating-and-inspecting-behavior-trees:
+  en: c137131675a83cd4
+  zh: bb0b3c4c2939107f
+/user-guides/running-deterministic-simulations:
+  en: 4255acc549620436
+  zh: 5b3b4572e2eef091
+/user-guides/connecting-to-a-local-mcp-game:
+  en: bccfaf21d83dd680
+  zh: 1c9ac9b86d96bb72
+/user-guides/managing-agent-fleets:
+  en: 63bdac235964b0a1
+  zh: b9e2648df60f16fa
+/user-guides/booting-and-inspecting-kernel-profiles:
+  en: e697e51fc748a2c4
+  zh: ee9c0aa182fa5948

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/subagent/subagent-spawn-in-process/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subagent/subagent-spawn-in-process/README.md
+/:
+  en: 23de0eb7312b9a87
+  zh: 621484ecc4402e19
+/game-agent-subagent-spawn-in-process:
+  en: b44e1764494fa346
+  zh: b44e1764494fa346
+/game-agent-subagent-spawn-in-process/summary:
+  en: 4ce83531d275159b
+  zh: 7602bb38d736276b
+/game-agent-subagent-spawn-in-process/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-subagent-spawn-in-process/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-subagent-spawn-in-process/use-this-package/when-to-choose-it:
+  en: f4ade641b490c917
+  zh: 4be593ac5cbce618
+/game-agent-subagent-spawn-in-process/use-this-package/minimal-configuration:
+  en: a5ced46114a8f879
+  zh: b7e477a3ae3eebdd
+/game-agent-subagent-spawn-in-process/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-subagent-spawn-in-process/understand-the-implementation/design-concept:
+  en: a3c0f7faac517510
+  zh: 8b12306745c92349
+/game-agent-subagent-spawn-in-process/understand-the-implementation/source-map:
+  en: 9b43a7df8e0b8eb3
+  zh: 07b0dd7be4275773
+/game-agent-subagent-spawn-in-process/further-exploration:
+  en: 24f0e2069612de19
+  zh: 28c6482595e925bd
+/game-agent-subagent-spawn-in-process/model-experience:
+  en: b09ba9ff5246afd7
+  zh: 4f66b4c472783c30
+/game-agent-subagent-spawn-in-process/model-experience/kv-cache-effect:
+  en: 7bbbca313fee36d1
+  zh: 1481d248e3082238
+/game-agent-subagent-spawn-in-process/known-limitations-and-deferred-work:
+  en: f55d1da0c26fbd72
+  zh: a32349b1633c4b02
+/game-agent-subagent-spawn-in-process/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6
