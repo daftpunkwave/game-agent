@@ -321,8 +321,8 @@ function buildInstructionText(
 ): string {
   const marker = markerText(maxBytes, omitted, truncated)
   const body = [marker, style.intro, ...files.map(file => style.section(file))].filter(block => block.length > 0)
-  // This producer owns the complete <system-reminder> frame. Session adds no
-  // wrapper; see Derived history in packages/core/session/README.md.
+  // This producer owns the complete <system-reminder> frame. Session derives
+  // recorded messages without adding a wrapper, so the frame is recorded here.
   return [SYSTEM_REMINDER_OPEN, escapeInstructionFrameBody(body.join('\n\n')), SYSTEM_REMINDER_CLOSE].join('\n')
 }
 

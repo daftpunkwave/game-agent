@@ -13,8 +13,9 @@
  * @module @game-agent/pwsh-local
  */
 
-/* jscpd:ignore-start -- this executor mirrors game-agent-bash-local call-for-call by
-   design (see this package's README), so the two import the same seam surface */
+/* jscpd:ignore-start -- this executor mirrors @game-agent/bash-local call-for-call by
+   design (same seam semantics, plus PowerShell executable resolution and UTF-8 output
+   pinning), so the two import the same seam surface */
 import type { Volatile } from '@game-agent/kernel'
 import { Context } from '@game-agent/kernel'
 import z from '@game-agent/schema'
