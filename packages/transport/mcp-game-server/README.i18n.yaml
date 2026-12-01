@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/transport/mcp-game-server/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/transport/mcp-game-server/README.md
+/:
+  en: 307a7da22c4be500
+  zh: 40ca7b20430264da
+/game-agent-mcp-game-server:
+  en: 07ff0e5f30e9e023
+  zh: 07ff0e5f30e9e023
+/game-agent-mcp-game-server/summary:
+  en: 5fc5bccecdad0d6b
+  zh: 4a7db3b0be7ab124
+/game-agent-mcp-game-server/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-mcp-game-server/use-this-package:
+  en: 6a03ff63d7032e23
+  zh: 899e24b59b0e6d05
+/game-agent-mcp-game-server/use-this-package/when-to-choose-it:
+  en: d46242e1e1fbc0f7
+  zh: 66a3354e0b692a09
+/game-agent-mcp-game-server/use-this-package/entry-point:
+  en: f0719e93cb47c3b4
+  zh: 1f52fa3e9e80443e
+/game-agent-mcp-game-server/understand-the-implementation:
+  en: 63348b456cba60e3
+  zh: 9d4d978d1871175b
+/game-agent-mcp-game-server/understand-the-implementation/design-notes:
+  en: b9f7b94307dc6b45
+  zh: dcd1bf3b3d65851a
+/game-agent-mcp-game-server/understand-the-implementation/source-map:
+  en: 06ac2ce92fa9a66d
+  zh: 7a20bebb2e2f9c33
+/game-agent-mcp-game-server/further-exploration:
+  en: 064671ac767892e3
+  zh: 6a3b8b74fb2eb652
+/game-agent-mcp-game-server/model-experience:
+  en: 5ee3fa155856b79c
+  zh: 61127abc51c6500e
+/game-agent-mcp-game-server/model-experience/kv-cache-effect:
+  en: bc95fe07802ffdd3
+  zh: d0079d95dfef3453
+/game-agent-mcp-game-server/known-limitations-and-deferred-work:
+  en: 2de94d6556b23672
+  zh: afad5e34571d5d1c
+/game-agent-mcp-game-server/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

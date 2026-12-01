@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 209 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 212 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 

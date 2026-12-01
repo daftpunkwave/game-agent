@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-`apps/cli` implements the `game-agent` command-line binary (`apps/cli/lib/main.js`). It serves two invocation styles from one entry point (`src/main.ts`): direct game-runtime subcommands (`tree`, `simulate`, `fleet`, `run`, `help`) and the `--profile` kernel launcher (`src/launcher.ts`).
+`apps/cli` implements the `game-agent` command-line binary (`apps/cli/lib/main.js`). It serves two invocation styles from one entry point (`src/main.ts`): direct game-runtime subcommands (`tree`, `simulate`, `fleet`, `run`, `sim-server`, `help`) and the `--profile` kernel launcher (`src/launcher.ts`).
 
 ## Summary
 
@@ -24,9 +24,10 @@ Use `game-agent` to validate or inspect `game-agent.tree/v1` behavior trees, run
 | `game-agent simulate --tree <file> [options]` | Run one agent against `@game-agent/transport-simulated` on a manual clock | [`src/commands/simulate.ts`](src/commands/simulate.ts) |
 | `game-agent fleet <action> --file <fleet.json> [options]` | Execute `list`, `create`, `release`, `pause`, `resume`, `takeover`, `handback`, `spending`, `publish`, or `rollout` atomically | [`src/commands/fleet.ts`](src/commands/fleet.ts) |
 | `game-agent run --config <agent.json>` | Host one agent over MCP using `GameAgentHost` and an OpenAI-compatible model | [`src/commands/run.ts`](src/commands/run.ts) |
+| `game-agent sim-server [options]` | Serve the simulated multi-account game over MCP on a loopback port; credentials from `GAME_AGENT_SIM_SERVICE_KEY` and optional `GAME_AGENT_SIM_CONTROL_KEY` | [`src/commands/sim-server.ts`](src/commands/sim-server.ts) |
 | `game-agent help` | Print CLI usage summary | [`src/main.ts`](src/main.ts) |
 
-Common `simulate` options include `--hours` (default `8`), `--step-minutes` (default `1`), `--upgrade-minutes` (default `30`), `--seed` (default `1`), `--category`, `--tag`, `--trace <out.jsonl>`, and `--json`.
+Common `simulate` options include `--hours` (default `8`), `--step-minutes` (default `1`), `--upgrade-minutes` (default `30`), `--seed` (default `1`), `--category`, `--tag`, `--trace <out.jsonl>`, and `--json`. `sim-server` options are `--port` (default `18090`), `--rate` (game milliseconds per real millisecond, default `1`), `--accounts <file>`, `--data-dir <dir>`, and `--hidden-view`; see [`examples/simulated-game-server`](../../examples/simulated-game-server/README.md).
 
 ## Profile launcher mode
 
@@ -63,4 +64,4 @@ A profile lives under `$GAME_AGENT_HOME/profiles/<name>` with a `package.json` (
 | [`src/process-shutdown.ts`](src/process-shutdown.ts) | Bounded signal-driven context disposal |
 | [`src/startup-diagnostics.ts`](src/startup-diagnostics.ts) | Startup failure report persistence under `$GAME_AGENT_HOME/logs` |
 | [`src/io.ts`](src/io.ts) | CLI error class, argument helpers, and JSON/stdout wrappers |
-| [`src/commands/`](src/commands/tree.ts) | Implementations of `tree`, `simulate`, `fleet`, and `run` |
+| [`src/commands/`](src/commands/tree.ts) | Implementations of `tree`, `simulate`, `fleet`, `run`, and `sim-server` |

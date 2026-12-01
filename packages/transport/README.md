@@ -1,5 +1,5 @@
 ---
-description: "The transport package group: TransportAdapter implementations connecting headless game-agent clients to external games and in-memory simulations."
+description: "The transport package group: both ends of game access, from TransportAdapter implementations for agents to the MCP game server binding and the simulated game it serves."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `transport/` package group isolates game-specific wire protocols behind the [`TransportAdapter`](../protocol/contracts/README.md) port from `@game-agent/contracts`. Each adapter translates game actions, player-visible state snapshots, command receipts, and server events without importing cognition or kernel code. Choose `@game-agent/transport-mcp` when connecting to a local mod or bridge exposing MCP tools, and choose `@game-agent/transport-simulated` for deterministic in-memory simulations and tests. Protocol packages enforce visibility cropping and safety boundaries after transport delivery.
+The `transport/` package group holds both ends of game access. On the agent side, adapters implement the [`TransportAdapter`](../protocol/contracts/README.md) port from `@game-agent/contracts`: choose `@game-agent/transport-mcp` for a game or bridge exposing MCP tools, and `@game-agent/transport-simulated` for deterministic in-memory tests. On the game side, `@game-agent/mcp-game-server` serves any `GameService` over the same MCP convention, and `@game-agent/simulated-game-server` uses it to serve the multi-account `@game-agent/simulated-game`. None of them imports cognition or kernel code; protocol packages crop visibility after delivery.
 
 ## Table of Contents
 
@@ -22,12 +22,15 @@ The `transport/` package group isolates game-specific wire protocols behind the 
 <a id="packages"></a>
 ## Packages
 
-Each directory below implements `TransportAdapter` as a standalone library package:
+Each directory below is a standalone library package:
 
 | Package | Role |
 |---|---|
 | [`transport-mcp/`](transport-mcp/README.md) | Bridges Streamable HTTP or stdio MCP servers into `TransportAdapter` actions, snapshots, status queries, and cursor-polled events |
 | [`transport-simulated/`](transport-simulated/README.md) | Provides a deterministic in-memory farm game over an injected `Clock` for tests, demos, and visibility-policy verification |
+| [`mcp-game-server/`](mcp-game-server/README.md) | Serves any `GameService` over MCP to one authenticated account per request, in the convention `transport-mcp` parses |
+| [`simulated-game/`](simulated-game/README.md) | Protocol-free multi-account game with timed work, raids, chat, an accelerated clock, and account data stores |
+| [`simulated-game-server/`](simulated-game-server/README.md) | Loopback HTTP server for the simulated game: per-account MCP endpoints, account data API, clock control (`game-agent sim-server`) |
 
 <a id="related-documentation"></a>
 ## Related documentation

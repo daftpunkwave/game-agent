@@ -22,4 +22,9 @@ English | [中文](transport.zh.md)
 - **Accelerated manual clock**: Reads time strictly from the injected `Clock` (`ManualClock` in CLI simulations); callers invoke `advance()` after moving the clock to release scheduled `farm.upgraded` settlement events.
 - **Hidden state test hook**: Snapshots intentionally include an unlisted `intel` view alongside `city` so tests and CLI runs verify that `VisibilityPolicy` removes unwhitelisted fields before cognition sees them.
 
+## Serving a game over MCP
+
+- **Server binding**: [`@game-agent/mcp-game-server`](../../packages/transport/mcp-game-server/README.md) serves any `GameService` (actions, commands with an optional idempotency key, snapshots, events after a cursor, command status) with the reserved tools and receipt shapes above, one authenticated account per request.
+- **Simulated game server**: [`@game-agent/simulated-game-server`](../../packages/transport/simulated-game-server/README.md) (`game-agent sim-server`) serves the multi-account [`@game-agent/simulated-game`](../../packages/transport/simulated-game/README.md) on a loopback port; protocol times use the shared clock while game time may run faster.
+
 See [Adding a game adapter](../cookbook/adding-a-game-adapter.md) to implement a custom transport.
