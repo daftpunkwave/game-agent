@@ -66,14 +66,48 @@ export interface ParsedMarkdownDocument {
   readonly wrappedParagraphs: readonly MarkdownParagraphViolation[]
 }
 
-const FENCE_OPEN = /^( {0,3})(`{3,}|~{3,})(.*)$/
-const ATX_HEADING = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?[ \t]*#*$/
+const FENCE_PREFIX = /^( {0,3})(`{3,}|~{3,})/
+const ATX_PREFIX = /^ {0,3}(#{1,6})(?:[ \t]|$)/
 const SETEXT_HEADING = /^ {0,3}(=+|-+)[ \t]*$/
 const HORIZONTAL_RULE = /^ {0,3}(?:(\*[ \t]*){3,}|(-[ \t]*){3,}|(_[ \t]*){3,})$/
-const UNORDERED_LIST_ITEM = /^( {0,3})[-+*][ \t]+(.*)$/
-const ORDERED_LIST_ITEM = /^( {0,3})(\d{1,9})[.)][ \t]+(.*)$/
-const TABLE_SEPARATOR = /^[ \t]*\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)+\|?[ \t]*$|^[ \t]*\|[ \t]*:?-{3,}:?[ \t]*\|[ \t]*$/
+const UNORDERED_LIST_PREFIX = /^( {0,3})[-+*][ \t]+/
+const ORDERED_LIST_PREFIX = /^( {0,3})(\d{1,9})[.)][ \t]+/
 const DEFINITION_LINE = /^ {0,3}\[([^\]]+)\]:[ \t]*(?:<([^>\n]+)>|([^\s]+))/
+
+function parseFenceOpen(line: string): { fenceSeq: string; info: string } | undefined {
+  const match = FENCE_PREFIX.exec(line)
+  if (match?.[2] === undefined) return undefined
+  return { fenceSeq: match[2], info: line.slice(match[0].length).trim() }
+}
+
+function stripTrailingAtxHashes(raw: string): string {
+  let end = raw.length
+  while (end > 0 && (raw[end - 1] === ' ' || raw[end - 1] === '\t')) end -= 1
+  let hashEnd = end
+  while (hashEnd > 0 && raw[hashEnd - 1] === '#') hashEnd -= 1
+  if (hashEnd < end && (hashEnd === 0 || raw[hashEnd - 1] === ' ' || raw[hashEnd - 1] === '\t')) {
+    end = hashEnd
+    while (end > 0 && (raw[end - 1] === ' ' || raw[end - 1] === '\t')) end -= 1
+  }
+  return raw.slice(0, end).trim()
+}
+
+function parseAtxHeading(line: string): { depth: 1 | 2 | 3 | 4 | 5 | 6; text: string } | undefined {
+  const match = ATX_PREFIX.exec(line)
+  if (match?.[1] === undefined) return undefined
+  const depth = match[1].length as 1 | 2 | 3 | 4 | 5 | 6
+  return { depth, text: stripTrailingAtxHashes(line.slice(match[0].length)) }
+}
+
+function isTableSeparator(line: string): boolean {
+  const trimmed = line.trim()
+  if (!trimmed.includes('|')) return false
+  const withoutLeading = trimmed.startsWith('|') ? trimmed.slice(1) : trimmed
+  const inner = withoutLeading.endsWith('|') ? withoutLeading.slice(0, -1) : withoutLeading
+  const cells = inner.split('|')
+  if (cells.length === 1 && !(trimmed.startsWith('|') && trimmed.endsWith('|'))) return false
+  return cells.every((cell) => /^:?-{3,}:?$/.test(cell.trim()))
+}
 
 /**
  * Split optional leading YAML frontmatter (`---\n...\n---`) from a normalized LF document.
@@ -115,17 +149,70 @@ export function splitFrontmatter(normalized: string): FrontmatterBlock | undefin
   }
 }
 
+function unwrapInlineMarkdownLinks(input: string): string {
+  let out = ''
+  let i = 0
+  while (i < input.length) {
+    const isImage = input[i] === '!' && input[i + 1] === '['
+    const bracketStart = isImage ? i + 1 : (input[i] === '[' ? i : -1)
+    if (bracketStart !== -1) {
+      const bracketEnd = input.indexOf(']', bracketStart + 1)
+      if (bracketEnd !== -1 && (isImage || bracketEnd > bracketStart + 1)) {
+        const label = input.slice(bracketStart + 1, bracketEnd)
+        const nextChar = input[bracketEnd + 1]
+        if (nextChar === '(') {
+          const parenEnd = input.indexOf(')', bracketEnd + 2)
+          if (parenEnd !== -1) {
+            out += label
+            i = parenEnd + 1
+            continue
+          }
+        } else if (!isImage && nextChar === '[') {
+          const refEnd = input.indexOf(']', bracketEnd + 2)
+          if (refEnd !== -1) {
+            out += label
+            i = refEnd + 1
+            continue
+          }
+        }
+      }
+    }
+    out += input[i] ?? ''
+    i += 1
+  }
+  return out
+}
+
+function stripHtmlCommentsAndTags(input: string): string {
+  let out = ''
+  let i = 0
+  while (i < input.length) {
+    if (input.startsWith('<!--', i)) {
+      const end = input.indexOf('-->', i + 4)
+      if (end !== -1) {
+        i = end + 3
+        continue
+      }
+    }
+    if (input[i] === '<') {
+      const close = input.indexOf('>', i + 1)
+      if (close > i + 1) {
+        i = close + 1
+        continue
+      }
+    }
+    out += input[i] ?? ''
+    i += 1
+  }
+  return out
+}
+
 /**
  * Strip inline Markdown formatting (`code`, `[text](url)`, `**bold**`, `*em*`, HTML tags) to compute GitHub heading text.
  */
 export function renderedHeadingText(rawHeadingText: string): string {
-  let text = rawHeadingText.trim()
-  // Replace inline images and links with their visible label text.
-  text = text.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
-  text = text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
-  text = text.replace(/\[([^\]]+)\]\[[^\]]*\]/g, '$1')
-  // Strip HTML tags/comments inside heading text.
-  text = text.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, '')
+  let text = unwrapInlineMarkdownLinks(rawHeadingText.trim())
+  text = stripHtmlCommentsAndTags(text)
   // Unwrap inline code and emphasis markers without removing literal characters inside code.
   text = text.replace(/`([^`]*)`/g, '$1')
   text = text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1')
@@ -308,12 +395,12 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
     const trimmed = line.trim()
 
     // 1. Fenced code block
-    const fenceMatch = FENCE_OPEN.exec(line)
-    if (fenceMatch?.[2] !== undefined) {
-      const fenceSeq = fenceMatch[2]
+    const fence = parseFenceOpen(line)
+    if (fence !== undefined) {
+      const fenceSeq = fence.fenceSeq
       const fenceChar = fenceSeq[0] as '`' | '~'
       const fenceLen = fenceSeq.length
-      const info = (fenceMatch[3] ?? '').trim()
+      const info = fence.info
       if (!(fenceChar === '`' && info.includes('`'))) {
         const bodyLines: string[] = []
         let j = i + 1
@@ -398,11 +485,9 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
     }
 
     // 4. ATX heading
-    const atxMatch = ATX_HEADING.exec(line)
-    if (atxMatch?.[1] !== undefined) {
-      const depth = atxMatch[1].length as 1 | 2 | 3 | 4 | 5 | 6
-      const textContent = (atxMatch[2] ?? '').replace(/[ \t]+#+[ \t]*$/, '').trim()
-      recordHeading(depth, lineNumber, line, textContent)
+    const atxHeading = parseAtxHeading(line)
+    if (atxHeading !== undefined) {
+      recordHeading(atxHeading.depth, lineNumber, line, atxHeading.text)
       scanInlineLinksInLine(line, lineNumber, lineOffsets[i] ?? 0, links)
       i += 1
       continue
@@ -415,7 +500,7 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
     }
 
     // 6. GFM table (header line + separator line)
-    if (isTableRow(line) && i + 1 < lines.length && TABLE_SEPARATOR.test((lines[i + 1] ?? '').trim())) {
+    if (isTableRow(line) && i + 1 < lines.length && isTableSeparator(lines[i + 1] ?? '')) {
       const headerCells = trimmed.replace(/^\|/, '').replace(/\|$/, '').split('|')
       const columns = headerCells.length
       scanInlineLinksInLine(line, lineNumber, lineOffsets[i] ?? 0, links)
@@ -441,8 +526,8 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
     }
 
     // 8. List block (top-level or nested list items)
-    const unorderedMatch = UNORDERED_LIST_ITEM.exec(line)
-    const orderedMatch = ORDERED_LIST_ITEM.exec(line)
+    const unorderedMatch = UNORDERED_LIST_PREFIX.exec(line)
+    const orderedMatch = ORDERED_LIST_PREFIX.exec(line)
     if (unorderedMatch !== null || orderedMatch !== null) {
       const ordered = orderedMatch !== null
       const start = ordered ? Number.parseInt(orderedMatch[2] ?? '1', 10) : 1
@@ -454,14 +539,13 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
         const curTrim = cur.trim()
         if (curTrim === '') {
           const next = lines[j + 1] ?? ''
-          if (!UNORDERED_LIST_ITEM.test(next) && !ORDERED_LIST_ITEM.test(next) && !/^[ \t]{2,}/.test(next)) break
+          if (!UNORDERED_LIST_PREFIX.test(next) && !ORDERED_LIST_PREFIX.test(next) && !/^[ \t]{2,}/.test(next)) break
           j += 1
           continue
         }
-        const curFence = FENCE_OPEN.exec(cur)
-        if (curFence?.[2] !== undefined) break
-        const u = UNORDERED_LIST_ITEM.exec(cur)
-        const o = ORDERED_LIST_ITEM.exec(cur)
+        if (parseFenceOpen(cur) !== undefined) break
+        const u = UNORDERED_LIST_PREFIX.exec(cur)
+        const o = ORDERED_LIST_PREFIX.exec(cur)
         if (u !== null && (u[1] ?? '').length === baseIndent && !ordered) {
           items += 1
           scanInlineLinksInLine(cur, j + 1, lineOffsets[j] ?? 0, links)
@@ -477,7 +561,7 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
         if (/^[ \t]{2,}/.test(cur)) {
           // Check nested list items, indented code fences/tables, or continuation lines inside a list item.
           const curTrimmed = cur.trim()
-          if (TABLE_SEPARATOR.test(curTrimmed) || (isTableRow(cur) && j + 1 < lines.length && TABLE_SEPARATOR.test((lines[j + 1] ?? '').trim()))) {
+          if (isTableSeparator(curTrimmed) || (isTableRow(cur) && j + 1 < lines.length && isTableSeparator(lines[j + 1] ?? ''))) {
             scanInlineLinksInLine(cur, j + 1, lineOffsets[j] ?? 0, links)
             j += 1
             continue
@@ -491,7 +575,7 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
           }
           scanInlineLinksInLine(cur, j + 1, lineOffsets[j] ?? 0, links)
           const prevLine = lines[j - 1] ?? ''
-          const prevIsListHeader = UNORDERED_LIST_ITEM.test(prevLine) || ORDERED_LIST_ITEM.test(prevLine)
+          const prevIsListHeader = UNORDERED_LIST_PREFIX.test(prevLine) || ORDERED_LIST_PREFIX.test(prevLine)
           const curIsNestedList = /^[ \t]+(?:[-+*]|\d+[.)])[ \t]+/.test(cur)
           if (!curIsNestedList && !prevIsListHeader && prevLine.trim() !== '' && !inDetailsBlock && !isTableRow(cur) && !isTableRow(prevLine)) {
             wrappedParagraphs.push({ line: j, text: prevLine.trim() })
@@ -525,11 +609,11 @@ export function parseMarkdownDocument(source: string): ParsedMarkdownDocument {
           break
         }
         if (
-          FENCE_OPEN.test(cur) ||
-          ATX_HEADING.test(cur) ||
+          parseFenceOpen(cur) !== undefined ||
+          parseAtxHeading(cur) !== undefined ||
           HORIZONTAL_RULE.test(cur) ||
-          UNORDERED_LIST_ITEM.test(cur) ||
-          ORDERED_LIST_ITEM.test(cur) ||
+          UNORDERED_LIST_PREFIX.test(cur) ||
+          ORDERED_LIST_PREFIX.test(cur) ||
           /^ {0,3}>/.test(cur) ||
           curTrim.startsWith(':::') ||
           curTrim.startsWith('<!--') ||

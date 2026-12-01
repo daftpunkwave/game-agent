@@ -83,7 +83,7 @@ function main(): number {
     }
   }
 
-  const sortedAnchors = [...anchors].sort()
+  const sortedAnchors = [...anchors].sort((a, b) => a.localeCompare(b))
   const errors: string[] = []
   const listLines: string[] = []
   let written = 0

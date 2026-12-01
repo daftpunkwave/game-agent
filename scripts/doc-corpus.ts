@@ -57,7 +57,7 @@ export function isPairingScopeCandidate(repoPath: string): boolean {
 export function discoverDocumentationFiles(root: string): DiscoveredFiles {
   const discovered: string[] = []
   walk(root, root, discovered)
-  discovered.sort()
+  discovered.sort((a, b) => a.localeCompare(b))
   const allMarkdown = discovered.filter((file) => file.endsWith('.md'))
   const pairingScopeFiles = discovered.filter((file) => isPairingScopeCandidate(file))
   return { allMarkdown, pairingScopeFiles }
