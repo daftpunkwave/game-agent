@@ -89,6 +89,8 @@ kind: "package-reference"
 
 模型在其可用工具列表中看到 `ask_user_question`（含结构化 `questions` 选项数组参数），并在工具结果中收到人工选中答案或超时跳过提示 `skippedAnswerGuidance`。
 
+当 `ctx.userQuestions` 按 `onTimeout` 规则自动回答到点的阻塞式提问时，结果还带 `auto: "timeout"` 和一条 `message`，说明答案由部署规则选出、不是用户本人的选择、也绝不代表许可。
+
 #### Token 影响
 
 工具目录中固定增加约 150-220 token 的单一工具 schema 定义，以及对应工具调用轮次中的简明答案文本。
@@ -103,7 +105,7 @@ kind: "package-reference"
 
 提问工具的交互体验依赖于宿主侧问答监听器的存在：
 
-- 必须存在监听 `ctx.userQuestions`（`user-questions/request`）的界面响应方，否则提问会直接失败或持续挂起直到超时。
+- 必须存在监听 `ctx.userQuestions`（`user-questions/request`）的界面响应方，否则提问会直接失败、在限时等待后保持待答，或在 `ctx.userQuestions` 配置了 `timeoutMs` 时按服务的 `onTimeout` 规则结束。
 - 在 `legacy` 与 `timed` 模式间切换需重新配置并重载插件条目。
 
 <a id="dev-note"></a>

@@ -57,6 +57,8 @@ The host prints one line such as `gameAgent web: http://127.0.0.1:3080/?token=â€
 | Patch target / plugin | Role | Details |
 |---|---|---|
 | `system-prompt` (override) | Sets coding persona | Sets `personaPrefix` to `"You are a coding agent powered by the {{model}} model."` |
+| `approval` (override) | Bounded approval wait | Keeps the base `policy`; `timeoutMs` from `GAME_AGENT_APPROVAL_TIMEOUT_MS`, default `300000`. An expired approval is denied, never granted |
+| `user-questions` (override) | Bounded question wait | `timeoutMs` from `GAME_AGENT_QUESTION_TIMEOUT_MS`, default `120000`; `onTimeout` from `GAME_AGENT_QUESTION_ON_TIMEOUT`, default `recommended` |
 | `host-startup` (`@game-agent/host-app/startup`) | Parses the command line | Injects `cmdlineArgs`; parses `--host`, `--port`, `--public-url`, repeatable `--trusted-host`, `--tls-cert`, `--tls-key`, and `--help`; rejects wildcard hosts, non-numeric ports, unpaired TLS files, and malformed public URLs; provides `ctx.hostStartup` |
 | `webserver` | Listener | Injects `hostStartup`; `host` defaults to `127.0.0.1`, `port` to `3080`; gzip compression |
 | `connection`, `authentication-token`, `file-upload` | API transport and access | Trust fence with `trustedHosts` from the invocation; launch token and `/connect` exchange; streaming uploads |
@@ -66,6 +68,8 @@ The host prints one line such as `gameAgent web: http://127.0.0.1:3080/?token=â€
 | `host-runtime` (`@game-agent/host-app`) | Access URL | Injects `hostStartup`; prints entry URLs once the tree settles and writes the first to the access file |
 
 `host-runtime` also accepts `Config` fields `printUrl` (default `true`), `accessFileHome` (absent disables the file), `accessFileName` (default `host`), and `publicUrl`.
+
+Approvals and questions are forwarded to clients, and a forwarded request waits for one to answer, so without a deadline an agent stalls whenever nobody is connected. Set either timeout variable to `0` to wait indefinitely.
 
 -----
 

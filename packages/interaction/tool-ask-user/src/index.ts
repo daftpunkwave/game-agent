@@ -9,7 +9,7 @@
 import type { Context } from '@game-agent/kernel'
 import { defineTool } from '@game-agent/tools'
 import z from '@game-agent/schema'
-import { registerTimedAskUser, skippedAnswerGuidance } from './timed.ts'
+import { answerResult, automaticAnswerFields, registerTimedAskUser, skippedAnswerGuidance } from './timed.ts'
 import '@game-agent/user-questions'
 
 /** Kernel row selecting the tool schema and its default foreground wait. */
@@ -79,6 +79,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         type: 'object',
         additionalProperties: false,
         properties: {
+          ...automaticAnswerFields,
           answers: {
             type: 'array',
             required: true,
@@ -108,13 +109,7 @@ export function apply(ctx: Context, config: Config = {}): void {
         ...exec.agent !== undefined ? { agent: exec.agent } : {},
         signal: exec.signal,
       })
-      return {
-        answers: result.answers.map(answer => ({
-          id: answer.id,
-          selected: [...answer.selected],
-          ...answer.custom !== undefined ? { custom: answer.custom } : {},
-        })),
-      }
+      return answerResult(result)
     },
   }))
 }

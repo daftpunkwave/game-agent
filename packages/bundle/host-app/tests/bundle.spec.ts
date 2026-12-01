@@ -47,6 +47,18 @@ describe('game-agent host-app bundle', () => {
     expect(rows.find(row => row.id === 'host-runtime')).toMatchObject({ name: '@game-agent/host-app', config: { accessFileName: 'host', printUrl: true } })
   })
 
+  it('bounds approval and blocking question waits, restating the base approval policy the patch replaces', () => {
+    const approval = patches.find(patch => patch.id === 'approval')
+    const questions = patches.find(patch => patch.id === 'user-questions')
+    expect(new Set(Object.keys(approval?.config ?? {}))).toEqual(new Set(['policy', 'timeoutMs']))
+    expect(new Set(Object.keys(questions?.config ?? {}))).toEqual(new Set(['onTimeout', 'timeoutMs']))
+    const basePatch = readFileSync(resolve(root, '../base/game-agent.patch.yml'), 'utf8')
+    const baseApproval = (parseEntryYaml(basePatch) as Array<{ insert?: Row[] }>)
+      .flatMap(patch => patch.insert ?? []).find(row => row.id === 'approval')
+    expect(baseApproval?.config?.['policy']).toEqual({ __jsExpr: expect.stringContaining('GAME_AGENT_PERMISSION_MODE') })
+    expect(approval?.config?.['policy']).toEqual(baseApproval?.config?.['policy'])
+  })
+
   it('serves no browser front end and no remote shell', () => {
     const names = rows.map(row => row.name ?? '')
     expect(names.filter(name => name.includes('frontend') || name.includes('client-ui') || name.includes('client-modules'))).toEqual([])

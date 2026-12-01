@@ -2,6 +2,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { Context } from '@game-agent/kernel'
 import AgentRegistry, { agentEvents, type Agent } from '@game-agent/agent'
 import UserQuestionService, {
+  isRecommendedLabel,
   TIMED_WAIT_PARAMETER,
   UserQuestionError,
   type AskUserQuestionAnswer,
@@ -366,6 +367,130 @@ describe('UserQuestionService', () => {
       { id: 'plan-review', selected: ['Approve'] },
     ])
     expect(p.seen[0]?.questions[1]?.intent).toEqual(intent)
+  })
+})
+
+describe('blocking ask deadline (Config.timeoutMs and onTimeout)', () => {
+  async function timedService(config: { timeoutMs?: number; onTimeout?: 'recommended' | 'first' | 'skip' | 'fail' }): Promise<Context> {
+    const ctx = new Context()
+    onTestFinished(() => ctx.fiber.dispose())
+    await ctx.plugin(UserQuestionService, config)
+    return ctx
+  }
+
+  /** An answerer that never replies and never reacts to its signal: the worst case for a deadline. */
+  function silentAnswerer(ctx: Context): { signals: AbortSignal[] } {
+    const signals: AbortSignal[] = []
+    registerAnswerer(ctx, { ask: (request) => { if (request.signal) signals.push(request.signal); return new Promise(() => {}) } })
+    return { signals }
+  }
+
+  const choice = { id: 'pkg', question: 'Which package manager?', options: [{ label: 'npm' }, { label: 'pnpm (Recommended)' }, { label: 'yarn （推荐）' }] }
+  const free = { id: 'name', question: 'What should the save file be called?' }
+
+  it.each([
+    ['recommended', [{ id: 'pkg', selected: ['pnpm (Recommended)'] }, { id: 'name', selected: [] }]],
+    ['first', [{ id: 'pkg', selected: ['npm'] }, { id: 'name', selected: [] }]],
+    ['skip', [{ id: 'pkg', selected: [] }, { id: 'name', selected: [] }]],
+  ] as const)('answers an expired batch by the %s rule and marks it automatic', async (onTimeout, answers) => {
+    const ctx = await timedService({ timeoutMs: 20, onTimeout })
+    const { signals } = silentAnswerer(ctx)
+
+    await expect(ctx.userQuestions.ask({ questions: [choice, free] })).resolves.toEqual({ answers, auto: 'timeout' })
+    expect(signals[0]?.aborted).toBe(true)
+  })
+
+  it('selects every recommended option of a multi-select question and skips one with none', async () => {
+    const ctx = await timedService({ timeoutMs: 20, onTimeout: 'recommended' })
+    silentAnswerer(ctx)
+    const multi = { ...choice, id: 'many', multiSelect: true }
+    const none = { id: 'plain', question: 'Pick one', options: [{ label: 'a' }, { label: 'b' }] }
+
+    await expect(ctx.userQuestions.ask({ questions: [multi, none] })).resolves.toEqual({
+      answers: [{ id: 'many', selected: ['pnpm (Recommended)', 'yarn （推荐）'] }, { id: 'plain', selected: [] }],
+      auto: 'timeout',
+    })
+  })
+
+  it('never takes the affirmative option of an approval or plan-review intent on expiry', async () => {
+    const ctx = await timedService({ timeoutMs: 20, onTimeout: 'first' })
+    silentAnswerer(ctx)
+    const approval = { id: 'access', question: 'Allow access?', detail: 'Scope',
+      options: [{ label: 'Allow (Recommended)' }, { label: 'Deny' }],
+      intent: { kind: 'approval' as const, approve: 'Allow (Recommended)', reject: 'Deny' } }
+    await expect(ctx.userQuestions.ask({ questions: [approval] }))
+      .resolves.toEqual({ answers: [{ id: 'access', selected: ['Deny'] }], auto: 'timeout' })
+
+    const review = { id: 'plan', question: 'Approve the plan?', detail: '# Plan',
+      options: [{ label: 'Approve' }, { label: 'Keep planning' }], intent: { kind: 'plan-review' as const, approve: 'Approve' } }
+    await expect(ctx.userQuestions.ask({ questions: [review] }))
+      .resolves.toEqual({ answers: [{ id: 'plan', selected: ['Keep planning'] }], auto: 'timeout' })
+  })
+
+  it('fails with ASK_TIMED_OUT under the fail rule', async () => {
+    const ctx = await timedService({ timeoutMs: 20, onTimeout: 'fail' })
+    silentAnswerer(ctx)
+
+    await expect(ctx.userQuestions.ask({ questions: [choice] }))
+      .rejects.toMatchObject({ name: 'UserQuestionError', code: 'ASK_TIMED_OUT' })
+  })
+
+  it('keeps an answer given inside the window without marking it automatic', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
+    const ctx = await timedService({ timeoutMs: 60_000, onTimeout: 'recommended' })
+    registerAnswerer(ctx, provider('npm'))
+
+    await expect(ctx.userQuestions.ask({ questions: [choice] })).resolves.toEqual({ answers: [{ id: 'pkg', selected: ['npm'] }] })
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('reports a caller cancellation as ASK_ABORTED, not as an expiry', async () => {
+    const ctx = await timedService({ timeoutMs: 60_000, onTimeout: 'recommended' })
+    const { signals } = silentAnswerer(ctx)
+    const controller = new AbortController()
+
+    const pending = ctx.userQuestions.ask({ questions: [choice], signal: controller.signal })
+    await vi.waitFor(() => { expect(signals).toHaveLength(1) })
+    controller.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'UserQuestionError', code: 'ASK_ABORTED' })
+  })
+
+  it('leaves timed asks to their own foreground wait', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
+    const ctx = new Context()
+    onTestFinished(() => ctx.fiber.dispose())
+    await ctx.plugin(SessionProjectionRegistry)
+    await ctx.plugin(AgentRegistry)
+    await ctx.plugin(UserQuestionService, { timeoutMs: 10, onTimeout: 'first' })
+    const agent = stubAgent('timed-unaffected')
+    ctx.agents.enter(agent)
+    const result = ctx.userQuestions.askTimed({ agent, questions: [choice] }, brandString<ToolCallId>('timed'), 5_000)
+
+    await vi.advanceTimersByTimeAsync(4_999)
+    let settled = false
+    void result.finally(() => { settled = true })
+    await Promise.resolve()
+    expect(settled).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    await expect(result).resolves.toEqual({ pending: true, callId: 'timed' })
+  })
+
+  it('validates its config and keeps blocking asks indefinite by default', () => {
+    expect(UserQuestionService.Config({})).toEqual({ onTimeout: 'skip' })
+    expect(() => UserQuestionService.Config({ timeoutMs: 0 })).toThrow()
+    // An approving rule is outside the vocabulary on purpose: an expired wait never grants.
+    expect(() => UserQuestionService.Config({ onTimeout: 'approve' } as never)).toThrow()
+  })
+})
+
+describe('isRecommendedLabel', () => {
+  it.each([
+    ['pnpm (Recommended)', true], ['pnpm (recommended)', true], ['pnpm（推荐）', true], ['pnpm (推荐) ', true],
+    ['pnpm', false], ['Recommended pnpm', false], ['pnpm (Recommended) later', false],
+  ])('%s -> %s', (label, expected) => {
+    expect(isRecommendedLabel(label)).toBe(expected)
   })
 })
 

@@ -28,13 +28,40 @@ declare module '@game-agent/kernel' {
 import type {
   AskUserQuestionAnswer, AskUserQuestionRequestEvent, PendingUserQuestion,
 } from './types.ts'
+import { autoAnswer, type UnansweredQuestionRule } from './auto-answer.ts'
 
 export type {
   AskUserQuestionAnswer, AskUserQuestionAnswerItem, AskUserQuestionIntent, AskUserQuestionItem,
   AskUserQuestionOption, PendingUserQuestion, SettledUserQuestion, UserQuestionProjectionView,
   UserQuestionState,
 } from './types.ts'
+export { isRecommendedLabel } from './types.ts'
+export type { UnansweredQuestionRule } from './auto-answer.ts'
 export { isTimedAskUserQuestionSchema, TIMED_WAIT_PARAMETER } from './projection.ts'
+
+/** Largest delay a platform timer accepts, in milliseconds. */
+const MAX_TIMER_DELAY_MS = 2_147_483_647
+
+/** Plugin config. All optional; omitting `timeoutMs` keeps blocking asks indefinite. */
+export interface Config {
+  /**
+   * How long a blocking {@link UserQuestionService.ask} waits for an answerer,
+   * in milliseconds. When it elapses, the answerers are withdrawn (their signal
+   * aborts, so a forwarding Remote gateway retracts the question from every
+   * Client) and `onTimeout` decides the result. Timed asks keep their own
+   * foreground wait and are not affected.
+   */
+  readonly timeoutMs?: number
+  /**
+   * What an expired blocking ask returns: `'recommended'` selects the options
+   * whose label carries the recommendation suffix (else skips the question),
+   * `'first'` selects the first option (else skips), `'skip'` answers every
+   * question with an empty selection, and `'fail'` rejects with
+   * `ASK_TIMED_OUT`. Approval and plan-review intents never take the
+   * affirmative option on expiry, whatever this rule says. Defaults to `'skip'`.
+   */
+  readonly onTimeout?: UnansweredQuestionRule
+}
 
 /** Request for a human answer. */
 export interface AskUserQuestionRequest extends AskUserQuestionRequestEvent {}
@@ -77,12 +104,15 @@ type QueuedReply = { messageId: MessageId; claimedTurn?: number }
 
 /** `ctx.userQuestions`: validation plus the scoped answerer waterfall. */
 export class UserQuestionService extends TypertRemoteService {
-  static Config = z.object({})
+  static Config: z<Config> = z.object({
+    timeoutMs: z.natural().min(1).max(MAX_TIMER_DELAY_MS),
+    onTimeout: z.union(['recommended', 'first', 'skip', 'fail'] as const).default('skip'),
+  })
   private userQuestionProjectionHandle: ProjectionHandle<UserQuestionProjectionState> | undefined
   private readonly waits = new Map<Agent, Map<ToolCallId, TimedQuestionWait>>()
   private readonly queuedReplies = new WeakMap<Session, Map<ToolCallId, QueuedReply>>()
 
-  constructor(ctx: Context) {
+  constructor(ctx: Context, private readonly config: Config = {}) {
     super(ctx, 'userQuestions')
     ctx.effect(() => () => {
       for (const calls of this.waits.values()) {
@@ -361,6 +391,56 @@ export class UserQuestionService extends TypertRemoteService {
         }
       }
     }
+    const timeoutMs = this.config.timeoutMs
+    if (timeoutMs === undefined || request.wait?.timed === true) return this.dispatch(request)
+    return this.dispatchWithDeadline(request, timeoutMs)
+  }
+
+  /**
+   * Run a blocking ask against the configured deadline. Answerers see the
+   * deadline as the request's own cancellation, so a forwarding gateway
+   * retracts the question from every Client before the automatic answer.
+   * @param request - Validated blocking request.
+   * @param timeoutMs - Configured wait in milliseconds.
+   * @returns The answerer's answer, or the automatic answer marked `auto: 'timeout'`.
+   * @throws {UserQuestionError} `ASK_TIMED_OUT` on expiry under the `'fail'` rule,
+   *   and every error {@link ask} documents otherwise.
+   */
+  private async dispatchWithDeadline(request: AskUserQuestionRequest, timeoutMs: number): Promise<AskUserQuestionAnswer> {
+    const expired = new UserQuestionError(`ask_user_question was not answered within ${String(timeoutMs)} ms`, 'ASK_TIMED_OUT')
+    const deadline = new AbortController()
+    const timer = setTimeout(() => { deadline.abort(expired) }, timeoutMs)
+    const signal = request.signal === undefined ? deadline.signal : AbortSignal.any([request.signal, deadline.signal])
+    // An answerer that ignores its signal must not hold the ask past the deadline:
+    // the abort settles the race, and a late answer or failure is discarded.
+    const stopped = Promise.withResolvers<never>()
+    stopped.promise.catch(() => {})
+    const onAbort = (): void => { stopped.reject(signal.reason) }
+    signal.addEventListener('abort', onAbort, { once: true })
+    const answer = this.dispatch({ ...request, signal })
+    answer.catch(() => {})
+    try {
+      return await Promise.race([answer, stopped.promise])
+    } catch (error) {
+      if (!deadline.signal.aborted || request.signal?.aborted === true) {
+        throw request.signal?.aborted === true && error === signal.reason ? abortedQuestion(error) : error
+      }
+      const rule = this.config.onTimeout ?? 'skip'
+      if (rule === 'fail') throw expired
+      return { answers: autoAnswer(request.questions, rule), auto: 'timeout' }
+    } finally {
+      clearTimeout(timer)
+      signal.removeEventListener('abort', onAbort)
+    }
+  }
+
+  /**
+   * Dispatch the answerer waterfall and classify its failures.
+   * @param request - Validated request, carrying the cancellation answerers observe.
+   * @returns The answer an answerer gave.
+   */
+  private async dispatch(request: AskUserQuestionRequest): Promise<AskUserQuestionAnswer> {
+    const agent = request.agent
     const noAnswerer = () => Promise.reject(new UserQuestionError(
       'no user-questions answerer accepted the request',
       'NO_PROVIDER',

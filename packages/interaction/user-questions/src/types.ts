@@ -83,6 +83,25 @@ export interface AskUserQuestionAnswerItem {
 export interface AskUserQuestionAnswer {
   /** Structured answers keyed by question id. */
   answers: AskUserQuestionAnswerItem[]
+  /**
+   * Present when no answerer replied within the configured wait and the
+   * service chose these answers by its `onTimeout` rule; absent for an answer a
+   * person or an answerer gave. An automatic answer is never the user's consent.
+   */
+  auto?: 'timeout'
+}
+
+/** The conventional label suffix that marks an option as the asker's recommendation. */
+const RECOMMENDED_SUFFIX = /\s*(?:\((?:recommended|推荐)\)|（(?:recommended|推荐)）)\s*$/iu
+
+/**
+ * Whether an option label carries the conventional recommendation suffix, such
+ * as `pnpm (Recommended)`. The label itself stays the answer value.
+ * @param label - Option label as the asker wrote it.
+ * @returns True when the label ends with the suffix in ASCII or full-width parentheses.
+ */
+export function isRecommendedLabel(label: string): boolean {
+  return RECOMMENDED_SUFFIX.test(label)
 }
 
 /** `open` while the tool call may still return the answer; `continued` once the answer can only arrive as a new turn. */

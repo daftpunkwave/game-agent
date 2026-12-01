@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/user-questions` provides `UserQuestionService` (`ctx.userQuestions`), decoupling question tools (`@game-agent/tool-ask-user`) from how UI hosts present and collect human answers. It dispatches scoped `user-questions/request` waterfalls, tracks pending vs settled questions in durable session projections (`projection.ts`), supports foreground timed waits (`TimedQuestionWait`), and exposes Remote answering via `./typert` / `./remote`.
+`@game-agent/user-questions` provides `UserQuestionService` (`ctx.userQuestions`), decoupling question tools (`@game-agent/tool-ask-user`) from how UI hosts present and collect human answers. It dispatches scoped `user-questions/request` waterfalls, tracks pending vs settled questions in durable session projections (`projection.ts`), supports foreground timed waits (`TimedQuestionWait`), can answer an unattended blocking ask automatically after `Config.timeoutMs`, and exposes Remote answering via `./typert` / `./remote`.
 
 ## Table of Contents
 
@@ -27,17 +27,26 @@ English | [中文](README.zh.md)
 
 ### When to choose it
 
-Mount `@game-agent/user-questions` whenever enabling interactive human clarification tools (`@game-agent/tool-ask-user`) or web/terminal question prompts. Subscribe UI answerers to `user-questions/request` or invoke `ctx.userQuestions.answer(...)` over Typert remotes.
+Mount `@game-agent/user-questions` whenever enabling interactive human clarification tools (`@game-agent/tool-ask-user`) or web/terminal question prompts. Subscribe UI answerers to `user-questions/request` or invoke `ctx.userQuestions.answer(...)` over Typert remotes. Set `timeoutMs` when nobody may be there to answer, as for a long-running unattended agent, so a blocking ask settles instead of stalling.
 
 ### Minimal configuration
 
-`@game-agent/user-questions` exports `UserQuestionService` as default with empty schema `Config = z.object({})` in [`src/index.ts`](src/index.ts):
+`@game-agent/user-questions` exports `UserQuestionService` as default; both `Config` fields in [`src/index.ts`](src/index.ts) are optional:
 
-```ts
-import UserQuestionService from '@game-agent/user-questions'
-
-ctx.plugin(UserQuestionService)
+```yaml
+- id: user-questions
+  name: '@game-agent/user-questions'
+  config:
+    timeoutMs: 120000
+    onTimeout: recommended
 ```
+
+| Field | Default | Purpose |
+|---|---|---|
+| `timeoutMs` | none | Milliseconds a blocking `ask()` waits; on expiry the answerers' signal aborts. Timed asks keep their own wait. Omitted means no deadline |
+| `onTimeout` | `'skip'` | `'recommended'` selects options whose label ends in `(Recommended)` or `（推荐）`, `'first'` the first option, `'skip'` an empty selection, `'fail'` rejects `ASK_TIMED_OUT`. An approval intent answers its reject label and a plan review never its approve label |
+
+An automatic answer carries `auto: 'timeout'`. `isRecommendedLabel` (`./types`) is the shared suffix test.
 
 See [`src/index.ts`](src/index.ts) for `ask`, `askTimed`, and `answer`, and [`src/types.ts`](src/types.ts) for client-safe request/projection DTOs (`./types`).
 
@@ -59,10 +68,11 @@ Pending and settled questions are folded from durable tool events (`foldUserQues
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `UserQuestionService` (`ctx.userQuestions`), `ask`/`askTimed`/`answer`, Remote handlers |
+| [`src/index.ts`](src/index.ts) | `UserQuestionService` (`ctx.userQuestions`), `ask`/`askTimed`/`answer`, the blocking-ask deadline, Remote handlers |
+| [`src/auto-answer.ts`](src/auto-answer.ts) | `autoAnswer`: the `onTimeout` rule applied to an expired batch |
 | [`src/projection.ts`](src/projection.ts) | `foldUserQuestions` and `userQuestionProjectionDefinition` session state fold |
 | [`src/timed-wait.ts`](src/timed-wait.ts) | `TimedQuestionWait` foreground wait tracking before UI claim |
-| [`src/types.ts`](src/types.ts) | Client-safe option, answer, and `user-questions/request` waterfall types (`./types`) |
+| [`src/types.ts`](src/types.ts) | Client-safe option, answer, `isRecommendedLabel`, and `user-questions/request` waterfall types (`./types`) |
 
 </details>
 
@@ -92,7 +102,7 @@ This service stores structured question folds asynchronously without modifying s
 
 Interactive question resolution relies on host listener and projection composition:
 
-- Unanswered blocking `ask()` calls throw `UserQuestionError` or stall if no listener handles `user-questions/request` and `answer()` is never called.
+- Without `timeoutMs`, an unanswered blocking `ask()` throws `UserQuestionError` when no listener handles `user-questions/request`, or stalls while a forwarding listener waits for a client that never answers.
 - Durable projection recovery assumes sessions record `ask_user_question` tool events through `@game-agent/session-projection`.
 
 <a id="dev-note"></a>

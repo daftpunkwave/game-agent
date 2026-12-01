@@ -18,6 +18,8 @@ import UserQuestionService, {
 // The fold is the projection's own reader of a recorded result, not a service method.
 import { foldUserQuestions } from '@game-agent/user-questions/src/projection.ts'
 import * as toolAskUser from '@game-agent/tool-ask-user'
+// The model-facing notice is the tool module's own wording, not a public export.
+import { automaticAnswerNotice } from '@game-agent/tool-ask-user/src/timed.ts'
 
 const testToolSignal = new AbortController().signal
 
@@ -328,6 +330,39 @@ describe('ask_user_question tool', () => {
     }])
     expect(seen[0]?.wait?.timed).toBeUndefined()
   })
+
+  it.each([['legacy', { mode: 'legacy' }], ['indefinite timed', { mode: 'timed', timeout: -1 }]] as const)(
+    'tells the model through the %s tool that an expired question was answered automatically',
+    async (_label, config) => {
+      const ctx = new Context()
+      await ctx.plugin(SessionProjectionRegistry)
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(SystemPrompt)
+      await ctx.plugin(ToolRuntime)
+      await ctx.plugin(NativeToolExecutor)
+      await ctx.plugin(UserQuestionService, { timeoutMs: 20, onTimeout: 'recommended' })
+      await ctx.plugin(toolAskUser, config)
+      registerQuestionAnswerer(ctx, { ask: () => new Promise(() => {}) })
+
+      const result = await executeToolFixture(ctx, {
+        signal: testToolSignal,
+        callId: brandString<ToolCallId>('ask-unattended'),
+        name: 'ask_user_question',
+        arguments: {
+          questions: [{ id: 'pkg', question: 'Which package manager?', options: [{ label: 'npm' }, { label: 'pnpm (Recommended)' }] }],
+        },
+      })
+
+      expect(result.isError).toBe(false)
+      const text = result.content[0]?.type === 'text' ? result.content[0].text : ''
+      expect(JSON.parse(text)).toEqual({
+        auto: 'timeout',
+        message: automaticAnswerNotice,
+        answers: [{ id: 'pkg', selected: ['pnpm (Recommended)'] }],
+      })
+      expect(automaticAnswerNotice).toContain('never permission')
+    },
+  )
 
   it('passes recommended option labels through without adding schema fields', async () => {
     const ctx = await setup()
