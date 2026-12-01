@@ -364,6 +364,9 @@ importers:
       '@game-agent/typert-protocol':
         specifier: workspace:*
         version: link:../../typert/protocol
+      '@game-agent/util-crypto':
+        specifier: workspace:*
+        version: link:../../util/crypto
       ws:
         specifier: ^8.21.3
         version: 8.23.1
@@ -401,12 +404,12 @@ importers:
       '@game-agent/kernel-loader':
         specifier: workspace:*
         version: link:../../kernel/loader
+      '@game-agent/remote-mock':
+        specifier: workspace:*
+        version: link:../../test-support/remote-mock
       '@game-agent/typert-registry':
         specifier: workspace:*
         version: link:../../typert/registry
-      '@game-agent/util-crypto':
-        specifier: workspace:*
-        version: link:../../util/crypto
       '@types/ws':
         specifier: ^8.18.1
         version: 8.18.2
@@ -1453,6 +1456,18 @@ importers:
         specifier: workspace:*
         version: link:../../interaction/user-approval
 
+  packages/client/config:
+    devDependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+
   packages/client/connection:
     dependencies:
       '@game-agent/brand':
@@ -1468,6 +1483,9 @@ importers:
       '@game-agent/attachment':
         specifier: workspace:*
         version: link:../../attachment/attachment
+      '@game-agent/client-config':
+        specifier: workspace:*
+        version: link:../config
       '@game-agent/credentials':
         specifier: workspace:*
         version: link:../../credentials/credentials
@@ -1529,6 +1547,19 @@ importers:
       '@game-agent/util-crypto':
         specifier: workspace:*
         version: link:../../util/crypto
+
+  packages/client/store:
+    dependencies:
+      immer:
+        specifier: ^10.1.1
+        version: 10.2.0
+      zustand:
+        specifier: ~4.5.7
+        version: 4.5.7(immer@10.2.0)(react@19.3.1)
+    devDependencies:
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
 
   packages/compaction/command-compact:
     dependencies:
@@ -6995,6 +7026,34 @@ importers:
         specifier: workspace:*
         version: link:../../core/tools
 
+  packages/test-support/remote-mock:
+    dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
+      '@vitest/spy':
+        specifier: ^4.1.11
+        version: 4.1.12
+    devDependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/api-settings-controller':
+        specifier: workspace:*
+        version: link:../../api/settings-controller
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../../client/connection
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
   packages/test-support/session-snapshot:
     dependencies:
       '@agentclientprotocol/sdk':
@@ -8375,6 +8434,9 @@ packages:
     resolution: {integrity: sha512-eKCa6bwnJhvxj14kZk5NCPc6Hb6BdsU9DZcOnmQKSnO1VKrfV0zCvtttPZUsBvjmNDn8rpcJfpwSYnHBjc95MQ==}
     engines: {node: '>=18.18.0'}
 
+  immer@10.2.0:
+    resolution: {integrity: sha512-d/+XTN3zfODyjr89gM3mPq1WNX2B8pYsu7eORitdwyA2sBubnTl3laYlBk4sXY5FUa5qTZGBDPJICVbvqzjlbw==}
+
   ipaddr.js@2.5.0:
     resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
     engines: {node: '>= 10'}
@@ -8671,6 +8733,10 @@ packages:
     resolution: {integrity: sha512-WuyALRjWPDGtt/wzJiadO5AXY+8hZ80hVpe6MyivgraREW751X3SbhRvG3eLKOYN+8VEvqLcf3wdnt44Z4S4SA==}
     engines: {node: '>=10'}
 
+  react@19.3.1:
+    resolution: {integrity: sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==}
+    engines: {node: '>=0.10.0'}
+
   readdirp@4.1.2:
     resolution: {integrity: sha512-GDhwkLfywWL2s6vEjyhri+eXmfH6j1L7JE27WhqLeYzoh/A3DBaYGEj2H/HFZCn/kMfim73FXxEJTw06WtxQwg==}
     engines: {node: '>= 14.18.0'}
@@ -8798,6 +8864,11 @@ packages:
   unicorn-magic@0.3.0:
     resolution: {integrity: sha512-+QBBXBCvifc56fsbuxZQ6Sic3wqqc3WWaqxs58gvJrcOuN83HGTCwz3oS5phzU9LthRNE9VrJCFCLUgHeeFnfA==}
     engines: {node: '>=18'}
+
+  use-sync-external-store@1.7.0:
+    resolution: {integrity: sha512-6L+EeigHMQhdaIPNIFUKwfWJSwWFQ8gJbJ2DLOs5sDIegTwR9fRxvnM3uciHKjIZhFz+KAv2emhWMRvDmMcY8A==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
   vary@1.1.2:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
@@ -8932,6 +9003,21 @@ packages:
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
+  zustand@4.5.7:
+    resolution: {integrity: sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==}
+    engines: {node: '>=12.7.0'}
+    peerDependencies:
+      '@types/react': '>=16.8'
+      immer: '>=9.0.6'
+      react: '>=16.8'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      immer:
+        optional: true
+      react:
+        optional: true
 
 snapshots:
 
@@ -9734,6 +9820,8 @@ snapshots:
 
   human-signals@8.0.1: {}
 
+  immer@10.2.0: {}
+
   ipaddr.js@2.5.0: {}
 
   is-plain-obj@4.1.0: {}
@@ -9967,6 +10055,8 @@ snapshots:
 
   quick-lru@5.1.1: {}
 
+  react@19.3.1: {}
+
   readdirp@4.1.2: {}
 
   readdirp@5.1.1: {}
@@ -10097,6 +10187,10 @@ snapshots:
 
   unicorn-magic@0.3.0: {}
 
+  use-sync-external-store@1.7.0(react@19.3.1):
+    dependencies:
+      react: 19.3.1
+
   vary@1.1.2: {}
 
   vite@8.3.8(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15)(yaml@2.9.1):
@@ -10163,3 +10257,10 @@ snapshots:
   zod@4.6.6: {}
 
   zod@4.6.7: {}
+
+  zustand@4.5.7(immer@10.2.0)(react@19.3.1):
+    dependencies:
+      use-sync-external-store: 1.7.0(react@19.3.1)
+    optionalDependencies:
+      immer: 10.2.0
+      react: 19.3.1

@@ -11,6 +11,11 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client/index.js"
+    },
     "./src/*": {
       "@game-agent/source": "./src/*"
     },
@@ -28,6 +33,7 @@
   },
   "devDependencies": {
     "@game-agent/attachment": "workspace:*",
+    "@game-agent/client-config": "workspace:*",
     "@game-agent/credentials": "workspace:*",
     "@game-agent/host-authentication-token": "workspace:*",
     "@game-agent/host-webserver": "workspace:*",

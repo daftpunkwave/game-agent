@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 202 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 205 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -80,12 +80,12 @@ kind: "package-group"
 | [`sdk/`](sdk/README.zh.md) | Stdio JSON-RPC 线协议与独立服务端插件 | 2 |
 | [`typert/`](typert/README.zh.md) | 类型反射协议、AST 生成器、运行时注册表与自动挂载加载器 | 4 |
 | [`host/`](host/README.zh.md) | HTTP/HTTPS 服务、令牌鉴权、目录选择器、静态前端与插件盘点 | 5 |
-| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接生命周期与流式文件上传 | 2 |
+| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、同步配置类型、客户端存储与流式文件上传 | 4 |
 | [`settings/`](settings/README.zh.md) | 分层运行时设置领域服务 | 1 |
 | [`storage/`](storage/README.zh.md) | 分域键值存储 seam 及 JSON/SQLite 后端 | 4 |
 | [`identity/`](identity/README.zh.md) | 匿名安装标识生成与持久辅助 | 1 |
 | [`skill/`](skill/README.zh.md) | 技能发现 seam、文件系统加载器与模型工具 | 3 |
-| [`test-support/`](test-support/README.zh.md) | 确定性测试套件、模拟/回放 LLM 服务与 Loader 冒烟助手 | 6 |
+| [`test-support/`](test-support/README.zh.md) | 确定性测试套件、模拟/回放 LLM 服务、Remote 流量 mock 与 Loader 冒烟助手 | 7 |
 | [`util/`](util/README.zh.md) | 原子写入、错误基类、显式端口、时间、加密、ripgrep 与值辅助工具 | 22 |
 
 <a id="dev-note"></a>

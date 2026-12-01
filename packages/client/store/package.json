@@ -1,0 +1,26 @@
+{
+  "name": "@game-agent/client-store",
+  "version": "0.0.0",
+  "private": true,
+  "description": "React-free observable and snapshot-store contracts with the shared Zustand/Immer engine",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "immer": "^10.1.1",
+    "zustand": "~4.5.7"
+  },
+  "devDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  }
+}
