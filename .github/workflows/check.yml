@@ -1,16 +1,19 @@
 # Repository Check
 #
-# Responsibilities: Run the repository gate for pull requests and on demand: the full gate once on Linux, and the platform-sensitive part on Windows.
-# Contracts: Uses the pnpm version pinned in package.json and Node.js 24; reports one required check per runner. `check (ubuntu-latest)` runs `pnpm check` (build with type checking, tests, package boundaries and project references, file headers, third-party notices, running the compiled output). `check (windows-latest)` runs `pnpm build`, `pnpm test`, and `pnpm check:smoke`: the build is needed to run the compiled output, tests and the compiled output are platform-sensitive, and the static repository checks give the same result everywhere, so they run only on Linux.
-# Constraints: Does not run on pushes to main: the `main` ruleset requires pull requests to be up to date with main and to pass this check, so the squashed tree is the tree already checked. Runs on pull request open, reopen, and new commits, not on title or description edits. Actions are pinned by commit SHA; jobs have read-only repository permissions; renaming a job or matrix entry requires updating the required checks of the `main` ruleset.
+# Responsibilities: Run the repository gate: on Linux for every pull request, and on Linux and Windows for every push to main and on demand.
+# Contracts: Uses the pnpm version pinned in package.json and Node.js 24. The required check `check (ubuntu-latest)` runs `pnpm check:static` (package boundaries and project references, file headers, third-party notices) and then `pnpm check:runtime` (build with type checking, tests, running the compiled output); together they are `pnpm check`. A pull request whose every changed path is documentation skips `pnpm check:runtime`: no documentation path is an input of the build, the tests, or the compiled output. `check (windows-latest)` runs `pnpm check:runtime` on main and on demand only: tests and the compiled output are platform-sensitive, and the static checks give the same result everywhere.
+# Constraints: Pull requests do not run Windows, so a Windows-only failure surfaces on main after the merge and is fixed by a follow-up pull request; `check (windows-latest)` must not be a required check, because pull requests never report it. Pushes to main and manual runs always take the full gate. Documentation is an allow list in the classification step; every other path, including either side of a rename, takes the full gate. Runs on pull request open, reopen, and new commits, not on title or description edits. A newer push cancels a superseded pull request run but never a main run, so every merged commit keeps a result of its own. Actions are pinned by commit SHA; jobs have read-only repository permissions; renaming `check (ubuntu-latest)` requires updating the required checks of the `main` ruleset.
 name: check
 
 on:
   pull_request:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
-  group: check-${{ github.workflow }}-${{ github.ref }}
+  group: check-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -24,14 +27,48 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-latest
-            gate: pnpm check
-          - os: windows-latest
-            gate: pnpm build && pnpm test && pnpm check:smoke
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest"]' || '["ubuntu-latest","windows-latest"]') }}
+    defaults:
+      run:
+        shell: bash
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+
+      - name: Classify changed paths
+        id: scope
+        run: |
+          # Documentation: the docs/ and .agents/ trees, issue and pull request templates, LICENSE, Markdown files and
+          # translation records outside packages/, apps/, and examples/, and README or AGENTS files (with their
+          # translations) at the root of packages/, apps/, a package group, a package, or an app. Markdown deeper in
+          # a package can be a runtime asset or a test fixture, so it is not documentation.
+          package_doc='^(packages(/[^/]+){0,2}|apps(/[^/]+)?)/(README|AGENTS)(\.[a-z-]+)?\.(md|i18n\.yaml)$'
+          is_documentation() {
+            case "$1" in
+              docs/* | .agents/* | .github/ISSUE_TEMPLATE/* | .github/PULL_REQUEST_TEMPLATE/* | LICENSE) return 0 ;;
+              packages/* | apps/* | examples/*) [[ $1 =~ $package_doc ]] ;;
+              *.md | *.i18n.yaml) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+          runtime=true
+          # A pull request checks out its test merge commit, whose first parent is the base, so HEAD^1..HEAD is
+          # exactly what the pull request changes. --no-renames lists both sides of a move.
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git rev-parse --quiet --verify HEAD^2 > /dev/null; then
+            git diff -z --name-only --no-renames HEAD^1 HEAD > "$RUNNER_TEMP/changed-paths"
+            runtime=false
+            while IFS= read -r -d '' path; do
+              if ! is_documentation "$path"; then
+                echo "Full gate: $path is not documentation"
+                runtime=true
+                break
+              fi
+            done < "$RUNNER_TEMP/changed-paths"
+          fi
+          if [ "$runtime" = false ]; then echo "Documentation-only change: skipping pnpm check:runtime"; fi
+          echo "runtime=$runtime" >> "$GITHUB_OUTPUT"
 
       - name: Set up pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -45,6 +82,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run repository gate
-        shell: bash
-        run: ${{ matrix.gate }}
+      - name: Run static checks
+        if: matrix.os == 'ubuntu-latest'
+        run: pnpm check:static
+
+      - name: Build, test, and run the compiled output
+        if: steps.scope.outputs.runtime == 'true'
+        run: pnpm check:runtime

@@ -19,7 +19,9 @@
     "check:notices": "node scripts/check-notices.ts",
     "check:smoke": "node scripts/check-smoke.ts",
     "check:conventions": "node scripts/check-conventions.ts",
-    "check": "pnpm build && pnpm test && pnpm check:boundaries && pnpm check:headers && pnpm check:notices && pnpm check:smoke",
+    "check:static": "pnpm check:boundaries && pnpm check:headers && pnpm check:notices",
+    "check:runtime": "pnpm build && pnpm test && pnpm check:smoke",
+    "check": "pnpm check:static && pnpm check:runtime",
     "game-agent": "node apps/cli/lib/main.js"
   },
   "devDependencies": {

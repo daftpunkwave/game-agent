@@ -54,7 +54,9 @@ pnpm check:boundaries   # declared deps, runtime declarations used by source, im
 pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
 pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; their licenses are on the allow list
 pnpm check:smoke        # every compiled package entry loads and the compiled CLI runs under Node.js
-pnpm check              # all of the above
+pnpm check:static       # boundaries, headers, and notices: platform-independent, needs no build
+pnpm check:runtime      # build, test, and smoke: the platform-sensitive part
+pnpm check              # all of the above: check:static first, then check:runtime
 pnpm check:conventions  # Conventional Commits and English-only commit messages in origin/main..HEAD (CI also checks PR title and description)
 pnpm sync:projects      # regenerate tsconfig.json files after adding a package or changing workspace dependencies
 pnpm sync:notices       # regenerate the runtime dependency table of THIRD_PARTY_NOTICES.md after changing third-party dependencies
