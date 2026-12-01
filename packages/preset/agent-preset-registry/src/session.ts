@@ -24,8 +24,8 @@ declare module '@game-agent/session/types' {
      * was still blank. Log-only: it records the composition later turns ran
      * under, so a resumed or forked session rebuilds the same one instead of
      * the header's creation-time value. Subagent restoration reads this saved
-     * selection independently of its creator (`@game-agent/subagent` README,
-     * "Restoring child composition").
+     * selection independently of its creator: a cold resume mounts the child's
+     * saved preset without reading the creator's current composition.
      */
     'agent-preset/selected': { agentPreset: string }
   }

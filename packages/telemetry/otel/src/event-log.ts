@@ -1,7 +1,7 @@
 /** Ordinary event SDK batching over a cancellable HTTP transport. */
 import type { Attributes } from '@opentelemetry/api'
 import { addAbortListener } from 'node:events'
-import { SeverityNumber, type Logger } from '@opentelemetry/api-logs'
+import { SeverityNumber, type Logger } from '@opentelemetry/api'
 import { ExportResultCode } from '@opentelemetry/core'
 import { resourceFromAttributes } from '@opentelemetry/resources'
 import { BatchLogRecordProcessor, LoggerProvider } from '@opentelemetry/sdk-logs'

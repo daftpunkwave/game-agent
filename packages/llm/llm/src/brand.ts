@@ -4,8 +4,8 @@
  *
  * The `Branded<B>` primitive and stateless constructor live in
  * `@game-agent/brand` so every owner of a cross-boundary id can brand it
- * without depending on game-agent-llm; see that package's README for the
- * nominal-typing policy.
+ * without depending on `@game-agent/llm`; brands exist only at compile time,
+ * so values keep their primitive behavior at run time.
  *
  * @module @game-agent/llm/src/brand.ts
  */

@@ -334,7 +334,10 @@ export class SessionProjectionRegistry extends Service {
   register<K extends string, S>(
     definition: ProjectionDefinition<K, S> & { key: Exclude<K, keyof SessionProjectionMap> },
   ): Promise<ProjectionHandle<S>>
-  /** Legacy runtime behavior: [plugin compatibility](../README.md#deprecated-plugin-compatibility). */
+  /**
+   * Legacy runtime behavior: the returned value is a callable thenable rather than a native `Promise`. Awaiting it
+   * yields the handle; calling it releases the registration, which is deprecated in favor of `handle.dispose()`.
+   */
   register<K extends string, S>(
     definition: ProjectionDefinition<K, S>,
   ): Promise<ProjectionHandle<S>> {

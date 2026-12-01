@@ -197,12 +197,14 @@ export interface RestrictingSidSet {
  * Authenticated Users is absent from BOTH lists: the WMI
  * namespace security check fails (0x80041003), so CIM is unavailable in
  * every confined mode, and the C:\-root tree-creation escape (standing
- * `AU:(AD)` + `AU:(OI)(CI)(IO)(M)` ACEs) is closed in both — documented in
- * README. INTERACTIVE/LOCAL are absent from BOTH lists too — the host's
+ * `AU:(AD)` + `AU:(OI)(CI)(IO)(M)` ACEs) is closed in both. INTERACTIVE/LOCAL
+ * are absent from BOTH lists too — the host's
  * Public tree grants write to INTERACTIVE, so removing it closes that
- * escape. S-1-2-1 (console logon) is intentionally absent: the package
- * README's "Console isolation is unavailable" entry records the verified
- * failure modes. FAILS CLOSED: any failure throws — never
+ * escape. S-1-2-1 (console logon) is intentionally absent. Console isolation
+ * is unavailable: children created with CREATE_NO_WINDOW or CREATE_NEW_CONSOLE
+ * die during DLL initialization with STATUS_DLL_INIT_FAILED (0xC0000142), so
+ * children share the host console; pipe-based stdio redirection is unaffected.
+ * FAILS CLOSED: any failure throws — never
  * spawn unrestricted.
  * @param api - the binding table.
  * @param currentToken - the process token to restrict.

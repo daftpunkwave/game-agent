@@ -253,8 +253,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@jridgewell/gen-mapping` | MIT | `packages/typert/generator` |
 | `@js-temporal/polyfill` | ISC | `packages/schedule/schedule`, `packages/util/time` |
 | `@modelcontextprotocol/client` | Apache-2.0 | `packages/transport/transport-mcp` |
-| `@opentelemetry/api` | Apache-2.0 | `packages/telemetry/otel` |
-| `@opentelemetry/api-logs` | Apache-2.0 | `packages/session/session-telemetry-otel`, `packages/telemetry/otel` |
+| `@opentelemetry/api` | Apache-2.0 | `packages/session/session-telemetry-otel`, `packages/telemetry/otel` |
 | `@opentelemetry/core` | Apache-2.0 | `packages/telemetry/otel` |
 | `@opentelemetry/otlp-exporter-base` | Apache-2.0 | `packages/telemetry/otel` |
 | `@opentelemetry/otlp-transformer` | Apache-2.0 | `packages/telemetry/otel` |

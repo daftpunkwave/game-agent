@@ -127,8 +127,9 @@ export function deriveEventMessage(
   // history; turn/step boundaries, failed attempts, and errors are trace/replay
   // data.
   switch (event.type) {
-    // Ordinary prompts and injected context retain producer-owned framing.
-    // See Derived history in packages/core/session/README.md.
+    // Ordinary prompts and injected context retain producer-owned framing:
+    // derived history adds no type- or source-specific wrapper, so any framing
+    // must already be part of the recorded content.
     case 'user/message': {
       return event.data
     }

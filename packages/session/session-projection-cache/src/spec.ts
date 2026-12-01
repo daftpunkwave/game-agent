@@ -83,7 +83,9 @@ export type CheckpointRecord = z.infer<typeof checkpointRecord>
  * keep structurally valid predecessor records available for a later current
  * checkpoint rewrite. Records without `formatVersion` remain unusable as fold
  * shortcuts because they cannot prove which Session event semantics produced
- * their rows; the per-record version map and disposition live in this package's README.
+ * their rows. A change to the stored record schema or the domain version ships an archived fixture of the
+ * previous on-disk format with tests in `tests/fixtures.spec.ts` proving its disposition: read-compatible
+ * recovery through `compatibleVersions`, a current-version rewrite, or backup-and-skip salvage.
  * The per-row `ver` guard and the identity match still discard anything the
  * current fold semantics cannot vouch for.
  *
