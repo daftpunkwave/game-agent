@@ -253,6 +253,12 @@ importers:
       '@game-agent/ports':
         specifier: workspace:*
         version: link:../../packages/util/ports
+      '@game-agent/sdk-app':
+        specifier: workspace:*
+        version: link:../../packages/bundle/sdk-app
+      '@game-agent/sdk-minimal':
+        specifier: workspace:*
+        version: link:../../packages/bundle/sdk-minimal
       '@game-agent/trace':
         specifier: workspace:*
         version: link:../../packages/telemetry/trace
@@ -1455,6 +1461,164 @@ importers:
       '@game-agent/user-approval':
         specifier: workspace:*
         version: link:../../interaction/user-approval
+
+  packages/bundle/sdk-app:
+    dependencies:
+      '@game-agent/action-cards':
+        specifier: workspace:*
+        version: link:../../interaction/action-cards
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../../client/connection
+      '@game-agent/client-file-upload':
+        specifier: workspace:*
+        version: link:../../client/file-upload
+      '@game-agent/cmdline':
+        specifier: workspace:*
+        version: link:../../boot/cmdline
+      '@game-agent/file-reference-local':
+        specifier: workspace:*
+        version: link:../../context/file-reference-local
+      '@game-agent/schedule':
+        specifier: workspace:*
+        version: link:../../schedule/schedule
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/sdk-jsonrpc-server':
+        specifier: workspace:*
+        version: link:../../sdk/server
+      '@game-agent/time-context':
+        specifier: workspace:*
+        version: link:../../context/time-context
+      '@game-agent/tool-ask-user':
+        specifier: workspace:*
+        version: link:../../interaction/tool-ask-user
+      '@game-agent/tool-schedule':
+        specifier: workspace:*
+        version: link:../../schedule/tool-schedule
+      '@game-agent/workspace':
+        specifier: workspace:*
+        version: link:../../workspace/workspace
+      commander:
+        specifier: ^15.0.0
+        version: 15.1.0
+    devDependencies:
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../kernel/include
+
+  packages/bundle/sdk-minimal:
+    dependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@game-agent/attachment-local':
+        specifier: workspace:*
+        version: link:../../attachment/attachment-local
+      '@game-agent/compaction-basic':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-basic
+      '@game-agent/compaction-image-offload':
+        specifier: workspace:*
+        version: link:../../compaction/compaction-image-offload
+      '@game-agent/fs-local':
+        specifier: workspace:*
+        version: link:../../fs/fs-local
+      '@game-agent/jobs-local':
+        specifier: workspace:*
+        version: link:../../jobs/jobs-local
+      '@game-agent/kernel-timer':
+        specifier: workspace:*
+        version: link:../../kernel/timer
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/llm-api-extensions':
+        specifier: workspace:*
+        version: link:../../llm/llm-api-extensions
+      '@game-agent/llm-messages-api-key':
+        specifier: workspace:*
+        version: link:../../llm/llm-messages-api-key
+      '@game-agent/llm-retry':
+        specifier: workspace:*
+        version: link:../../llm/llm-retry
+      '@game-agent/messages-auth':
+        specifier: workspace:*
+        version: link:../../llm/messages-auth
+      '@game-agent/sandbox-local':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-local
+      '@game-agent/sandbox-policy':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-policy
+      '@game-agent/sdk-app':
+        specifier: workspace:*
+        version: link:../sdk-app
+      '@game-agent/sdk-jsonrpc-server':
+        specifier: workspace:*
+        version: link:../../sdk/server
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-checkpoint-policy':
+        specifier: workspace:*
+        version: link:../../session/session-checkpoint-policy
+      '@game-agent/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@game-agent/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@game-agent/session-title':
+        specifier: workspace:*
+        version: link:../../session/session-title
+      '@game-agent/subprocess-local':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess-local
+      '@game-agent/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@game-agent/terminal':
+        specifier: workspace:*
+        version: link:../../terminal/terminal
+      '@game-agent/terminal-bash':
+        specifier: workspace:*
+        version: link:../../terminal/terminal-bash
+      '@game-agent/token-meter':
+        specifier: workspace:*
+        version: link:../../llm/token-meter
+      '@game-agent/tool-bash-persistent':
+        specifier: workspace:*
+        version: link:../../shell/tool-bash-persistent
+      '@game-agent/tool-executor-native':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-native
+      '@game-agent/tool-fs':
+        specifier: workspace:*
+        version: link:../../fs/tool-fs
+      '@game-agent/tool-pwsh-persistent':
+        specifier: workspace:*
+        version: link:../../shell/tool-pwsh-persistent
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@game-agent/working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+    devDependencies:
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../kernel/include
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
 
   packages/client/config:
     devDependencies:

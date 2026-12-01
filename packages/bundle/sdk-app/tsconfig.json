@@ -1,0 +1,52 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../interaction/action-cards"
+    },
+    {
+      "path": "../../client/connection"
+    },
+    {
+      "path": "../../client/file-upload"
+    },
+    {
+      "path": "../../boot/cmdline"
+    },
+    {
+      "path": "../../context/file-reference-local"
+    },
+    {
+      "path": "../../kernel/kernel"
+    },
+    {
+      "path": "../../schedule/schedule"
+    },
+    {
+      "path": "../../kernel/schema"
+    },
+    {
+      "path": "../../sdk/server"
+    },
+    {
+      "path": "../../context/time-context"
+    },
+    {
+      "path": "../../interaction/tool-ask-user"
+    },
+    {
+      "path": "../../schedule/tool-schedule"
+    },
+    {
+      "path": "../../workspace/workspace"
+    }
+  ]
+}

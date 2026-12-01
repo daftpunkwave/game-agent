@@ -1,0 +1,48 @@
+{
+  "name": "@game-agent/sdk-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The game-agent SDK profile bundle: stdio JSON-RPC serving and process lifecycle over the base bundle",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./game-agent.patch.yml": "./game-agent.patch.yml",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/action-cards": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-file-upload": "workspace:*",
+    "@game-agent/cmdline": "workspace:*",
+    "@game-agent/file-reference-local": "workspace:*",
+    "@game-agent/schedule": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/sdk-jsonrpc-server": "workspace:*",
+    "@game-agent/time-context": "workspace:*",
+    "@game-agent/tool-ask-user": "workspace:*",
+    "@game-agent/tool-schedule": "workspace:*",
+    "@game-agent/workspace": "workspace:*",
+    "commander": "^15.0.0"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-include": "workspace:*"
+  }
+}

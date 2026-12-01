@@ -73,6 +73,12 @@
       "path": "./packages/bundle/headless"
     },
     {
+      "path": "./packages/bundle/sdk-app"
+    },
+    {
+      "path": "./packages/bundle/sdk-minimal"
+    },
+    {
       "path": "./packages/client/config"
     },
     {

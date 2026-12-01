@@ -35,6 +35,8 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/boot/hmr/',
   'packages/bundle/base/',
   'packages/bundle/headless/',
+  'packages/bundle/sdk-app/',
+  'packages/bundle/sdk-minimal/',
   'packages/client/config/',
   'packages/client/connection/',
   'packages/client/file-upload/',
