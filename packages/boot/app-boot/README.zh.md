@@ -51,7 +51,7 @@ import {
 |---|---|---|
 | 进程引导与守卫 | `boot`、`installFailLoud`（`FAIL_LOUD_RELEASE_TIMEOUT_MS = 2000`）、`mountRootInclude`、`auditStartupEntries`、`StartupError` | [index.ts](src/index.ts) |
 | 分层环境与配置导出 | `resolveConfigPath`、`loadEnv`、`loadLayeredEnv`、`renderConfigDump`、`loadOptionalPatches`、`loadOverlayPatches` | [index.ts](src/index.ts) |
-| Profile 生命周期 | `PROFILE_TEMPLATES`（`web`、`headless`、`sdk`、`sdk-minimal`）、`PROFILES_DIR`、`PROFILE_PATCH_FILENAME`、`initProfile`、`loadProfile`、`loadProfileDirectory`、`composeEntries`、`recomposeProfile`、`reconcileProfilePatches`、`sanitizeProfile` | [profile.ts](src/profile.ts) |
+| Profile 生命周期 | `PROFILE_TEMPLATES`（`web`、`headless`、`host`、`sdk`、`sdk-minimal`）、`PROFILES_DIR`、`PROFILE_PATCH_FILENAME`、`initProfile`、`loadProfile`、`loadProfileDirectory`、`composeEntries`、`recomposeProfile`、`reconcileProfilePatches`、`sanitizeProfile` | [profile.ts](src/profile.ts) |
 | 插件包解析与兼容性 | `PluginPackages`、`createRuntimeResolution`、`readProfilePlugins`、`reconcileProfilePlugins`、`writeProfileBundles`、`evaluatePluginCompatibility`、`readProfileCompatibility`、`setProfileVersionExemption`、`readPluginMeta`、`resolvePluginResource`、`assertBundlePlatform` | [service.ts](src/profile-resolution/service.ts) |
 | 模式导出与上下文 | `generateConfigSchema`、`ProfileContext` | [config-schema/index.ts](src/config-schema/index.ts) |
 

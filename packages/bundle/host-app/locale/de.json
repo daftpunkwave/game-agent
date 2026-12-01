@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Host-Profil",
+    "description": "Betreiben Sie einen dauerhaften game-agent-Host über der Basis, den Remote-Clients per HTTP und WebSocket mit einem Start-Token erreichen."
+  }
+}

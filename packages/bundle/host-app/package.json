@@ -1,0 +1,70 @@
+{
+  "name": "@game-agent/host-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The long-lived game-agent host bundle: remote access over HTTP and WebSocket with a launch token over the base bundle, with no browser front end",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./startup": {
+      "@game-agent/source": "./src/startup.ts",
+      "types": "./lib/startup.d.ts",
+      "default": "./lib/startup.js"
+    },
+    "./public-url": {
+      "@game-agent/source": "./src/public-url.ts",
+      "types": "./lib/public-url.d.ts",
+      "default": "./lib/public-url.js"
+    },
+    "./game-agent.patch.yml": "./game-agent.patch.yml",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/api-job-controller": "workspace:*",
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/api-workspace-files": "workspace:*",
+    "@game-agent/app-boot": "workspace:*",
+    "@game-agent/atomic-write": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-file-upload": "workspace:*",
+    "@game-agent/cmdline": "workspace:*",
+    "@game-agent/host-authentication-token": "workspace:*",
+    "@game-agent/host-webserver": "workspace:*",
+    "@game-agent/schedule": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/time-context": "workspace:*",
+    "@game-agent/tool-schedule": "workspace:*",
+    "@game-agent/workspace": "workspace:*",
+    "commander": "^15.0.0"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remote-access": "workspace:*",
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/cli": "workspace:*",
+    "@game-agent/credentials-local": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm-mock-server": "workspace:*",
+    "@game-agent/typert-registry": "workspace:*"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Host profile",
+    "description": "Run a long-lived game-agent host over the base bundle that remote clients reach over HTTP and WebSocket with a launch token."
+  }
+}

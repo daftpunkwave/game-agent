@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/bundle/host-app/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/bundle/host-app/README.md
+/:
+  en: 9c46d76642733a8e
+  zh: 2603034ce0457e85
+/game-agent-host-app:
+  en: 135047744ef311fe
+  zh: 135047744ef311fe
+/game-agent-host-app/summary:
+  en: 295f5cc64f9cb23f
+  zh: b7f157d1f03b8a08
+/game-agent-host-app/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-host-app/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-host-app/use-this-package/using-this-bundle-in-a-profile:
+  en: 9d3ad245e6e7168a
+  zh: 5be371725c3120a5
+/game-agent-host-app/use-this-package/what-you-get:
+  en: b47363f466826ca7
+  zh: f10cc3e16a2a92c8
+/game-agent-host-app/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-host-app/understand-the-implementation/design-concept:
+  en: 2da1707191e97a5f
+  zh: 60c1bd87059a6218
+/game-agent-host-app/understand-the-implementation/source-map:
+  en: e2a8e501ba234468
+  zh: 7b865d7ed129dca6
+/game-agent-host-app/further-exploration:
+  en: 1ce8e2ac9a9cab8e
+  zh: c62303550a3eb50d
+/game-agent-host-app/model-experience:
+  en: de8c2dda435cd9bd
+  zh: 694ddee5a763e631
+/game-agent-host-app/model-experience/kv-cache-effect:
+  en: 65676f259acce1e6
+  zh: 8894d6dd30fe053b
+/game-agent-host-app/known-limitations-and-deferred-work:
+  en: 910288f31c91e040
+  zh: 50ed225f8aa2ad2d
+/game-agent-host-app/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

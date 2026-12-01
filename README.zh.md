@@ -115,7 +115,7 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 | GitHub 自动化 | [.github/README.zh.md](.github/README.zh.md) | CI 工作流、PR／Issue 模板与依赖许可检查配置 |
 | 智能体工程规范 | [.agents/README.zh.md](.agents/README.zh.md) | 工程宪章规范目录与可复用文档技能 |
 
-层间约定详见 [docs/architecture.zh.md](docs/architecture.zh.md)，全部 45 个分组、208 个工作区包索引详见 [packages/README.zh.md](packages/README.zh.md)。
+层间约定详见 [docs/architecture.zh.md](docs/architecture.zh.md)，全部 45 个分组、209 个工作区包索引详见 [packages/README.zh.md](packages/README.zh.md)。
 
 ## 路线图
 

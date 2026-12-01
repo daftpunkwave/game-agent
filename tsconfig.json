@@ -73,6 +73,9 @@
       "path": "./packages/bundle/headless"
     },
     {
+      "path": "./packages/bundle/host-app"
+    },
+    {
       "path": "./packages/bundle/sdk-app"
     },
     {

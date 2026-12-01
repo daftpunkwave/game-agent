@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "ホストプロファイル",
+    "description": "ベースの上で常駐する game-agent ホストを実行し、リモートクライアントは起動トークンを使って HTTP と WebSocket で接続します。"
+  }
+}

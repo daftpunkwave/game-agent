@@ -14,6 +14,9 @@ export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
   headless: {
     bundles: ['@game-agent/base', '@game-agent/headless'],
   },
+  host: {
+    bundles: ['@game-agent/base', '@game-agent/host-app'],
+  },
   sdk: {
     bundles: ['@game-agent/base', '@game-agent/sdk-app'],
   },
