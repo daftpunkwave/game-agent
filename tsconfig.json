@@ -556,6 +556,15 @@
       "path": "./packages/todo/tool-todo"
     },
     {
+      "path": "./packages/transport/mcp-game-server"
+    },
+    {
+      "path": "./packages/transport/simulated-game"
+    },
+    {
+      "path": "./packages/transport/simulated-game-server"
+    },
+    {
       "path": "./packages/transport/transport-mcp"
     },
     {

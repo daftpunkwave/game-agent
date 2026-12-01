@@ -76,6 +76,12 @@
       "path": "../../packages/bundle/sdk-minimal"
     },
     {
+      "path": "../../packages/transport/simulated-game"
+    },
+    {
+      "path": "../../packages/transport/simulated-game-server"
+    },
+    {
       "path": "../../packages/telemetry/trace"
     },
     {

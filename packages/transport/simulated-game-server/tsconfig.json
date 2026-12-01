@@ -1,0 +1,28 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../protocol/contracts"
+    },
+    {
+      "path": "../../util/error"
+    },
+    {
+      "path": "../mcp-game-server"
+    },
+    {
+      "path": "../../util/ports"
+    },
+    {
+      "path": "../simulated-game"
+    }
+  ]
+}

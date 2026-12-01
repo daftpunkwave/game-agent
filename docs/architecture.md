@@ -28,6 +28,24 @@ Implemented adapters:
 - `transport-mcp` maps MCP tools to actions. Receipts follow a structured-content convention (`receipt: accepted | rejected | completed`, `correlationId`, `expectedSettleAt`). Events are optional and pulled through a configured events tool with a cursor; status queries go through a configured status tool. MCP server notifications are not relied on for event delivery, because they carry no payload and are not redelivered after a broken stream.
 - `transport-simulated` is a small in-process game used for tests and accelerated simulation. It includes a hidden `intel` view that visibility policies must remove.
 
+### Serving a game over MCP
+
+`mcp-game-server` is the server side of the same convention. A game implements the protocol-free `GameService` port (actions, commands with an optional idempotency key, snapshots, events after a cursor, command status); the binding serves it to one authenticated account per HTTP request. Every listed tool except the reserved `get_state`, `poll_events`, and `command_status` is an action. Each request builds a fresh, stateless MCP server instance, so a client that reconnects needs no server-side session and resumes by sending its last event cursor. A client may send an idempotency key in `_meta["game-agent/idempotencyKey"]`; the MCP transport adapter does not send one yet.
+
+`simulated-game-server` (`game-agent sim-server`) serves the protocol-free `simulated-game` this way on a loopback port, so `game-agent run --config examples/simulated-game-server/agent.json` plays it without code changes:
+
+| Surface | Path | Credential |
+|---|---|---|
+| MCP for one account | `POST /accounts/{accountId}/mcp` | service |
+| Account directory | `GET /service/accounts` | service |
+| Account data (memories, persona, skills) | `GET /service/accounts/{id}/data`, `GET\|PUT\|DELETE /service/accounts/{id}/data/{namespace}/{key}` | service |
+| Clock (rate, pause, step) | `GET\|POST /control/clock` | control (optional) |
+
+- **Accounts.** The server owns the account directory; the agent holds only the service credential, sent as `Authorization: Bearer` or, because `run` configurations carry only a URL, as `?key=`. Receipts, events, snapshots, and statuses name the account, and correlation ids of one account read as `unknown` from another.
+- **Time.** Game time runs at a configurable rate over the server's clock, can pause, and can step. Receipts and events report times on the shared clock (game times stay in `gameTime` fields), so agents that do not know the game runs faster still compute correct deadlines.
+- **Visibility.** Snapshots hold only what a player sees; raid strength is a coarse size. `--hidden-view` adds an explicitly labelled `intel` view for testing optional cropping. Chat text appears only in `playerText`, never in event fields.
+- **Account data.** Entries carry revisions; `expectedRevision` makes writes compare-and-set (0 means "must not exist"). Data lives in memory or, with `--data-dir`, in one atomically replaced file per account.
+
 ## 3. Ingress: settle, crop, tag, store
 
 `IngressGateway.accept` runs four stages in a fixed order:

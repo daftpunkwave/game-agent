@@ -1,0 +1,15 @@
+{
+  "agentId": "account-1",
+  "tree": "./tree.json",
+  "visibility": "./visibility.json",
+  "game": {
+    "url": "http://127.0.0.1:18090/accounts/account-1/mcp?key=local-dev-service-key-0001",
+    "snapshotTool": "get_state",
+    "eventsTool": "poll_events",
+    "statusTool": "command_status",
+    "callTimeoutMs": 30000
+  },
+  "quota": { "dailyTotal": 2000 },
+  "jitter": { "minMs": 100, "maxMs": 500 },
+  "trace": "./traces/account-1.jsonl"
+}
