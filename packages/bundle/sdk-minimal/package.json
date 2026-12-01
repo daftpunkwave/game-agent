@@ -35,6 +35,7 @@
     "@game-agent/llm-api-extensions": "workspace:*",
     "@game-agent/llm-messages-api-key": "workspace:*",
     "@game-agent/llm-retry": "workspace:*",
+    "@game-agent/mcp-resources": "workspace:*",
     "@game-agent/messages-auth": "workspace:*",
     "@game-agent/sandbox-local": "workspace:*",
     "@game-agent/sandbox-policy": "workspace:*",

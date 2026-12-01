@@ -1591,6 +1591,9 @@ importers:
       '@game-agent/cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
+      '@game-agent/deliverable-file-references':
+        specifier: workspace:*
+        version: link:../../deliverables/deliverable-file-references
       '@game-agent/file-reference-local':
         specifier: workspace:*
         version: link:../../context/file-reference-local
@@ -1609,6 +1612,9 @@ importers:
       '@game-agent/tool-ask-user':
         specifier: workspace:*
         version: link:../../interaction/tool-ask-user
+      '@game-agent/tool-present':
+        specifier: workspace:*
+        version: link:../../deliverables/tool-present
       '@game-agent/tool-schedule':
         specifier: workspace:*
         version: link:../../schedule/tool-schedule
@@ -1664,6 +1670,9 @@ importers:
       '@game-agent/llm-retry':
         specifier: workspace:*
         version: link:../../llm/llm-retry
+      '@game-agent/mcp-resources':
+        specifier: workspace:*
+        version: link:../../mcp/mcp-resources
       '@game-agent/messages-auth':
         specifier: workspace:*
         version: link:../../llm/messages-auth

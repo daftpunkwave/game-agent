@@ -49,6 +49,7 @@ describe('game-agent-sdk-minimal bundle', () => {
       ['system-prompt', '@game-agent/system-prompt'],
       ['tools', '@game-agent/tools'],
       ['tool-executor-native', '@game-agent/tool-executor-native'],
+      ['mcp-resources', '@game-agent/mcp-resources'],
       ['agent', '@game-agent/agent'],
       ['llm-retry', '@game-agent/llm-retry'],
       ['jobs', '@game-agent/jobs-local'],

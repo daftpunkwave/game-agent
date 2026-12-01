@@ -117,6 +117,9 @@
     - id: tool-executor-native
       name: '@game-agent/tool-executor-native'
 
+    - id: mcp-resources
+      name: '@game-agent/mcp-resources'
+
     - id: agent
       name: '@game-agent/agent'
 
