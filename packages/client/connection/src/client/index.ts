@@ -2,6 +2,7 @@
 import type { Context } from '@game-agent/kernel'
 import {
   ConnectionController,
+  type ConnectionBeforeConnect,
   type ConnectionRecoveryConfig,
   type ConnectionGeneration,
   type ConnectionGenerationSource,
@@ -45,7 +46,9 @@ export {
 
 // Connection loop types are public through ConnectionHandle.start; the
 // controller remains package-internal.
+export { ConnectionRejectedError } from './connection.ts'
 export type {
+  ConnectionBeforeConnect,
   ConnectionRecoveryConfig,
   ConnectionGeneration,
   ConnectionGenerationSource,
@@ -119,6 +122,13 @@ export interface ClientTransportHooks {
   createWebSocket?: ConnectionWebSocketFactory
   /** Host base URL for desktop or Node sockets; omission uses the document base. */
   streamBaseUrl?: string
+  /**
+   * Credential refresh awaited before every reconnect attempt. A Node client exchanges its launch token again
+   * here, because the Host revokes an API credential when its socket closes; throwing
+   * {@link ConnectionRejectedError} ends the loop in the `rejected` state. Browser pages omit it: their session
+   * cookie survives socket loss.
+   */
+  beforeConnect?: ConnectionBeforeConnect
 }
 
 /** Page global carrying {@link ClientTransportHooks}; absent in the served web app. */
@@ -325,7 +335,7 @@ export function installConnection(ctx: Context, options: ConnectionInstallOption
           publishState(state)
           sinks.onStateChange?.(state)
         },
-      }, { ...recovery, ...config })
+      }, { ...recovery, ...config }, transport?.beforeConnect)
       const current = { token, source, controller, stopNetworkWatch: watchBrowserNetwork(controller) }
       owner = current
       controller.start()

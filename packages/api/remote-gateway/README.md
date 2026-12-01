@@ -29,7 +29,7 @@ English | [中文](README.zh.md)
 
 Mount `@game-agent/api-remote-gateway` whenever exposing Typert `@Remote` controllers over `/api` unary RPC and multiplexed WebSocket streams (`REMOTE_STREAM_MUX_PATH`). Domain BFF assemblies such as `@game-agent/api-remotes` push forwarded events onto `ctx.typertGateway`.
 
-The `./client` entry is the client half for a browser page or Node client (`inject = ['typert', 'connection']`): its `apply` installs `ctx.remote`, and `ctx.remote.$mount` projects the generated `./remote` contribution of a package onto `ctx.remote.<namespace>`. Unary methods go over HTTP through `ctx.connection`; stream methods share one multiplexed WebSocket with reconnect and uplink frames. With `interactions: 'answer'` the client also receives forwarded host events (`$on`) and answers them; with `interactions: 'none'` it only makes calls and opens generated streams.
+The `./client` entry is the client half for a browser page or Node client (`inject = ['typert', 'connection']`): its `apply` installs `ctx.remote`, and `ctx.remote.$mount` projects the generated `./remote` contribution of a package onto `ctx.remote.<namespace>`. Unary methods go over HTTP through `ctx.connection`; stream methods share one multiplexed WebSocket with reconnect and uplink frames. A refused upgrade fails with `RemoteStreamCarrierError`, whose `status` holds the HTTP status when the socket implementation reports one (Node `ws` does, browsers do not), so a Node client can tell a rejected credential (`401`) from an unreachable Host. With `interactions: 'answer'` the client also receives forwarded host events (`$on`) and answers them; with `interactions: 'none'` it only makes calls and opens generated streams.
 
 ### Minimal configuration
 
@@ -74,7 +74,7 @@ This section explains how the package realizes the behavior above; the observabl
 | [`src/remote-error-codes.ts`](src/remote-error-codes.ts) | Shared gateway fault codes merged into Remote errors |
 | [`src/types.ts`](src/types.ts) | Carrier-independent `TypertGateway` request, frame, and error types (`./types`) |
 | [`src/client/index.ts`](src/client/index.ts) | Client entry (`./client`): `ctx.remote`, `$mount`, `$on`, `$stream`, and `$host` |
-| [`src/client/stream-client.ts`](src/client/stream-client.ts) | `RemoteStreamMuxClient`: the client side of the multiplexed stream WebSocket |
+| [`src/client/stream-client.ts`](src/client/stream-client.ts) | `RemoteStreamMuxClient`: the client side of the multiplexed stream WebSocket; `RemoteStreamCarrierError` and `upgradeRefusalStatus` |
 | [`src/client/remote-stream.ts`](src/client/remote-stream.ts), [`src/client/journal-stream.ts`](src/client/journal-stream.ts), [`src/client/snapshot-stream.ts`](src/client/snapshot-stream.ts) | Reconnecting logical stream, journal stream, and snapshot stream helpers |
 
 </details>

@@ -20,6 +20,25 @@ export interface ConnectionGeneration {
 const MANUAL_RECONNECT = new Error('connection: manual reconnect requested')
 const NETWORK_STATE_CHANGED = new Error('connection: browser network state changed')
 
+/**
+ * Terminal refusal raised by a `beforeConnect` hook: the Host rejected the credential the hook can obtain, so
+ * retrying cannot succeed. The controller stops its loop and publishes the `rejected` state instead of retrying.
+ */
+export class ConnectionRejectedError extends Error {
+  /** HTTP status the Host answered with, when the refusal came from an HTTP response. */
+  readonly status?: number
+
+  /**
+   * @param message - operator-facing description of the refusal.
+   * @param options - optional HTTP status and causal error.
+   */
+  constructor(message: string, options?: ErrorOptions & { readonly status?: number }) {
+    super(message, options)
+    this.name = 'ConnectionRejectedError'
+    if (options?.status !== undefined) this.status = options.status
+  }
+}
+
 function sleep(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve) => {
     const t = setTimeout(done, ms)
@@ -39,11 +58,25 @@ function waitForAbort(signal: AbortSignal): Promise<void> {
   })
 }
 
-/** Connection lifecycle state published after the first attempt has an outcome. */
+/**
+ * Connection lifecycle state published after the first attempt has an outcome. `rejected` is terminal: a
+ * `beforeConnect` hook raised {@link ConnectionRejectedError}, the loop stopped, and `reconnect()` no longer
+ * restarts it; the caller disposes its Context, which also fails the streams still waiting for a socket.
+ */
 export type ConnectionState =
   | 'connected'
   | 'disconnected'
   | 'connecting'
+  | 'rejected'
+
+/**
+ * Awaited before every attempt after the first, once the retry delay has elapsed. A Node client exchanges its
+ * launch token for a fresh credential here, because the Host revokes an API credential when its socket closes.
+ * Throwing {@link ConnectionRejectedError} stops the loop in the `rejected` state; any other failure counts as a
+ * failed attempt and is retried with backoff.
+ * @param signal - aborted when the controller stops or a manual reconnect replaces this attempt.
+ */
+export type ConnectionBeforeConnect = (signal: AbortSignal) => Promise<void>
 
 /** Connection-generation callbacks owned by API Gateway. */
 export interface ConnectionSinks {
@@ -85,10 +118,17 @@ export class ConnectionController {
   private lastState: ConnectionState | undefined
   private readonly config: Required<ConnectionRecoveryConfig>
 
+  /**
+   * @param source - long-lived generation source.
+   * @param sinks - connection-state callbacks.
+   * @param config - reconnect timing; omitted fields use the defaults.
+   * @param beforeConnect - credential refresh awaited before every retry; absent for browser pages.
+   */
   constructor(
     private readonly source: ConnectionGenerationSource,
     private readonly sinks: ConnectionSinks = {},
     config: ConnectionRecoveryConfig = {},
+    private readonly beforeConnect?: ConnectionBeforeConnect,
   ) {
     this.config = resolveConnectionConfig(config)
   }
@@ -194,6 +234,15 @@ export class ConnectionController {
           if (retryDelay.signal.aborted) continue
         }
         console.warn(`[connection] connection lost, retry #${String(attempt)}`)
+        if (this.beforeConnect !== undefined) {
+          const outcome = await this.refreshCredential(this.beforeConnect)
+          if (outcome === 'stopped') return
+          if (outcome === 'interrupted') continue
+          if (outcome === 'failed') {
+            if (manualAttempt) this.attempt = 0
+            continue
+          }
+        }
         this.callSink(() => { this.sinks.onReconnectRequested?.() })
         if (!this.isRunning()) return
       }
@@ -265,6 +314,41 @@ export class ConnectionController {
       if (manualAttempt) this.attempt = 0
       retry = true
     }
+  }
+
+  /**
+   * Await the credential hook under an abortable controller: `stop()`, `reconnect()`, and a network change replace
+   * it exactly like a retry delay.
+   * @param beforeConnect - caller-supplied credential refresh.
+   * @returns `ready` to open the attempt; `interrupted` when a reconnect or network change replaced it; `failed`
+   * for an ordinary failure, which is retried with backoff; `stopped` when the loop must end, including after a
+   * {@link ConnectionRejectedError}.
+   */
+  private async refreshCredential(
+    beforeConnect: ConnectionBeforeConnect,
+  ): Promise<'ready' | 'interrupted' | 'failed' | 'stopped'> {
+    const attempt = new AbortController()
+    this.retryDelay = attempt
+    let failure: unknown
+    let failed = false
+    try {
+      await beforeConnect(attempt.signal)
+    } catch (error) {
+      failed = true
+      failure = error
+    }
+    if (this.retryDelay === attempt) this.retryDelay = null
+    if (!this.isRunning()) return 'stopped'
+    if (attempt.signal.aborted) return 'interrupted'
+    if (!failed) return 'ready'
+    if (failure instanceof ConnectionRejectedError) {
+      this.running = false
+      console.warn(`[connection] credential rejected; stopping: ${failure.message}`)
+      this.emitState('rejected')
+      return 'stopped'
+    }
+    console.warn('[connection] credential refresh failed:', failure)
+    return 'failed'
   }
 
   /** Deduplicated state emission (sink isolation applies). */

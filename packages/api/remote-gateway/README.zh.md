@@ -29,7 +29,7 @@ kind: "package-reference"
 
 每当需要通过 `/api` 一元 RPC 与 WebSocket 多路复用流（`REMOTE_STREAM_MUX_PATH`）对外暴露 Typert `@Remote` 控制器时，启用 `@game-agent/api-remote-gateway`。诸如 `@game-agent/api-remotes` 的宿主事件装配器会直接将允许转发的事件推送至 `ctx.typertGateway`。
 
-`./client` 入口是供浏览器页面或 Node 客户端使用的客户端侧（`inject = ['typert', 'connection']`）：其 `apply` 安装 `ctx.remote`，`ctx.remote.$mount` 把某个包生成的 `./remote` 贡献投影到 `ctx.remote.<namespace>` 上。一元方法经 `ctx.connection` 走 HTTP；流方法共享一条带重连与上行帧的多路复用 WebSocket。设置 `interactions: 'answer'` 时客户端还会接收并应答转发的宿主事件（`$on`）；设置 `interactions: 'none'` 时只发起调用与打开生成的流方法。
+`./client` 入口是供浏览器页面或 Node 客户端使用的客户端侧（`inject = ['typert', 'connection']`）：其 `apply` 安装 `ctx.remote`，`ctx.remote.$mount` 把某个包生成的 `./remote` 贡献投影到 `ctx.remote.<namespace>` 上。一元方法经 `ctx.connection` 走 HTTP；流方法共享一条带重连与上行帧的多路复用 WebSocket。升级被拒时以 `RemoteStreamCarrierError` 失败；若 socket 实现报告了 HTTP 状态码（Node `ws` 会报告，浏览器不会），它会放在 `status` 中，Node 客户端据此区分凭据被拒（`401`）与宿主不可达。设置 `interactions: 'answer'` 时客户端还会接收并应答转发的宿主事件（`$on`）；设置 `interactions: 'none'` 时只发起调用与打开生成的流方法。
 
 ### 最小配置
 
@@ -74,7 +74,7 @@ kind: "package-reference"
 | [`src/remote-error-codes.ts`](src/remote-error-codes.ts) | 合并至共享远程异常表的网关基础设施故障码 |
 | [`src/types.ts`](src/types.ts) | 与底层传输解耦的 `TypertGateway` 请求与错误类型（`./types`） |
 | [`src/client/index.ts`](src/client/index.ts) | 客户端入口（`./client`）：`ctx.remote`、`$mount`、`$on`、`$stream` 与 `$host` |
-| [`src/client/stream-client.ts`](src/client/stream-client.ts) | `RemoteStreamMuxClient`：多路复用流 WebSocket 的客户端侧 |
+| [`src/client/stream-client.ts`](src/client/stream-client.ts) | `RemoteStreamMuxClient`：多路复用流 WebSocket 的客户端侧；`RemoteStreamCarrierError` 与 `upgradeRefusalStatus` |
 | [`src/client/remote-stream.ts`](src/client/remote-stream.ts)、[`src/client/journal-stream.ts`](src/client/journal-stream.ts)、[`src/client/snapshot-stream.ts`](src/client/snapshot-stream.ts) | 可重连逻辑流、日志流与快照流辅助类 |
 
 </details>

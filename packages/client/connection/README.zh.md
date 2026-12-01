@@ -29,7 +29,7 @@ kind: "package-reference"
 
 当需要通过 `/api` 向浏览器或外部鉴权客户端暴露宿主 RPC 与 HTTP Fetch 路由时，选用 `@game-agent/client-connection`。通常需配合 [`@game-agent/host-authentication-token`](../../host/authentication-token/README.zh.md) 等认证提供方完成 `Peer` 身份准入。
 
-在客户端侧，`./client` 入口为浏览器页面或 Node 客户端提供 `ctx.connection`：`installConnection(ctx, options)` 安装一元 Remote 方法的 HTTP 调用、WebSocket 工厂、可订阅的连接代次与恢复状态，以及带退避的重连循环。`ClientTransportHooks` 选择物理载体：Node 客户端传入 `fetch`、`createWebSocket` 与 `streamBaseUrl`，测试则传入 [`@game-agent/remote-mock`](../../test-support/remote-mock/README.zh.md) 这类已解码的 `rpc`。客户端 `apply` 依据页面地址与宿主同步的 `recovery` 时序为所服务的页面安装载体。
+在客户端侧，`./client` 入口为浏览器页面或 Node 客户端提供 `ctx.connection`：`installConnection(ctx, options)` 安装一元 Remote 方法的 HTTP 调用、WebSocket 工厂、可订阅的连接代次与恢复状态，以及带退避的重连循环。`ClientTransportHooks` 选择物理载体：Node 客户端传入 `fetch`、`createWebSocket` 与 `streamBaseUrl`，测试则传入 [`@game-agent/remote-mock`](../../test-support/remote-mock/README.zh.md) 这类已解码的 `rpc`。宿主会在 API 凭据所属的 socket 关闭时将其作废，因此 Node 客户端还要传入 `beforeConnect`：重连循环在每次重试前等待它，由它重新用启动令牌换取凭据；在其中抛出 `ConnectionRejectedError` 会让循环停在终止状态 `rejected`，其他失败则按退避重试。浏览器页面不传，因为其会话 cookie 不随 socket 断开而失效。客户端 `apply` 依据页面地址与宿主同步的 `recovery` 时序为所服务的页面安装载体。
 
 ### 最小配置
 
@@ -77,7 +77,7 @@ kind: "package-reference"
 | [`src/api-request-trust.ts`](src/api-request-trust.ts) | 实现 `assertTrustedAuthority` 与来源主机安全围栏 |
 | [`src/http-bridge.ts`](src/http-bridge.ts) | Node `IncomingMessage` 与 WHATWG `Request` 桥接器 |
 | [`src/client/index.ts`](src/client/index.ts) | 客户端入口（`./client`）：`installConnection`、`apply`、`ClientTransportHooks` 及作为 `ctx.connection` 安装的 `ConnectionHandle` |
-| [`src/client/connection.ts`](src/client/connection.ts) | `ConnectionController`：连接代次就绪、取消与重连循环 |
+| [`src/client/connection.ts`](src/client/connection.ts) | `ConnectionController`：连接代次就绪、取消、重连循环，以及 `beforeConnect` 凭据刷新与 `ConnectionRejectedError` |
 | [`src/client/socket.ts`](src/client/socket.ts) | 为浏览器、桌面与带鉴权的 Node 载体选择 WebSocket |
 | [`src/client/rpc.ts`](src/client/rpc.ts) | 浏览器侧 `createWebConnectionRpc` 调用辅助函数 |
 | [`src/recovery-config.ts`](src/recovery-config.ts) | `ConnectionRecoveryConfigSchema` 与有限 `backoffFactor` 校验 |
