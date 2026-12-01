@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for docs/development.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/development.md
+/development-guide:
+  en: 9758d57a0faaf939
+  zh: bca1c5671f3bd0ed
+/development-guide/prerequisites:
+  en: ec96b5050970b13f
+  zh: 61bc49e74ba9d3ac
+/development-guide/first-time-setup:
+  en: e5e0d859618000d2
+  zh: 8a6944bedb6a24fb
+/development-guide/project-layout-and-compilation:
+  en: 2109e562a33bcaf6
+  zh: d578fe957d4bc1e2
+/development-guide/daily-commands:
+  en: 3e2caba629daa69a
+  zh: 4e688d0330bd7ba8
+/development-guide/documentation-pairing-workflow:
+  en: 16561d375a4a6b70
+  zh: 08e56a5b6a537c6c
+/development-guide/ci-workflows:
+  en: 21956978dcec6a04
+  zh: 49b16ea372cb6dbb

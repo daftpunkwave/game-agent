@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for docs/cookbook/adding-a-package.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/cookbook/adding-a-package.md
+/adding-a-package:
+  en: 1213f6a6aa624d18
+  zh: 1286a90ebf62731b
+/adding-a-package/1-choose-the-package-group-and-dependency-direction:
+  en: 3d6d7dfc61b4b85b
+  zh: 1448e00af4eaba47
+/adding-a-package/2-create-package-json-tsconfig-json-and-src:
+  en: f53435702bdf0d2f
+  zh: a5b516dfa6c7f9fc
+/adding-a-package/3-generate-project-references-and-check-notices:
+  en: 6a80961a3eb775b0
+  zh: d175037d458299f5
+/adding-a-package/4-author-bilingual-documentation-and-sync-the-group-index:
+  en: 4eddee3f2dc214f7
+  zh: 26b802e2c0728897
+/adding-a-package/5-run-all-repository-gates:
+  en: dfc1e40a6ccbb4b9
+  zh: 7c3e72f9370e3485

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/api/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/api/README.md
+/:
+  en: 8dba54df60917c83
+  zh: 68134986ba6d6f6e
+/api-remote-gateway-and-domain-controllers:
+  en: 0c0da4799d2c3c85
+  zh: daaec8c502abbc16
+/api-remote-gateway-and-domain-controllers/summary:
+  en: e22fdb2ff1cbd608
+  zh: cb9c0694da477ee1
+/api-remote-gateway-and-domain-controllers/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/api-remote-gateway-and-domain-controllers/packages:
+  en: ddcab27d98905489
+  zh: 7fc34d51ae275068
+/api-remote-gateway-and-domain-controllers/related-documentation:
+  en: 79217fddd9e0ba8c
+  zh: c89c50c80a1fb5a9
+/api-remote-gateway-and-domain-controllers/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

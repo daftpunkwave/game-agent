@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/fs/fs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/fs/fs/README.md
+/:
+  en: 29f17d1125ea66cd
+  zh: ddebebe6130d5e71
+/game-agent-fs:
+  en: 08d982ac3f0fd5d2
+  zh: 08d982ac3f0fd5d2
+/game-agent-fs/summary:
+  en: 2f616c22a6b39496
+  zh: 3c683b976b9c50bd
+/game-agent-fs/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-fs/use-this-package:
+  en: 37353f6c5610199f
+  zh: 11da5afc1007cb7a
+/game-agent-fs/use-this-package/when-to-choose-it:
+  en: 190404edfbaa3cac
+  zh: 1e7f9facaa396582
+/game-agent-fs/use-this-package/minimal-configuration:
+  en: bf289d2205ebdcfa
+  zh: 4044def2403a3266
+/game-agent-fs/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-fs/understand-the-implementation/design-concept:
+  en: 3defca79de48a2a0
+  zh: e5a425d67d59da70
+/game-agent-fs/understand-the-implementation/source-map:
+  en: f9c0763e09f40ded
+  zh: 68438ff246989a3a
+/game-agent-fs/further-exploration:
+  en: 91146011726605bb
+  zh: b6229f08ad39c03c
+/game-agent-fs/model-experience:
+  en: aaac738b6ebaa770
+  zh: 47ea20784ec6fc50
+/game-agent-fs/model-experience/kv-cache-effect:
+  en: 4dee786fdbc4039c
+  zh: b43f0c2bb4286443
+/game-agent-fs/known-limitations-and-deferred-work:
+  en: 9dde86e87b01c8c3
+  zh: a7aeef469e76fe43
+/game-agent-fs/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

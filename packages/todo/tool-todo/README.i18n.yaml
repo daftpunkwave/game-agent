@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/todo/tool-todo/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/todo/tool-todo/README.md
+/:
+  en: fd87b5be9e4d7742
+  zh: cb9aa63e71a00714
+/game-agent-tool-todo:
+  en: 572b40e37624ed36
+  zh: 572b40e37624ed36
+/game-agent-tool-todo/summary:
+  en: f47f4ead926570e8
+  zh: 2ecb744586784671
+/game-agent-tool-todo/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-tool-todo/use-this-package:
+  en: 1c20e991238cd937
+  zh: a2dd725074f1ebed
+/game-agent-tool-todo/use-this-package/when-to-choose-it:
+  en: b26b90b626154bc8
+  zh: 88846a26dfda088d
+/game-agent-tool-todo/use-this-package/minimal-configuration:
+  en: a12628e7f936f1ac
+  zh: 9b85a15a7f0022ee
+/game-agent-tool-todo/understand-the-implementation:
+  en: bd6afe728c76df35
+  zh: a6ccfc1d5ed69669
+/game-agent-tool-todo/understand-the-implementation/design-concept:
+  en: 928d900c47fc2af2
+  zh: 99e97dcc63409e93
+/game-agent-tool-todo/understand-the-implementation/source-map:
+  en: 9efa322efe4fc668
+  zh: 2f209a39c653c9d9
+/game-agent-tool-todo/further-exploration:
+  en: 74fa29a5cd9a2ce5
+  zh: 8f8e7e8c4907eabd
+/game-agent-tool-todo/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-todo/model-experience/todo-write:
+  en: 04ab135fc00082cc
+  zh: 04ab135fc00082cc
+/game-agent-tool-todo/model-experience/todo-write/what-the-model-sees:
+  en: fa0f34a3775f997f
+  zh: 1d8e58d387e8ca70
+/game-agent-tool-todo/model-experience/todo-write/token-effect:
+  en: 5b49dbb0dbb8f78f
+  zh: 76c8d73617b4d80e
+/game-agent-tool-todo/model-experience/todo-write/kv-cache-effect:
+  en: c810ad98a603b8a0
+  zh: 1a493abca8917c3a
+/game-agent-tool-todo/known-limitations-and-deferred-work:
+  en: afb1f788b61cda94
+  zh: f6f817a6e298255f
+/game-agent-tool-todo/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

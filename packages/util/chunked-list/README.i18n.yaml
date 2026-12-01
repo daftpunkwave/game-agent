@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/chunked-list/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/chunked-list/README.md
+/:
+  en: 564d1ffbea187885
+  zh: 9c487966281c2609
+/game-agent-chunked-list:
+  en: d73d4aa8cc767e42
+  zh: d73d4aa8cc767e42
+/game-agent-chunked-list/summary:
+  en: 0de56e0572baa899
+  zh: 5e154ed702b69c22
+/game-agent-chunked-list/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-chunked-list/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-chunked-list/use-this-package/when-to-use-it:
+  en: c9b214d08bc8456c
+  zh: f75bc6317e923cc2
+/game-agent-chunked-list/use-this-package/entry-point:
+  en: 7431c3eb826e7a95
+  zh: c59235b675a51996
+/game-agent-chunked-list/understand-the-implementation:
+  en: 1e97332537ca356b
+  zh: ea2c47b1782490fe
+/game-agent-chunked-list/understand-the-implementation/design-concept:
+  en: 47b15f9a55d7461b
+  zh: 3b595126d1998cfc
+/game-agent-chunked-list/understand-the-implementation/source-map:
+  en: 3de816ba364533b0
+  zh: 42263ac14c5431aa
+/game-agent-chunked-list/further-exploration:
+  en: 27b2b645a57b0375
+  zh: cf376a76fea12fcf
+/game-agent-chunked-list/model-experience:
+  en: 73f5e2bdf435d5da
+  zh: 6e91a6244bef85c6
+/game-agent-chunked-list/model-experience/kv-cache-effect:
+  en: 82a59b2c86d35c4e
+  zh: 078e1cca684189d6
+/game-agent-chunked-list/known-limitations-and-deferred-work:
+  en: 88aebc53908748da
+  zh: 3ad4f0aceafcce11
+/game-agent-chunked-list/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

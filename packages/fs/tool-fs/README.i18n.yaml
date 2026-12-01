@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/fs/tool-fs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/fs/tool-fs/README.md
+/:
+  en: cc178258f4f81d92
+  zh: c3d3e6cb810e0fd6
+/game-agent-tool-fs:
+  en: 41a23da9a771bdcd
+  zh: 41a23da9a771bdcd
+/game-agent-tool-fs/summary:
+  en: 8040928770d781a5
+  zh: 68046041e71943b1
+/game-agent-tool-fs/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-fs/use-this-package:
+  en: d45bc2d3ba2ec7ab
+  zh: d69098029a0037ef
+/game-agent-tool-fs/use-this-package/when-to-choose-it:
+  en: 82f9020a91d64acf
+  zh: 9bee28fce98096f4
+/game-agent-tool-fs/use-this-package/minimal-configuration:
+  en: d2dc30802b9dd788
+  zh: 05a0eccdaf33ae25
+/game-agent-tool-fs/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-tool-fs/understand-the-implementation/design-concept:
+  en: 835730994fa389b4
+  zh: 7056cf978cef5705
+/game-agent-tool-fs/understand-the-implementation/source-map:
+  en: 835cd5e562c9b1ab
+  zh: 9184242c2bb12e8a
+/game-agent-tool-fs/further-exploration:
+  en: e5fb63e8f820fbf1
+  zh: 38815c20aca8a22a
+/game-agent-tool-fs/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-fs/model-experience/read-readimage-write-edit-and-applypatch:
+  en: 201bb5705134ccad
+  zh: daffb2614f02cc27
+/game-agent-tool-fs/model-experience/read-readimage-write-edit-and-applypatch/what-the-model-sees:
+  en: d312256131f121ae
+  zh: ce0b6459b8e4aed8
+/game-agent-tool-fs/model-experience/read-readimage-write-edit-and-applypatch/token-effect:
+  en: bbc7c01ef9237309
+  zh: ee61766413038a2e
+/game-agent-tool-fs/model-experience/read-readimage-write-edit-and-applypatch/kv-cache-effect:
+  en: 963a46b0901139ce
+  zh: c2b184d39f18ed10
+/game-agent-tool-fs/known-limitations-and-deferred-work:
+  en: 1e1ecd85b651a644
+  zh: 5d834fd90bd5edd6
+/game-agent-tool-fs/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

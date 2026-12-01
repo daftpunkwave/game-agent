@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/package-manifest/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/package-manifest/README.md
+/:
+  en: 65d95b1823d7a8a9
+  zh: 93ee68b96e37eff3
+/game-agent-package-manifest:
+  en: d1af1e69330c5a53
+  zh: d1af1e69330c5a53
+/game-agent-package-manifest/summary:
+  en: a12e4a4a72faced6
+  zh: 50437a329283aaf8
+/game-agent-package-manifest/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-package-manifest/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-package-manifest/use-this-package/when-to-use-it:
+  en: 16d03830c2015421
+  zh: bd0e4b38cc8142d4
+/game-agent-package-manifest/use-this-package/entry-point:
+  en: aafbb8e8d646d931
+  zh: 8094a14bf4635484
+/game-agent-package-manifest/understand-the-implementation:
+  en: 2ad4c1b63fc6f6eb
+  zh: 6e4a7bf5aca2d261
+/game-agent-package-manifest/understand-the-implementation/design-concept:
+  en: f53fc78f0a9ce46a
+  zh: 4798fb7878b3e0f3
+/game-agent-package-manifest/understand-the-implementation/source-map:
+  en: 3543c71c3452d11a
+  zh: e3e672d3446af16b
+/game-agent-package-manifest/further-exploration:
+  en: 33c15ac91a91a217
+  zh: 151d002b7541ece7
+/game-agent-package-manifest/model-experience:
+  en: 2425891fe0748d81
+  zh: f11440885caeed7b
+/game-agent-package-manifest/model-experience/kv-cache-effect:
+  en: a23f00bda7fb046d
+  zh: 3b4923fb133676bb
+/game-agent-package-manifest/known-limitations-and-deferred-work:
+  en: ee0e90c16b851de8
+  zh: bf2a2a7936e45f5a
+/game-agent-package-manifest/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/subprocess/win32-process/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subprocess/win32-process/README.md
+/:
+  en: ebd31b8367abff66
+  zh: b17bf2ab07e3c4bd
+/game-agent-win32-process:
+  en: a90e5cd665f748fc
+  zh: a90e5cd665f748fc
+/game-agent-win32-process/summary:
+  en: 189c375ce66260ec
+  zh: 877488d6e2364754
+/game-agent-win32-process/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-win32-process/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-win32-process/use-this-package/when-to-use-it:
+  en: e05c2bcdf7adeb81
+  zh: 8ec0a73666c1f028
+/game-agent-win32-process/use-this-package/entry-point:
+  en: 0dce55c3cb28eca5
+  zh: d45adf0bf79e2bb5
+/game-agent-win32-process/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-win32-process/understand-the-implementation/design-concept:
+  en: 7daed42fcbffd96c
+  zh: e6b9849071376eab
+/game-agent-win32-process/understand-the-implementation/source-map:
+  en: e6ab6aa5f4ae5275
+  zh: c04de17abcd24518
+/game-agent-win32-process/further-exploration:
+  en: 5f82f25be777dd2c
+  zh: 42a224d0b9f6778a
+/game-agent-win32-process/model-experience:
+  en: f5ee169e2122343b
+  zh: 41edb744ae54166a
+/game-agent-win32-process/model-experience/kv-cache-effect:
+  en: 0de35f59b05350bb
+  zh: 846411c961db4834
+/game-agent-win32-process/known-limitations-and-deferred-work:
+  en: ea819bb4684a5c7a
+  zh: ec279c9356dbee37
+/game-agent-win32-process/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

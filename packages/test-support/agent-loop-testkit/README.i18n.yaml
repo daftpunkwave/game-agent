@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/test-support/agent-loop-testkit/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/test-support/agent-loop-testkit/README.md
+/:
+  en: 0dced95b4092b1f3
+  zh: c92630804b885fc9
+/game-agent-agent-loop-testkit:
+  en: 76dcee42e3684c1b
+  zh: 76dcee42e3684c1b
+/game-agent-agent-loop-testkit/summary:
+  en: e05370ae995a86f2
+  zh: 8b4a76f921589cba
+/game-agent-agent-loop-testkit/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-agent-loop-testkit/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-agent-loop-testkit/use-this-package/when-to-use-it:
+  en: 0d1da493b3e9c068
+  zh: 52b94f6a65ae7ec9
+/game-agent-agent-loop-testkit/use-this-package/entry-point:
+  en: b308ad5948228622
+  zh: 058b809bbc848e62
+/game-agent-agent-loop-testkit/understand-the-implementation:
+  en: bf3451dddf35b1d7
+  zh: ed81209711eaa04e
+/game-agent-agent-loop-testkit/further-exploration:
+  en: 9d9c2638e8a343a9
+  zh: f87d86da85210ab8
+/game-agent-agent-loop-testkit/model-experience:
+  en: 01bdfae4b7b92e19
+  zh: 9f4da5e9dd520afa
+/game-agent-agent-loop-testkit/model-experience/kv-cache-effect:
+  en: 27e58b972497fbdd
+  zh: 3d9c1a036b502894
+/game-agent-agent-loop-testkit/known-limitations-and-deferred-work:
+  en: f214b5e06069ee20
+  zh: b999adf6a8056af2
+/game-agent-agent-loop-testkit/known-limitations-and-deferred-work/dev-note:
+  en: fafcd13b9c770781
+  zh: b0eb24bfe1bdcff2

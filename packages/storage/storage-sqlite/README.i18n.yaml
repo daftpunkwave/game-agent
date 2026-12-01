@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/storage/storage-sqlite/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/storage/storage-sqlite/README.md
+/:
+  en: a1e93fb8bbde66e2
+  zh: 0ec9df24e901dea7
+/game-agent-storage-sqlite:
+  en: 2375dc320c24a4a5
+  zh: ff0ee2a7a053eeef
+/game-agent-storage-sqlite/summary:
+  en: 1efa728d2918c1b8
+  zh: bb50089689790d66
+/game-agent-storage-sqlite/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-storage-sqlite/use-this-package:
+  en: a7a1f75cf695a856
+  zh: 35a0acd771548407
+/game-agent-storage-sqlite/use-this-package/when-to-choose-it:
+  en: 96d9a489f5a9226b
+  zh: 45bb40cd294894a4
+/game-agent-storage-sqlite/use-this-package/minimal-configuration:
+  en: 3178725bfe902210
+  zh: ee2a85df12285f1f
+/game-agent-storage-sqlite/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-storage-sqlite/understand-the-implementation/design-concept:
+  en: cea6e298cb8747d6
+  zh: 8ca411af6841b766
+/game-agent-storage-sqlite/understand-the-implementation/source-map:
+  en: 0e64c1364dfb317a
+  zh: 67fd3932af68343a
+/game-agent-storage-sqlite/further-exploration:
+  en: 0fe32a06970f9411
+  zh: 484203581a9cfb62
+/game-agent-storage-sqlite/model-experience:
+  en: 61050eeca5ca7af5
+  zh: 33be90b1c3dc9bd3
+/game-agent-storage-sqlite/model-experience/kv-cache-effect:
+  en: acb4e6e2765de6d9
+  zh: 8aa4f07f18dee29b
+/game-agent-storage-sqlite/known-limitations-and-deferred-work:
+  en: 5e9928d74fc62da7
+  zh: 57e5a9280b4e0f15
+/game-agent-storage-sqlite/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

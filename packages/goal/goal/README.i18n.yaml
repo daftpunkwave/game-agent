@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/goal/goal/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/goal/goal/README.md
+/:
+  en: b7a9650600edf9e9
+  zh: 8c6d314a4528d907
+/game-agent-goal:
+  en: ce0b0b461b38c79b
+  zh: ce0b0b461b38c79b
+/game-agent-goal/summary:
+  en: 9cad1512ea0e995d
+  zh: 47d3dc6e9048a97e
+/game-agent-goal/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-goal/use-this-package:
+  en: 433713df4a4554c7
+  zh: 713bec6335ab06ec
+/game-agent-goal/use-this-package/when-to-choose-it:
+  en: 393ab4311ed6720a
+  zh: e4292142dce77990
+/game-agent-goal/use-this-package/minimal-configuration:
+  en: 3aec8ca72a5224a2
+  zh: 1924f6cc7522f9bd
+/game-agent-goal/understand-the-implementation:
+  en: b8cffaed477146b8
+  zh: dac469976923a657
+/game-agent-goal/understand-the-implementation/design-concept:
+  en: 0da64a58f8bd61ce
+  zh: 398feb0ae9b52c26
+/game-agent-goal/understand-the-implementation/source-map:
+  en: ac3c7d6230cbcc21
+  zh: ab1c81f0f09d02d3
+/game-agent-goal/further-exploration:
+  en: 8fa5b11e973bab64
+  zh: 71e43a6859bd1019
+/game-agent-goal/model-experience:
+  en: adaaeaa5b9c83f89
+  zh: 016519e7db7ace42
+/game-agent-goal/model-experience/kv-cache-effect:
+  en: 14253f7ae452a626
+  zh: 2d3443735ac1cdfc
+/game-agent-goal/known-limitations-and-deferred-work:
+  en: 0e2982a3d25c0958
+  zh: 1be3687a444d54f0
+/game-agent-goal/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

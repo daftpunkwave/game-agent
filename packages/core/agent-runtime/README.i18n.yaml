@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/core/agent-runtime/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/agent-runtime/README.md
+/:
+  en: dc2a3e1dc780bf7f
+  zh: c1ed0ad05f54e955
+/game-agent-agent-runtime:
+  en: 5412092d7529d083
+  zh: 5412092d7529d083
+/game-agent-agent-runtime/summary:
+  en: 34a6dc0316cfce10
+  zh: 448e1f610ca385af
+/game-agent-agent-runtime/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-agent-runtime/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-agent-runtime/use-this-package/when-to-use-it:
+  en: 56a5953e3d124074
+  zh: 9bfdc0e8f24bd4f1
+/game-agent-agent-runtime/use-this-package/entry-point:
+  en: 1da3ee191e81cad0
+  zh: c0fba49e247df02c
+/game-agent-agent-runtime/understand-the-implementation:
+  en: ce3f28a215c621ec
+  zh: c88a183049969ee5
+/game-agent-agent-runtime/understand-the-implementation/design-concept:
+  en: 327605399e0746c9
+  zh: 29e06bd7086838a6
+/game-agent-agent-runtime/understand-the-implementation/source-map:
+  en: 9f45f864cc4a5627
+  zh: 558366423c88b9cf
+/game-agent-agent-runtime/further-exploration:
+  en: 0a4b8db68f04c044
+  zh: 85cbce7510055062
+/game-agent-agent-runtime/model-experience:
+  en: b7abe1a13cdd06a6
+  zh: 151fca2a149aa2da
+/game-agent-agent-runtime/model-experience/kv-cache-effect:
+  en: ac2b508a5a240534
+  zh: f77a9cf87461b813
+/game-agent-agent-runtime/known-limitations-and-deferred-work:
+  en: bfafba6b2063039f
+  zh: 0f326f53cab230bf
+/game-agent-agent-runtime/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for examples/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write examples/README.md
+/examples-examples:
+  en: 43717f12445558d2
+  zh: 007ef82e3a50e19c
+/examples-examples/available-examples:
+  en: 6def5d6d6e91d550
+  zh: 1695858195a58f7d
+/examples-examples/prerequisites:
+  en: 350a5cc4e96c38a1
+  zh: e2f54de15904abf6

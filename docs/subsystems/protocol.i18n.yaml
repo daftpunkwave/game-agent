@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for docs/subsystems/protocol.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/protocol.md
+/protocol-subsystem:
+  en: 0cc2bd7886b7bb06
+  zh: a25bcc14a1d4a481
+/protocol-subsystem/packages:
+  en: 504e2c37e977dea6
+  zh: 10c4cd7f9cb3b22f
+/protocol-subsystem/egress-path-egressgateway:
+  en: 4b76700aac268424
+  zh: c0224b7f11f2192c
+/protocol-subsystem/ingress-path-ingressgateway:
+  en: 21eeccde544013f8
+  zh: 4b4577956470b4f2

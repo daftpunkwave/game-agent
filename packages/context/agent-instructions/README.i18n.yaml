@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/context/agent-instructions/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/context/agent-instructions/README.md
+/:
+  en: 9349dc35666f1e02
+  zh: 0644951c320d30ef
+/game-agent-agent-instructions:
+  en: a7c84be0f064bc2d
+  zh: a7c84be0f064bc2d
+/game-agent-agent-instructions/summary:
+  en: 3a8f022b6cc31b79
+  zh: b2b8157ffbf259ce
+/game-agent-agent-instructions/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-agent-instructions/use-this-package:
+  en: f3001bcc422c5481
+  zh: 17a5670f88960886
+/game-agent-agent-instructions/use-this-package/when-to-choose-it:
+  en: af0ba2e30b0ca2e1
+  zh: ebbff947859846a6
+/game-agent-agent-instructions/use-this-package/minimal-configuration:
+  en: 6d1cf318f1e9dcc5
+  zh: 4f56e27b734cb49a
+/game-agent-agent-instructions/understand-the-implementation:
+  en: 23a8cf3f362d5dbd
+  zh: b1267be800ffbb90
+/game-agent-agent-instructions/understand-the-implementation/design-concept:
+  en: 2de50f964aeda916
+  zh: c5ece6e24dd2e17d
+/game-agent-agent-instructions/understand-the-implementation/source-map:
+  en: 93cf5d7f2bcee04c
+  zh: 00d6f1c30393f9d9
+/game-agent-agent-instructions/further-exploration:
+  en: 492b5c0cab13366f
+  zh: 263850306d4fa72e
+/game-agent-agent-instructions/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-agent-instructions/model-experience/workspace-instruction-messages:
+  en: 926b173b80541b15
+  zh: 2c69caa7db9bdb71
+/game-agent-agent-instructions/model-experience/workspace-instruction-messages/what-the-model-sees:
+  en: 3bfa7407a6aded28
+  zh: 6e99753cd429867d
+/game-agent-agent-instructions/model-experience/workspace-instruction-messages/token-effect:
+  en: 1498bd1a707012eb
+  zh: 3f6275006d1e0b67
+/game-agent-agent-instructions/model-experience/workspace-instruction-messages/kv-cache-effect:
+  en: f756705b2e114bac
+  zh: fc7833d8765d2472
+/game-agent-agent-instructions/known-limitations-and-deferred-work:
+  en: 68b7a606098b405f
+  zh: 2e1da7f87a2ff077
+/game-agent-agent-instructions/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

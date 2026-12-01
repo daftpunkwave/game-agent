@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for docs/i18n/translation-rules.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/i18n/translation-rules.md
+/translation-rules:
+  en: e42e46bc1b019e50
+  zh: 39e2f1c50ea00e50
+/translation-rules/faithfulness:
+  en: 14179f42ca729f65
+  zh: c8c23c54792a7427
+/translation-rules/voice:
+  en: 16b3f163c2d7728c
+  zh: c7e43992d2e0b9da
+/translation-rules/structure-preservation:
+  en: 7de610bb5ff6693f
+  zh: e417fb8cbb5c07f5
+/translation-rules/terminology:
+  en: 20984ba753b8ae3e
+  zh: e8b8789593b30952
+/translation-rules/typography:
+  en: 525605e4b76b7331
+  zh: d610bedc0b16ea1f
+/translation-rules/quality-bar:
+  en: 861e84439e05b1d7
+  zh: 584b85b06edd355f

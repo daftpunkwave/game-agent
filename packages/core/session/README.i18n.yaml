@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/core/session/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/session/README.md
+/:
+  en: dc62b58168e839fb
+  zh: 21184f246695891a
+/game-agent-session:
+  en: ea1d5a3c23a1c2af
+  zh: ea1d5a3c23a1c2af
+/game-agent-session/summary:
+  en: 59769c265a0ed7b1
+  zh: 1c6fe84f4816f8a5
+/game-agent-session/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session/use-this-package:
+  en: d62e921946b997b6
+  zh: baef83d0e5827d5b
+/game-agent-session/use-this-package/when-to-choose-it:
+  en: 866e887f7fd37e13
+  zh: c78f4be6db82037f
+/game-agent-session/use-this-package/minimal-configuration:
+  en: 741a12152eb8ba58
+  zh: ecbba7d1b942814e
+/game-agent-session/understand-the-implementation:
+  en: 2458bd23f176982f
+  zh: fd94778fa2f9632e
+/game-agent-session/understand-the-implementation/design-concept:
+  en: 150b5e4bcbb5ef67
+  zh: 3c31ca8ce7235b42
+/game-agent-session/understand-the-implementation/source-map:
+  en: 6c401ba8a535db18
+  zh: 61829e02b54930cd
+/game-agent-session/further-exploration:
+  en: e1e6d8f97c80dca0
+  zh: 0f99a55083e637ce
+/game-agent-session/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-session/model-experience/session-derivemessages-and-sessionsurface:
+  en: ed54b31a15d0d050
+  zh: db95e3e18d7da365
+/game-agent-session/model-experience/session-derivemessages-and-sessionsurface/what-the-model-sees:
+  en: 7c9fbde4bf17fa87
+  zh: 58a34f1b18e565d9
+/game-agent-session/model-experience/session-derivemessages-and-sessionsurface/token-effect:
+  en: 05b39de2d1853048
+  zh: a13e80c9c1c5540a
+/game-agent-session/model-experience/session-derivemessages-and-sessionsurface/kv-cache-effect:
+  en: 7e62e75efa87c708
+  zh: 4bc3ada6568229d2
+/game-agent-session/known-limitations-and-deferred-work:
+  en: 1e05317e2798125d
+  zh: 60ac0c2465381785
+/game-agent-session/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

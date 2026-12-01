@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-projection-cache/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-projection-cache/README.md
+/:
+  en: 55e8a9e0f98a24ba
+  zh: 23e6fbb76290f9a0
+/game-agent-session-projection-cache:
+  en: 110982c5a25a6e29
+  zh: 110982c5a25a6e29
+/game-agent-session-projection-cache/summary:
+  en: 0c3511c148cbc972
+  zh: 6b322304ae3389df
+/game-agent-session-projection-cache/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-projection-cache/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-projection-cache/use-this-package/when-to-choose-it:
+  en: 299e23d2ac73c9d8
+  zh: 68ccea4a19d716eb
+/game-agent-session-projection-cache/use-this-package/minimal-configuration:
+  en: 514d813f1c97eab4
+  zh: 8888eeb3a0309c61
+/game-agent-session-projection-cache/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-projection-cache/understand-the-implementation/design-concept:
+  en: c2947aadb4f5ecb2
+  zh: ea853508bd0de755
+/game-agent-session-projection-cache/understand-the-implementation/source-map:
+  en: 19b3a69957f17b4b
+  zh: 16993e4768b7461d
+/game-agent-session-projection-cache/further-exploration:
+  en: 9e5c3285e2899fb2
+  zh: 271375760d044d01
+/game-agent-session-projection-cache/model-experience:
+  en: 8d9e91994b6d63be
+  zh: 4e53603fe0eaa0af
+/game-agent-session-projection-cache/model-experience/kv-cache-effect:
+  en: a9cc2f5421141777
+  zh: e461de1b732a5275
+/game-agent-session-projection-cache/known-limitations-and-deferred-work:
+  en: bdad7249825e8ac1
+  zh: 3e7931be4fd51d20
+/game-agent-session-projection-cache/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

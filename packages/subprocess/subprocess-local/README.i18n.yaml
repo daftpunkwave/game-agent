@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/subprocess/subprocess-local/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subprocess/subprocess-local/README.md
+/:
+  en: c74321431bf5eb66
+  zh: d452a7eb9fcca9b2
+/game-agent-subprocess-local:
+  en: d17dbffebccd24ee
+  zh: d17dbffebccd24ee
+/game-agent-subprocess-local/summary:
+  en: f689026da9ce7502
+  zh: 7d5520119cffd2af
+/game-agent-subprocess-local/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-subprocess-local/use-this-package:
+  en: e0cf8abcb3c1623f
+  zh: 308e2e7025693a56
+/game-agent-subprocess-local/use-this-package/when-to-choose-it:
+  en: 9e4c7620437e174b
+  zh: bb050ad54ed2f801
+/game-agent-subprocess-local/use-this-package/minimal-configuration:
+  en: 5fc32cc7ea2af621
+  zh: 27bb7306e501f73d
+/game-agent-subprocess-local/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-subprocess-local/understand-the-implementation/design-concept:
+  en: ae53d84fe3904776
+  zh: c8d8b74adf71dcd4
+/game-agent-subprocess-local/understand-the-implementation/source-map:
+  en: f64e3af940999694
+  zh: 9926b3b90511b69e
+/game-agent-subprocess-local/further-exploration:
+  en: b58afa6213027de0
+  zh: dd046e17e26d5351
+/game-agent-subprocess-local/model-experience:
+  en: 558cc61fa0dbd58a
+  zh: e270012b7f482da5
+/game-agent-subprocess-local/model-experience/kv-cache-effect:
+  en: be888dd2c51dfff3
+  zh: 7af4a774d19454cb
+/game-agent-subprocess-local/known-limitations-and-deferred-work:
+  en: be728ac693afb34c
+  zh: d668779cc036cec4
+/game-agent-subprocess-local/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

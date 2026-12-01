@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/preset/agent-preset/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/preset/agent-preset/README.md
+/:
+  en: 1581be73330dcf30
+  zh: d37fe39fe03e3fe5
+/game-agent-agent-preset:
+  en: d526f896dcd6a153
+  zh: d526f896dcd6a153
+/game-agent-agent-preset/summary:
+  en: 4a9b8d43d8f9ee0d
+  zh: bb33b59e5b6655e6
+/game-agent-agent-preset/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-agent-preset/use-this-package:
+  en: eb62d447cc24bfd2
+  zh: 24b0ea3bc9c5a995
+/game-agent-agent-preset/use-this-package/when-to-choose-it:
+  en: 4c63a1def2180f26
+  zh: ccbe18c366f6f065
+/game-agent-agent-preset/use-this-package/minimal-configuration:
+  en: 7a421cc198a44f3d
+  zh: 86d2f1cc64cd27a5
+/game-agent-agent-preset/understand-the-implementation:
+  en: a1bfd27d36f5899f
+  zh: 0378bf0413f0eb17
+/game-agent-agent-preset/understand-the-implementation/design-concept:
+  en: 8c832076db3820f3
+  zh: 49fd3bf6425c0709
+/game-agent-agent-preset/understand-the-implementation/source-map:
+  en: 6b83fdd21661de2c
+  zh: f73e54231d928bfe
+/game-agent-agent-preset/further-exploration:
+  en: 98e3dc789f2c69fd
+  zh: 288e5b5a5a9a3832
+/game-agent-agent-preset/model-experience:
+  en: b1110849dcee7ca4
+  zh: 7548ae0088a981ea
+/game-agent-agent-preset/model-experience/kv-cache-effect:
+  en: ab1ef6d00e1878e8
+  zh: 621028ca816438f3
+/game-agent-agent-preset/known-limitations-and-deferred-work:
+  en: 52848ec5659d43f8
+  zh: d98c288aa88679e8
+/game-agent-agent-preset/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

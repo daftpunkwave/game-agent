@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/interaction/permission-presets/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/interaction/permission-presets/README.md
+/:
+  en: ee5d3d990ec178f5
+  zh: 035bc8319cee828b
+/game-agent-permission-presets:
+  en: 36b056e9cc8d4df7
+  zh: 36b056e9cc8d4df7
+/game-agent-permission-presets/summary:
+  en: 8b6a3dc5ac734dc3
+  zh: 39b29d30e72a088b
+/game-agent-permission-presets/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-permission-presets/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-permission-presets/use-this-package/when-to-choose-it:
+  en: 803c118628bc6d74
+  zh: 625f0332f5aa2b64
+/game-agent-permission-presets/use-this-package/minimal-configuration:
+  en: 3df34d5e0d67ef54
+  zh: cc648332ca9f9f06
+/game-agent-permission-presets/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-permission-presets/understand-the-implementation/design-concept:
+  en: 9ba738fc77ae0dd0
+  zh: 1f41d75e62c8ddb3
+/game-agent-permission-presets/understand-the-implementation/source-map:
+  en: eb3e563208e0dac1
+  zh: 05f9dbc8acdda1c5
+/game-agent-permission-presets/further-exploration:
+  en: a0323478d43ed5e6
+  zh: 525bd41782ba58c6
+/game-agent-permission-presets/model-experience:
+  en: 4ac17b625cfd98c0
+  zh: d35f03200d3fc2d1
+/game-agent-permission-presets/model-experience/kv-cache-effect:
+  en: 9940bae7c27255eb
+  zh: ce3b045cad0d250e
+/game-agent-permission-presets/known-limitations-and-deferred-work:
+  en: 5649417be400847d
+  zh: 9f736f58a0a881b7
+/game-agent-permission-presets/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

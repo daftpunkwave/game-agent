@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session-query/session-query-sqlite/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session-query/session-query-sqlite/README.md
+/:
+  en: 1048559cb673bc7e
+  zh: 660b84ae730cb3a7
+/game-agent-session-query-sqlite:
+  en: 10d1f11321d4183e
+  zh: 10d1f11321d4183e
+/game-agent-session-query-sqlite/summary:
+  en: 9ebe5083232bb6cf
+  zh: 2eea410209e07354
+/game-agent-session-query-sqlite/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-session-query-sqlite/use-this-package:
+  en: 53041025f0a57ca6
+  zh: 6128a4ba33e027c6
+/game-agent-session-query-sqlite/use-this-package/when-to-choose-it:
+  en: dbf08b1bf817398a
+  zh: ecca484559c28e28
+/game-agent-session-query-sqlite/use-this-package/minimal-configuration:
+  en: 79ccc37150e6e28a
+  zh: b4b01f3bfcaf338f
+/game-agent-session-query-sqlite/understand-the-implementation:
+  en: fad932e1a06adc67
+  zh: 3296e8e181bab40b
+/game-agent-session-query-sqlite/understand-the-implementation/design-concept:
+  en: 45cfb747a35740d3
+  zh: f2d2d8c56f755771
+/game-agent-session-query-sqlite/understand-the-implementation/source-map:
+  en: 121a58555f7d2d0f
+  zh: 72ffcc6c97e77b6d
+/game-agent-session-query-sqlite/further-exploration:
+  en: e9fa62ada730f9d4
+  zh: 25c539823bef9b88
+/game-agent-session-query-sqlite/model-experience:
+  en: d19281fb37c035c4
+  zh: 75e557da517a7e94
+/game-agent-session-query-sqlite/model-experience/kv-cache-effect:
+  en: bbb60499e8dad515
+  zh: 8b3197b1361fb4f3
+/game-agent-session-query-sqlite/known-limitations-and-deferred-work:
+  en: 3ccfadcf3ee66499
+  zh: cb739fc967ba2c60
+/game-agent-session-query-sqlite/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

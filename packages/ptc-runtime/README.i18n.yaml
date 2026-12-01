@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/ptc-runtime/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/ptc-runtime/README.md
+/:
+  en: ada841b9fd65f085
+  zh: b2f64c6135de6dac
+/ptc-runtime-programmatic-tool-calling-runtime:
+  en: 7a8ead8c087b5aba
+  zh: 7e9b54afc16810db
+/ptc-runtime-programmatic-tool-calling-runtime/summary:
+  en: 6a424aa71b0fa497
+  zh: 056e89823c502de5
+/ptc-runtime-programmatic-tool-calling-runtime/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/ptc-runtime-programmatic-tool-calling-runtime/packages:
+  en: a2cf83358194662c
+  zh: d3e26224d84f9fe4
+/ptc-runtime-programmatic-tool-calling-runtime/related-documentation:
+  en: d25ba94c77bbd678
+  zh: b1ab2362077af039
+/ptc-runtime-programmatic-tool-calling-runtime/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

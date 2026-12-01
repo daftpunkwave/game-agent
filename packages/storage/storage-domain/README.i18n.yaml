@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/storage/storage-domain/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/storage/storage-domain/README.md
+/:
+  en: 093d159a81bb7782
+  zh: 0a9828de2f010c81
+/game-agent-storage-domain:
+  en: d4f72546b8fa232c
+  zh: 12696e8e13e18d30
+/game-agent-storage-domain/summary:
+  en: 4d2a35684635367c
+  zh: d7c0e193084629ee
+/game-agent-storage-domain/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-storage-domain/use-this-package:
+  en: 5275f0d9b0c4854d
+  zh: 1f5a088a25faaf8a
+/game-agent-storage-domain/use-this-package/when-to-choose-it:
+  en: 257318b0b3483a1d
+  zh: fedf709889461212
+/game-agent-storage-domain/use-this-package/minimal-configuration:
+  en: ccec6ed595771eff
+  zh: 1ad788414a739ea2
+/game-agent-storage-domain/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-storage-domain/understand-the-implementation/design-concept:
+  en: 30ccb331ebca540e
+  zh: d789e97947bfdc2b
+/game-agent-storage-domain/understand-the-implementation/source-map:
+  en: 84b6171565e7e52c
+  zh: e107751dfb6cd05b
+/game-agent-storage-domain/further-exploration:
+  en: 930a49b92ab4d501
+  zh: d34e0d7f8ab2d6ad
+/game-agent-storage-domain/model-experience:
+  en: 8f17234801133c50
+  zh: 31a02b4636294fc1
+/game-agent-storage-domain/model-experience/kv-cache-effect:
+  en: 4ed8fda65ce36064
+  zh: 9ebfb99b46fab521
+/game-agent-storage-domain/known-limitations-and-deferred-work:
+  en: 69f7e49b856ae33f
+  zh: 09ce2ffad23d07ac
+/game-agent-storage-domain/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

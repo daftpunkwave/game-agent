@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/fs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/fs/README.md
+/:
+  en: f0656724c159a673
+  zh: 084b81f910bd4b60
+/fs-filesystem-seam-policies-and-tools:
+  en: 380059fff26d3b90
+  zh: 3af8ca6b7b118f45
+/fs-filesystem-seam-policies-and-tools/summary:
+  en: 273753d55b5693de
+  zh: b546cb73846c2ab2
+/fs-filesystem-seam-policies-and-tools/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/fs-filesystem-seam-policies-and-tools/packages:
+  en: e91ba3b2ed918ebe
+  zh: 6572fe24edb5ca2f
+/fs-filesystem-seam-policies-and-tools/related-documentation:
+  en: c123861eb2a9068a
+  zh: a19a9eb9342d9343
+/fs-filesystem-seam-policies-and-tools/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

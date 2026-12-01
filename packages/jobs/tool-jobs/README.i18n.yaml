@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/jobs/tool-jobs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/jobs/tool-jobs/README.md
+/:
+  en: 841b195b79633514
+  zh: 957d2115d38d1eec
+/game-agent-tool-jobs:
+  en: 57df9957c4491a90
+  zh: 57df9957c4491a90
+/game-agent-tool-jobs/summary:
+  en: ecd401c76c88738f
+  zh: f1aa9264923ac13a
+/game-agent-tool-jobs/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-jobs/use-this-package:
+  en: ed0c986cf888e57c
+  zh: f5dfd2befdf29089
+/game-agent-tool-jobs/use-this-package/when-to-choose-it:
+  en: 524c62eef26a8ed4
+  zh: bbda383f9219ad80
+/game-agent-tool-jobs/use-this-package/minimal-configuration:
+  en: 40338210e4a0684e
+  zh: b1f6bbaa8d31a907
+/game-agent-tool-jobs/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-tool-jobs/understand-the-implementation/design-concept:
+  en: 228da31911e84d00
+  zh: 4a47cb650a579baf
+/game-agent-tool-jobs/understand-the-implementation/source-map:
+  en: 4201e1a89a716aa3
+  zh: 757580513d3f48c4
+/game-agent-tool-jobs/further-exploration:
+  en: a9bf339d607b52cd
+  zh: a19afaf887b04510
+/game-agent-tool-jobs/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-jobs/model-experience/joboutput-joblist-job-kill-and-completion-notices:
+  en: 0fc40eed159a8d78
+  zh: cfd9167637799395
+/game-agent-tool-jobs/model-experience/joboutput-joblist-job-kill-and-completion-notices/what-the-model-sees:
+  en: cbb25f41a2de0dfc
+  zh: 620ef290d8bb0f4d
+/game-agent-tool-jobs/model-experience/joboutput-joblist-job-kill-and-completion-notices/token-effect:
+  en: 4883a9919445c54e
+  zh: 803b050808c1c4fa
+/game-agent-tool-jobs/model-experience/joboutput-joblist-job-kill-and-completion-notices/kv-cache-effect:
+  en: 548f0a9d355ce69d
+  zh: bb562e882bc29a13
+/game-agent-tool-jobs/known-limitations-and-deferred-work:
+  en: 9f069a66f883d44e
+  zh: 5e9f21d8762f1552
+/game-agent-tool-jobs/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

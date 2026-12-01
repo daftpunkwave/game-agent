@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for examples/simulated-farm/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write examples/simulated-farm/README.md
+/example-simulated-farm:
+  en: 54d3c5991ad6983d
+  zh: 6e261c64d856b151
+/example-simulated-farm/what-the-tree-demonstrates:
+  en: 032c5ec744fa7920
+  zh: 12c9bd58de633501
+/example-simulated-farm/run:
+  en: a35f85512ab889f7
+  zh: 43fc43931029afe2

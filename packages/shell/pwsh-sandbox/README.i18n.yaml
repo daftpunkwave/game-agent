@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/shell/pwsh-sandbox/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/pwsh-sandbox/README.md
+/:
+  en: 7a4684712945e02e
+  zh: 80355e39c319ef87
+/game-agent-pwsh-sandbox:
+  en: e5d90834d7eb126d
+  zh: e5d90834d7eb126d
+/game-agent-pwsh-sandbox/summary:
+  en: b0dcf0e2811d0d86
+  zh: 05847bd7cb30a4a4
+/game-agent-pwsh-sandbox/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-pwsh-sandbox/use-this-package:
+  en: 42c1b93a32705023
+  zh: 29b1f7f3e9766d0c
+/game-agent-pwsh-sandbox/use-this-package/when-to-choose-it:
+  en: 08bc2702b0086d0d
+  zh: eeef91bcbb6eacfd
+/game-agent-pwsh-sandbox/use-this-package/minimal-configuration:
+  en: 71cafc49dc22dec7
+  zh: 1c74425fe3e07c7d
+/game-agent-pwsh-sandbox/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-pwsh-sandbox/understand-the-implementation/design-concept:
+  en: 90cd936db8fa717d
+  zh: d0e151d2b62478db
+/game-agent-pwsh-sandbox/understand-the-implementation/source-map:
+  en: 0541020bd2ca6816
+  zh: 5d93a5041e292015
+/game-agent-pwsh-sandbox/further-exploration:
+  en: e3a71e069353d6a0
+  zh: 9154bdd45343c725
+/game-agent-pwsh-sandbox/model-experience:
+  en: 948d3ec1dcc11ef0
+  zh: b90f68c83f17f9a5
+/game-agent-pwsh-sandbox/model-experience/kv-cache-effect:
+  en: bc017ab77ab50520
+  zh: cb101fdc39c366d5
+/game-agent-pwsh-sandbox/known-limitations-and-deferred-work:
+  en: b062a36a6d9986c9
+  zh: 6a26df2a9fd8ad4e
+/game-agent-pwsh-sandbox/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

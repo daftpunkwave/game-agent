@@ -1,6 +1,8 @@
 # Architecture
 
-This document describes the contracts between game-agent's layers as implemented in this repository. Package-level details live in each package's source headers; the package index is [packages/README.md](../packages/README.md).
+English | [中文](architecture.zh.md)
+
+This document describes the contracts between game-agent's layers as implemented in this repository. Package-level details live in each package's README and source headers; the package index is [packages/README.md](../packages/README.md).
 
 ## 1. The agent is a headless game client
 

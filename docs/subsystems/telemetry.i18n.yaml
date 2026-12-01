@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/telemetry.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/telemetry.md
+/telemetry-subsystem:
+  en: a99e551902c12e4e
+  zh: 27fbea48289b9f91
+/telemetry-subsystem/runtime-trace-game-agent-trace:
+  en: 95bfd8af4e6c2617
+  zh: 342e7f158e8fef68
+/telemetry-subsystem/kernel-opentelemetry-channels:
+  en: 06e69dcd7ba915ca
+  zh: db86fc534b6d04a8

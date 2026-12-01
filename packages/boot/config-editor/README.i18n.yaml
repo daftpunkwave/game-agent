@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/boot/config-editor/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/boot/config-editor/README.md
+/:
+  en: 56e993d09ffdc6d5
+  zh: 895698af8f523e19
+/game-agent-config-editor:
+  en: bef9640e6d24361e
+  zh: bef9640e6d24361e
+/game-agent-config-editor/summary:
+  en: ce8edb1b53c6b1dc
+  zh: ce409634b14d6fca
+/game-agent-config-editor/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-config-editor/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-config-editor/use-this-package/when-to-choose-it:
+  en: 21cde2d6bb7500e1
+  zh: 4332bf2dfaf268be
+/game-agent-config-editor/use-this-package/minimal-configuration:
+  en: bb9199792da0f80d
+  zh: 8f0abd89bdcf23fb
+/game-agent-config-editor/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-config-editor/understand-the-implementation/design-concept:
+  en: 28b73ce2accaf7d8
+  zh: e2aabe0b153725b9
+/game-agent-config-editor/understand-the-implementation/source-map:
+  en: f005ca5e7f4d4d05
+  zh: dd3186bef7735517
+/game-agent-config-editor/further-exploration:
+  en: 3ab19cf5d872fd97
+  zh: 66c8fcabc3c3ac2e
+/game-agent-config-editor/model-experience:
+  en: 78b829131ff47e50
+  zh: b1b3e87e5c2bf06d
+/game-agent-config-editor/model-experience/kv-cache-effect:
+  en: e89929beee29a52b
+  zh: 5b107a2b2c3b9d2e
+/game-agent-config-editor/known-limitations-and-deferred-work:
+  en: 3437d9421b0e6f97
+  zh: d0456fd8cd4316bd
+/game-agent-config-editor/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/interaction/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/interaction/README.md
+/:
+  en: e9f07156120fa1a6
+  zh: 72ed9be0ee4acb24
+/interaction-user-interaction-commands-and-approvals:
+  en: 16253d06d213ef0a
+  zh: 2226d3938a6da517
+/interaction-user-interaction-commands-and-approvals/summary:
+  en: 0ea46c7bae84e46f
+  zh: 44d510fe17c67d6b
+/interaction-user-interaction-commands-and-approvals/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/interaction-user-interaction-commands-and-approvals/packages:
+  en: d4abcd3209822bc4
+  zh: 6f5379394f8af6b2
+/interaction-user-interaction-commands-and-approvals/related-documentation:
+  en: 9a5939673016ce19
+  zh: 121bae67a6c157ad
+/interaction-user-interaction-commands-and-approvals/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

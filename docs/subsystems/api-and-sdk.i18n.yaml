@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for docs/subsystems/api-and-sdk.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/api-and-sdk.md
+/api-sdk-host-boot-and-bundles:
+  en: ec09c01e6604f65d
+  zh: 2717133e26516f7e
+/api-sdk-host-boot-and-bundles/profile-boot-bundles-and-host-runtime:
+  en: 3a2abe191606cb17
+  zh: 4a0c222ffc33fb1e
+/api-sdk-host-boot-and-bundles/typert-rpc-bff-controllers-and-sdk-transport:
+  en: 3eceb55a3aed7f68
+  zh: de4d93589d37a947
+/api-sdk-host-boot-and-bundles/storage-settings-identity-and-test-support:
+  en: c52de38e5f009f9d
+  zh: 0a7e0141f2c6e3e6

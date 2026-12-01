@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/sandbox/sandbox-local/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/sandbox/sandbox-local/README.md
+/:
+  en: 2d6e982c8c7e7c96
+  zh: 936aa4fc1f3f727e
+/game-agent-sandbox-local:
+  en: c6ecb57596ac8507
+  zh: c6ecb57596ac8507
+/game-agent-sandbox-local/summary:
+  en: a824f55dc0fd4d98
+  zh: 0883801a358f9074
+/game-agent-sandbox-local/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sandbox-local/use-this-package:
+  en: 202238a277d8210f
+  zh: dddf48d35a6474c9
+/game-agent-sandbox-local/use-this-package/when-to-choose-it:
+  en: 450e635b77742529
+  zh: 181be8c86a8eb55c
+/game-agent-sandbox-local/use-this-package/minimal-configuration:
+  en: 8996b7d89f44c0a1
+  zh: 14d4e3725d63925b
+/game-agent-sandbox-local/understand-the-implementation:
+  en: 1728e6427d380794
+  zh: c840457d91a158fe
+/game-agent-sandbox-local/understand-the-implementation/design-concept:
+  en: 408865357f563e1c
+  zh: 7f656ca6e1aae924
+/game-agent-sandbox-local/understand-the-implementation/source-map:
+  en: 6669235ae26cabd4
+  zh: fb7632bf35cc32e5
+/game-agent-sandbox-local/further-exploration:
+  en: 9185d11b5a344770
+  zh: 27e749f59f076af6
+/game-agent-sandbox-local/model-experience:
+  en: 1cec8e2f3ff40445
+  zh: 747c7c9a6b916743
+/game-agent-sandbox-local/model-experience/kv-cache-effect:
+  en: f16bb264a5aa9c02
+  zh: 8af00e7242870a3f
+/game-agent-sandbox-local/known-limitations-and-deferred-work:
+  en: e18ed1fc5821f197
+  zh: aacfe13271cf8d55
+/game-agent-sandbox-local/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

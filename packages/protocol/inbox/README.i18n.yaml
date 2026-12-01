@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/protocol/inbox/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/protocol/inbox/README.md
+/:
+  en: 7a5fef1d5026c64b
+  zh: 9dbb0098a90ca40b
+/game-agent-inbox:
+  en: 0c809d96e16a579f
+  zh: 0c809d96e16a579f
+/game-agent-inbox/summary:
+  en: d900cb933e9e4a1d
+  zh: 415c4808f07cc3df
+/game-agent-inbox/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-inbox/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-inbox/use-this-package/when-to-use-it:
+  en: 988145f9957c7278
+  zh: eecd84386417e0d0
+/game-agent-inbox/use-this-package/entry-point:
+  en: ee1a3a91e2c35170
+  zh: 0c83da907a04e4d4
+/game-agent-inbox/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-inbox/understand-the-implementation/design-concept:
+  en: 4638313475527f30
+  zh: 337e5ca1de95be0a
+/game-agent-inbox/understand-the-implementation/source-map:
+  en: 983f815fead3513a
+  zh: 0ea55e13be4d4525
+/game-agent-inbox/further-exploration:
+  en: b34432746c694984
+  zh: 10e878b98404bc83
+/game-agent-inbox/model-experience:
+  en: d7820e69359195b7
+  zh: d9b4a4e1e5af5543
+/game-agent-inbox/model-experience/kv-cache-effect:
+  en: 16e2fdbdbb1bb075
+  zh: 6855baa8173bad12
+/game-agent-inbox/known-limitations-and-deferred-work:
+  en: f831105b67772353
+  zh: 8c987e15de54dca7
+/game-agent-inbox/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

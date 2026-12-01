@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/skill/skill-filesystem/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/skill/skill-filesystem/README.md
+/:
+  en: bb43f79265eca20e
+  zh: af9892ccf4985637
+/game-agent-skill-filesystem:
+  en: 0a3104ad69f32f88
+  zh: 00446b6a2fe31e92
+/game-agent-skill-filesystem/summary:
+  en: 437affd2aa3b39bc
+  zh: faf49ea09e206aaf
+/game-agent-skill-filesystem/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-skill-filesystem/use-this-package:
+  en: e4145bab1c3eb54f
+  zh: ae9ef6fa28c45c8f
+/game-agent-skill-filesystem/use-this-package/when-to-choose-it:
+  en: 19914c174a6e33c0
+  zh: 580d5ce1004022b2
+/game-agent-skill-filesystem/use-this-package/minimal-configuration:
+  en: 026895106c5e7ce2
+  zh: afd6fae118d43bcc
+/game-agent-skill-filesystem/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-skill-filesystem/understand-the-implementation/design-concept:
+  en: ee419c30a9cb26b1
+  zh: 248f39ebe4c35ff0
+/game-agent-skill-filesystem/understand-the-implementation/source-map:
+  en: a259726cbaab9ebc
+  zh: 77c8c7623408dcfc
+/game-agent-skill-filesystem/further-exploration:
+  en: b5bb925500ca02e4
+  zh: a8f572776eeb16ea
+/game-agent-skill-filesystem/model-experience:
+  en: b970bb58ddbbede3
+  zh: 16ea808d94a8c4bb
+/game-agent-skill-filesystem/model-experience/kv-cache-effect:
+  en: 34292057b576abe4
+  zh: e8891bd79ee30d8e
+/game-agent-skill-filesystem/known-limitations-and-deferred-work:
+  en: ef5906c22feb6437
+  zh: ea9ca588d088632f
+/game-agent-skill-filesystem/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/fs/fs-observation-policy/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/fs/fs-observation-policy/README.md
+/:
+  en: 34e53228ac9bab61
+  zh: e0d42e1466c33a06
+/game-agent-fs-observation-policy:
+  en: 7378f4d12ee0042b
+  zh: 7378f4d12ee0042b
+/game-agent-fs-observation-policy/summary:
+  en: 4b15ebe5e5f00592
+  zh: c9ddfee7327795cd
+/game-agent-fs-observation-policy/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-fs-observation-policy/use-this-package:
+  en: e2beb92089dcb6a4
+  zh: 3fedefcf7314527c
+/game-agent-fs-observation-policy/use-this-package/when-to-choose-it:
+  en: 1c6b5e5dc5c35f87
+  zh: 2a3cc6f65ef702ce
+/game-agent-fs-observation-policy/use-this-package/minimal-configuration:
+  en: 293bb62f6d93e4d6
+  zh: 0b6861e8f201cd16
+/game-agent-fs-observation-policy/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-fs-observation-policy/understand-the-implementation/design-concept:
+  en: 483f53ec560448ed
+  zh: 0dcb93eca903e9d8
+/game-agent-fs-observation-policy/understand-the-implementation/source-map:
+  en: bb48ca1e8369e021
+  zh: be9e485ea6fa9dc4
+/game-agent-fs-observation-policy/further-exploration:
+  en: c2ad2fcd06cc080c
+  zh: 4434f6a8e463afc2
+/game-agent-fs-observation-policy/model-experience:
+  en: 51f71e4ee6b88771
+  zh: 8c18ccfb7e212df4
+/game-agent-fs-observation-policy/model-experience/kv-cache-effect:
+  en: bf79cf1a8c8a3088
+  zh: 2f161e0151c5557a
+/game-agent-fs-observation-policy/known-limitations-and-deferred-work:
+  en: 84e59e359c7a23ec
+  zh: 69b686e8378ace10
+/game-agent-fs-observation-policy/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

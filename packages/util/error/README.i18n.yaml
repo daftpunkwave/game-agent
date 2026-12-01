@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for packages/util/error/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/error/README.md
+/:
+  en: d861e4d3f9c64f24
+  zh: 00037e351d4bf612
+/game-agent-error:
+  en: fef023e8439b8a18
+  zh: fef023e8439b8a18
+/game-agent-error/summary:
+  en: 67467c8a9aea6460
+  zh: eafdfc371f857b1f
+/game-agent-error/table-of-contents:
+  en: d0f2ca212f208d34
+  zh: 29d50e40c81001c6
+/game-agent-error/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-error/use-this-package/when-to-use-it:
+  en: 5629889652f111e7
+  zh: dedd4172b1e47a80
+/game-agent-error/use-this-package/entry-point:
+  en: d7103f0bec107139
+  zh: 0f49148eb4eb8b80
+/game-agent-error/understand-the-implementation:
+  en: 6b7e5a3c5140dd71
+  zh: ae4ff370f16940f9
+/game-agent-error/understand-the-implementation/design-concept:
+  en: bcfd149014b29b7c
+  zh: 90f3e8192b3a0707
+/game-agent-error/understand-the-implementation/source-map:
+  en: cf317e4861d80884
+  zh: cba7bd92a3db0d94
+/game-agent-error/further-exploration:
+  en: 1c33e5cc7fce8f38
+  zh: 6be484ec2a508235
+/game-agent-error/model-experience:
+  en: bf538fc02ccffc8d
+  zh: 72b29a1642e91dc2
+/game-agent-error/model-experience/kv-cache-effect:
+  en: 995f695702ab774c
+  zh: 7c68b32829c98879
+/game-agent-error/dev-note:
+  en: 5de1d6304e00c58f
+  zh: b3a0f2b8c8e20091

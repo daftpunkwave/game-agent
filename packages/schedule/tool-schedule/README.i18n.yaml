@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/schedule/tool-schedule/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/schedule/tool-schedule/README.md
+/:
+  en: 4903ba3b6d233700
+  zh: 0afd9ef9696da7ca
+/game-agent-tool-schedule:
+  en: 3d12b2adaa0c6d41
+  zh: 3d12b2adaa0c6d41
+/game-agent-tool-schedule/summary:
+  en: 06d4002ca008a120
+  zh: 07386f088bb543cc
+/game-agent-tool-schedule/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-schedule/use-this-package:
+  en: ce92f976345ca23b
+  zh: e4d3d8a39615a325
+/game-agent-tool-schedule/use-this-package/when-to-choose-it:
+  en: 9ce9e24d1e9283e7
+  zh: 17c6cb378fd3fb64
+/game-agent-tool-schedule/use-this-package/minimal-configuration:
+  en: 74360b478b1adff6
+  zh: c5b89167e35e570a
+/game-agent-tool-schedule/understand-the-implementation:
+  en: cf674040017e71af
+  zh: abb4fa320f10cc70
+/game-agent-tool-schedule/understand-the-implementation/design-concept:
+  en: 277e45c3ca4b22a4
+  zh: 7c8a8554b005e3d7
+/game-agent-tool-schedule/understand-the-implementation/source-map:
+  en: ccdb3c04c5941929
+  zh: 8906e9edd023d38a
+/game-agent-tool-schedule/further-exploration:
+  en: 59b30430b8a18613
+  zh: e7fb077756b47ec5
+/game-agent-tool-schedule/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-schedule/model-experience/schedulecreate-schedulelist-scheduleview-scheduleedit-and-tool-schedule:
+  en: 65cdecfd696cb121
+  zh: 484da7903a517b88
+/game-agent-tool-schedule/model-experience/schedulecreate-schedulelist-scheduleview-scheduleedit-and-tool-schedule/what-the-model-sees:
+  en: 00d52a2aa36e8fe9
+  zh: fd51c1f031123a3b
+/game-agent-tool-schedule/model-experience/schedulecreate-schedulelist-scheduleview-scheduleedit-and-tool-schedule/token-effect:
+  en: 0251d022a0a40bcd
+  zh: 614d14a2740ccc30
+/game-agent-tool-schedule/model-experience/schedulecreate-schedulelist-scheduleview-scheduleedit-and-tool-schedule/kv-cache-effect:
+  en: f47cea7df3fe436d
+  zh: 375a40b1904287d0
+/game-agent-tool-schedule/known-limitations-and-deferred-work:
+  en: f63ae9f369ee4af3
+  zh: 8ca48bbd2978c89f
+/game-agent-tool-schedule/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

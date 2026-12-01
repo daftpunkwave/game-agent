@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/api/settings-controller/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/api/settings-controller/README.md
+/:
+  en: 68340d391e5ad604
+  zh: b11e0816908669fa
+/settings-controller:
+  en: c8f03affaf2a8f79
+  zh: c8f03affaf2a8f79
+/settings-controller/summary:
+  en: 21d60081019b2f0c
+  zh: 8c50fc5c5adbb4ec
+/settings-controller/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/settings-controller/use-this-package:
+  en: 08f85a35d0abfc42
+  zh: 7f20608e2bb763f6
+/settings-controller/use-this-package/key-exports-and-services:
+  en: 0e36f761af80f972
+  zh: 8825d8dbc9fc74fd
+/settings-controller/understand-the-implementation:
+  en: 748b639eac9a2166
+  zh: e7ee571ab86d8188
+/settings-controller/further-exploration:
+  en: 668e38b4f423b102
+  zh: 5311dbfcf0e0f2bb
+/settings-controller/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/settings-controller/model-experience/what-the-model-sees:
+  en: 38c2eca7bcef003d
+  zh: 6208537fabf8ee79
+/settings-controller/model-experience/kv-cache-effect:
+  en: 73120e070ed2e23e
+  zh: 6c90ab1041759424
+/settings-controller/known-limitations-and-deferred-work:
+  en: fef9d95e9fef9a4c
+  zh: cc4d9f613585c01b
+/settings-controller/known-limitations-and-deferred-work/dev-note:
+  en: b0b3ace43d59416d
+  zh: e795ab4af9a2e56e

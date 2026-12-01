@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for packages/preset/agent-preset-registry/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/preset/agent-preset-registry/README.md
+/:
+  en: 58e15f8b024dc3d0
+  zh: 8762460d33684966
+/game-agent-agent-preset-registry:
+  en: 21df8ce895f87d62
+  zh: 21df8ce895f87d62
+/game-agent-agent-preset-registry/summary:
+  en: 24c1b73603e61357
+  zh: 960b82106db0ed9f
+/game-agent-agent-preset-registry/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-agent-preset-registry/use-this-package:
+  en: 781c701b29f5f46c
+  zh: b221dd0f18fc265a
+/game-agent-agent-preset-registry/use-this-package/when-to-choose-it:
+  en: 7b66cbc705c48769
+  zh: 6681c532c348862a
+/game-agent-agent-preset-registry/use-this-package/minimal-configuration:
+  en: fc67ac5fbd1a121a
+  zh: 461e00a5f83ece06
+/game-agent-agent-preset-registry/use-this-package/composing-a-child-agent:
+  en: 58eeb842d5a50fd3
+  zh: 29d1880d7a000b96
+/game-agent-agent-preset-registry/understand-the-implementation:
+  en: 76afa4d71d78c327
+  zh: afd072a2021fd7e6
+/game-agent-agent-preset-registry/understand-the-implementation/design-concept:
+  en: 98d2273a00595a3a
+  zh: 50d4e90814bb53a7
+/game-agent-agent-preset-registry/understand-the-implementation/source-map:
+  en: b7e8556c3115912b
+  zh: 37d932b667a1065c
+/game-agent-agent-preset-registry/further-exploration:
+  en: b3be55dcba383463
+  zh: 547d1194552129b5
+/game-agent-agent-preset-registry/model-experience:
+  en: a3cb3af058bcf02d
+  zh: 0181fef9cad06aaf
+/game-agent-agent-preset-registry/model-experience/kv-cache-effect:
+  en: 1f6c068e2ca19a29
+  zh: e832dd328279efd2
+/game-agent-agent-preset-registry/known-limitations-and-deferred-work:
+  en: c2fb261c4882ab06
+  zh: e6585199e5beb0d2
+/game-agent-agent-preset-registry/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

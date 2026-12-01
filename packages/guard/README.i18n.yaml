@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/guard/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/guard/README.md
+/:
+  en: dba87207a4174eb1
+  zh: ff03b0bb91ed41f5
+/guard-agent-tool-call-guards:
+  en: 92f96d2e85bc191c
+  zh: 993fb8feef9250b0
+/guard-agent-tool-call-guards/summary:
+  en: 2f0e60d36ec523ae
+  zh: 6fdc9a80f7e99f06
+/guard-agent-tool-call-guards/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/guard-agent-tool-call-guards/packages:
+  en: c0b4f36fe318e62c
+  zh: 0eb8e043357a4fe4
+/guard-agent-tool-call-guards/related-documentation:
+  en: 02ef41218293b041
+  zh: c5da4424a6b7ac22
+/guard-agent-tool-call-guards/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

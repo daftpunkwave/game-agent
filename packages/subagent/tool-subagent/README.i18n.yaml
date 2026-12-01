@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/subagent/tool-subagent/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subagent/tool-subagent/README.md
+/:
+  en: 9ea2e88a99a7b5a6
+  zh: 8018500c3004adb0
+/game-agent-tool-subagent:
+  en: e068ab2bf2aa5216
+  zh: e068ab2bf2aa5216
+/game-agent-tool-subagent/summary:
+  en: 45bd09d9bb28ccb4
+  zh: 173519c12212d363
+/game-agent-tool-subagent/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-subagent/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-tool-subagent/use-this-package/when-to-choose-it:
+  en: 8f564d89216548d9
+  zh: a2d15bb7c451de56
+/game-agent-tool-subagent/use-this-package/minimal-configuration:
+  en: 5544fb3a33d2941d
+  zh: 91b545a347d132fd
+/game-agent-tool-subagent/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-tool-subagent/understand-the-implementation/design-concept:
+  en: a91e8bcc28a2f4f1
+  zh: 7152e1ddfd02e450
+/game-agent-tool-subagent/understand-the-implementation/source-map:
+  en: 42514e8a0e799c3c
+  zh: 4897b71b54147bc1
+/game-agent-tool-subagent/further-exploration:
+  en: 95b96aa2e48ef9e0
+  zh: 1184e4f079a4e540
+/game-agent-tool-subagent/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-subagent/model-experience/delegation-tool-schema-toolname:
+  en: 0fae9f6cbd047b72
+  zh: d19ea38db37c6c55
+/game-agent-tool-subagent/model-experience/delegation-tool-schema-toolname/what-the-model-sees:
+  en: 979a50cba316a9af
+  zh: 3dc7ce3c0bfbae97
+/game-agent-tool-subagent/model-experience/delegation-tool-schema-toolname/token-effect:
+  en: 0ed8310019f472fa
+  zh: 063d526d2b99f26e
+/game-agent-tool-subagent/model-experience/delegation-tool-schema-toolname/kv-cache-effect:
+  en: 9d2587063ebc46a7
+  zh: d4f31646e6d6577e
+/game-agent-tool-subagent/known-limitations-and-deferred-work:
+  en: 3f74ecc264ad5458
+  zh: b1906f76ae69a706
+/game-agent-tool-subagent/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

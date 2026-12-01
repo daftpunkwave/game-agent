@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/shell/tool-bash-persistent/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/tool-bash-persistent/README.md
+/:
+  en: 6b357a3999477a3a
+  zh: 7dd7665e19cb2ac6
+/game-agent-tool-bash-persistent:
+  en: 777bc1f63eab87c2
+  zh: 777bc1f63eab87c2
+/game-agent-tool-bash-persistent/summary:
+  en: b19a0e6fb931c4b0
+  zh: 5c7d7427733ccb54
+/game-agent-tool-bash-persistent/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-bash-persistent/use-this-package:
+  en: fecd1f2586a04ac2
+  zh: 9e572a4858368a76
+/game-agent-tool-bash-persistent/use-this-package/when-to-choose-it:
+  en: 318e56464743dd76
+  zh: 39514fb39352f043
+/game-agent-tool-bash-persistent/use-this-package/minimal-configuration:
+  en: 963e204653af0aa9
+  zh: 0035e92f9e819742
+/game-agent-tool-bash-persistent/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-tool-bash-persistent/understand-the-implementation/design-concept:
+  en: 0b37adf32ecd1282
+  zh: 62affdc05d8646ad
+/game-agent-tool-bash-persistent/understand-the-implementation/source-map:
+  en: a1b39ec998b3ab25
+  zh: 214d6d807dff5486
+/game-agent-tool-bash-persistent/further-exploration:
+  en: a53ab02c726b357a
+  zh: b376b0c1ddf7ace5
+/game-agent-tool-bash-persistent/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-bash-persistent/model-experience/bash-persistent:
+  en: ead0643d8ce19e0c
+  zh: a97e15090245dc5c
+/game-agent-tool-bash-persistent/model-experience/bash-persistent/what-the-model-sees:
+  en: c482b37e8e242628
+  zh: 24f3083eec09b259
+/game-agent-tool-bash-persistent/model-experience/bash-persistent/token-effect:
+  en: 93c0b8df6b2434e9
+  zh: bc3c46d58ccf91fb
+/game-agent-tool-bash-persistent/model-experience/bash-persistent/kv-cache-effect:
+  en: c5aebcb41e15f061
+  zh: d854064f082d6688
+/game-agent-tool-bash-persistent/known-limitations-and-deferred-work:
+  en: c4fdd0d79dab88f0
+  zh: 11a82af94f24c20c
+/game-agent-tool-bash-persistent/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

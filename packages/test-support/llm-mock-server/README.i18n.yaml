@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/test-support/llm-mock-server/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/test-support/llm-mock-server/README.md
+/:
+  en: 9f777d48f94b6107
+  zh: 3d315caf6d0db71b
+/game-agent-llm-mock-server:
+  en: febef11c7281637e
+  zh: febef11c7281637e
+/game-agent-llm-mock-server/summary:
+  en: aa8590acce2e6208
+  zh: 190835b58fc83e35
+/game-agent-llm-mock-server/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-llm-mock-server/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-llm-mock-server/use-this-package/when-to-use-it:
+  en: 076a7345cad37a69
+  zh: 58671af6cc955d81
+/game-agent-llm-mock-server/use-this-package/entry-point:
+  en: 9c70f32144823531
+  zh: b6d776b32924d500
+/game-agent-llm-mock-server/understand-the-implementation:
+  en: 14b8b12301ec8dc7
+  zh: 78aed9f802e34871
+/game-agent-llm-mock-server/further-exploration:
+  en: ee841f2b5d0dc206
+  zh: 227d964e9a1266aa
+/game-agent-llm-mock-server/model-experience:
+  en: 0a9f88fad59c59a4
+  zh: 1af47b0c7cc136d7
+/game-agent-llm-mock-server/model-experience/kv-cache-effect:
+  en: 84ded474aa0c05bc
+  zh: a4c8b1ccb9709f11
+/game-agent-llm-mock-server/known-limitations-and-deferred-work:
+  en: 8b99e06364655d90
+  zh: 8bea068f315d2c31
+/game-agent-llm-mock-server/known-limitations-and-deferred-work/dev-note:
+  en: fafcd13b9c770781
+  zh: b0eb24bfe1bdcff2

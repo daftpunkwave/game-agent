@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/subagent/tool-subagent-control/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subagent/tool-subagent-control/README.md
+/:
+  en: cdcfb87ce09a56fa
+  zh: 2b2f1283667b684f
+/game-agent-tool-subagent-control:
+  en: 7f742b0f763f2ac5
+  zh: 7f742b0f763f2ac5
+/game-agent-tool-subagent-control/summary:
+  en: a69151f21633506a
+  zh: 0c49434e1aee0980
+/game-agent-tool-subagent-control/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-subagent-control/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-tool-subagent-control/use-this-package/when-to-choose-it:
+  en: 86eca452fa52380b
+  zh: 2f84f5ef92d5e2bf
+/game-agent-tool-subagent-control/use-this-package/minimal-configuration:
+  en: 839dea2eca928a5f
+  zh: c3bb082a852a0973
+/game-agent-tool-subagent-control/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-tool-subagent-control/understand-the-implementation/design-concept:
+  en: 299505cfcedde09f
+  zh: ec185471e1d43d84
+/game-agent-tool-subagent-control/understand-the-implementation/source-map:
+  en: ec1553c6eef4e198
+  zh: 0682967e02ff0574
+/game-agent-tool-subagent-control/further-exploration:
+  en: c4fe781ab6056445
+  zh: e8c618d536abb240
+/game-agent-tool-subagent-control/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-subagent-control/model-experience/subagent-control-tool-suite-sendmessage-listagents-waitagent-interruptagent:
+  en: ee2981c7c47aaea3
+  zh: 0124fb9f54972196
+/game-agent-tool-subagent-control/model-experience/subagent-control-tool-suite-sendmessage-listagents-waitagent-interruptagent/what-the-model-sees:
+  en: f6ee6a5a204d0b02
+  zh: f5ce572d03bd9837
+/game-agent-tool-subagent-control/model-experience/subagent-control-tool-suite-sendmessage-listagents-waitagent-interruptagent/token-effect:
+  en: 8d1fb31438aafd40
+  zh: 4d065ea8db3cacb0
+/game-agent-tool-subagent-control/model-experience/subagent-control-tool-suite-sendmessage-listagents-waitagent-interruptagent/kv-cache-effect:
+  en: 5df05a721e516d2e
+  zh: 2d014568751d635b
+/game-agent-tool-subagent-control/known-limitations-and-deferred-work:
+  en: b6b37888c15ba8d9
+  zh: 906a9e88a2c76e81
+/game-agent-tool-subagent-control/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

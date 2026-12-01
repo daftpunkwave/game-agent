@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/llm/llm-messages/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/llm-messages/README.md
+/:
+  en: 15734dd9b35b5733
+  zh: db969dcc051a3411
+/game-agent-llm-messages:
+  en: 13091082d13bf233
+  zh: 13091082d13bf233
+/game-agent-llm-messages/summary:
+  en: fa23cdc6ec1aae3e
+  zh: 173dcd84161fb09b
+/game-agent-llm-messages/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-llm-messages/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-llm-messages/use-this-package/when-to-use-it:
+  en: a837fa23832ea705
+  zh: 918e59e6c5e15b1a
+/game-agent-llm-messages/use-this-package/entry-point:
+  en: b1dcb994b328404e
+  zh: 34ef162ad8e21930
+/game-agent-llm-messages/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-llm-messages/understand-the-implementation/design-concept:
+  en: 154aec98202a3950
+  zh: 4e5d49889b349234
+/game-agent-llm-messages/understand-the-implementation/source-map:
+  en: abbb4a599f22a94b
+  zh: dee5c03967b8210a
+/game-agent-llm-messages/further-exploration:
+  en: 6ec0944942546184
+  zh: 455691bc8860d848
+/game-agent-llm-messages/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-llm-messages/model-experience/messages-request-tool-framing-serialize-messagesadapter:
+  en: 2515f058ee9e52ec
+  zh: b06f891432421362
+/game-agent-llm-messages/model-experience/messages-request-tool-framing-serialize-messagesadapter/what-the-model-sees:
+  en: 5d7023a865b06a01
+  zh: a73efa45a0bd6ea8
+/game-agent-llm-messages/model-experience/messages-request-tool-framing-serialize-messagesadapter/token-effect:
+  en: 092f45cc6ec57962
+  zh: cb7ce4f5efafcec4
+/game-agent-llm-messages/model-experience/messages-request-tool-framing-serialize-messagesadapter/kv-cache-effect:
+  en: 00576fbec43301ee
+  zh: 828d7a67913de89e
+/game-agent-llm-messages/known-limitations-and-deferred-work:
+  en: bbfc727cfce86ef1
+  zh: 76334e21acdea521
+/game-agent-llm-messages/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

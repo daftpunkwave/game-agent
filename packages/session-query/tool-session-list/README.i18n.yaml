@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for packages/session-query/tool-session-list/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session-query/tool-session-list/README.md
+/:
+  en: 877d3c27e5863c98
+  zh: ce1ebea60d9c7582
+/game-agent-tool-session-list:
+  en: 61f872c7ff45fa83
+  zh: 61f872c7ff45fa83
+/game-agent-tool-session-list/summary:
+  en: a31e2a189dc8946f
+  zh: 3f98b699a5f9245c
+/game-agent-tool-session-list/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-tool-session-list/use-this-package:
+  en: ce2ec0f7a2f6f60e
+  zh: b447392679614b31
+/game-agent-tool-session-list/use-this-package/when-to-choose-it:
+  en: e1629e540885116d
+  zh: 291b59e9dacfa95e
+/game-agent-tool-session-list/use-this-package/minimal-configuration:
+  en: ae3664ff0f205797
+  zh: 6aedeaa103c522d1
+/game-agent-tool-session-list/understand-the-implementation:
+  en: ab38eb1201bf488f
+  zh: 22239355144313b8
+/game-agent-tool-session-list/understand-the-implementation/design-concept:
+  en: 27433d002bdfa37d
+  zh: e44243862355dbb8
+/game-agent-tool-session-list/understand-the-implementation/source-map:
+  en: 1859bd44b5429ce4
+  zh: 89d46f0218e11379
+/game-agent-tool-session-list/further-exploration:
+  en: 96c368d645fdeb9b
+  zh: 9137ae84329e11e4
+/game-agent-tool-session-list/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-session-list/model-experience/list-workspace:
+  en: ab18abb358512bcb
+  zh: ab18abb358512bcb
+/game-agent-tool-session-list/model-experience/list-workspace/what-the-model-sees:
+  en: c25f2bb24592f92e
+  zh: d40707874235aca7
+/game-agent-tool-session-list/model-experience/list-workspace/token-effect:
+  en: 44137e6c967bd4e2
+  zh: b2e843a956efc62f
+/game-agent-tool-session-list/model-experience/list-workspace/kv-cache-effect:
+  en: cce792a7e04ddecc
+  zh: f6939491dbb5956b
+/game-agent-tool-session-list/model-experience/list-session:
+  en: e01cbb40aa96ee54
+  zh: e01cbb40aa96ee54
+/game-agent-tool-session-list/model-experience/list-session/what-the-model-sees:
+  en: 459e3134302a8e95
+  zh: 2af07e7104459120
+/game-agent-tool-session-list/model-experience/list-session/token-effect:
+  en: f9e961c8ea72f779
+  zh: 2ed1b95b9fe8edbe
+/game-agent-tool-session-list/model-experience/list-session/kv-cache-effect:
+  en: f1c1d85c92d57a63
+  zh: 555b32415d4623f7
+/game-agent-tool-session-list/known-limitations-and-deferred-work:
+  en: ba570df194e900a3
+  zh: 4d707a526f44c17d
+/game-agent-tool-session-list/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

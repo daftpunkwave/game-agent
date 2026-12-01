@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/core/decision/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/decision/README.md
+/:
+  en: cb6ee4fa3dd5adf3
+  zh: b45cd167967b29e2
+/game-agent-decision:
+  en: a75839579b6c4daa
+  zh: a75839579b6c4daa
+/game-agent-decision/summary:
+  en: 9a564a1a163c7734
+  zh: 768f193de48b3e34
+/game-agent-decision/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-decision/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-decision/use-this-package/when-to-use-it:
+  en: 88a8d399c04d4eb4
+  zh: fe7d15bd043d8a30
+/game-agent-decision/use-this-package/entry-point:
+  en: 91ffa0766ff0f280
+  zh: 6a6832f73681e989
+/game-agent-decision/understand-the-implementation:
+  en: edda7f324a1b4c34
+  zh: cf011ff19a446a81
+/game-agent-decision/understand-the-implementation/design-concept:
+  en: 96786aa765719325
+  zh: 6efcb8b687e127b4
+/game-agent-decision/understand-the-implementation/source-map:
+  en: a278fd7c865aeb1b
+  zh: 826f24e0d39d772c
+/game-agent-decision/further-exploration:
+  en: d4766b77bf3327e8
+  zh: d9ac1f406c01fddc
+/game-agent-decision/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-decision/model-experience/decisionengine-buildrequest:
+  en: 1e94e9e508c3689b
+  zh: 1e94e9e508c3689b
+/game-agent-decision/model-experience/decisionengine-buildrequest/what-the-model-sees:
+  en: c2a7b0a5802bf176
+  zh: 2932f6b65eca0612
+/game-agent-decision/model-experience/decisionengine-buildrequest/token-effect:
+  en: 646bfa8d7dbf7782
+  zh: 7da07b0cce04f552
+/game-agent-decision/model-experience/decisionengine-buildrequest/kv-cache-effect:
+  en: 01fa2ee929c9c71e
+  zh: de07e002a2b9da28
+/game-agent-decision/known-limitations-and-deferred-work:
+  en: a569cf28c56f8967
+  zh: fe82b7125a70f9d5
+/game-agent-decision/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/api/remote-gateway/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/api/remote-gateway/README.md
+/:
+  en: bfaa927d6b5b04ae
+  zh: db559fdd5161023e
+/game-agent-api-remote-gateway:
+  en: cf5b27b3431d853c
+  zh: cf5b27b3431d853c
+/game-agent-api-remote-gateway/summary:
+  en: fde5e30dbb0dd38c
+  zh: e515d419e53d673e
+/game-agent-api-remote-gateway/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-api-remote-gateway/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-api-remote-gateway/use-this-package/when-to-choose-it:
+  en: 8475c8cd5468719f
+  zh: 092dca0a55065d2d
+/game-agent-api-remote-gateway/use-this-package/minimal-configuration:
+  en: 9bb1d78e2352898f
+  zh: e551da4295245ca4
+/game-agent-api-remote-gateway/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-api-remote-gateway/understand-the-implementation/design-concept:
+  en: a4cef85143b7afae
+  zh: 2d679b6adbe6dd5f
+/game-agent-api-remote-gateway/understand-the-implementation/source-map:
+  en: e1ffe41cf18f30f6
+  zh: f8fdac636cacb546
+/game-agent-api-remote-gateway/further-exploration:
+  en: 30a0bde81cef9748
+  zh: 3d5ff778295d07f9
+/game-agent-api-remote-gateway/model-experience:
+  en: 58109e429cbc742c
+  zh: 504bfe1797db39d1
+/game-agent-api-remote-gateway/model-experience/kv-cache-effect:
+  en: 3b2ed7c9d6503811
+  zh: c7e42c960efd3e6c
+/game-agent-api-remote-gateway/known-limitations-and-deferred-work:
+  en: 8bbf69e66cf74160
+  zh: fccafc2e0f052e78
+/game-agent-api-remote-gateway/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

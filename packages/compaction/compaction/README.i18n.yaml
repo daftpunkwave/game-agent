@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/compaction/compaction/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/compaction/compaction/README.md
+/:
+  en: 666db31dca46cbc6
+  zh: a37bff43ae355be2
+/game-agent-compaction:
+  en: e4527bab4dcf98f5
+  zh: 3384d62dd6fdd59a
+/game-agent-compaction/summary:
+  en: a3300026b9a98eaa
+  zh: 59c5a5a682428547
+/game-agent-compaction/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-compaction/use-this-package:
+  en: f49e1503373c53c4
+  zh: 3a49b570fefb6dab
+/game-agent-compaction/use-this-package/when-to-choose-it:
+  en: 4f4d7cdf8a23f76e
+  zh: b22ba032d62d99c1
+/game-agent-compaction/use-this-package/minimal-configuration:
+  en: 405957aa5797200d
+  zh: c2790cfb79b72bf7
+/game-agent-compaction/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-compaction/understand-the-implementation/design-concept:
+  en: 5998ae0b75468af9
+  zh: ffae8d41df891b8f
+/game-agent-compaction/understand-the-implementation/source-map:
+  en: 85e8119005154a61
+  zh: 01fb037650084161
+/game-agent-compaction/further-exploration:
+  en: 0eeb6ddb7982e8d1
+  zh: 2f861913d7c1de1e
+/game-agent-compaction/model-experience:
+  en: 1598e70e6367fe49
+  zh: fac68ad9d483163b
+/game-agent-compaction/model-experience/kv-cache-effect:
+  en: 915ca5789696f400
+  zh: a8ccd6c73376f382
+/game-agent-compaction/known-limitations-and-deferred-work:
+  en: 91325dd752717df2
+  zh: 90d223163d3e73ae
+/game-agent-compaction/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

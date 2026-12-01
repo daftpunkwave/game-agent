@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/text-search/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/text-search/README.md
+/:
+  en: 9ad76d5c449d6119
+  zh: 8c98f134c4e1ca6d
+/game-agent-util-text-search:
+  en: c170b3efc24d4c29
+  zh: c170b3efc24d4c29
+/game-agent-util-text-search/summary:
+  en: ff47d1e5b5fec79a
+  zh: 8a9f3c654a746c1f
+/game-agent-util-text-search/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-util-text-search/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-util-text-search/use-this-package/when-to-use-it:
+  en: d907c3f6b300c4d6
+  zh: 122dd17a242557b1
+/game-agent-util-text-search/use-this-package/entry-point:
+  en: 0295286f0cb1b948
+  zh: 2a2fbfe58d8b6692
+/game-agent-util-text-search/understand-the-implementation:
+  en: 1d9f1018f4ff6e47
+  zh: d9f05a03d38b7fbb
+/game-agent-util-text-search/understand-the-implementation/design-concept:
+  en: b68850dc35869b2d
+  zh: 47f7ae4342e9a14a
+/game-agent-util-text-search/understand-the-implementation/source-map:
+  en: 9a55c1089c46fe7f
+  zh: 7389916c74785b57
+/game-agent-util-text-search/further-exploration:
+  en: 6b24a02f135bc323
+  zh: 5a8ea14161171e27
+/game-agent-util-text-search/model-experience:
+  en: 7fade6bf94fb01cc
+  zh: 3da6113b16272d97
+/game-agent-util-text-search/model-experience/kv-cache-effect:
+  en: 6c45e17e42c725d7
+  zh: 90feef19c4db1c26
+/game-agent-util-text-search/known-limitations-and-deferred-work:
+  en: d3754f6597d7be32
+  zh: e4f0007c336cec75
+/game-agent-util-text-search/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

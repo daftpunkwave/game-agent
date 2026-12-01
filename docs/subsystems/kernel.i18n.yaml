@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/kernel.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/kernel.md
+/kernel-subsystem:
+  en: 17b40c83c01c9284
+  zh: e279bb2038fe74e8
+/kernel-subsystem/packages:
+  en: 8eeb8107d490cb3e
+  zh: c7adb7f0e4336601
+/kernel-subsystem/key-guarantees:
+  en: 2ba66da80cd53bcc
+  zh: 15595c9adc2dddd5

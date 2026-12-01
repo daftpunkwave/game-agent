@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/launch-environment/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/launch-environment/README.md
+/:
+  en: 9e12f0bb145a4054
+  zh: f45463236c89f252
+/game-agent-launch-environment:
+  en: c022df2cf7bc3f04
+  zh: c022df2cf7bc3f04
+/game-agent-launch-environment/summary:
+  en: 50e8be1ec1287dbd
+  zh: f30362a48ec46aed
+/game-agent-launch-environment/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-launch-environment/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-launch-environment/use-this-package/when-to-use-it:
+  en: d7b5727478feb1ce
+  zh: 8485ea6e29e24ab2
+/game-agent-launch-environment/use-this-package/entry-point:
+  en: f66e06877e124f1f
+  zh: fc914154f33917f3
+/game-agent-launch-environment/understand-the-implementation:
+  en: d0c115adf67c3e42
+  zh: 9246a6dc3114ada6
+/game-agent-launch-environment/understand-the-implementation/design-concept:
+  en: 7d6c48576ed2c4b2
+  zh: dc7b2f2cbb1e8ddc
+/game-agent-launch-environment/understand-the-implementation/source-map:
+  en: 2e1815ca176dc4bd
+  zh: 0364b29ec75e73f2
+/game-agent-launch-environment/further-exploration:
+  en: 36bdca0b7fbfa0e3
+  zh: c814c679d002b5d3
+/game-agent-launch-environment/model-experience:
+  en: 9063f7d3f5c1d505
+  zh: 144b3de108c65491
+/game-agent-launch-environment/model-experience/kv-cache-effect:
+  en: 3254eed263730a76
+  zh: f719d0277bc47a2b
+/game-agent-launch-environment/known-limitations-and-deferred-work:
+  en: 521ebefdc197bd76
+  zh: ed0bcb7d8722bb3f
+/game-agent-launch-environment/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

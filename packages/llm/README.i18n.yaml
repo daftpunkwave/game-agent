@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/llm/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/README.md
+/:
+  en: 6e8abc2e27ce2f6d
+  zh: 837b56df9b342de1
+/llm-model-adapters-streaming-and-metering:
+  en: a1472eccf6532279
+  zh: 62aa8d818c95262d
+/llm-model-adapters-streaming-and-metering/summary:
+  en: 6829e95a4bdb903b
+  zh: a2045a36033dee7a
+/llm-model-adapters-streaming-and-metering/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/llm-model-adapters-streaming-and-metering/packages:
+  en: a541cc5760cbf7de
+  zh: 356e427715ed5dbd
+/llm-model-adapters-streaming-and-metering/related-documentation:
+  en: 0919f6065f4d7ff1
+  zh: fabeadd1cda1d576
+/llm-model-adapters-streaming-and-metering/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

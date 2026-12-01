@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/transport/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/transport/README.md
+/:
+  en: 31f68ad142436ddf
+  zh: ec31ffd17320109b
+/transport-game-transport-adapters:
+  en: 3edca077ea5e2751
+  zh: 018485e76d90ed47
+/transport-game-transport-adapters/summary:
+  en: 1aa2a0c681f35057
+  zh: 791849687b63cab2
+/transport-game-transport-adapters/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/transport-game-transport-adapters/packages:
+  en: 495fc2672b37f87f
+  zh: c78c3ea6460830bd
+/transport-game-transport-adapters/related-documentation:
+  en: fa66e21588990006
+  zh: 3013f6ee21dcac59
+/transport-game-transport-adapters/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/interaction/tool-ask-user/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/interaction/tool-ask-user/README.md
+/:
+  en: 550d6cbec9f1c257
+  zh: 2a17122eee4ba414
+/game-agent-tool-ask-user:
+  en: 1677772ad474da11
+  zh: 1677772ad474da11
+/game-agent-tool-ask-user/summary:
+  en: 8935a1f7ecff2356
+  zh: 561591603efb2cf3
+/game-agent-tool-ask-user/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-ask-user/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-tool-ask-user/use-this-package/when-to-choose-it:
+  en: e970fdf2395d2fbf
+  zh: 373f729b9ccc6952
+/game-agent-tool-ask-user/use-this-package/minimal-configuration:
+  en: 63864b8b58d8f73f
+  zh: d15d7d1549a8b7cb
+/game-agent-tool-ask-user/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-tool-ask-user/understand-the-implementation/design-concept:
+  en: 41a135fd97d7f34e
+  zh: 928c697a225a9ee5
+/game-agent-tool-ask-user/understand-the-implementation/source-map:
+  en: 436efc4393f901ab
+  zh: cdd941e80bc6b544
+/game-agent-tool-ask-user/further-exploration:
+  en: 4cd4aa11a871abc3
+  zh: 8e6e32df6dd31c6a
+/game-agent-tool-ask-user/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-ask-user/model-experience/askuserquestion-tool-apply:
+  en: 4e5169eb37bea365
+  zh: e6102c35aef23bf1
+/game-agent-tool-ask-user/model-experience/askuserquestion-tool-apply/what-the-model-sees:
+  en: 74b0583958290dad
+  zh: 616d77410a3a0a55
+/game-agent-tool-ask-user/model-experience/askuserquestion-tool-apply/token-effect:
+  en: 283365d31d7b0a1e
+  zh: 4046d99477a1389b
+/game-agent-tool-ask-user/model-experience/askuserquestion-tool-apply/kv-cache-effect:
+  en: 823c11b0033f0f5f
+  zh: d645082ca7c005dd
+/game-agent-tool-ask-user/known-limitations-and-deferred-work:
+  en: 51c5fa20e8f29175
+  zh: 9db24a7930cd12cf
+/game-agent-tool-ask-user/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

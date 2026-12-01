@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/workspace/workspace/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/workspace/workspace/README.md
+/:
+  en: 968b1956206c9a51
+  zh: acaa374dc2e11078
+/game-agent-workspace:
+  en: acba115b849bbb16
+  zh: 0ff410fb1216d0cf
+/game-agent-workspace/summary:
+  en: 29ba9b8687b9e9c0
+  zh: 1d34cfc521ded0eb
+/game-agent-workspace/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-workspace/use-this-package:
+  en: c0c25af011843fd1
+  zh: 2bf384278bdc3472
+/game-agent-workspace/use-this-package/when-to-choose-it:
+  en: 2217ad0781e1ff92
+  zh: 994f06aa334b96fd
+/game-agent-workspace/use-this-package/minimal-configuration:
+  en: 0e4f7fd3627afd85
+  zh: cc02d6bb91f082bf
+/game-agent-workspace/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-workspace/understand-the-implementation/design-concept:
+  en: 4d52b92993ca2ae9
+  zh: 91285f6135517116
+/game-agent-workspace/understand-the-implementation/source-map:
+  en: b494e57b02235329
+  zh: 2bb00b0521b85140
+/game-agent-workspace/further-exploration:
+  en: f31308a30c894963
+  zh: a7cd11a7480cf61a
+/game-agent-workspace/model-experience:
+  en: 5d54c41f37f25ab3
+  zh: 531a2318f538c7d0
+/game-agent-workspace/model-experience/kv-cache-effect:
+  en: feeb8ebe8f572d89
+  zh: 51a5e132ed1b68c7
+/game-agent-workspace/known-limitations-and-deferred-work:
+  en: 0ef1de655a7f2c8f
+  zh: e7d5b321d3682a59
+/game-agent-workspace/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-telemetry-otel/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-telemetry-otel/README.md
+/:
+  en: 72743959e4b439dd
+  zh: 2c9e83b03c19fdd7
+/game-agent-session-telemetry-otel:
+  en: 6c93829313ee62b9
+  zh: 6c93829313ee62b9
+/game-agent-session-telemetry-otel/summary:
+  en: 9c4a23f6201a199e
+  zh: 855aa11e2c07c7f2
+/game-agent-session-telemetry-otel/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-telemetry-otel/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-telemetry-otel/use-this-package/when-to-choose-it:
+  en: c580b63995fa2715
+  zh: 43792362ec3d762c
+/game-agent-session-telemetry-otel/use-this-package/minimal-configuration:
+  en: 9e7ac7af3f694acb
+  zh: b3e6747c7f787b31
+/game-agent-session-telemetry-otel/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-telemetry-otel/understand-the-implementation/design-concept:
+  en: c498f661b746297d
+  zh: 83fb25a5b323a2ff
+/game-agent-session-telemetry-otel/understand-the-implementation/source-map:
+  en: bd4bf6a82c678bfa
+  zh: e427f57e3998b711
+/game-agent-session-telemetry-otel/further-exploration:
+  en: 95f85de889b03b29
+  zh: e5244b755df9ef1a
+/game-agent-session-telemetry-otel/model-experience:
+  en: f77a0e420bdaeab0
+  zh: b0c610877dac199a
+/game-agent-session-telemetry-otel/model-experience/kv-cache-effect:
+  en: 70449baab6fc20be
+  zh: 4452aebd90eff0fe
+/game-agent-session-telemetry-otel/known-limitations-and-deferred-work:
+  en: f28fa647785f5c43
+  zh: 15cc73ba2263b78c
+/game-agent-session-telemetry-otel/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

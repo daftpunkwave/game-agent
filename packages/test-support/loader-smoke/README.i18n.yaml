@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/test-support/loader-smoke/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/test-support/loader-smoke/README.md
+/:
+  en: ef92c8fa412a07f4
+  zh: f46538ac7f60d43f
+/game-agent-loader-smoke:
+  en: c7f84d318784ca34
+  zh: c7f84d318784ca34
+/game-agent-loader-smoke/summary:
+  en: 12e6224915d152b9
+  zh: b46452f848151ec8
+/game-agent-loader-smoke/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-loader-smoke/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-loader-smoke/use-this-package/when-to-use-it:
+  en: 20f7b8f4e57d5a25
+  zh: e48b51f5be70c444
+/game-agent-loader-smoke/use-this-package/entry-point:
+  en: 55a88f475bf8eae3
+  zh: a98c53b950714726
+/game-agent-loader-smoke/understand-the-implementation:
+  en: 5a7a6a2c8f721295
+  zh: 06254bde85ae86fe
+/game-agent-loader-smoke/further-exploration:
+  en: 51a6dcb81bf289f3
+  zh: 91a14c1f24fb1530
+/game-agent-loader-smoke/model-experience:
+  en: 1328dac56edceb4a
+  zh: d82e638f5f3ac7d9
+/game-agent-loader-smoke/model-experience/kv-cache-effect:
+  en: dbd166cc4af9dc47
+  zh: f55ef8d7f2a3b345
+/game-agent-loader-smoke/known-limitations-and-deferred-work:
+  en: 16ff5a777f7a6f0a
+  zh: bc91a1ee5bb7daf2
+/game-agent-loader-smoke/known-limitations-and-deferred-work/dev-note:
+  en: fafcd13b9c770781
+  zh: b0eb24bfe1bdcff2

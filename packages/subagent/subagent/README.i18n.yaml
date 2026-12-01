@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/subagent/subagent/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/subagent/subagent/README.md
+/:
+  en: ec9849bc0c28d0fb
+  zh: 2b927bd83d4e509f
+/game-agent-subagent:
+  en: ac337c8ba5d26204
+  zh: ac337c8ba5d26204
+/game-agent-subagent/summary:
+  en: 9e860df263918525
+  zh: 78d7aa3f515308ce
+/game-agent-subagent/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-subagent/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-subagent/use-this-package/when-to-choose-it:
+  en: 8733a405a490759d
+  zh: 5b65be5c14240120
+/game-agent-subagent/use-this-package/minimal-configuration:
+  en: c1cb63f23af025e1
+  zh: bc3bed47b7e91b06
+/game-agent-subagent/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-subagent/understand-the-implementation/design-concept:
+  en: 5af71a72c53ceb84
+  zh: acf9fc6d4e67e6b0
+/game-agent-subagent/understand-the-implementation/source-map:
+  en: d1bfd313f764b4af
+  zh: c443e067de26f045
+/game-agent-subagent/further-exploration:
+  en: ecc0a5e4b357a5ff
+  zh: a0b0806609ef00e5
+/game-agent-subagent/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-subagent/model-experience/child-settlement-structured-output-injection-continuation-messages-ts-structured-ts:
+  en: 84f78d4ce8840157
+  zh: 075754792557c36a
+/game-agent-subagent/model-experience/child-settlement-structured-output-injection-continuation-messages-ts-structured-ts/what-the-model-sees:
+  en: 5acb5d15938a61dd
+  zh: 8ccddbf563fb5d75
+/game-agent-subagent/model-experience/child-settlement-structured-output-injection-continuation-messages-ts-structured-ts/token-effect:
+  en: 4eb6e548f2da20c1
+  zh: ba7d61df1cedb627
+/game-agent-subagent/model-experience/child-settlement-structured-output-injection-continuation-messages-ts-structured-ts/kv-cache-effect:
+  en: abb80ff572145ed9
+  zh: 5ebe3e4c2b324c14
+/game-agent-subagent/known-limitations-and-deferred-work:
+  en: 48a85ab6ec566644
+  zh: 331a26d59381e3e1
+/game-agent-subagent/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

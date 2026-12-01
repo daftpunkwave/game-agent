@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/boot/hmr/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/boot/hmr/README.md
+/:
+  en: 4793f38db8c1c654
+  zh: 0e2f25d3922dd202
+/game-agent-hmr:
+  en: 077d283d89dad290
+  zh: 077d283d89dad290
+/game-agent-hmr/summary:
+  en: 46c8d1610ab1f28b
+  zh: 86807dc54db4a211
+/game-agent-hmr/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-hmr/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-hmr/use-this-package/when-to-choose-it:
+  en: d0b2cf5c0c86083c
+  zh: a5e2e3747776e14c
+/game-agent-hmr/use-this-package/minimal-configuration:
+  en: 5531cbf8d78ebfb7
+  zh: dda96af3b50a0ba0
+/game-agent-hmr/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-hmr/understand-the-implementation/design-concept:
+  en: d24c8020efedf7e7
+  zh: ede9aa6b71cd0d2a
+/game-agent-hmr/understand-the-implementation/source-map:
+  en: 3ee68a86961dc7e4
+  zh: 0e1c10a5fe47948f
+/game-agent-hmr/further-exploration:
+  en: 1ae6be8a2ff3b2f5
+  zh: 90926628ccdbdbe2
+/game-agent-hmr/model-experience:
+  en: 6828d323509096e9
+  zh: ee35bec089f31192
+/game-agent-hmr/model-experience/kv-cache-effect:
+  en: 0af32d02f21474d2
+  zh: 782868f0d186d6e4
+/game-agent-hmr/known-limitations-and-deferred-work:
+  en: 38e12eafd8ea58a5
+  zh: 955524a2962964f3
+/game-agent-hmr/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

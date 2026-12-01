@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/goal/tool-goal/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/goal/tool-goal/README.md
+/:
+  en: 8135970ab82fc1be
+  zh: 8d7b98eae334da37
+/game-agent-tool-goal:
+  en: 4bb269df60d94e3b
+  zh: 4bb269df60d94e3b
+/game-agent-tool-goal/summary:
+  en: bab790125ac6539e
+  zh: c638bbd7a4f5f06c
+/game-agent-tool-goal/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-goal/use-this-package:
+  en: 50f2f78ceea71eca
+  zh: a4fd37c054ff98db
+/game-agent-tool-goal/use-this-package/when-to-choose-it:
+  en: 34402cf833447a0b
+  zh: b2e169181a1cfbe3
+/game-agent-tool-goal/use-this-package/minimal-configuration:
+  en: b52658e9188070e6
+  zh: 981fd65af96b0674
+/game-agent-tool-goal/understand-the-implementation:
+  en: 15df208b5772eeb6
+  zh: 90b7d43a0963185a
+/game-agent-tool-goal/understand-the-implementation/design-concept:
+  en: 1220d311125a5d8e
+  zh: 1256a3071ebb7edd
+/game-agent-tool-goal/understand-the-implementation/source-map:
+  en: 7d8ba0c51f62d39f
+  zh: 19b55532ec497091
+/game-agent-tool-goal/further-exploration:
+  en: f380a369f5080923
+  zh: d87abd96b1fdf2ab
+/game-agent-tool-goal/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-goal/model-experience/getgoal-creategoal-update-goal-and-tool-goal:
+  en: dd4a4423e68dff16
+  zh: 9c955e3d4b49aae3
+/game-agent-tool-goal/model-experience/getgoal-creategoal-update-goal-and-tool-goal/what-the-model-sees:
+  en: 6530766953eff170
+  zh: d724882c35acfeae
+/game-agent-tool-goal/model-experience/getgoal-creategoal-update-goal-and-tool-goal/token-effect:
+  en: c9303d8590c2f9b4
+  zh: d1d8cc514c3e7cf8
+/game-agent-tool-goal/model-experience/getgoal-creategoal-update-goal-and-tool-goal/kv-cache-effect:
+  en: a4e0ccc4e05c6e55
+  zh: f93e57c1b19aaa3f
+/game-agent-tool-goal/known-limitations-and-deferred-work:
+  en: 65af60a5c49072e7
+  zh: 1fef7088dfde12c0
+/game-agent-tool-goal/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

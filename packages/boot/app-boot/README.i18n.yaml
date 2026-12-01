@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for packages/boot/app-boot/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/boot/app-boot/README.md
+/:
+  en: 3ba806e2db667945
+  zh: 52ab626e0e4e031f
+/game-agent-app-boot:
+  en: bc965c6a47ebc4b1
+  zh: bc965c6a47ebc4b1
+/game-agent-app-boot/summary:
+  en: d57d2c53633c20c7
+  zh: 35d4527b1eb71781
+/game-agent-app-boot/table-of-contents:
+  en: 51bc4fd7dbab3a75
+  zh: f14f34fce35a8d90
+/game-agent-app-boot/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-app-boot/use-this-package/when-to-use-it:
+  en: 5f5a48fabf21471d
+  zh: ed4350c5869c4ec5
+/game-agent-app-boot/use-this-package/entry-point:
+  en: 5c1551d5c4ddebbb
+  zh: dcf23d00908e4e90
+/game-agent-app-boot/use-this-package/public-api:
+  en: 6139e563e3a20dde
+  zh: a7d5e6c41f31bb13
+/game-agent-app-boot/understand-the-implementation:
+  en: 821c63d4270a912e
+  zh: b5766a5b7f625689
+/game-agent-app-boot/understand-the-implementation/design-concept:
+  en: 4bfb98ad6a7c0723
+  zh: c28c76d8edc005e3
+/game-agent-app-boot/understand-the-implementation/source-map:
+  en: a712c2faf8070fe9
+  zh: 133d093f17b5d253
+/game-agent-app-boot/further-exploration:
+  en: 243dda6547a122b9
+  zh: 959e4ba40e015bb7
+/game-agent-app-boot/model-experience:
+  en: fde732211648dc1e
+  zh: 7317a7aec3293dd2
+/game-agent-app-boot/model-experience/kv-cache-effect:
+  en: 4421c8fa7e354424
+  zh: 3bde7e4071cbea0d
+/game-agent-app-boot/known-limitations-and-deferred-work:
+  en: 61b868c3562f908b
+  zh: 2b0e53d65a1559c1
+/game-agent-app-boot/known-limitations-and-deferred-work/dev-note:
+  en: 03c17374a5bba664
+  zh: d37d43b855485de4

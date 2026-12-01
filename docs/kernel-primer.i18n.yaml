@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for docs/kernel-primer.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/kernel-primer.md
+/kernel-primer:
+  en: 9aa6745c4a6a29a8
+  zh: a20dbe3cb259e02a
+/kernel-primer/context-plugins-and-fibers:
+  en: 8d939c985818157e
+  zh: 2fea8ea207239a1d
+/kernel-primer/services-dependencies-and-events:
+  en: b282ad47a650be8a
+  zh: 9451adbcd5ef694b
+/kernel-primer/schemas-and-loader-configuration:
+  en: af54bc489edb9d0a
+  zh: 75434c22de26e0c4

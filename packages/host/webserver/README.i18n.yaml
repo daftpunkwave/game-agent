@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/host/webserver/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/host/webserver/README.md
+/:
+  en: 0e8cd4185ecb5e5d
+  zh: a7e9043b7f4b3ec8
+/game-agent-host-webserver:
+  en: 6695ea7cc5ee1e47
+  zh: 6695ea7cc5ee1e47
+/game-agent-host-webserver/summary:
+  en: b23281e0c677404e
+  zh: 2cda0000dd80fe22
+/game-agent-host-webserver/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-host-webserver/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-host-webserver/use-this-package/when-to-choose-it:
+  en: 6ac23a98af8f5e5f
+  zh: 8de4688357c11e4b
+/game-agent-host-webserver/use-this-package/minimal-configuration:
+  en: 600404b0e875a21c
+  zh: a6a4c5cd9c98b2b9
+/game-agent-host-webserver/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-host-webserver/understand-the-implementation/design-concept:
+  en: 21d34e8698816f6a
+  zh: 7f41055c6e9315e9
+/game-agent-host-webserver/understand-the-implementation/source-map:
+  en: 87b4616def3f8e59
+  zh: 6c919d5d01c1f7fc
+/game-agent-host-webserver/further-exploration:
+  en: ca475d437a72abf2
+  zh: 43804d44e77234b5
+/game-agent-host-webserver/model-experience:
+  en: 5f682264f9bd78cb
+  zh: 7d547e5dd8aa1150
+/game-agent-host-webserver/model-experience/kv-cache-effect:
+  en: d8bb6d713962c7fa
+  zh: 41deb87278882fd6
+/game-agent-host-webserver/known-limitations-and-deferred-work:
+  en: 17ef015eda3778ae
+  zh: ff4e1a78eba8d521
+/game-agent-host-webserver/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

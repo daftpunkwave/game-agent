@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/terminal/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/terminal/README.md
+/:
+  en: 90bd0d2e555cbd5a
+  zh: 7c27d04566b7ab67
+/terminal-persistent-pty-sessions-and-local-backend:
+  en: e1586d666e46e4f0
+  zh: eed021b7c996b49f
+/terminal-persistent-pty-sessions-and-local-backend/summary:
+  en: 8ca821314a55e8f5
+  zh: 8c81c5ef3752d58e
+/terminal-persistent-pty-sessions-and-local-backend/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/terminal-persistent-pty-sessions-and-local-backend/packages:
+  en: 640a903dd1301ff7
+  zh: 01991b03bb50459b
+/terminal-persistent-pty-sessions-and-local-backend/related-documentation:
+  en: c65ce56062e48083
+  zh: 65d3ab02801a4265
+/terminal-persistent-pty-sessions-and-local-backend/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

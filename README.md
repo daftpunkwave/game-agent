@@ -1,12 +1,14 @@
 # game-agent
 
+English | [中文](README.zh.md)
+
 **A game agent is a game client without a screen.**
 
 game-agent is an open runtime for language-model agents that play real games through the game's own interface: the same commands, the same rules, and the same information a human player has. Give it an adapter for a game, whether an MCP server exposed by a local mod or the client protocol of an online game server, and it runs an agent that connects, watches, decides, and acts like a player without rendering a single frame.
 
 It is built for the moment game AI stops being scripted NPC behavior and becomes a participant: an agent that holds an account, keeps its word, remembers who helped it, sleeps at night, and still reacts when its city is attacked at 3 a.m.
 
-> **Status: early development.** The runtime core, behavior tree engine, gateways, simulated game, MCP transport, fleet model, plugin kernel, and CLI are implemented and covered by tests. Terminal attach, the web console, and the desktop app are on the roadmap. Interfaces will change.
+> **Status: early development.** The runtime core, behavior tree engine, gateways, simulated game, MCP transport, fleet model, plugin kernel, capability stack, and CLI are implemented and covered by tests. Terminal attach, the web console, and the desktop app are on the roadmap. Interfaces will change.
 
 ## Why a new runtime
 
@@ -38,10 +40,10 @@ Game (local mod | online game server)
 | | Local | Cluster |
 |---|---|---|
 | Who | One player on one machine | An operator running many agents on servers |
-| Entry | `game-agent run` | `game-agent` CLI, headless; no graphical front end |
+| Entry | `game-agent run` or `game-agent --profile` | `game-agent` CLI, headless; no graphical front end |
 | Game connection | Usually the game's local MCP server | Per-game transport adapter |
-| Brain | Behavior tree autopilot plus the conversation model | Behavior tree plus bounded AI nodes |
-| Operations | Inspect and validate trees from the conversation | Fleet file: profiles, batch create and release, takeover leases, spending limits, staged tree rollout, audit log |
+| Brain | Behavior tree autopilot or profile-driven agent loop | Behavior tree plus bounded AI nodes |
+| Operations | Inspect and validate trees, or run one-shot tasks | Fleet file: profiles, batch create and release, takeover leases, spending limits, staged tree rollout, audit log |
 
 Each hosted agent has its own single-flight scheduler: it steps on new events, at the tree's next timer, or at a heartbeat, and a failing agent backs off without stalling the others in its process.
 
@@ -103,22 +105,17 @@ Visible game state is mirrored into the blackboard as `<view>.<field>` after cro
 
 ## Repository map
 
-| Group | Packages | Responsibility |
+| Area | Path | Responsibility |
 |---|---|---|
-| `kernel` | `kernel`, `kit`, `schema`, `loader`, `include`, `group`, `timer`, `logger-console`, `hmr` | Plugin kernel, configuration schemas, configuration loading, plugin-scoped timers, console logging, hot reload |
-| `storage`, `credentials`, `attachment`, `subprocess`, `session`, `typert`, `fs` | see [packages/README.md](packages/README.md#capability-packages) | Storage backends, credential references, attachments, managed subprocesses, session store and formats, remote method metadata |
-| `util` | `error`, `deque`, `atomic-write`, `time`, `timeout`, `home-paths`, `http-proxy`, `values`, `ports`, and others (see [packages/README.md](packages/README.md)) | Building blocks: errors, collections, file and path helpers, time and timeouts, outbound proxy policy, and injected time, randomness, and ids |
-| `protocol` | `contracts`, `intent-ledger`, `inbox`, `gateway` | Game vocabulary, command lifecycle, event inbox, single ingress and egress |
-| `behavior` | `behavior-tree` | Tree format, validation, editing, scheduling, runner |
-| `core` | `decision`, `agent-runtime` | Bounded model decisions and the single-agent runtime |
-| `llm` | `model-openai-compatible` | Adapter for any OpenAI-compatible Chat Completions endpoint |
-| `transport` | `transport-mcp`, `transport-simulated` | MCP access and an in-process simulated game |
-| `telemetry` | `trace` | Structured trace records, filters, memory and JSON Lines sinks |
-| `fleet` | `fleet` | Agent profiles, template versions, rollout, operator audit |
-| `boot` | `app` | Kernel host service and per-agent scheduler |
-| `apps` | `cli` | The `game-agent` command line |
+| Documentation hub | [docs/README.md](docs/README.md) | Architecture, development setup, testing policy, subsystems, cookbooks, user guides, and bilingual i18n rules |
+| Packages | [packages/README.md](packages/README.md) | Layered runtime packages and kernel capability groups (`@game-agent/*`) |
+| Applications | [apps/README.md](apps/README.md) | User-facing binaries starting with [apps/cli](apps/cli/README.md) |
+| Examples | [examples/README.md](examples/README.md) | Runnable behavior trees, visibility policies, and MCP configs |
+| Scripts | [scripts/README.md](scripts/README.md) | Build, boundary, header, notice, smoke, convention, and documentation gates |
+| GitHub automation | [.github/README.md](.github/README.md) | CI workflows, PR/issue templates, and license review configuration |
+| Agent engineering rules | [.agents/README.md](.agents/README.md) | Engineering charter specifications and reusable documentation skills |
 
-See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the package index.
+See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the full 40-group, 202-package index.
 
 ## Roadmap
 

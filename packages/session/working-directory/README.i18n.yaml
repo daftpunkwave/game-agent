@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/session/working-directory/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/working-directory/README.md
+/:
+  en: e7752abbea0f5f77
+  zh: 9fb1209d3393903f
+/game-agent-working-directory:
+  en: 4495ff9a29717a66
+  zh: 4495ff9a29717a66
+/game-agent-working-directory/summary:
+  en: e97d2863ac55f272
+  zh: e1c32b24278d6c39
+/game-agent-working-directory/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-working-directory/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-working-directory/use-this-package/when-to-choose-it:
+  en: f7de4dc82e7a9c2b
+  zh: 4b9c040f0fc680a4
+/game-agent-working-directory/use-this-package/minimal-configuration:
+  en: ec97b72a6a39718e
+  zh: 6cea473a6012ac27
+/game-agent-working-directory/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-working-directory/understand-the-implementation/design-concept:
+  en: f09b27ba50ba41b1
+  zh: dc3fff86b127659c
+/game-agent-working-directory/understand-the-implementation/source-map:
+  en: 45aa2722f7298233
+  zh: ba59400f6f818fec
+/game-agent-working-directory/further-exploration:
+  en: 3489de3bf9b5ad16
+  zh: 866c08b6c21df3b5
+/game-agent-working-directory/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-working-directory/model-experience/active-working-directory-context-systemprompt:
+  en: 963c1b21c00ee543
+  zh: 09c2afcc272101d2
+/game-agent-working-directory/model-experience/active-working-directory-context-systemprompt/what-the-model-sees:
+  en: 1dde1e1d60db9534
+  zh: 93a15d95c6ff1059
+/game-agent-working-directory/model-experience/active-working-directory-context-systemprompt/token-effect:
+  en: 287740f309919d9d
+  zh: 1e1d6699ed370bcc
+/game-agent-working-directory/model-experience/active-working-directory-context-systemprompt/kv-cache-effect:
+  en: 00e08b1b880a5735
+  zh: a6cc4ef83b065432
+/game-agent-working-directory/known-limitations-and-deferred-work:
+  en: 19ff046406ecbae3
+  zh: a4f7335ddac3d831
+/game-agent-working-directory/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

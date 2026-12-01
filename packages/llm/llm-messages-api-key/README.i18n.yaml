@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/llm/llm-messages-api-key/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/llm-messages-api-key/README.md
+/:
+  en: f0da66c2c7779865
+  zh: 89407e528104377c
+/game-agent-llm-messages-api-key:
+  en: 54d9644a6f4fffdc
+  zh: 54d9644a6f4fffdc
+/game-agent-llm-messages-api-key/summary:
+  en: a4c4b9986508b25b
+  zh: 8db4dd86597e8b68
+/game-agent-llm-messages-api-key/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-llm-messages-api-key/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-llm-messages-api-key/use-this-package/when-to-choose-it:
+  en: 0ab1ac0e64c2f711
+  zh: f417dbbece6b26f5
+/game-agent-llm-messages-api-key/use-this-package/minimal-configuration:
+  en: f58739b1e60b72f9
+  zh: c49eae5db7015357
+/game-agent-llm-messages-api-key/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-llm-messages-api-key/understand-the-implementation/design-concept:
+  en: d9c704213852581d
+  zh: 66bced88a6f6d6da
+/game-agent-llm-messages-api-key/understand-the-implementation/source-map:
+  en: cef97a56286d401d
+  zh: b6c1c0154f0681ee
+/game-agent-llm-messages-api-key/further-exploration:
+  en: 2813c4122835351c
+  zh: 7f2165f0540c3b3f
+/game-agent-llm-messages-api-key/model-experience:
+  en: 87671d31c582a157
+  zh: 50187533f5a757be
+/game-agent-llm-messages-api-key/model-experience/kv-cache-effect:
+  en: 7cc279aa4c142158
+  zh: be1ff99ce5376f35
+/game-agent-llm-messages-api-key/known-limitations-and-deferred-work:
+  en: 4579b4f7e40ddbad
+  zh: 7a144b910aeffebb
+/game-agent-llm-messages-api-key/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

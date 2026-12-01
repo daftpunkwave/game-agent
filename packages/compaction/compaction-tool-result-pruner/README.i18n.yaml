@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/compaction/compaction-tool-result-pruner/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/compaction/compaction-tool-result-pruner/README.md
+/:
+  en: 954ae2091376d603
+  zh: 994a90bf39a613d6
+/game-agent-compaction-tool-result-pruner:
+  en: 25c71e4cf1e71033
+  zh: 1664e30fb9e1d87b
+/game-agent-compaction-tool-result-pruner/summary:
+  en: 67e0c787d675f35a
+  zh: 165e4cc3c571f020
+/game-agent-compaction-tool-result-pruner/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-compaction-tool-result-pruner/use-this-package:
+  en: 311409dd0d99dfc4
+  zh: 619baec3e5ed8f2b
+/game-agent-compaction-tool-result-pruner/use-this-package/when-to-choose-it:
+  en: 8c716eeb12236ae2
+  zh: 78dac863f8f297a2
+/game-agent-compaction-tool-result-pruner/use-this-package/minimal-configuration:
+  en: 2ddd3817631a8984
+  zh: 8e3fc5740c0534b1
+/game-agent-compaction-tool-result-pruner/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-compaction-tool-result-pruner/understand-the-implementation/design-concept:
+  en: 052caf657e1b0dbf
+  zh: ec6aa27728f2759e
+/game-agent-compaction-tool-result-pruner/understand-the-implementation/source-map:
+  en: 3a95c044a931c162
+  zh: 2351e44c6acd5f4f
+/game-agent-compaction-tool-result-pruner/further-exploration:
+  en: 69d5a1212f29045d
+  zh: 1abdd8d48bd11de9
+/game-agent-compaction-tool-result-pruner/model-experience:
+  en: 4e09449ab7c1ed75
+  zh: 58c1ada2dc108a86
+/game-agent-compaction-tool-result-pruner/model-experience/toolresultpruner:
+  en: ebbdfb8276670c90
+  zh: 13131b9ad5b45b8f
+/game-agent-compaction-tool-result-pruner/model-experience/toolresultpruner/what-the-model-sees:
+  en: 8aa2ab065435b3a5
+  zh: c0c269aa65821b0a
+/game-agent-compaction-tool-result-pruner/model-experience/toolresultpruner/token-effect:
+  en: 2bc1f3bd495517f5
+  zh: 2c33bb94ea858e53
+/game-agent-compaction-tool-result-pruner/model-experience/toolresultpruner/kv-cache-effect:
+  en: 84f1b88ca39d6d1b
+  zh: f372059cf0cda3ab
+/game-agent-compaction-tool-result-pruner/known-limitations-and-deferred-work:
+  en: 2b8b60aaa0a4e21a
+  zh: bed3e480aadb8f47
+/game-agent-compaction-tool-result-pruner/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

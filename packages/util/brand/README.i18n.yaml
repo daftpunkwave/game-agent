@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for packages/util/brand/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/brand/README.md
+/:
+  en: eb04fcfa515ebf54
+  zh: ab18838db2729fa0
+/game-agent-brand:
+  en: 21cb92e498b32922
+  zh: 21cb92e498b32922
+/game-agent-brand/summary:
+  en: 344ca33e8706842a
+  zh: af18c3d291cccd66
+/game-agent-brand/table-of-contents:
+  en: d0f2ca212f208d34
+  zh: 29d50e40c81001c6
+/game-agent-brand/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-brand/use-this-package/when-to-use-it:
+  en: 81fda44b9689ec52
+  zh: 5aee9588e4f9b3a2
+/game-agent-brand/use-this-package/entry-point:
+  en: c859f88a88e30ac4
+  zh: c21288045b145a35
+/game-agent-brand/understand-the-implementation:
+  en: b4150c7aef14e22e
+  zh: 4d917833d43fb08b
+/game-agent-brand/understand-the-implementation/design-concept:
+  en: ec989c030ae18c70
+  zh: bc93246aaf93a0d6
+/game-agent-brand/understand-the-implementation/source-map:
+  en: a14877a750ffb288
+  zh: b7b732f413592c91
+/game-agent-brand/further-exploration:
+  en: 410858eaf2f2c8e5
+  zh: 047eacb2ef87a726
+/game-agent-brand/model-experience:
+  en: 67ed279a41d422b6
+  zh: 6cb78efdbf94ed13
+/game-agent-brand/model-experience/kv-cache-effect:
+  en: 9b5300aa020e13a5
+  zh: 8dbcae8181316e9d
+/game-agent-brand/dev-note:
+  en: 5de1d6304e00c58f
+  zh: b3a0f2b8c8e20091

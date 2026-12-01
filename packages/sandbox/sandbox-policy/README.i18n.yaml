@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/sandbox/sandbox-policy/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/sandbox/sandbox-policy/README.md
+/:
+  en: 191a743a6ac09da7
+  zh: 02550947a6485c8e
+/game-agent-sandbox-policy:
+  en: 1d523261aa45836d
+  zh: 1d523261aa45836d
+/game-agent-sandbox-policy/summary:
+  en: cb27d0f9b81bb7ce
+  zh: 6731d13e6264c5dc
+/game-agent-sandbox-policy/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sandbox-policy/use-this-package:
+  en: 0a23076d701ddf0f
+  zh: 55d7f019f1abd788
+/game-agent-sandbox-policy/use-this-package/when-to-choose-it:
+  en: adb8dc4d94ff5532
+  zh: d0bc752c916aea1c
+/game-agent-sandbox-policy/use-this-package/minimal-configuration:
+  en: b188cf22417b8b8c
+  zh: b6114925ecd7e44d
+/game-agent-sandbox-policy/understand-the-implementation:
+  en: d43ab414d12070b1
+  zh: 799d49430a3df645
+/game-agent-sandbox-policy/understand-the-implementation/design-concept:
+  en: 39c993d4da2437e7
+  zh: 94090b1a2d9a885e
+/game-agent-sandbox-policy/understand-the-implementation/source-map:
+  en: 3584682975a47375
+  zh: a2235063d03fa389
+/game-agent-sandbox-policy/further-exploration:
+  en: 6b6bf3edf538567c
+  zh: c4a121fae3a9a096
+/game-agent-sandbox-policy/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-sandbox-policy/model-experience/sandbox-policy:
+  en: 9b866d17ea1f46fc
+  zh: 9b866d17ea1f46fc
+/game-agent-sandbox-policy/model-experience/sandbox-policy/what-the-model-sees:
+  en: e90e153b8a49aed2
+  zh: fed8cf590ec5c2c9
+/game-agent-sandbox-policy/model-experience/sandbox-policy/token-effect:
+  en: 408148236965e462
+  zh: 18d80cb04866f1fa
+/game-agent-sandbox-policy/model-experience/sandbox-policy/kv-cache-effect:
+  en: 0ccd676dfccf9a84
+  zh: 678eb666fe899ed2
+/game-agent-sandbox-policy/known-limitations-and-deferred-work:
+  en: 1c1b6eeb3ceb099e
+  zh: c2c4b25a39d51640
+/game-agent-sandbox-policy/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6
