@@ -1,5 +1,5 @@
 ---
-description: "The test-support package group: test rigs, mock LLM servers, replay plugins, and snapshot test suites for game-agent tests."
+description: "The test-support package group: test rigs, mock LLM servers, a Remote traffic mock, replay plugins, and snapshot test suites for game-agent tests."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `test-support` package group provides test-only helpers, HTTP mock servers, recorded replay plugins, smoke runners, and ACP snapshot suites used across Vitest integration tests. Callers use these packages to run deterministic agent loop, tool, and protocol tests without live model credentials or external side effects.
+The `test-support` package group provides test-only helpers, HTTP mock servers, a Typert Remote traffic mock, recorded replay plugins, smoke runners, and ACP snapshot suites used across Vitest integration tests. Callers use these packages to run deterministic agent loop, tool, and protocol tests without live model credentials or external side effects.
 
 ## Table of Contents
 
@@ -22,7 +22,7 @@ The `test-support` package group provides test-only helpers, HTTP mock servers, 
 <a id="packages"></a>
 ## Packages
 
-All six packages under `packages/test-support/` support automated testing and smoke verification; five are libraries and `llm-replay` mounts as a kernel plugin.
+All seven packages under `packages/test-support/` support automated testing and smoke verification; six are libraries and `llm-replay` mounts as a kernel plugin.
 
 | Package | Role |
 |---|---|
@@ -30,6 +30,7 @@ All six packages under `packages/test-support/` support automated testing and sm
 | [`llm-mock-server/`](llm-mock-server/README.md) | Starts deterministic OpenAI-compatible HTTP mock LLM servers and error simulations. |
 | [`llm-replay/`](llm-replay/README.md) | Kernel plugin that intercepts `llm/stream` calls using recorded JSONL transcripts. |
 | [`loader-smoke/`](loader-smoke/README.md) | Launches example configs and runs single-turn fixture checks for smoke suites. |
+| [`remote-mock/`](remote-mock/README.md) | Stands in for a host in client tests with endpoint-named unary answers, stream scripts, and a call log. |
 | [`session-snapshot/`](session-snapshot/README.md) | Defines ACP snapshot suites with normalized session logs and workspace capture. |
 | [`tool-testkit/`](tool-testkit/README.md) | Executes model tools and fixtures inside test containers with bounded assertions. |
 

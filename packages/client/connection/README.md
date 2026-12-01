@@ -29,6 +29,8 @@ English | [中文](README.zh.md)
 
 Choose `@game-agent/client-connection` whenever exposing host RPC or HTTP fetch routes under `/api` to a browser or authenticated client transport. Combine it with an authentication provider such as [`@game-agent/host-authentication-token`](../../host/authentication-token/README.md) to admit `Peer` identities.
 
+On the client side, the `./client` entry provides `ctx.connection` in a browser page or Node client: `installConnection(ctx, options)` installs HTTP calls for unary Remote methods, a WebSocket factory, subscribable generation and recovery state, and the reconnect loop with backoff. `ClientTransportHooks` select the carrier: a Node client passes `fetch`, `createWebSocket`, and `streamBaseUrl`, and a test passes a decoded `rpc` such as [`@game-agent/remote-mock`](../../test-support/remote-mock/README.md). The client `apply` installs the carrier for a served page from the page location and the host-synced `recovery` timing.
+
 ### Minimal configuration
 
 Mount `client-connection` in a kernel configuration (all fields in [`src/index.ts`](src/index.ts) and [`src/recovery-config.ts`](src/recovery-config.ts) have schema defaults):
@@ -74,6 +76,9 @@ This section explains how the package realizes the behavior above; the observabl
 | [`src/authentication.ts`](src/authentication.ts) | `ConnectionAuthentication` ordered credential verification service |
 | [`src/api-request-trust.ts`](src/api-request-trust.ts) | `assertTrustedAuthority` and DNS-rebinding / origin validation |
 | [`src/http-bridge.ts`](src/http-bridge.ts) | Node `IncomingMessage` to WHATWG `Request` bridge |
+| [`src/client/index.ts`](src/client/index.ts) | Client entry (`./client`): `installConnection`, `apply`, `ClientTransportHooks`, and the `ConnectionHandle` installed as `ctx.connection` |
+| [`src/client/connection.ts`](src/client/connection.ts) | `ConnectionController`: generation readiness, cancellation, and the reconnect loop |
+| [`src/client/socket.ts`](src/client/socket.ts) | WebSocket selection for browser, desktop, and authenticated Node carriers |
 | [`src/client/rpc.ts`](src/client/rpc.ts) | Browser-side `createWebConnectionRpc` client helper |
 | [`src/recovery-config.ts`](src/recovery-config.ts) | `ConnectionRecoveryConfigSchema` and finite `backoffFactor` assertion |
 

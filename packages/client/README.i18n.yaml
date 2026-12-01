@@ -3,23 +3,23 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/README.md
 /:
-  en: c50395a2accbd0e2
-  zh: a923cac28b4c7d3c
-/client-host-client-connections-and-uploads:
-  en: 1fd5bfe1ad187493
-  zh: dc506f7c637aa956
-/client-host-client-connections-and-uploads/summary:
-  en: 8f411216c8db8309
-  zh: cda7336eded3e0ec
-/client-host-client-connections-and-uploads/table-of-contents:
+  en: c973630e8e149420
+  zh: dcceda4461ad1519
+/client-client-connections-stores-and-uploads:
+  en: 1daa190c32428ee3
+  zh: 19c67d42cea8030c
+/client-client-connections-stores-and-uploads/summary:
+  en: 69f29c0567f3b9c3
+  zh: bea564e0287b458d
+/client-client-connections-stores-and-uploads/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 1879a567e9a26d46
-/client-host-client-connections-and-uploads/packages:
-  en: 07a1f9c0c5c497cb
-  zh: c9821e3443842fec
-/client-host-client-connections-and-uploads/related-documentation:
+/client-client-connections-stores-and-uploads/packages:
+  en: 8d12eeb7f460f61d
+  zh: bb428fa5650bb2e6
+/client-client-connections-stores-and-uploads/related-documentation:
   en: 82cafbfe195e693d
   zh: 3f19153cb7813c0c
-/client-host-client-connections-and-uploads/dev-note:
+/client-client-connections-stores-and-uploads/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

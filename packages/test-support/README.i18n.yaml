@@ -3,20 +3,20 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/test-support/README.md
 /:
-  en: a5e09643e97bb160
-  zh: a15aaa13de1a5055
+  en: fde9e927eb77a34b
+  zh: 28df2a0a8ac5e17f
 /test-support-testing-rigs-mocks-and-replay:
   en: e804a5a224350d08
   zh: 1edb46d9cc694ce1
 /test-support-testing-rigs-mocks-and-replay/summary:
-  en: 9a4e0da562e1946b
-  zh: 0a3d328eab098982
+  en: 14c2d333d7d17fd8
+  zh: 778e099d02a1618a
 /test-support-testing-rigs-mocks-and-replay/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 496dfb6c6a139b4f
 /test-support-testing-rigs-mocks-and-replay/packages:
-  en: d890491110dcc4b3
-  zh: df2dc3d45f8638bb
+  en: f2bc1f34b3265a5d
+  zh: f2ea4a116a4d7db8
 /test-support-testing-rigs-mocks-and-replay/related-documentation:
   en: 6f1f2ef233fcb411
   zh: 7b37e5e7ee68ba0d

@@ -18,11 +18,11 @@ These groups handle configuration boot, profile composition bundles, generated T
 |---|---|---|
 | [`typert`](../../packages/typert/README.md) | `protocol`, `generator`, `registry`, `loader` | Build-time TypeScript reflection (`scripts/generate-typert.ts`), `./typert` / `./remote` artifacts, `@Remote` metadata, and automatic loader mounting |
 | [`api`](../../packages/api/README.md) | `remote-gateway`, `remote-access`, `remotes`, `job-controller`, `session-controller`, `settings-controller`, `terminal-controller`, `workspace-controller`, `workspace-files` | Method-level access control and typed Remote BFF owners across sessions, jobs, settings, terminals, and workspace files |
-| [`sdk`](../../packages/sdk/README.md) & [`client`](../../packages/client/README.md) | `sdk-protocol`, `sdk-jsonrpc-server`, `connection`, `file-upload` | Newline-delimited JSON-RPC over stdio (`shutdown` / EOF lifecycle) and browser/client transport and upload bindings |
+| [`sdk`](../../packages/sdk/README.md) & [`client`](../../packages/client/README.md) | `sdk-protocol`, `sdk-jsonrpc-server`, `config`, `connection`, `file-upload`, `store` | Newline-delimited JSON-RPC over stdio (`shutdown` / EOF lifecycle), host and browser/Node client transport, synced config types, client stores, and upload bindings |
 
 ## Storage, settings, identity, and test support
 
 | Group | Packages | Responsibility |
 |---|---|---|
 | [`settings`](../../packages/settings/README.md), [`storage`](../../packages/storage/README.md), [`identity`](../../packages/identity/README.md) | `settings`, `storage`, `storage-domain`, `storage-json`, `storage-sqlite`, `anonymous-user-id` | Domain-partitioned JSON/SQLite storage, layered runtime settings, and anonymous installation IDs |
-| [`test-support`](../../packages/test-support/README.md) | `agent-loop-testkit`, `llm-mock-server`, `llm-replay`, `loader-smoke`, `session-snapshot`, `tool-testkit` | Deterministic test rigs, mock/replay LLM servers, loader smoke helpers, and snapshot utilities for workspace tests |
+| [`test-support`](../../packages/test-support/README.md) | `agent-loop-testkit`, `llm-mock-server`, `llm-replay`, `loader-smoke`, `remote-mock`, `session-snapshot`, `tool-testkit` | Deterministic test rigs, mock/replay LLM servers, a Remote traffic mock, loader smoke helpers, and snapshot utilities for workspace tests |

@@ -1,15 +1,15 @@
 ---
-description: "The client package group: authenticated HTTP/RPC connection bridges and streaming file uploads."
+description: "The client package group: host and client halves of the authenticated RPC connection, synced configuration types, client stores, and streaming file uploads."
 kind: "package-group"
 ---
 
-# client/ — Host Client Connections and Uploads
+# client/ — Client Connections, Stores, and Uploads
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-The `client` group implements browser-to-host communication channels for **game-agent**. [`@game-agent/client-connection`](connection/README.md) provides the authenticated `/api` HTTP-to-fetch RPC bridge, DNS-rebinding trust checks, and client reconnection config, while [`@game-agent/client-file-upload`](file-upload/README.md) streams session-scoped files and images into staged attachment receipts.
+The `client` group implements the channel between clients and a **game-agent** host. [`@game-agent/client-connection`](connection/README.md) provides the authenticated `/api` RPC bridge and DNS-rebinding trust checks on the host and, through its `./client` entry, the HTTP and WebSocket carrier with a reconnect loop for a browser or Node client. [`@game-agent/client-file-upload`](file-upload/README.md) streams session-scoped files and images into staged attachment receipts. [`@game-agent/client-config`](config/README.md) and [`@game-agent/client-store`](store/README.md) supply the synced configuration types and the observable store engine that client code builds on.
 
 ## Table of Contents
 
@@ -22,12 +22,14 @@ The `client` group implements browser-to-host communication channels for **game-
 <a id="packages"></a>
 ## Packages
 
-Two plugins live directly under `packages/client/`:
+Four packages live directly under `packages/client/`; `store/` is a library and the others are plugins:
 
 | Package | Service Key | Role |
 |---|---|---|
-| [`connection/`](connection/README.md) | `ctx.connection`, `ctx['connection.authentication']` | Authenticated `/api` RPC transport bridge, `Peer` admission, trust fence, and browser reconnection tuning |
+| [`config/`](config/README.md) | `ctx.config` (declared only) | Types of plugin configuration synced from the host to clients; both faces register nothing |
+| [`connection/`](connection/README.md) | `ctx.connection`, `ctx['connection.authentication']` | Authenticated `/api` RPC transport bridge, `Peer` admission, trust fence, and browser reconnection tuning; the `./client` entry installs the client carrier |
 | [`file-upload/`](file-upload/README.md) | `ctx.fileUploads` | Streaming binary/image upload route (`/api/session/uploadFileBinary`) and prompt binding receipts |
+| [`store/`](store/README.md) | None | Observable snapshot and store contracts and the Zustand/Immer store engine |
 
 <a id="related-documentation"></a>
 ## Related documentation

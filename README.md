@@ -115,7 +115,7 @@ Visible game state is mirrored into the blackboard as `<view>.<field>` after cro
 | GitHub automation | [.github/README.md](.github/README.md) | CI workflows, PR/issue templates, and license review configuration |
 | Agent engineering rules | [.agents/README.md](.agents/README.md) | Engineering charter specifications and reusable documentation skills |
 
-See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the full 40-group, 202-package index.
+See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the full 45-group, 205-package index.
 
 ## Roadmap
 

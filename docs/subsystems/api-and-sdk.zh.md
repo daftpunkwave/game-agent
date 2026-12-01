@@ -18,11 +18,11 @@
 |---|---|---|
 | [`typert`](../../packages/typert/README.zh.md) | `protocol`、`generator`、`registry`、`loader` | 构建期 TypeScript 类型反射（`scripts/generate-typert.ts`）、`./typert`/`./remote` 产物、`@Remote` 元数据与自动挂载 |
 | [`api`](../../packages/api/README.zh.md) | `remote-gateway`、`remote-access`、`remotes`、`job-controller`、`session-controller`、`settings-controller`、`terminal-controller`、`workspace-controller`、`workspace-files` | 方法级访问控制与覆盖会话、后台任务、设置、终端及工作区文件的强类型 Remote 控制器 |
-| [`sdk`](../../packages/sdk/README.zh.md) 与 [`client`](../../packages/client/README.zh.md) | `sdk-protocol`、`sdk-jsonrpc-server`、`connection`、`file-upload` | 基于 stdio 的换行分隔 JSON-RPC 协议服务端（管理 `shutdown`/EOF 优雅停机）与客户端连接/文件上传绑定 |
+| [`sdk`](../../packages/sdk/README.zh.md) 与 [`client`](../../packages/client/README.zh.md) | `sdk-protocol`、`sdk-jsonrpc-server`、`config`、`connection`、`file-upload`、`store` | 基于 stdio 的换行分隔 JSON-RPC 协议服务端（管理 `shutdown`/EOF 优雅停机）、宿主与浏览器/Node 客户端传输、同步配置类型、客户端存储与文件上传绑定 |
 
 ## 存储、设置、标识与测试支持
 
 | 包分组 | 包含的包 | 职责 |
 |---|---|---|
 | [`settings`](../../packages/settings/README.zh.md)、[`storage`](../../packages/storage/README.zh.md)、[`identity`](../../packages/identity/README.zh.md) | `settings`、`storage`、`storage-domain`、`storage-json`、`storage-sqlite`、`anonymous-user-id` | 分域 JSON/SQLite 存储抽象与实现、分层运行时设置以及匿名安装标识 |
-| [`test-support`](../../packages/test-support/README.zh.md) | `agent-loop-testkit`、`llm-mock-server`、`llm-replay`、`loader-smoke`、`session-snapshot`、`tool-testkit` | 工作区测试使用的确定性循环工具集、模拟/回放 LLM 服务、Loader 冒烟助手与会话快照断言 |
+| [`test-support`](../../packages/test-support/README.zh.md) | `agent-loop-testkit`、`llm-mock-server`、`llm-replay`、`loader-smoke`、`remote-mock`、`session-snapshot`、`tool-testkit` | 工作区测试使用的确定性循环工具集、模拟/回放 LLM 服务、Remote 流量 mock、Loader 冒烟助手与会话快照断言 |

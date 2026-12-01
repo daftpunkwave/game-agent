@@ -26,7 +26,7 @@ kind: "package-group"
 
 | 包目录 | 服务键 | 职责 |
 |---|---|---|
-| [`remote-gateway/`](remote-gateway/README.zh.md) | `ctx.typertGateway` | 运行时 Typert RPC 分发器、WebSocket 流复用与远程事件端点 |
+| [`remote-gateway/`](remote-gateway/README.zh.md) | `ctx.typertGateway`；客户端上为 `ctx.remote` | 运行时 Typert RPC 分发器、WebSocket 流复用与远程事件端点；其 `./client` 入口在浏览器或 Node 客户端中安装 `ctx.remote` |
 | [`remote-access/`](remote-access/README.zh.md) | `ctx.remoteAccess` | 非所有者 `Peer` 的方法级访问控制（`decide`、`allows`）与访问权限快照 |
 | [`remotes/`](remotes/README.zh.md) | — | 将应用选定事件白名单（`API_REMOTE_FORWARDED_EVENTS`）转发到网关的 BFF 装配壳 |
 | [`job-controller/`](job-controller/README.zh.md) | `ctx.jobController` | `job` 远程命名空间：推送任务清单、有界输出流与终止任务命令 |

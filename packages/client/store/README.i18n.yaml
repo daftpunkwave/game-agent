@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/client/store/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/store/README.md
+/:
+  en: 24761cb814e86bcf
+  zh: 060ed0d79b3330c4
+/game-agent-client-store:
+  en: eb8601597e1bef91
+  zh: eb8601597e1bef91
+/game-agent-client-store/summary:
+  en: cd3d432520b9cd81
+  zh: 8ed8db8ffae22ef8
+/game-agent-client-store/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-client-store/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-client-store/use-this-package/when-to-use-it:
+  en: c0b1b9af2ba13de9
+  zh: d6271a100af17bed
+/game-agent-client-store/use-this-package/entry-point:
+  en: f207340d373d6afb
+  zh: 4da365d7bbda1993
+/game-agent-client-store/understand-the-implementation:
+  en: d74968a9baf98283
+  zh: 57c461713f10bc29
+/game-agent-client-store/further-exploration:
+  en: 7905a1c55a888067
+  zh: 5dc19726415e6aff
+/game-agent-client-store/model-experience:
+  en: a6886d98607280c6
+  zh: 814fc782e38cdbda
+/game-agent-client-store/model-experience/kv-cache-effect:
+  en: 9998e3d292fc33f4
+  zh: 76487dd9ccfe1d57
+/game-agent-client-store/known-limitations-and-deferred-work:
+  en: 6c9b1bb374d4faa6
+  zh: a3c4fe6663506616
+/game-agent-client-store/known-limitations-and-deferred-work/dev-note:
+  en: fafcd13b9c770781
+  zh: b0eb24bfe1bdcff2

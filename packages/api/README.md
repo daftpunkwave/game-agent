@@ -26,7 +26,7 @@ Nine plugins live directly under `packages/api/`:
 
 | Package | Service Key | Role |
 |---|---|---|
-| [`remote-gateway/`](remote-gateway/README.md) | `ctx.typertGateway` | Live Typert RPC dispatcher, WebSocket stream mux, and remote event endpoint |
+| [`remote-gateway/`](remote-gateway/README.md) | `ctx.typertGateway`; `ctx.remote` on clients | Live Typert RPC dispatcher, WebSocket stream mux, and remote event endpoint; its `./client` entry installs `ctx.remote` in a browser or Node client |
 | [`remote-access/`](remote-access/README.md) | `ctx.remoteAccess` | Non-owner method-level access control (`decide`, `allows`) and access snapshots |
 | [`remotes/`](remotes/README.md) | — | BFF allowlist (`API_REMOTE_FORWARDED_EVENTS`) forwarding host events onto the gateway |
 | [`job-controller/`](job-controller/README.md) | `ctx.jobController` | `job` Remote namespace streaming job rosters, bounded output, and kills |
