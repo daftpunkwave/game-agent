@@ -2,8 +2,9 @@
  * Event-only filesystem observation policy; it registers no service. A weak owner/target map
  * records every authoritative presence/absence observation, single-slot intent listeners derive
  * guards from that state, and the provider performs the atomic freshness/no-clobber check. Without
- * this plugin, tools retain the bare provider's unconditional mutation behavior. See the package
- * README for composition rules.
+ * this plugin, tools retain the bare provider's unconditional mutation behavior. Compose it after a
+ * `ctx.fs` backend and before the file tools, so its listener is the first decider on the `fs/*`
+ * intent slots.
  * @module @game-agent/fs-observation-policy
  */
 

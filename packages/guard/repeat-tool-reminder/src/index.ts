@@ -1,8 +1,10 @@
 /**
  * Advisory per-agent detector for model-direct repeat calls. It enriches post-execute decisions
- * with logged model context without vetoing or rewriting calls. Configuration
- * and chain semantics live in the package README; rationale lives in the
- * repeat-tool-reminder Agent Note.
+ * with logged model context without vetoing or rewriting calls. Each agent's
+ * chain is keyed by tool name and canonical arguments; calls outside
+ * `include`/`exclude` and nested calls neither count nor reset it, a user
+ * prompt clears it, and it lives in memory only, so a resumed session starts
+ * with a fresh chain.
  * @module @game-agent/repeat-tool-reminder
  */
 

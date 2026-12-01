@@ -1,7 +1,7 @@
 /** Session-log records in an independent byte-bounded OTLP queue. */
 import type { SessionEvent, SessionId } from '@game-agent/session'
 import type { Attributes } from '@opentelemetry/api'
-import { SeverityNumber } from '@opentelemetry/api-logs'
+import { SeverityNumber } from '@opentelemetry/api'
 import { ExportResultCode } from '@opentelemetry/core'
 import { JsonLogsSerializer } from '@opentelemetry/otlp-transformer'
 import { resourceFromAttributes } from '@opentelemetry/resources'

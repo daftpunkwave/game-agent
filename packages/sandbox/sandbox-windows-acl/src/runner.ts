@@ -20,7 +20,7 @@
  *  - read-only: no capability-SID grants; the restricting list carries no
  *    capability SID, so a standing grant ACE from an earlier
  *    workspace-write period stays inert. BOTH modes drop Authenticated Users
- *    (CIM unavailable — documented in README) and INTERACTIVE/LOCAL (the
+ *    (the WMI namespace check fails, so CIM is unavailable) and INTERACTIVE/LOCAL (the
  *    Public tree writes are denied); the two lists share the keep-alive group
  *    (logon SID, EVERYONE) and differ only by the capabilities.
  *

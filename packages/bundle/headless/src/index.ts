@@ -364,8 +364,9 @@ async function run(ctx: Context, config: Config, io: HeadlessIo): Promise<void> 
   const agentOptions: AgentOptions = { ...selection }
   // This bundle composes no preset roster, so the model-facing rows sit in the
   // host plane and the agent reads them from the global layer. A deployment
-  // that DOES configure one has to join it here first
-  // (@game-agent/agent-preset-registry README, "Composing a child agent").
+  // that DOES configure one has to join it here first: a preset's plugins are
+  // mounted in a registry-owned scope that an agent sees only once it is bound
+  // to that preset.
   const setup = (agentCtx: Context, agent: Agent): void => {
     // A resumed Session continues with this run's configured model.
     if (config.sessionId !== undefined) {
