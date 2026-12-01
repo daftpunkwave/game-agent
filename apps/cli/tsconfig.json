@@ -55,6 +55,9 @@
       "path": "../../packages/kernel/kernel"
     },
     {
+      "path": "../../packages/kernel/kit"
+    },
+    {
       "path": "../../packages/util/launch-environment"
     },
     {

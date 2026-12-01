@@ -30,6 +30,7 @@
     "@game-agent/home-paths": "workspace:*",
     "@game-agent/http-proxy": "workspace:*",
     "@game-agent/kernel": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/launch-environment": "workspace:*",
     "@game-agent/model-openai-compatible": "workspace:*",
     "@game-agent/ports": "workspace:*",

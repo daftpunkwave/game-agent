@@ -241,6 +241,9 @@ importers:
       '@game-agent/kernel':
         specifier: workspace:*
         version: link:../../packages/kernel/kernel
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../packages/kernel/kit
       '@game-agent/launch-environment':
         specifier: workspace:*
         version: link:../../packages/util/launch-environment

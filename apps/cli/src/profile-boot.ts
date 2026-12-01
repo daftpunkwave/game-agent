@@ -38,6 +38,7 @@ import { resolveGameAgentHome } from '@game-agent/home-paths'
 import { installProxyFromEnvironment } from '@game-agent/http-proxy'
 import { GAME_AGENT_LAUNCH_ENVIRONMENT_KEY, type LaunchEnvironmentSnapshot } from '@game-agent/launch-environment'
 import { provideCmdline, type AppReady } from '@game-agent/cmdline'
+import { compareCodeUnits } from '@game-agent/kit'
 import { createProcessShutdown, type ProcessShutdown } from './process-shutdown.ts'
 
 const NAME = 'game-agent'
@@ -120,7 +121,7 @@ export function initializeProfileFromDefault(
     ? PROFILE_TEMPLATES[fromDefaultProfile]
     : undefined
   if (template === undefined) {
-    const expected = Object.keys(PROFILE_TEMPLATES).sort().map(value => JSON.stringify(value)).join(', ')
+    const expected = Object.keys(PROFILE_TEMPLATES).sort(compareCodeUnits).map(value => JSON.stringify(value)).join(', ')
     throw new Error(
       `${NAME}: unknown default profile ${JSON.stringify(fromDefaultProfile)}; expected one of ${expected}`,
     )

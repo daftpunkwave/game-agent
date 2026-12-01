@@ -98,8 +98,26 @@ const NON_IMPORT_USE_PATTERN = /(?<![.\w$])(?:require|require\.resolve|import\.m
 /** Kernel `Context` augmentations, whose fields name the services a package provides. */
 const CONTEXT_AUGMENTATION_PATTERN = /declare\s+module\s+['"]@game-agent\/kernel['"]\s*\{\s*(?:export\s+)?interface\s+Context\s*\{([\s\S]*?)\n\s*\}/g
 const SERVICE_FIELD_PATTERN = /^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)\??\s*:/gm
-/** The plugin package of one patch row: `name: '<package>[/subpath]'`, quoted or bare. */
-const BUNDLE_ROW_NAME_PATTERN = /^\s*(?:-\s+)?name:\s*['"]?((?:@[\w.-]+\/)?[\w.-]+(?:\/[\w./-]+)?)['"]?\s*$/gm
+
+/**
+ * The plugin modules that the rows of one patch file name, read line by line: `name: '<package>[/subpath]'`,
+ * optionally as the first key of a list item, quoted or bare.
+ * @param text - patch file contents.
+ * @returns the module specifiers in file order.
+ */
+function patchRowNames(text: string): string[] {
+  const names: string[] = []
+  for (const line of text.split('\n')) {
+    let field = line.trim()
+    if (field.startsWith('- ')) field = field.slice(2).trimStart()
+    if (!field.startsWith('name:')) continue
+    const value = field.slice('name:'.length).trim()
+    const quote = value[0]
+    const unquoted = quote === '\'' || quote === '"' ? value.slice(1, value.indexOf(quote, 1)) : value
+    if (unquoted !== '') names.push(unquoted)
+  }
+  return names
+}
 
 /**
  * Run-time imports of the modules that `pnpm build` generates for a package exporting `./typert` or `./remote`
@@ -161,9 +179,7 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
   const bundlePatches = manifest.gameAgent?.bundle?.patch
   const bundleUses = new Set<string>()
   for (const patch of typeof bundlePatches === 'string' ? [bundlePatches] : bundlePatches ?? []) {
-    for (const row of (await readFile(join(dir, patch), 'utf8')).matchAll(BUNDLE_ROW_NAME_PATTERN)) {
-      if (row[1] !== undefined) bundleUses.add(packageNameOf(row[1]))
-    }
+    for (const name of patchRowNames(await readFile(join(dir, patch), 'utf8'))) bundleUses.add(packageNameOf(name))
   }
   return {
     entries: new Set(entries),
