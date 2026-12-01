@@ -658,7 +658,7 @@ export function resolveBundleDir(
   }
   throw new Error(
     `${binName}: cannot resolve profile bundle ${JSON.stringify(packageName)} from the game-agent installation or ${profileDir}; `
-    + `run 'game-agent plugin --profile ${basename(profileDir)} install' if its dependency is not installed`,
+    + `install it with 'pnpm add ${packageName}' in ${profileDir} if the installation does not provide it`,
   )
 }
 
@@ -735,7 +735,8 @@ export function loadProfile(
     const template = PROFILE_TEMPLATES[name]
     if (template === undefined) {
       throw new Error(
-        `${binName}: profile ${JSON.stringify(name)} does not exist; create it with 'game-agent plugin --profile ${name} add <package>'`,
+        `${binName}: profile ${JSON.stringify(name)} does not exist; create it from a shipped template with `
+        + `'game-agent --profile ${name} --from-default-profile <template>'`,
       )
     }
     initProfile(dir, template.bundles)
