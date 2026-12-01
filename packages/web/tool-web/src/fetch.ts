@@ -14,6 +14,9 @@ import type { WebFetchBody, WebFetchResult } from '@game-agent/web'
 import { assertNever, type JsonValue } from '@game-agent/util-values'
 import { EXTERNAL_WEB_CONTENT_NOTICE } from './trust.ts'
 
+/** Priority suffix stripped from an inline style value before comparing it. */
+const IMPORTANT = '!important'
+
 /**
  * The shared HTML→markdown converter: turndown over its bundled domino DOM,
  * with GitHub-flavored tables/strikethrough (`@joplin/turndown-plugin-gfm`).
@@ -38,7 +41,10 @@ turndown.addRule('removeNonVisibleContent', {
       const separator = declaration.indexOf(':')
       if (separator === -1) return false
       const property = declaration.slice(0, separator).trim().toLowerCase()
-      const value = declaration.slice(separator + 1).trim().toLowerCase().replace(/\s*!important\s*$/u, '')
+      // A suffix check, not a regular expression: a page controls the attribute, and a pattern that scans
+      // whitespace before `!important` from every position is quadratic in its length.
+      let value = declaration.slice(separator + 1).trim().toLowerCase()
+      if (value.endsWith(IMPORTANT)) value = value.slice(0, -IMPORTANT.length).trimEnd()
       return (property === 'display' && value === 'none')
         || (property === 'visibility' && (value === 'hidden' || value === 'collapse'))
     })

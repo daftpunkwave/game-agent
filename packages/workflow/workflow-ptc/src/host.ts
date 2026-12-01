@@ -126,7 +126,8 @@ function workflowResult(value: unknown): WorkflowResult {
  * invalidate the captured runtime or subagent handles.
  */
 export class PtcWorkflowRun implements WorkflowRun {
-  readonly result: Promise<WorkflowResult>
+  private readonly settlement = Promise.withResolvers<WorkflowResult>()
+  readonly result: Promise<WorkflowResult> = this.settlement.promise
   private readonly controller = new AbortController()
   private readonly children = new Map<number, ChildRecord>()
   private readonly pending = new Set<Promise<unknown>>()
@@ -155,8 +156,15 @@ export class PtcWorkflowRun implements WorkflowRun {
     if (signal?.aborted) this.externalAbort()
     else signal?.addEventListener('abort', this.externalAbort, { once: true })
     this.cwd = ctx.workingDirectory.ensure(parent, this.controller.signal)
-    // Consumers attach durable run recording after start() returns.
-    this.result = Promise.resolve().then(() => this.drive())
+  }
+
+  /**
+   * Start driving the script and settle {@link result} with its outcome. The engine calls this exactly once,
+   * in the same synchronous step that constructs the run.
+   */
+  begin(): void {
+    // Consumers attach durable run recording after start() returns, so the script starts on a later microtask.
+    void Promise.resolve().then(() => this.drive()).then(this.settlement.resolve, this.settlement.reject)
   }
 
   /**

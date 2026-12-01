@@ -17,7 +17,7 @@ export type Capture =
   | { kind: 'absent' }
   /** A regular file larger than the configured cap; its content is not stored. */
   | { kind: 'oversized' }
-  /** A stored copy, named by the SHA-1 of its bytes. */
+  /** A stored copy, named by the SHA-256 of its bytes. */
   | { kind: 'file'; file: string; binary: boolean }
 
 /** Whether a filesystem error names a missing path. */
@@ -59,7 +59,7 @@ export async function captureFile(absolute: string, directory: string, maxBytes:
   } finally {
     await handle.close()
   }
-  const file = join(directory, createHash('sha1').update(bytes).digest('hex'))
+  const file = join(directory, createHash('sha256').update(bytes).digest('hex'))
   await mkdir(directory, { recursive: true })
   // Identical content across paths and turns shares one copy; `wx` keeps an existing copy as is.
   await writeFile(file, bytes, { flag: 'wx' }).catch((error: unknown) => {

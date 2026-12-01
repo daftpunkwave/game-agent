@@ -19,6 +19,11 @@ import type { McpCloseResult, McpOAuthAttemptId, McpOAuthAttemptView } from './t
 const CLEANUP_FAILED = 'MCP OAuth cleanup failed'
 const CLEANUP_UNSETTLED = 'MCP OAuth cleanup did not settle'
 
+/** Interaction prompt for an OAuth flow, which completes in the browser and never asks for text. */
+async function rejectTextInput(): Promise<never> {
+  throw new McpLocalError('MCP OAuth does not request text input', 'MCP_OAUTH_FAILED')
+}
+
 const CALLBACK_PAGE = (lines: readonly string[]): string => '<!doctype html><html><head><meta charset="utf-8">'
   + '<meta name="viewport" content="width=device-width"><title>game-agent</title>'
   + '<style>body{font:15px/1.6 system-ui,sans-serif;max-width:32em;margin:20vh auto;padding:0 1em}</style></head><body>'
@@ -101,7 +106,7 @@ export class McpOAuthAuthorization {
     this.attempt = attempt
     attempt.done = authorization.begin({
       key: this.credentials.key, signal: attempt.controller.signal,
-      interaction: { notify: () => undefined, prompt: () => Promise.reject(new McpLocalError('MCP OAuth does not request text input', 'MCP_OAUTH_FAILED')) },
+      interaction: { notify: () => undefined, prompt: rejectTextInput },
     }).then(
       (outcome) => { this.update(attempt, { phase: outcome.status }) },
       (error: unknown) => { this.update(attempt, { phase: 'failed', lastError: this.safeFailure(error).message }) },

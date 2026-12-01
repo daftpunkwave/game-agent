@@ -175,6 +175,7 @@ class PtcWorkflowEngine extends WorkflowEngine {
       },
       request.signal,
     )
+    run.begin()
 
     this.emitWorkflowEvent('workflow/start', info)
     // `workflow/end` fires as the (never-rejecting) result settles, with the

@@ -68,6 +68,9 @@ describe('policy helpers', () => {
     expect(classifyContentType('application/json')).toBe('text')
     expect(classifyContentType('image/png')).toBeUndefined()
     expect(classifyContentType(null)).toBeUndefined()
+    expect(classifyContentType(' TEXT/HTML ;a=1;b=2')).toBe('html')
+    expect(classifyContentType('application/ld+json;\nprofile=x')).toBe('text')
+    expect(classifyContentType(';text/html')).toBeUndefined()
   })
 
   it('compares origins', () => {

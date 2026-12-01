@@ -329,6 +329,15 @@ describe('fetch formatting', () => {
       .toBe('**bold _italic_**\n\n> quoted')
   })
 
+  it('strips a trailing !important from inline styles without scanning long values repeatedly', () => {
+    expect(renderHtml('<p style="display:none!important">a</p><p style="visibility: hidden\t!important">b</p><p style="display: none ! important">c</p><p>d</p>'))
+      .toBe('c\n\nd')
+    // A page controls the style attribute; a long run of whitespace must stay linear to inspect.
+    const started = performance.now()
+    expect(renderHtml(`<p style="display:a${' '.repeat(50_000)}b">kept</p>`)).toBe('kept')
+    expect(performance.now() - started).toBeLessThan(1_000)
+  })
+
   it('does not expand numeric colspan attributes into unbounded output', () => {
     const table = '<table><thead><tr><th colspan="1000000">A</th></tr></thead><tbody><tr><td>B</td></tr></tbody></table>'
     expect(renderHtml(table)).toBe('| A   |\n| --- |\n| B   |')

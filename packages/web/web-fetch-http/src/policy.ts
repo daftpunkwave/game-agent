@@ -77,7 +77,9 @@ export function isSameOrigin(a: URL, b: URL): boolean {
  * @returns the decodable kind, or `undefined` for an unsupported type.
  */
 export function classifyContentType(contentType: string | null): FetchableKind | undefined {
-  const mime = (contentType ?? '').replace(/;.*$/s, '').trim().toLowerCase()
+  const header = contentType ?? ''
+  const parameters = header.indexOf(';')
+  const mime = (parameters === -1 ? header : header.slice(0, parameters)).trim().toLowerCase()
   if (mime === 'text/html' || mime === 'application/xhtml+xml') return 'html'
   if (mime.startsWith('text/')) return 'text'
   if (mime === 'application/json' || mime === 'application/xml' || mime.endsWith('+json') || mime.endsWith('+xml')) return 'text'

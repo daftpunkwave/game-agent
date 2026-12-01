@@ -14,7 +14,8 @@ import { McpLocalError } from './diagnostic.ts'
 export function withDeadline<T>(promise: Promise<T>, remainingMs: number, timeoutMessage: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
-      reject(new McpLocalError(timeoutMessage, 'MCP_TIMEOUT'))
+      const timeout: Error = new McpLocalError(timeoutMessage, 'MCP_TIMEOUT')
+      reject(timeout)
     }, Math.max(1, remainingMs))
     timer.unref()
     promise.then(

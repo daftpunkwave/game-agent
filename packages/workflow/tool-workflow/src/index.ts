@@ -477,11 +477,9 @@ export function apply(ctx: Context, config: Config): void {
           // Keep member listeners alive through disposal: an engine may
           // synthesize cancelled member endings while reaching quiescence.
           await run.dispose()
-          if (recordsRun) {
-            /* v8 ignore next -- WorkflowRun.result never rejects by contract, so result is assigned before finally. */
-            if (result === undefined) throw new WorkflowError('workflow run settled without a result', 'RUN_FAILED')
-            recorder.finish(run.id, result.stopReason)
-          }
+          // WorkflowRun.result never rejects by contract, so result is assigned before this finally runs;
+          // without it there is no stop reason to record, and the run is only abandoned below.
+          if (recordsRun && result !== undefined) recorder.finish(run.id, result.stopReason)
         } finally {
           if (recordsRun) recorder.abandon(run.id)
         }
