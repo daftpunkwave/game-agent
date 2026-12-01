@@ -42,7 +42,7 @@ function standardDecorators(): Plugin {
   }
 }
 
-const INCLUDE = ['packages/*/*/tests/**/*.{test,spec}.ts', 'apps/*/tests/**/*.test.ts']
+const INCLUDE = ['packages/*/*/tests/**/*.{test,spec}.ts', 'apps/*/tests/**/*.{test,spec}.ts']
 
 /** Suites that import modules through the VM API and need `--experimental-vm-modules`. */
 const PROCESS_BOUND = [

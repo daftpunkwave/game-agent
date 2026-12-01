@@ -16,7 +16,16 @@
       "path": "../../packages/boot/app"
     },
     {
+      "path": "../../packages/boot/app-boot"
+    },
+    {
+      "path": "../../packages/bundle/base"
+    },
+    {
       "path": "../../packages/behavior/behavior-tree"
+    },
+    {
+      "path": "../../packages/boot/cmdline"
     },
     {
       "path": "../../packages/protocol/contracts"
@@ -32,6 +41,21 @@
     },
     {
       "path": "../../packages/protocol/gateway"
+    },
+    {
+      "path": "../../packages/bundle/headless"
+    },
+    {
+      "path": "../../packages/util/home-paths"
+    },
+    {
+      "path": "../../packages/util/http-proxy"
+    },
+    {
+      "path": "../../packages/kernel/kernel"
+    },
+    {
+      "path": "../../packages/util/launch-environment"
     },
     {
       "path": "../../packages/llm/model-openai-compatible"

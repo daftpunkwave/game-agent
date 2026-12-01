@@ -202,9 +202,18 @@ importers:
       '@game-agent/app':
         specifier: workspace:*
         version: link:../../packages/boot/app
+      '@game-agent/app-boot':
+        specifier: workspace:*
+        version: link:../../packages/boot/app-boot
+      '@game-agent/base':
+        specifier: workspace:*
+        version: link:../../packages/bundle/base
       '@game-agent/behavior-tree':
         specifier: workspace:*
         version: link:../../packages/behavior/behavior-tree
+      '@game-agent/cmdline':
+        specifier: workspace:*
+        version: link:../../packages/boot/cmdline
       '@game-agent/contracts':
         specifier: workspace:*
         version: link:../../packages/protocol/contracts
@@ -220,6 +229,21 @@ importers:
       '@game-agent/gateway':
         specifier: workspace:*
         version: link:../../packages/protocol/gateway
+      '@game-agent/headless':
+        specifier: workspace:*
+        version: link:../../packages/bundle/headless
+      '@game-agent/home-paths':
+        specifier: workspace:*
+        version: link:../../packages/util/home-paths
+      '@game-agent/http-proxy':
+        specifier: workspace:*
+        version: link:../../packages/util/http-proxy
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../packages/kernel/kernel
+      '@game-agent/launch-environment':
+        specifier: workspace:*
+        version: link:../../packages/util/launch-environment
       '@game-agent/model-openai-compatible':
         specifier: workspace:*
         version: link:../../packages/llm/model-openai-compatible
@@ -235,6 +259,16 @@ importers:
       '@game-agent/transport-simulated':
         specifier: workspace:*
         version: link:../../packages/transport/transport-simulated
+      commander:
+        specifier: ^15.0.0
+        version: 15.1.0
+    devDependencies:
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../packages/kernel/include
+      execa:
+        specifier: ^10.0.1
+        version: 10.2.1
 
   packages/api/job-controller:
     dependencies:

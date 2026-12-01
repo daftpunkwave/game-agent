@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Responsibilities: Entry point of the `game-agent` command line: dispatch subcommands and map failures to exit codes.
- * Contracts: Exit code 0 on success, 1 on validation failures reported by a command, 2 on usage or runtime errors.
- * Constraints: Subcommands live in `commands/`; this file only routes.
+ * Responsibilities: Entry point of the `game-agent` command line: dispatch subcommands and map failures to exit codes, and hand invocations that start with a profile launcher flag to the launcher.
+ * Contracts: Exit code 0 on success, 1 on validation failures reported by a command, 2 on usage or runtime errors. A launcher invocation's exit code and lifetime belong to the launcher and the profile it boots.
+ * Constraints: Subcommands live in `commands/` and the launcher in `launcher.ts`; this file only routes.
  */
 import { fileURLToPath } from 'node:url'
 import { GameAgentError } from '@game-agent/error'
@@ -24,7 +24,22 @@ Usage:
                                             Manage agents: list, create, release, pause, resume,
                                             takeover, handback, spending, publish, rollout
   game-agent run --config <agent.json>      Run one agent against a game over MCP
+  game-agent --profile <name> [--patch <file>...] [app-args...]
+                                            Boot a profile under $GAME_AGENT_HOME/profiles, for example
+                                            --profile headless "<task>"; --dump-config prints its tree
   game-agent help                           Show this help`
+
+/** Flags that start a profile launcher invocation, alone or in their `--flag=value` form. */
+const LAUNCHER_FLAGS = new Set([
+  '--profile', '--from-default-profile', '--patch', '--dump-config', '--dump-default-config', '--dump-config-schema',
+  '-V', '--version',
+])
+
+/** Whether `argv` is a profile launcher invocation rather than a game subcommand. */
+export function isLauncherInvocation(argv: readonly string[]): boolean {
+  const first = argv[0]
+  return first !== undefined && LAUNCHER_FLAGS.has(first.split('=', 1)[0] ?? first)
+}
 
 /** Run the CLI with explicit arguments and output; returns the exit code. */
 export async function main(argv: readonly string[], out: Output = processOutput): Promise<number> {
@@ -58,5 +73,11 @@ export async function main(argv: readonly string[], out: Output = processOutput)
 }
 
 if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.argv[1]) {
-  process.exitCode = await main(process.argv.slice(2))
+  const argv = process.argv.slice(2)
+  if (isLauncherInvocation(argv)) {
+    const { runLauncher } = await import('./launcher.ts')
+    await runLauncher(argv)
+  } else {
+    process.exitCode = await main(argv)
+  }
 }

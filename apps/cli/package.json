@@ -17,16 +17,29 @@
   "dependencies": {
     "@game-agent/agent-runtime": "workspace:*",
     "@game-agent/app": "workspace:*",
+    "@game-agent/app-boot": "workspace:*",
+    "@game-agent/base": "workspace:*",
     "@game-agent/behavior-tree": "workspace:*",
+    "@game-agent/cmdline": "workspace:*",
     "@game-agent/contracts": "workspace:*",
     "@game-agent/decision": "workspace:*",
     "@game-agent/error": "workspace:*",
     "@game-agent/fleet": "workspace:*",
     "@game-agent/gateway": "workspace:*",
+    "@game-agent/headless": "workspace:*",
+    "@game-agent/home-paths": "workspace:*",
+    "@game-agent/http-proxy": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/launch-environment": "workspace:*",
     "@game-agent/model-openai-compatible": "workspace:*",
     "@game-agent/ports": "workspace:*",
     "@game-agent/trace": "workspace:*",
     "@game-agent/transport-mcp": "workspace:*",
-    "@game-agent/transport-simulated": "workspace:*"
+    "@game-agent/transport-simulated": "workspace:*",
+    "commander": "^15.0.0"
+  },
+  "devDependencies": {
+    "@game-agent/kernel-include": "workspace:*",
+    "execa": "^10.0.1"
   }
 }
