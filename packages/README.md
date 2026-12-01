@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 205 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 208 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 
@@ -50,7 +50,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`kernel/`](kernel/README.md) | Reactive `Context`, loader, YAML include, schema, HMR, timer | 9 |
 | [`core/`](core/README.md) | `AgentRuntime`, `DecisionEngine`, agent loop, tools, system prompt, scope | 11 |
 | [`boot/`](boot/README.md) | Profile boot, app host, cmdline handoff, config editor, HMR | 5 |
-| [`bundle/`](bundle/README.md) | Declarative `base` and `headless` composition bundles | 2 |
+| [`bundle/`](bundle/README.md) | Declarative `base`, `headless`, `sdk-app`, and `sdk-minimal` composition bundles | 4 |
 | [`llm/`](llm/README.md) | LLM runtime, Messages & OpenAI-compatible adapters, auth, retry, metering | 8 |
 | [`credentials/`](credentials/README.md) | Credential storage seam, local store, and authorization | 3 |
 | [`guard/`](guard/README.md) | Loop guards for repeat tool failures and timeout ceilings | 2 |
@@ -77,7 +77,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`workspace/`](workspace/README.md) | Active workspace resolution and directory context service | 1 |
 | [`native/`](native/README.md) | Host operating system metadata helpers | 1 |
 | [`api/`](api/README.md) | Remote gateway, access control, and domain BFF controllers | 9 |
-| [`sdk/`](sdk/README.md) | Stdio JSON-RPC wire protocol and out-of-process server | 2 |
+| [`sdk/`](sdk/README.md) | Stdio JSON-RPC wire protocol, out-of-process server, and TypeScript client | 3 |
 | [`typert/`](typert/README.md) | Type reflection protocol, AST generator, registry, and loader | 4 |
 | [`host/`](host/README.md) | HTTP/HTTPS webserver, token auth, directory picker, static SPA, inventory | 5 |
 | [`client/`](client/README.md) | Host RPC connections, the browser/Node client carrier, synced config types, client stores, and file uploads | 4 |

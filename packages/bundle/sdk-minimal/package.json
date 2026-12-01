@@ -1,0 +1,64 @@
+{
+  "name": "@game-agent/sdk-minimal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The standalone minimal SDK profile bundle: JSON-RPC, one Messages API adapter, persistent shell, and JSONL sessions",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./game-agent.patch.yml": "./game-agent.patch.yml",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/attachment-local": "workspace:*",
+    "@game-agent/compaction-basic": "workspace:*",
+    "@game-agent/compaction-image-offload": "workspace:*",
+    "@game-agent/fs-local": "workspace:*",
+    "@game-agent/jobs-local": "workspace:*",
+    "@game-agent/kernel-timer": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-api-extensions": "workspace:*",
+    "@game-agent/llm-messages-api-key": "workspace:*",
+    "@game-agent/llm-retry": "workspace:*",
+    "@game-agent/messages-auth": "workspace:*",
+    "@game-agent/sandbox-local": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/sdk-app": "workspace:*",
+    "@game-agent/sdk-jsonrpc-server": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-checkpoint-policy": "workspace:*",
+    "@game-agent/session-persistence-jsonl": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/session-title": "workspace:*",
+    "@game-agent/subprocess-local": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/terminal": "workspace:*",
+    "@game-agent/terminal-bash": "workspace:*",
+    "@game-agent/token-meter": "workspace:*",
+    "@game-agent/tool-bash-persistent": "workspace:*",
+    "@game-agent/tool-executor-native": "workspace:*",
+    "@game-agent/tool-fs": "workspace:*",
+    "@game-agent/tool-pwsh-persistent": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/working-directory": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kit": "workspace:*"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "@game-agent/sdk-client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "TypeScript client SDK for driving a game-agent runtime subprocess over stdio JSON-RPC: the GameAgent high-level turns API and the lower-level RigClient",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/cli": "workspace:*"
+  },
+  "peerDependencies": {
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/sdk-protocol": "workspace:*",
+    "@game-agent/session": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-mock-server": "workspace:*",
+    "@game-agent/sdk-protocol": "workspace:*",
+    "@game-agent/session": "workspace:*"
+  }
+}

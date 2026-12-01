@@ -1,0 +1,55 @@
+# The SDK application over the base bundle. Stdout belongs exclusively to JSON-RPC.
+
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are a coding agent powered by the {{model}} model.
+
+- insert:
+    - id: sdk-app-startup
+      name: '@game-agent/sdk-app'
+      config:
+        profile: sdk
+
+    - id: sdk-jsonrpc-server
+      name: '@game-agent/sdk-jsonrpc-server'
+      inject: [sdkAppStartup, loader]
+      config:
+        maxTokensAsSuccess: !!js "process.env.GAME_AGENT_MAX_TOKENS_AS_SUCCESS === undefined ? true : JSON.parse(process.env.GAME_AGENT_MAX_TOKENS_AS_SUCCESS)"
+
+- id: hmr
+  disabled: true
+
+# SDK clients receive action-card blocks in the final response. Card kinds list
+# their skills through this service; a patch setting config.enabled to false
+# omits those skills.
+- insert:
+    - id: action-cards
+      name: '@game-agent/action-cards'
+
+# Share native desktop tools and model context without starting a Web server.
+- insert:
+    - id: connection
+      name: '@game-agent/client-connection'
+
+    - id: file-upload
+      name: '@game-agent/client-file-upload'
+
+    - id: workspace
+      name: '@game-agent/workspace'
+
+    - id: schedule
+      name: '@game-agent/schedule'
+      inject: [sdkSessionActivation]
+
+    - id: time-context
+      name: '@game-agent/time-context'
+
+    - id: tool-schedule
+      name: '@game-agent/tool-schedule'
+
+    - id: tool-ask-user
+      name: '@game-agent/tool-ask-user'
+
+    - id: file-reference-local
+      name: '@game-agent/file-reference-local'

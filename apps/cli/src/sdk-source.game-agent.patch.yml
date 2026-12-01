@@ -1,0 +1,6 @@
+# Applied by the SDK client only when it launches this CLI from source because
+# the built entry is missing. Clean source checkouts have no build-generated
+# Typert contributor modules, and the SDK JSON-RPC application does not consume
+# the Typert remote gateway; built launches keep the complete base row.
+- id: typert-loader
+  disabled: true

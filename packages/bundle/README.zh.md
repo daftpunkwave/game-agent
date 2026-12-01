@@ -1,5 +1,5 @@
 ---
-description: "bundle 包分组：由 game-agent --profile 组合的声明式 game-agent.patch.yml 配置补丁层（base 与 headless）。"
+description: "bundle 包分组：由 game-agent --profile 组合的声明式 game-agent.patch.yml 配置补丁层（base、headless、sdk-app、sdk-minimal）。"
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-`bundle` 包分组提供在 `package.json` 中声明了 `gameAgent.bundle.patch` 的声明式 profile 补丁层。`@game-agent/base` 在空的 profile 根条目列表上插入共享的 80 行核心栈，而 `@game-agent/headless` 则叠加在 `@game-agent/base` 之上，在不启动 Web 或 HTTP 宿主的前提下提供一次性直连 `Agent` 执行模式。用户可在 `$GAME_AGENT_HOME/profiles/<name>/package.json` 的 `gameAgent.profile.bundles` 中声明组合包，并通过 `game-agent --profile <name>` 或 `--from-default-profile` 启动。Profile 发现、模块解析与补丁组合机制由 `@game-agent/app-boot` 负责。
+`bundle` 包分组提供在 `package.json` 中声明了 `gameAgent.bundle.patch` 的声明式 profile 补丁层。`@game-agent/base` 在空的 profile 根条目列表上插入共享的 80 行核心栈，而 `@game-agent/headless` 则叠加在 `@game-agent/base` 之上，在不启动 Web 或 HTTP 宿主的前提下提供一次性直连 `Agent` 执行模式，`@game-agent/sdk-app` 与 `@game-agent/sdk-minimal` 则通过 stdio JSON-RPC 为 SDK 客户端提供服务。用户可在 `$GAME_AGENT_HOME/profiles/<name>/package.json` 的 `gameAgent.profile.bundles` 中声明组合包，并通过 `game-agent --profile <name>` 或 `--from-default-profile` 启动。Profile 发现、模块解析与补丁组合机制由 `@game-agent/app-boot` 负责。
 
 ## 目录
 
@@ -22,12 +22,14 @@ kind: "package-group"
 <a id="packages"></a>
 ## 包清单
 
-`packages/bundle/` 下包含两个工作区 bundle，各自通过 `gameAgent.bundle.patch` 导出 `./game-agent.patch.yml`。
+`packages/bundle/` 下包含四个工作区 bundle，各自通过 `gameAgent.bundle.patch` 导出 `./game-agent.patch.yml`。
 
 | 包目录 | 类型 | 职责 |
 |---|---|---|
 | [`base/`](base/README.zh.md) | `package-bundle` | 共享的 80 行核心 profile 层（kernel 服务、工具、存储、LLM、压缩、沙箱与 subagent） |
 | [`headless/`](headless/README.zh.md) | `package-bundle` | 叠加于 `@game-agent/base` 之上的单次 CLI（命令行界面）任务 bundle（`headless-startup` + `headless-runner`） |
+| [`sdk-app/`](sdk-app/README.zh.md) | `package-bundle` | 叠加于 `@game-agent/base` 之上的 SDK profile：启动插件加 stdio JSON-RPC 服务端（`game-agent --profile sdk`） |
+| [`sdk-minimal/`](sdk-minimal/README.zh.md) | `package-bundle` | 独立的最小 SDK 树：一条 Messages API 路由、持久 shell、图片读取、JSONL 会话 |
 
 <a id="related-documentation"></a>
 ## 相关文档
