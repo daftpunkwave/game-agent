@@ -7,7 +7,7 @@ import { request as httpRequest } from 'node:http'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ManualClock, SeededRng } from '@game-agent/ports'
 import { DEFAULT_GAME_RULES } from '@game-agent/simulated-game'
-import { credentialMatches, redactUrl, startSimulatedGameServer, type ServerTimers, type SimulatedGameServer } from '../src/index.ts'
+import { credentialMatches, presentedCredential, redactUrl, startSimulatedGameServer, type ServerTimers, type SimulatedGameServer } from '../src/index.ts'
 
 const SERVICE = 'service-credential-for-tests'
 const CONTROL = 'control-credential-for-tests'
@@ -127,5 +127,23 @@ describe('listener safety', () => {
     expect(credentialMatches(`${SERVICE}x`, SERVICE)).toBe(false)
     expect(credentialMatches(undefined, SERVICE)).toBe(false)
     expect(credentialMatches('', '')).toBe(false)
+  })
+})
+
+describe('presentedCredential', () => {
+  const withHeader = (value: string) => new Request('http://127.0.0.1/', { headers: { authorization: value } })
+
+  it('reads bearer tokens case-insensitively and prefers the header over the query', () => {
+    expect(presentedCredential(withHeader(`Bearer ${SERVICE}`))).toBe(SERVICE)
+    expect(presentedCredential(withHeader(`bearer   ${SERVICE}  `))).toBe(SERVICE)
+    expect(presentedCredential(new Request(`http://127.0.0.1/?key=${CONTROL}`, { headers: { authorization: `Bearer ${SERVICE}` } }))).toBe(SERVICE)
+    expect(presentedCredential(new Request(`http://127.0.0.1/?key=${CONTROL}`))).toBe(CONTROL)
+  })
+
+  it('ignores other schemes, empty tokens, and long malformed headers', () => {
+    expect(presentedCredential(withHeader(`Basic ${SERVICE}`))).toBeUndefined()
+    expect(presentedCredential(withHeader('Bearer    '))).toBeUndefined()
+    expect(presentedCredential(withHeader(`Bearer${' '.repeat(50_000)}x`))).toBe('x')
+    expect(presentedCredential(new Request('http://127.0.0.1/?key='))).toBeUndefined()
   })
 })

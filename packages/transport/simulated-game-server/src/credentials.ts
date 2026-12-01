@@ -15,12 +15,17 @@ function digest(value: string): Buffer {
   return createHash('sha256').update(value, 'utf8').digest()
 }
 
+const BEARER_PREFIX = 'bearer '
+
 /** Credential presented by a request, if any. */
 export function presentedCredential(request: Request): string | undefined {
   const header = request.headers.get('authorization')
   if (header !== null) {
-    const match = /^Bearer\s+(.+)$/i.exec(header.trim())
-    return match?.[1]?.trim() || undefined
+    // Plain string parsing: the header is attacker-controlled, so no backtracking pattern runs over it.
+    const value = header.trim()
+    if (value.slice(0, BEARER_PREFIX.length).toLowerCase() !== BEARER_PREFIX) return undefined
+    const token = value.slice(BEARER_PREFIX.length).trim()
+    return token === '' ? undefined : token
   }
   const query = new URL(request.url).searchParams.get(CREDENTIAL_QUERY_PARAMETER)
   return query === null || query === '' ? undefined : query

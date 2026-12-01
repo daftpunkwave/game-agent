@@ -19,6 +19,9 @@
       "path": "../../util/error"
     },
     {
+      "path": "../../kernel/kit"
+    },
+    {
       "path": "../../util/ports"
     }
   ]

@@ -15,6 +15,7 @@
     "@game-agent/atomic-write": "workspace:*",
     "@game-agent/contracts": "workspace:*",
     "@game-agent/error": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/ports": "workspace:*"
   }
 }

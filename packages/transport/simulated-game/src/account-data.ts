@@ -5,6 +5,7 @@
  */
 import type { JsonValue } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
+import { compareCodeUnits } from '@game-agent/kit'
 import type { Clock } from '@game-agent/ports'
 
 /** Allowed namespace and key names. */
@@ -68,7 +69,7 @@ export function summarize(entries: AccountEntries | undefined, namespace?: strin
     if (namespace !== undefined && entry.namespace !== namespace) continue
     result.push({ namespace: entry.namespace, key: entry.key, revision: entry.revision, updatedAt: entry.updatedAt })
   }
-  return result.sort((left, right) => (left.namespace === right.namespace ? (left.key < right.key ? -1 : left.key > right.key ? 1 : 0) : left.namespace < right.namespace ? -1 : 1))
+  return result.sort((left, right) => compareCodeUnits(left.namespace, right.namespace) || compareCodeUnits(left.key, right.key))
 }
 
 /** Process-local store; contents vanish with the process. */

@@ -6,6 +6,7 @@
 import type { ActionSpec, CommandStatus, JsonObject, JsonValue } from '@game-agent/contracts'
 import { validateJson } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
+import { compareCodeUnits } from '@game-agent/kit'
 import type { Rng } from '@game-agent/ports'
 import { validateAccountDirectory, type AccountProfile } from './accounts.ts'
 import type { GameClock } from './clock.ts'
@@ -243,7 +244,7 @@ export class GameWorld {
   private channels(): string[] {
     const alliances = new Set<string>()
     for (const record of this.accounts.values()) if (record.state.profile.alliance !== undefined) alliances.add(record.state.profile.alliance)
-    return ['world', ...[...alliances].sort().map((name) => `alliance:${name}`)]
+    return ['world', ...[...alliances].sort(compareCodeUnits).map((name) => `alliance:${name}`)]
   }
 
   /** Exponentially distributed interval with the given mean, at least one millisecond. */
