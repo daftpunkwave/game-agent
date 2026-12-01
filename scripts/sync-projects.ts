@@ -26,6 +26,7 @@
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
+import ts from 'typescript'
 import { compareCodeUnits } from '../packages/kernel/kit/src/order.ts'
 
 type Shape = 'host' | 'client' | 'dual'
@@ -100,8 +101,6 @@ async function sourceFiles(packageDir: string, dir: string): Promise<string[]> {
     .sort(compareCodeUnits)
 }
 
-const RELATIVE_IMPORT = /(?:from\s+|import\(\s*|^\s*import\s+|^\s*export\s+[^'"]*from\s+)['"](\.{1,2}\/[^'"]+)['"]/gm
-
 /**
  * Files outside `src/client/` that the Client face of a package reaches through relative imports, transitively.
  * @param packageDir - package root.
@@ -113,9 +112,8 @@ async function clientClosure(packageDir: string): Promise<string[]> {
   const shared = new Set<string>()
   for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
     const text = await readFile(join(packageDir, file), 'utf8').catch(() => '')
-    for (const match of text.matchAll(RELATIVE_IMPORT)) {
-      const specifier = match[1]
-      if (specifier === undefined || !/\.(ts|tsx)$/.test(specifier)) continue
+    for (const { fileName: specifier } of ts.preProcessFile(text, true, true).importedFiles) {
+      if (!specifier.startsWith('.') || !/\.(ts|tsx)$/.test(specifier)) continue
       const target = toPosix(relative(packageDir, resolve(packageDir, dirname(file), specifier)))
       if (seen.has(target)) continue
       seen.add(target)
@@ -166,7 +164,7 @@ async function layoutShape(dir: string, group: string | undefined): Promise<Shap
 async function declaresHostPlugin(entry: string): Promise<boolean> {
   const text = await readFile(entry, 'utf8').catch(() => '')
   const behavingApply = /^export\s+(async\s+)?function\s+apply\b/m.test(text) && !/^export\s+function\s+apply\(\)\s*:\s*void\s*\{\s*\}/m.test(text)
-  return behavingApply || /^export\s+default\s+(class\b|[A-Z]\w*\s*$)|['"]node:[a-z_/]+['"]/m.test(text)
+  return behavingApply || /^export\s+default\s+(?:class\b|[A-Z]\w*\s*$)/m.test(text) || /['"]node:[a-z_/]+['"]/.test(text)
 }
 
 async function collectProjects(): Promise<Project[]> {
@@ -273,8 +271,13 @@ function packageConfigs(project: Project, byName: ReadonlyMap<string, Project>, 
   return configs
 }
 
+/**
+ * The root solution: no files of its own, so the two faces never meet in one program. It extends the Host base so
+ * tools that read the root config for compiler options (tsx through `TSX_TSCONFIG_PATH`, which needs the
+ * `@game-agent/source` export condition) still get them.
+ */
 function solutionConfig(): ProjectConfig {
-  return { files: [], references: [{ path: './tsconfig.host.json' }, { path: './tsconfig.client.json' }] }
+  return { extends: './tsconfig.base.json', files: [], references: [{ path: './tsconfig.host.json' }, { path: './tsconfig.client.json' }] }
 }
 
 function hostAggregate(projects: readonly Project[]): ProjectConfig {

@@ -17,6 +17,8 @@
  */
 import { readFile, readdir } from 'node:fs/promises'
 import { dirname, join, relative, resolve } from 'node:path'
+import ts from 'typescript'
+import { compareCodeUnits } from '../packages/kernel/kit/src/order.ts'
 
 type Face = 'host' | 'client'
 type Shape = 'host' | 'client' | 'dual'
@@ -31,7 +33,10 @@ interface FacePackage {
   readonly clientEntries: ReadonlySet<string>
 }
 
-const IMPORT_PATTERN = /(?:^|\n)\s*(?:import|export)\s(?:(?!\b(?:import|export)\b)[^'"])*?from\s+['"]([^'"]+)['"]|(?<![.\w$])import\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g
+/** Module specifiers a file imports or re-exports, static and dynamic, as the TypeScript scanner reads them. */
+function importSpecifiers(text: string): string[] {
+  return ts.preProcessFile(text, true, true).importedFiles.map((file) => file.fileName)
+}
 
 const toPosix = (path: string): string => path.replaceAll('\\', '/')
 
@@ -136,9 +141,7 @@ export async function faceViolations(root: string): Promise<string[]> {
         if (where.includes('/tests/fixtures/')) continue
         const face = fileFace(item, file)
         const text = await readFile(file, 'utf8')
-        for (const match of text.matchAll(IMPORT_PATTERN)) {
-          const specifier = match[1] ?? match[2] ?? match[3]
-          if (specifier === undefined) continue
+        for (const specifier of importSpecifiers(text)) {
           if (specifier.startsWith('.')) {
             if (item.shape === 'dual' && face === 'host') {
               const resolved = resolve(dirname(file), specifier)
@@ -173,7 +176,7 @@ export async function faceViolations(root: string): Promise<string[]> {
     }
   }
   violations.push(...await referenceViolations(root, packages))
-  return violations.sort()
+  return violations.sort(compareCodeUnits)
 }
 
 /**
@@ -194,9 +197,8 @@ async function isNeutralModule(file: string, seen = new Set<string>()): Promise<
   const text = await readFile(file, 'utf8').catch(() => undefined)
   if (text === undefined) return false
   if (/declare\s+module\s+['"]@game-agent\/kernel['"]/.test(text)) return false
-  for (const match of text.matchAll(IMPORT_PATTERN)) {
-    const specifier = match[1] ?? match[2] ?? match[3]
-    if (specifier === undefined || !specifier.startsWith('.')) continue
+  for (const specifier of importSpecifiers(text)) {
+    if (!specifier.startsWith('.')) continue
     if (!await isNeutralModule(resolve(dirname(file), specifier), seen)) return false
   }
   return true

@@ -30,7 +30,7 @@ describe('model-driven tool package generation', () => {
   it('round-trips the complete service and event structure through the runtime registry', { timeout: 120_000 }, async ({ onTestFinished }) => {
     const workspace = new WorkspaceAnalyzer({
       root: workspaceRoot,
-      hostConfig: 'tsconfig.json',
+      hostConfig: 'tsconfig.host.json',
       faces: ['host'],
       packages: ['@game-agent/tools', '@game-agent/tool-executor-ptc'],
     }).analyze()
