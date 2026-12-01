@@ -13,8 +13,8 @@
     },
     "./client": {
       "@game-agent/source": "./src/client/index.ts",
-      "types": "./lib/client/index.d.ts",
-      "default": "./lib/client/index.js"
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client-face/client/index.js"
     },
     "./types": {
       "@game-agent/source": "./src/types.ts",
@@ -31,6 +31,16 @@
       "default": "./lib/stream-protocol.js"
     },
     "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/typert-registry",
+        "@game-agent/client-connection"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
   },
   "dependencies": {
     "@game-agent/deque": "workspace:*",

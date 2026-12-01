@@ -7,6 +7,7 @@ These package-specific rules supplement root [AGENTS.md](../AGENTS.md) and [.age
 - Workspace packages live at `packages/<group>/<name>` under `@game-agent/<name>`; `packages/README.md` maps all 40 groups.
 - `pnpm check:boundaries` enforces declared dependencies, runtime declaration usage in `src/`, imports through declared `exports`, an acyclic package graph, layer rules for `LAYERED_PACKAGES`, no Node I/O in cognition packages (`behavior-tree`, `decision`, `agent-runtime`), and `@modelcontextprotocol/*` confinement to `transport`.
 - Every package is a composite TypeScript project compiled from `src/` to `lib/`; after adding a package or changing workspace dependencies, run `pnpm sync:projects`.
+- Host and Client code type-check in separate programs (`tsconfig.host.json`, `tsconfig.client.json`) because both declare kernel `Context` services under the same keys. Browser code lives in `src/client/` (or in a Client-only package of the `client` group), Client tests are named `*.client.*`, and a Client test that needs a real Host spawns it (for example `packages/api/remote-gateway/tests/token-host.host.ts`) instead of importing Host plugins. `pnpm check:boundaries` names the import or reference that crosses faces.
 - Use explicit `.ts` extensions in relative imports (`export * from './types.ts'`); the compiler rewrites them to `.js` in `lib/`.
 - Packages exporting `./typert` (and `./remote`) generate those artifacts via `pnpm generate:typert` before `tsc -b` runs.
 

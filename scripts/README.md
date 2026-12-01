@@ -9,8 +9,8 @@ The `scripts/` directory contains the repository's build generators, TypeScript 
 | Script | Command | Responsibility |
 |---|---|---|
 | [`generate-typert.ts`](generate-typert.ts) | `pnpm generate:typert` | Generates Typert host reflection and Remote client modules before `tsc -b` |
-| [`sync-projects.ts`](sync-projects.ts) | `pnpm sync:projects` | Regenerates package, app, and root `tsconfig.json` project references (`--check` verifies freshness) |
-| [`check-boundaries.ts`](check-boundaries.ts) | `pnpm check:boundaries` | Checks declared dependencies, unused runtime deps, entry exports, acyclic graph, layer rules, cognition I/O restrictions, and MCP SDK confinement |
+| [`sync-projects.ts`](sync-projects.ts) | `pnpm sync:projects` | Regenerates the root solution, the Host and Client aggregates, and each package's project files by compiler face (`--check` verifies freshness) |
+| [`check-boundaries.ts`](check-boundaries.ts) | `pnpm check:boundaries` | Checks declared dependencies, unused runtime deps, entry exports, acyclic graph, layer rules, cognition I/O restrictions, MCP SDK confinement, and Host/Client face separation through [`compiler-faces.ts`](compiler-faces.ts) |
 | [`check-headers.ts`](check-headers.ts) | `pnpm check:headers` | Enforces source file headers (`Responsibilities`, `Contracts`, `Constraints` or package exceptions) and bans leftover markers and `console.log` |
 | [`check-notices.ts`](check-notices.ts) | `pnpm check:notices` | Verifies [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) against runtime dependencies and allowed licenses (`--write` via `pnpm sync:notices`) |
 | [`check-smoke.ts`](check-smoke.ts) | `pnpm check:smoke` | Imports every compiled runtime package entry under Node.js and runs `apps/cli/lib/main.js help` |

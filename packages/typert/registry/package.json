@@ -23,8 +23,15 @@
     "./locale/*.json": "./locale/*.json",
     "./client": {
       "@game-agent/source": "./src/client/index.ts",
-      "types": "./lib/client/index.d.ts",
-      "default": "./lib/client/index.js"
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client-face/client/index.js"
+    }
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [],
+      "platform": "web",
+      "immediately": true
     }
   },
   "dependencies": {

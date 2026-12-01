@@ -22,7 +22,7 @@
       "path": "../remote-access"
     },
     {
-      "path": "../remote-gateway"
+      "path": "../remote-gateway/tsconfig.host.json"
     },
     {
       "path": "../../attachment/attachment"
@@ -31,7 +31,7 @@
       "path": "../../util/brand"
     },
     {
-      "path": "../../client/connection"
+      "path": "../../client/connection/tsconfig.host.json"
     },
     {
       "path": "../../client/file-upload"
@@ -97,7 +97,7 @@
       "path": "../../typert/protocol"
     },
     {
-      "path": "../../typert/registry"
+      "path": "../../typert/registry/tsconfig.host.json"
     },
     {
       "path": "../../util/time"

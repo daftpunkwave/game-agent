@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Enforce package boundaries: declared dependencies, runtime declarations that source files use, imports only through declared package entries, an acyclic package graph, layer rules for the game protocol and agent runtime packages, no Node I/O modules in cognition packages, and isolation of third-party SDKs.
+ * Responsibilities: Enforce package boundaries: declared dependencies, runtime declarations that source files use, imports only through declared package entries, an acyclic package graph, layer rules for the game protocol and agent runtime packages, no Node I/O modules in cognition packages, isolation of third-party SDKs, and separation of the Host and Client compiler faces (`scripts/compiler-faces.ts`).
  * Contracts: Scans `packages/<group>/<name>` and `apps/<name>`; prints every violation and exits with code 1 when any exists.
  * Constraints: Static text analysis of import specifiers; run with `node scripts/check-boundaries.ts` from the repository root.
  * A bundle package (`gameAgent.bundle` in its manifest) uses the packages its patch rows name, and a dependency on a
@@ -10,6 +10,7 @@
  */
 import { readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { faceViolations } from './compiler-faces.ts'
 
 /** Manifest sections whose entries ship with the package and must be used by its source files. */
 const RUNTIME_SECTIONS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
@@ -310,6 +311,7 @@ async function main(): Promise<number> {
   }
   const cycle = findCycle(packages)
   if (cycle !== undefined) violations.push(`dependency cycle: ${cycle.join(' -> ')}`)
+  violations.push(...await faceViolations(root))
 
   for (const violation of violations) process.stderr.write(`${violation}\n`)
   process.stdout.write(`check:boundaries scanned ${packages.length} packages, ${violations.length} violation(s)\n`)

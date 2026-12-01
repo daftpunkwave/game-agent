@@ -90,11 +90,11 @@ declare module '@game-agent/typert-protocol' {
     Record<'fixture/changed' | 'fixture/idle' | 'fixture/approval', true> {}
 
   interface TypertContextMap {
-    gatewayClientFixture: TypertContext<string>
+    fixture: TypertContext<string>
   }
 
   interface TypertLookupMap {
-    gatewayClientFixture: TypertLookup<FixtureAgent, string>
+    fixture: TypertLookup<FixtureAgent, string>
   }
 
   interface TypertRemoteMap {
@@ -110,11 +110,11 @@ declare module '@game-agent/typert-protocol' {
   }
 
   interface TypertRemoteScopeMap {
-    'gatewayClientFixture:probe/create': (
+    'fixture:probe/create': (
       request: { readonly objective: string },
       signal?: AbortSignal,
     ) => Promise<RemoteResult<{ readonly ref: string }>>
-    'gatewayClientFixture:probe/rename': (
+    'fixture:probe/rename': (
       request: { readonly objective: string },
     ) => Promise<RemoteResult<{ readonly renamed: boolean }>>
   }
@@ -126,7 +126,7 @@ declare module '@game-agent/typert-protocol' {
 }
 
 type FixtureContext = Omit<Context, 'remote'> & {
-  readonly remote: ClientRemote & TypertRemoteScopeApi<'gatewayClientFixture'>
+  readonly remote: ClientRemote & TypertRemoteScopeApi<'fixture'>
 }
 
 // Compile-time contract of `$on`: the key face is the forwarding selection and
@@ -160,12 +160,12 @@ function directDescriptor(): InvocationDescriptor {
     namespace: 'probe',
     method: 'create',
     invocation: { kind: 'direct' },
-    scope: { context: 'gatewayClientFixture', wire: 'agentId' },
+    scope: { context: 'fixture', wire: 'agentId' },
     parameters: [{
       name: 'agent',
       wire: 'agentId',
       source: 'lookup',
-      lookup: 'gatewayClientFixture',
+      lookup: 'fixture',
       codec: { mode: 'strict', typeSymbol: '@fixture#AgentId', create: () => idSchema },
     }, {
       name: 'request',
@@ -186,7 +186,7 @@ function contextDescriptor(): InvocationDescriptor {
     method: 'rename',
     invocation: {
       kind: 'context',
-      context: 'gatewayClientFixture',
+      context: 'fixture',
       wire: 'agentId',
       codec: { mode: 'strict', typeSymbol: '@fixture#AgentId', create: () => idSchema },
     },
@@ -674,7 +674,7 @@ describe('Client Remote transport readiness', () => {
         }))
         await ctx.plugin({ inject, apply })
         await vi.advanceTimersByTimeAsync(0)
-        const connection = ctx.get('connection') as unknown as ConnectionHandle
+        const connection = ctx.get('connection') as ConnectionHandle
         expect(FakeWebSocket.sockets).toHaveLength(1)
         expect(connection.generation.getSnapshot()).toBeUndefined()
         await vi.advanceTimersByTimeAsync(110)
@@ -870,7 +870,7 @@ describe('Client Typert API', () => {
       .mockResolvedValue({ ok: true, value: { ref: 'goal-2' } })
     const ctx = await bench(call)
     const agentCtx = ctx.extend({ fixtureId: 'agent-2' }) as FixtureContext
-    ctx.typert.contexts.registerClient('gatewayClientFixture', {
+    ctx.typert.contexts.registerClient('fixture', {
       identity: candidate => 'fixtureId' in candidate ? (candidate as Context & { fixtureId?: string }).fixtureId : undefined,
       resolve: id => id === 'agent-2' ? agentCtx : undefined,
     })
@@ -901,7 +901,7 @@ describe('Client Typert API', () => {
       .mockResolvedValue({ ok: true, value: { renamed: true } })
     const ctx = await bench(call)
     const agentCtx = ctx.extend({ fixtureId: 'agent-2' }) as FixtureContext
-    ctx.typert.contexts.registerClient('gatewayClientFixture', {
+    ctx.typert.contexts.registerClient('fixture', {
       identity: candidate => 'fixtureId' in candidate ? (candidate as Context & { fixtureId?: string }).fixtureId : undefined,
       resolve: id => id === 'agent-2' ? agentCtx : undefined,
     })
@@ -920,7 +920,7 @@ describe('Client Typert API', () => {
       expect.any(AbortSignal),
     )
     await expect((ctx as FixtureContext).remote.probe.rename({ objective: 'land' }))
-      .rejects.toThrow('requires a "gatewayClientFixture" Context')
+      .rejects.toThrow('requires a "fixture" Context')
 
     await assembly.dispose()
     expect(ctx.get('remote.probe')).toBeUndefined()
@@ -947,7 +947,7 @@ describe('Client Typert API', () => {
       .mockResolvedValue({ ok: true, value: { renamed: true } })
     const ctx = await bench(call)
     const agentCtx = ctx.extend({ fixtureId: 'agent-remounted' }) as FixtureContext
-    ctx.typert.contexts.registerClient('gatewayClientFixture', {
+    ctx.typert.contexts.registerClient('fixture', {
       identity: candidate => 'fixtureId' in candidate ? (candidate as Context & { fixtureId?: string }).fixtureId : undefined,
       resolve: id => id === 'agent-remounted' ? agentCtx : undefined,
     })
@@ -1205,14 +1205,14 @@ describe('Client Typert API', () => {
     })).rejects.toThrow('has no strict codec')
     await expect(ctx.remote.$mount({
       package: '@fixture/malformed-scope',
-      descriptors: [{ ...direct, scope: { context: 'gatewayClientFixture', wire: 'missingId' } }],
+      descriptors: [{ ...direct, scope: { context: 'fixture', wire: 'missingId' } }],
     })).rejects.toThrow('scope must select its only lookup parameter')
     await expect(ctx.remote.$mount({
       package: '@fixture/ambiguous-scope',
       descriptors: [{
         ...direct,
         parameters: [...direct.parameters, {
-          name: 'other', wire: 'otherId', source: 'lookup', lookup: 'gatewayClientFixture',
+          name: 'other', wire: 'otherId', source: 'lookup', lookup: 'fixture',
           codec: { mode: 'strict', typeSymbol: '@fixture#AgentId', create: () => idSchema },
         }],
       }],
@@ -2832,7 +2832,7 @@ describe('Remote stream client carrier lifecycle', () => {
     await withFakeWebSocket('https://rig.example/', async () => {
       const ctx = new Context()
       installConnection(ctx, { interactions: 'answer', location: { hostname: 'rig.example' } })
-      const connection = ctx.get('connection') as unknown as ConnectionHandle
+      const connection = ctx.get('connection') as ConnectionHandle
       const mux = new RemoteStreamMuxClient(undefined, true)
       const cleanup = Promise.withResolvers<undefined>()
       const carrierFailed = vi.fn()

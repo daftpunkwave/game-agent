@@ -10,7 +10,7 @@
   ],
   "references": [
     {
-      "path": "../../client/connection"
+      "path": "../../client/connection/tsconfig.host.json"
     },
     {
       "path": "../../credentials/credentials"

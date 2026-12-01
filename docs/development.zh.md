@@ -29,7 +29,7 @@ pnpm check
 
 - **源码条件与编译产物**：每个 `package.json` 的 `exports` 均声明 `@game-agent/source`（指向 `./src/*.ts`，供 Vitest 与 Typert 生成器直接加载源码）、`types`（`./lib/*.d.ts`）以及 `default`（`./lib/*.js`，供 Node.js 运行时加载）。
 - **相对导入后缀**：源码中的相对导入必须显式保留 `.ts` 扩展名（例如 `export * from './types.ts'`），TypeScript 编译器会在输出到 `lib/` 时将其改写为 `.js`。
-- **项目引用同步**：根目录 `tsconfig.json` 包含测试与 `scripts/`，并引用每一个包与应用项目。每当新增包或修改任意 `package.json` 中的工作区依赖后，都必须重新生成所有项目配置：
+- **项目引用与编译面**：根目录 `tsconfig.json` 是一个不含文件的解决方案，引用两个聚合配置。`tsconfig.host.json` 检查宿主代码、宿主测试与 `scripts/`；`tsconfig.client.json` 检查浏览器代码（基于 `tsconfig.base.client.json`，带 DOM 库与 React JSX）以及所有 `*.client.*` 测试。两者分开，是因为两个面会在内核 `Context` 的同一个键上声明类型不同的服务。`src/client/` 与宿主插件入口并存的包是双面包：它的 `tsconfig.json` 引用 `tsconfig.host.json`（输出到 `lib/`）和 `tsconfig.client.json`（输出到 `lib/client-face/`）。`pnpm check:boundaries` 会拒绝跨面的导入或项目引用。每当新增包或修改任意 `package.json` 中的工作区依赖后，都必须重新生成所有项目配置：
 
 ```sh
 pnpm sync:projects
@@ -41,9 +41,9 @@ pnpm sync:projects
 
 | 命令 | 用途 |
 |---|---|
-| `pnpm build` | 生成 Typert 产物并对全部包、应用、测试与脚本执行 `tsc -b tsconfig.json` |
+| `pnpm build` | 生成 Typert 产物并对两个编译面执行 `tsc -b tsconfig.json`：全部包、应用、测试与脚本 |
 | `pnpm test` | 通过 `@game-agent/source`（直接读取 `src/`，无需先构建）运行 Vitest 测试套件 |
-| `pnpm check:boundaries` | 校验声明依赖、运行时依赖使用情况、导出入口限制、依赖无环图、分层规则、认知包 I/O 禁止、MCP 隔离以及 `tsconfig.json` 同步状态 |
+| `pnpm check:boundaries` | 校验声明依赖、运行时依赖使用情况、导出入口限制、依赖无环图、分层规则、认知包 I/O 禁止、MCP 隔离、宿主面与客户端面分离以及 `tsconfig.json` 同步状态 |
 | `pnpm check:headers` | 校验源码文件头（`Responsibilities`、`Contracts`、`Constraints` 或配置的豁免前缀）并禁止 `console.log`、`debugger` 与残留标记 |
 | `pnpm check:notices` | 校验 `THIRD_PARTY_NOTICES.md` 与实际运行时第三方依赖及 `.github/dependency-review-config.yml` 许可一致（`pnpm sync:notices` 可重写表格） |
 | `pnpm check:docs` | 执行全部双语配对、段落折行、相对链接／锚点、字数预算、摘要长度与文档规范门禁 |

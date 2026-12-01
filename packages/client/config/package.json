@@ -27,6 +27,12 @@
     },
     "./package.json": "./package.json"
   },
+  "gameAgent": {
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  },
   "peerDependencies": {
     "@game-agent/kernel": "workspace:*"
   },

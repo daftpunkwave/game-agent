@@ -29,7 +29,7 @@ Every package under `packages/<group>/<name>` and every application under `apps/
 
 - **Source condition vs. compiled output**: each `package.json` `exports` entry defines `@game-agent/source` (pointing to `./src/*.ts` for Vitest and Typert generation), `types` (`./lib/*.d.ts`), and `default` (`./lib/*.js`, used by Node.js at runtime).
 - **Relative imports**: always write explicit `.ts` extensions in relative source imports (`export * from './types.ts'`); TypeScript rewrites them to `.js` in emitted `lib/` files.
-- **Project references**: `tsconfig.json` at the root includes tests and `scripts/` and references every package and app project. Whenever you add a package or change workspace dependencies in any `package.json`, regenerate all project files with:
+- **Project references and compiler faces**: the root `tsconfig.json` is a file-less solution over two aggregates. `tsconfig.host.json` type-checks Host code, the Host tests, and `scripts/`; `tsconfig.client.json` type-checks browser code (over `tsconfig.base.client.json`, with the DOM library and React JSX) and every `*.client.*` test. They stay apart because both faces declare kernel `Context` services under the same keys with different types. A package with `src/client/` beside a Host plugin entry is Dual: its `tsconfig.json` references `tsconfig.host.json` (emitting to `lib/`) and `tsconfig.client.json` (emitting to `lib/client-face/`). `pnpm check:boundaries` rejects an import or project reference that crosses faces. Whenever you add a package or change workspace dependencies in any `package.json`, regenerate all project files with:
 
 ```sh
 pnpm sync:projects
@@ -41,9 +41,9 @@ pnpm sync:projects
 
 | Command | Purpose |
 |---|---|
-| `pnpm build` | Generate Typert artifacts and run `tsc -b tsconfig.json` across all packages, apps, tests, and scripts |
+| `pnpm build` | Generate Typert artifacts and run `tsc -b tsconfig.json` across both compiler faces: all packages, apps, tests, and scripts |
 | `pnpm test` | Run Vitest suites against `@game-agent/source` (`src/`, no build required) |
-| `pnpm check:boundaries` | Verify declared dependencies, runtime dependency usage, entry exports, acyclic graph, layer rules, cognition I/O restrictions, MCP confinement, and `tsconfig.json` freshness |
+| `pnpm check:boundaries` | Verify declared dependencies, runtime dependency usage, entry exports, acyclic graph, layer rules, cognition I/O restrictions, MCP confinement, Host/Client face separation, and `tsconfig.json` freshness |
 | `pnpm check:headers` | Verify file headers (`Responsibilities`, `Contracts`, `Constraints` or configured exemptions) and ban `console.log`, `debugger`, and leftover task markers |
 | `pnpm check:notices` | Verify `THIRD_PARTY_NOTICES.md` matches runtime third-party dependencies and `.github/dependency-review-config.yml` licenses (`pnpm sync:notices` updates the table) |
 | `pnpm check:docs` | Run all bilingual pairing, line-wrap, link/anchor, wordcount budget, summary, and doc-standard gates |

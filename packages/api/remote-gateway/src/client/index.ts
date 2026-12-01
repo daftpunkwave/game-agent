@@ -155,9 +155,7 @@ class ClientRemoteService extends Service implements ClientRemote {
   constructor(ctx: Context) {
     super(ctx, 'remote')
     this.ownerCtx = ctx
-    // The Host face types `ctx.connection` as its own handle, and both faces are type-checked in one program;
-    // on the Client the service is the handle that `installConnection` provides.
-    const connection = ctx.get('connection') as unknown as ConnectionHandle
+    const connection = ctx.get('connection') as ConnectionHandle
     this.connection = connection
     this.streams = new RemoteStreamMuxClient(
       path => connection.openWebSocket(path),

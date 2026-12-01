@@ -1,19 +1,11 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "lib",
-    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
-  },
-  "include": [
-    "src"
-  ],
+  "files": [],
   "references": [
     {
-      "path": "../../kernel/kernel"
+      "path": "./tsconfig.host.json"
     },
     {
-      "path": "../protocol"
+      "path": "./tsconfig.client.json"
     }
   ]
 }

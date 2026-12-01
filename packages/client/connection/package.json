@@ -13,14 +13,21 @@
     },
     "./client": {
       "@game-agent/source": "./src/client/index.ts",
-      "types": "./lib/client/index.d.ts",
-      "default": "./lib/client/index.js"
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client-face/client/index.js"
     },
     "./src/*": {
       "@game-agent/source": "./src/*"
     },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [],
+      "platform": "web",
+      "immediately": true
+    }
   },
   "dependencies": {
     "@game-agent/brand": "workspace:*",
