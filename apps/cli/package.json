@@ -29,6 +29,7 @@
     "@game-agent/gateway": "workspace:*",
     "@game-agent/headless": "workspace:*",
     "@game-agent/home-paths": "workspace:*",
+    "@game-agent/host-app": "workspace:*",
     "@game-agent/http-proxy": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/kit": "workspace:*",

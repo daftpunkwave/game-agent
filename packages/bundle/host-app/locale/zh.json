@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "宿主运行配置",
+    "description": "在 game-agent-base 上运行常驻宿主，远程客户端凭启动令牌通过 HTTP 与 WebSocket 接入。"
+  }
+}

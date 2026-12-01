@@ -1,0 +1,94 @@
+# The host bundle: a long-lived game-agent host over the base bundle that
+# remote clients reach over HTTP and WebSocket with a launch token. Applied
+# after the base insert; the profile's own patch and any --patch overlays still
+# come after it. It serves no browser front end.
+#
+# The host-startup plugin injects `cmdlineArgs` and provides `hostStartup` as an
+# ordinary Kernel service. Rows configured from flags inject that service, so
+# Loader resolves their expressions only after it exists, and
+# `game-agent --profile host --help` binds no listener.
+
+- id: system-prompt
+  config:
+    personaPrefix: >-
+      You are a coding agent powered by the {{model}} model.
+
+- insert:
+    # Ordinary provider for the parsed host flags.
+    - id: host-startup
+      name: '@game-agent/host-app/startup'
+      config:
+        profile: host
+
+    # Route registration and the listener. Host and port come from the
+    # invocation, with these deployment fallbacks; wildcard binds are rejected.
+    - id: webserver
+      name: '@game-agent/host-webserver'
+      inject: [hostStartup]
+      config:
+        host: !!js ctx.hostStartup.host ?? '127.0.0.1'
+        port: !!js ctx.hostStartup.port ?? 3080
+        tls: !!js ctx.hostStartup.tls
+        compression: gzip
+        compressionLevel: 1
+        compressionThresholdBytes: 1024
+
+    # Both ends of the API transport on the host side: binds the gateway under
+    # /api; every request and upgrade passes the loopback, listener-bind, or
+    # trustedHosts policy.
+    - id: connection
+      name: '@game-agent/client-connection'
+      inject: [hostStartup]
+      config:
+        trustedHosts: !!js ctx.hostStartup.trustedHosts
+
+    # The launch token and its exchange at /connect for an API cookie.
+    - id: authentication-token
+      name: '@game-agent/host-authentication-token'
+
+    - id: file-upload
+      name: '@game-agent/client-file-upload'
+
+    # Forwards host events, including approvals and user questions, to clients.
+    - id: remotes
+      name: '@game-agent/api-remotes'
+
+    # Session commands, cold reads, and live control over Typert Remote.
+    - id: session-controller
+      name: '@game-agent/api-session-controller'
+
+    - id: workspace
+      name: '@game-agent/workspace'
+
+    - id: workspace-controller
+      name: '@game-agent/api-workspace-controller'
+
+    # One background job's observation record streamed over Typert Remote.
+    - id: job-controller
+      name: '@game-agent/api-job-controller'
+
+    # Bounded read, listing, and the agent-write change feed inside the
+    # session workspace root.
+    - id: workspace-files
+      name: '@game-agent/api-workspace-files'
+
+    # Due reminders reach their target Session as follow-ups.
+    - id: schedule
+      name: '@game-agent/schedule'
+
+    - id: tool-schedule
+      name: '@game-agent/tool-schedule'
+
+    - id: time-context
+      name: '@game-agent/time-context'
+
+    # Prints the access URL once the tree settles and writes it to the access
+    # file local clients read; the file is removed when the host stops.
+    - id: host-runtime
+      name: '@game-agent/host-app'
+      inject: [hostStartup]
+      config:
+        publicUrl: !!js ctx.hostStartup.publicUrl
+        accessFileHome: !!js gameAgentHomePath()
+        accessFileName: host
+        printUrl: true

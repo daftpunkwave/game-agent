@@ -9,7 +9,7 @@ These groups handle configuration boot, profile composition bundles, generated T
 | Group | Packages | Responsibility |
 |---|---|---|
 | [`boot`](../../packages/boot/README.md) | `app` (`GameAgentHost`, `createAppContext`), `app-boot`, `cmdline`, `config-editor`, `hmr` | Ordered profile bootstrapping from `$GAME_AGENT_HOME`, layered `.env` loading, CLI arg handoff, patch config editing, and kernel game-agent scheduling |
-| [`bundle`](../../packages/bundle/README.md) | `base` (`@game-agent/base`), `headless` (`@game-agent/headless`), `sdk-app` (`@game-agent/sdk-app`), `sdk-minimal` (`@game-agent/sdk-minimal`) | Declarative `game-agent.patch.yml` profile layers (`base` core stack; `headless` direct CLI runner without Web/HTTP host; `sdk-app` and `sdk-minimal` stdio JSON-RPC runtimes for SDK clients) |
+| [`bundle`](../../packages/bundle/README.md) | `base` (`@game-agent/base`), `headless` (`@game-agent/headless`), `host-app` (`@game-agent/host-app`), `sdk-app` (`@game-agent/sdk-app`), `sdk-minimal` (`@game-agent/sdk-minimal`) | Declarative `game-agent.patch.yml` profile layers (`base` core stack; `headless` direct CLI runner without Web/HTTP host; `host-app` long-lived host with launch-token remote access and no browser front end; `sdk-app` and `sdk-minimal` stdio JSON-RPC runtimes for SDK clients) |
 | [`host`](../../packages/host/README.md) | `webserver`, `authentication-token`, `directory-picker`, `frontend-static`, `plugin-inventory` | HTTP/HTTPS/upgrade routing, token authentication, native/browse workspace picking, static SPA serving, and loader projection |
 
 ## Typert RPC, BFF controllers, and SDK transport

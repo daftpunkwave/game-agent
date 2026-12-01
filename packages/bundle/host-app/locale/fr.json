@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Profil hôte",
+    "description": "Exécutez un hôte game-agent persistant sur la base, que les clients distants joignent par HTTP et WebSocket avec un jeton de lancement."
+  }
+}

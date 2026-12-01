@@ -51,7 +51,7 @@ import {
 |---|---|---|
 | Process boot & guards | `boot`, `installFailLoud` (`FAIL_LOUD_RELEASE_TIMEOUT_MS = 2000`), `mountRootInclude`, `auditStartupEntries`, `StartupError` | [index.ts](src/index.ts) |
 | Layered env & config dump | `resolveConfigPath`, `loadEnv`, `loadLayeredEnv`, `renderConfigDump`, `loadOptionalPatches`, `loadOverlayPatches` | [index.ts](src/index.ts) |
-| Profile lifecycle | `PROFILE_TEMPLATES` (`web`, `headless`, `sdk`, `sdk-minimal`), `PROFILES_DIR`, `PROFILE_PATCH_FILENAME`, `initProfile`, `loadProfile`, `loadProfileDirectory`, `composeEntries`, `recomposeProfile`, `reconcileProfilePatches`, `sanitizeProfile` | [profile.ts](src/profile.ts) |
+| Profile lifecycle | `PROFILE_TEMPLATES` (`web`, `headless`, `host`, `sdk`, `sdk-minimal`), `PROFILES_DIR`, `PROFILE_PATCH_FILENAME`, `initProfile`, `loadProfile`, `loadProfileDirectory`, `composeEntries`, `recomposeProfile`, `reconcileProfilePatches`, `sanitizeProfile` | [profile.ts](src/profile.ts) |
 | Plugin packages & compatibility | `PluginPackages`, `createRuntimeResolution`, `readProfilePlugins`, `reconcileProfilePlugins`, `writeProfileBundles`, `evaluatePluginCompatibility`, `readProfileCompatibility`, `setProfileVersionExemption`, `readPluginMeta`, `resolvePluginResource`, `assertBundlePlatform` | [service.ts](src/profile-resolution/service.ts) |
 | Schema export & context | `generateConfigSchema`, `ProfileContext` | [config-schema/index.ts](src/config-schema/index.ts) |
 

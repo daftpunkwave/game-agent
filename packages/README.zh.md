@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 208 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 209 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -50,7 +50,7 @@ kind: "package-group"
 | [`kernel/`](kernel/README.zh.md) | 响应式 `Context`、加载器、YAML 包含、schema、HMR 与定时器 | 9 |
 | [`core/`](core/README.zh.md) | `AgentRuntime`、`DecisionEngine`、agent 循环、工具、系统提示词与作用域 | 11 |
 | [`boot/`](boot/README.zh.md) | Profile 启动器、应用宿主、命令行透传、配置编辑器与热重载 | 5 |
-| [`bundle/`](bundle/README.zh.md) | 声明式 `base`、`headless`、`sdk-app` 与 `sdk-minimal` 组合包 | 4 |
+| [`bundle/`](bundle/README.zh.md) | 声明式 `base`、`headless`、`host-app`、`sdk-app` 与 `sdk-minimal` 组合包 | 5 |
 | [`llm/`](llm/README.zh.md) | LLM 运行时、Messages 与 OpenAI 兼容适配器、认证、重试与计量 | 8 |
 | [`credentials/`](credentials/README.zh.md) | 凭证存储 seam、本地密钥库与宿主授权 | 3 |
 | [`guard/`](guard/README.zh.md) | 重复工具调用提醒与执行超时守卫 | 2 |

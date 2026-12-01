@@ -3,7 +3,7 @@
  * bundle layer patches exists in the layers below it, and the JSON-RPC server waits for the SDK startup service.
  * Contracts: Bundle patches are read from the packages in this repository through the same parser as profile boot
  * and composed with `composeEntries`, whose warnings report patches that address no row.
- * Constraints: Covers the `sdk` and `sdk-minimal` templates of `PROFILE_TEMPLATES`; nothing boots.
+ * Constraints: Covers the `sdk`, `sdk-minimal`, and `host` templates of `PROFILE_TEMPLATES`; nothing boots.
  */
 
 import { join } from 'node:path'
@@ -38,6 +38,14 @@ describe('shipped SDK profile composition', () => {
       name: '@game-agent/sdk-jsonrpc-server',
       inject: ['sdkAppStartup', 'loader'],
     })
+  })
+
+  it('composes the host template without patches that address missing rows', () => {
+    const { rows, warnings } = composeTemplate('host')
+    expect(warnings).toEqual([])
+    expect(rows.find(row => row.id === 'webserver')).toMatchObject({ name: '@game-agent/host-webserver', inject: ['hostStartup'] })
+    expect(rows.find(row => row.id === 'session-controller')?.name).toBe('@game-agent/api-session-controller')
+    expect(rows.some(row => row.name === '@game-agent/api-terminal-controller')).toBe(false)
   })
 
   it('reports a patch that addresses a row no layer inserts', () => {

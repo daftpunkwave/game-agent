@@ -9,7 +9,7 @@
 | 包分组 | 包含的包 | 职责 |
 |---|---|---|
 | [`boot`](../../packages/boot/README.zh.md) | `app`（`GameAgentHost`、`createAppContext`）、`app-boot`、`cmdline`、`config-editor`、`hmr` | 基于 `$GAME_AGENT_HOME` 的有序 profile 引导、分层 `.env` 加载、CLI 参数透传、配置补丁写入与游戏 agent 调度宿主 |
-| [`bundle`](../../packages/bundle/README.zh.md) | `base`（`@game-agent/base`）、`headless`（`@game-agent/headless`）、`sdk-app`（`@game-agent/sdk-app`）、`sdk-minimal`（`@game-agent/sdk-minimal`） | 声明式 `game-agent.patch.yml` profile 配置层（`base` 提供核心栈；`headless` 在无 HTTP/浏览器宿主下直接驱动单次运行；`sdk-app` 与 `sdk-minimal` 是供 SDK 客户端使用的 stdio JSON-RPC 运行时） |
+| [`bundle`](../../packages/bundle/README.zh.md) | `base`（`@game-agent/base`）、`headless`（`@game-agent/headless`）、`host-app`（`@game-agent/host-app`）、`sdk-app`（`@game-agent/sdk-app`）、`sdk-minimal`（`@game-agent/sdk-minimal`） | 声明式 `game-agent.patch.yml` profile 配置层（`base` 提供核心栈；`headless` 在无 HTTP/浏览器宿主下直接驱动单次运行；`host-app` 是凭启动令牌远程接入、不带浏览器前端的常驻宿主；`sdk-app` 与 `sdk-minimal` 是供 SDK 客户端使用的 stdio JSON-RPC 运行时） |
 | [`host`](../../packages/host/README.zh.md) | `webserver`、`authentication-token`、`directory-picker`、`frontend-static`、`plugin-inventory` | HTTP/HTTPS 与升级路由、令牌认证、目录选择器、静态前端服务以及 Loader 插件状态投影 |
 
 ## Typert RPC、BFF 控制器与 SDK 传输

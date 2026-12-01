@@ -235,6 +235,9 @@ importers:
       '@game-agent/home-paths':
         specifier: workspace:*
         version: link:../../packages/util/home-paths
+      '@game-agent/host-app':
+        specifier: workspace:*
+        version: link:../../packages/bundle/host-app
       '@game-agent/http-proxy':
         specifier: workspace:*
         version: link:../../packages/util/http-proxy
@@ -1461,6 +1464,91 @@ importers:
       '@game-agent/user-approval':
         specifier: workspace:*
         version: link:../../interaction/user-approval
+
+  packages/bundle/host-app:
+    dependencies:
+      '@game-agent/api-job-controller':
+        specifier: workspace:*
+        version: link:../../api/job-controller
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/api-workspace-controller':
+        specifier: workspace:*
+        version: link:../../api/workspace-controller
+      '@game-agent/api-workspace-files':
+        specifier: workspace:*
+        version: link:../../api/workspace-files
+      '@game-agent/app-boot':
+        specifier: workspace:*
+        version: link:../../boot/app-boot
+      '@game-agent/atomic-write':
+        specifier: workspace:*
+        version: link:../../util/atomic-write
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../../client/connection
+      '@game-agent/client-file-upload':
+        specifier: workspace:*
+        version: link:../../client/file-upload
+      '@game-agent/cmdline':
+        specifier: workspace:*
+        version: link:../../boot/cmdline
+      '@game-agent/host-authentication-token':
+        specifier: workspace:*
+        version: link:../../host/authentication-token
+      '@game-agent/host-webserver':
+        specifier: workspace:*
+        version: link:../../host/webserver
+      '@game-agent/schedule':
+        specifier: workspace:*
+        version: link:../../schedule/schedule
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/time-context':
+        specifier: workspace:*
+        version: link:../../context/time-context
+      '@game-agent/tool-schedule':
+        specifier: workspace:*
+        version: link:../../schedule/tool-schedule
+      '@game-agent/workspace':
+        specifier: workspace:*
+        version: link:../../workspace/workspace
+      commander:
+        specifier: ^15.0.0
+        version: 15.1.0
+    devDependencies:
+      '@game-agent/api-remote-access':
+        specifier: workspace:*
+        version: link:../../api/remote-access
+      '@game-agent/api-remote-gateway':
+        specifier: workspace:*
+        version: link:../../api/remote-gateway
+      '@game-agent/cli':
+        specifier: workspace:*
+        version: link:../../../apps/cli
+      '@game-agent/credentials-local':
+        specifier: workspace:*
+        version: link:../../credentials/credentials-local
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../kernel/include
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/llm-mock-server':
+        specifier: workspace:*
+        version: link:../../test-support/llm-mock-server
+      '@game-agent/typert-registry':
+        specifier: workspace:*
+        version: link:../../typert/registry
 
   packages/bundle/sdk-app:
     dependencies:

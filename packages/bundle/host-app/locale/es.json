@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Perfil de host",
+    "description": "Ejecute un host de game-agent persistente sobre la base al que los clientes remotos acceden por HTTP y WebSocket con un token de inicio."
+  }
+}
