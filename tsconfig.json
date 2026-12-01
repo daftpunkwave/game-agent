@@ -358,6 +358,9 @@
       "path": "./packages/schedule/tool-schedule"
     },
     {
+      "path": "./packages/sdk/client"
+    },
+    {
       "path": "./packages/sdk/protocol"
     },
     {

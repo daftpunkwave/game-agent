@@ -111,6 +111,7 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/sandbox/sandbox/',
   'packages/schedule/schedule/',
   'packages/schedule/tool-schedule/',
+  'packages/sdk/client/',
   'packages/sdk/protocol/',
   'packages/sdk/server/',
   'packages/session-query/session-query-sqlite/',

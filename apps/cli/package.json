@@ -12,7 +12,8 @@
       "@game-agent/source": "./src/main.ts",
       "types": "./lib/main.d.ts",
       "default": "./lib/main.js"
-    }
+    },
+    "./package.json": "./package.json"
   },
   "dependencies": {
     "@game-agent/agent-runtime": "workspace:*",

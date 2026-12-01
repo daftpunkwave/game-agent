@@ -51,4 +51,11 @@ describe('shipped SDK profile composition', () => {
     expect(rows.find(row => row.id === 'hmr')).toMatchObject({ disabled: true })
     expect(rows.find(row => row.id === 'typert-loader')?.disabled).toBeUndefined()
   })
+
+  it('applies the source-launch patch of the SDK client to an existing base row', () => {
+    const source = loadOverlayPatches('sdk-profile test', fileURLToPath(new URL('../src/sdk-source.game-agent.patch.yml', import.meta.url)))
+    const { rows, warnings } = composeTemplate('sdk', [source])
+    expect(warnings).toEqual([])
+    expect(rows.find(row => row.id === 'typert-loader')).toMatchObject({ disabled: true })
+  })
 })
