@@ -6920,6 +6920,9 @@ importers:
       '@game-agent/llm-messages':
         specifier: workspace:*
         version: link:../../llm/llm-messages
+      '@game-agent/mcp-client':
+        specifier: workspace:*
+        version: link:../../mcp/mcp-client
       '@game-agent/output-retention':
         specifier: workspace:*
         version: link:../../util/output-retention
@@ -6974,6 +6977,9 @@ importers:
       '@game-agent/util-values':
         specifier: workspace:*
         version: link:../../util/values
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@22.20.7)
 
   packages/storage/storage:
     devDependencies:
