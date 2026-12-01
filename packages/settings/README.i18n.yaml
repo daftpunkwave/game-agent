@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/settings/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/settings/README.md
+/:
+  en: c2280e30cebd3edd
+  zh: 8bccd1fea1a07cad
+/settings-layered-runtime-settings:
+  en: 732aa948b5ef3d8d
+  zh: e0844f7a4ea0d9e1
+/settings-layered-runtime-settings/summary:
+  en: d0d84f5dbb8aa0f5
+  zh: d7c0dec4b75ba1c6
+/settings-layered-runtime-settings/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/settings-layered-runtime-settings/packages:
+  en: 7d326674080144f3
+  zh: 5d92849cef6c586f
+/settings-layered-runtime-settings/related-documentation:
+  en: 38a24b8ffd826538
+  zh: 68a5e96d4c4f8d06
+/settings-layered-runtime-settings/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

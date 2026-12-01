@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/home-paths/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/home-paths/README.md
+/:
+  en: 62cd0cbbd5ad6133
+  zh: 0b27a69f1e983545
+/game-agent-home-paths:
+  en: c763fd3ef680021f
+  zh: c763fd3ef680021f
+/game-agent-home-paths/summary:
+  en: c7f8e26161ffe007
+  zh: 43d11e47d7fbb43c
+/game-agent-home-paths/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-home-paths/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-home-paths/use-this-package/when-to-use-it:
+  en: 14a8dcd031280b62
+  zh: 75850ac9e62db567
+/game-agent-home-paths/use-this-package/entry-point:
+  en: cba5401f5b6f513b
+  zh: 6d4f63891baa6681
+/game-agent-home-paths/understand-the-implementation:
+  en: f956e74d1030c8ba
+  zh: b3248f69b05d0f83
+/game-agent-home-paths/understand-the-implementation/design-concept:
+  en: 59bf8e4acfdb7149
+  zh: dabde30fa0296a41
+/game-agent-home-paths/understand-the-implementation/source-map:
+  en: a4f7fad354fb8f66
+  zh: cc23495f70980c30
+/game-agent-home-paths/further-exploration:
+  en: 50afbe5f5ecfc405
+  zh: 58568e13f03a6617
+/game-agent-home-paths/model-experience:
+  en: 4e337b5614a5650f
+  zh: 65bd622b722f1541
+/game-agent-home-paths/model-experience/kv-cache-effect:
+  en: 6b6060cf8fd23240
+  zh: 55776d6ca77be840
+/game-agent-home-paths/known-limitations-and-deferred-work:
+  en: 792843ff28900c9c
+  zh: dd53ed17f27fe716
+/game-agent-home-paths/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

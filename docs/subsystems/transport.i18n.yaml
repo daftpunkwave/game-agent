@@ -1,0 +1,16 @@
+# Bilingual-pair consistency record for docs/subsystems/transport.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/transport.md
+/transport-subsystem:
+  en: a3328801af0895db
+  zh: 40508edf0f6d2253
+/transport-subsystem/shipped-adapters:
+  en: 1223ba9bb052ac7a
+  zh: 0f0d19fede297be5
+/transport-subsystem/mcptransportadapter-conventions:
+  en: 9ae04fe6e30a72a5
+  zh: 82af41ff649708c5
+/transport-subsystem/simulatedgametransport-conventions:
+  en: d3adc0dbe4b3617e
+  zh: 5c8c09a850692014

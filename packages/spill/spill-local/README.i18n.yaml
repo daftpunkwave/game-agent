@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/spill/spill-local/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/spill/spill-local/README.md
+/:
+  en: 75016cb8680f5d4a
+  zh: 29db9ee62deb3335
+/game-agent-spill-local:
+  en: 7adc985dfdf68eba
+  zh: 7adc985dfdf68eba
+/game-agent-spill-local/summary:
+  en: dc3bc5e622063e26
+  zh: 091ff657b23f68ab
+/game-agent-spill-local/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-spill-local/use-this-package:
+  en: d3f1df73c3c62709
+  zh: 9027bb2da6f6835f
+/game-agent-spill-local/use-this-package/when-to-choose-it:
+  en: 3a3f2251e889daa2
+  zh: d48f8e6ae8c72332
+/game-agent-spill-local/use-this-package/minimal-configuration:
+  en: f6910140292c9588
+  zh: 96a5919f165eacee
+/game-agent-spill-local/understand-the-implementation:
+  en: 70f98b20821c84a8
+  zh: ead668d2ffcf88a6
+/game-agent-spill-local/understand-the-implementation/design-concept:
+  en: 6eb044614b2aea60
+  zh: deff845d69624505
+/game-agent-spill-local/understand-the-implementation/source-map:
+  en: 4e42211ab4de406c
+  zh: 0c768f10ec4e7618
+/game-agent-spill-local/further-exploration:
+  en: a19fd38dcbcd83df
+  zh: 1f89122e0a22b7a4
+/game-agent-spill-local/model-experience:
+  en: 9064a396f8927bea
+  zh: 69d2ebfb40dd72b2
+/game-agent-spill-local/model-experience/kv-cache-effect:
+  en: 2ecd178f3e9cfb76
+  zh: 837338c7815f46f5
+/game-agent-spill-local/known-limitations-and-deferred-work:
+  en: eb9038828b18a140
+  zh: 6136ea0c3c7e4719
+/game-agent-spill-local/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

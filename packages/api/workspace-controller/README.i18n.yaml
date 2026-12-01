@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/api/workspace-controller/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/api/workspace-controller/README.md
+/:
+  en: 7413550c637e30bc
+  zh: da1b44260042922a
+/workspace-controller:
+  en: e74c47cb6af33534
+  zh: e74c47cb6af33534
+/workspace-controller/summary:
+  en: 35d9e3f21a1975ae
+  zh: ab42db66a7f95dd3
+/workspace-controller/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/workspace-controller/use-this-package:
+  en: e5abb61923425920
+  zh: c5e53c37ffe1b963
+/workspace-controller/use-this-package/key-exports-and-services:
+  en: 7befc535d93ec915
+  zh: 631803b703bb17ea
+/workspace-controller/understand-the-implementation:
+  en: 22b0b90eb81dd2bb
+  zh: c2a40a05b07ef839
+/workspace-controller/further-exploration:
+  en: e463a9b695661a5d
+  zh: 470095cd253edc2c
+/workspace-controller/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/workspace-controller/model-experience/what-the-model-sees:
+  en: 09c2dc7a1a52fe04
+  zh: a1fe82c16fd76af9
+/workspace-controller/model-experience/kv-cache-effect:
+  en: 6cd4721b5394bc0c
+  zh: f6bcd46284113008
+/workspace-controller/known-limitations-and-deferred-work:
+  en: cf5469dca1301ad8
+  zh: c23c9bfcb6eae9aa
+/workspace-controller/known-limitations-and-deferred-work/dev-note:
+  en: 473eb5264e5d0d3d
+  zh: afb26d59ef4a396d

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/lazy-require/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/lazy-require/README.md
+/:
+  en: 4d2ba3934219949e
+  zh: f71cfd905c22d478
+/game-agent-lazy-require:
+  en: 11f57166a578af5d
+  zh: 11f57166a578af5d
+/game-agent-lazy-require/summary:
+  en: e1369ff2d7f39dfc
+  zh: 792a0f51a14c1e2b
+/game-agent-lazy-require/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-lazy-require/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-lazy-require/use-this-package/when-to-use-it:
+  en: 2126f95a3f11e108
+  zh: d3a2cb7beb14f25f
+/game-agent-lazy-require/use-this-package/entry-point:
+  en: 5e78d176db764d58
+  zh: 88500e8036f177c0
+/game-agent-lazy-require/understand-the-implementation:
+  en: dc1f459b4ed943b4
+  zh: 75f9eb111aadfb56
+/game-agent-lazy-require/understand-the-implementation/design-concept:
+  en: 2ec24c544ba7a6ee
+  zh: cecd52784027b17d
+/game-agent-lazy-require/understand-the-implementation/source-map:
+  en: 8f335bc99d51a7fc
+  zh: 2558d20cc8627d1a
+/game-agent-lazy-require/further-exploration:
+  en: c1ec9dfda0933be2
+  zh: 0236ddaaab5c4678
+/game-agent-lazy-require/model-experience:
+  en: 40f3360e0a8f0e52
+  zh: 0a61604eb3c4478f
+/game-agent-lazy-require/model-experience/kv-cache-effect:
+  en: 4f6881e192728e50
+  zh: 122f88228a2be1f0
+/game-agent-lazy-require/known-limitations-and-deferred-work:
+  en: 14ec3766b0426e05
+  zh: 9e08838346710d25
+/game-agent-lazy-require/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

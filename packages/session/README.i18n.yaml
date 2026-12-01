@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/session/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/README.md
+/:
+  en: ad63b58444c5a95d
+  zh: c504f2dd7023d95f
+/session-persistence-format-migrations-projections-and-telemetry:
+  en: 0211cb65f68cc24f
+  zh: 39ba512ba744cc0a
+/session-persistence-format-migrations-projections-and-telemetry/summary:
+  en: eca10ef58a1ec76c
+  zh: 7924f8767e580da3
+/session-persistence-format-migrations-projections-and-telemetry/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 1879a567e9a26d46
+/session-persistence-format-migrations-projections-and-telemetry/packages:
+  en: 0e6900f6ab4a2976
+  zh: bba99d1562d536e9
+/session-persistence-format-migrations-projections-and-telemetry/related-documentation:
+  en: 9c136a5ef12609b1
+  zh: a3380eba62b3277c
+/session-persistence-format-migrations-projections-and-telemetry/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

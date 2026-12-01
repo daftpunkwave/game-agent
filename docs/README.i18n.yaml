@@ -1,0 +1,10 @@
+# Bilingual-pair consistency record for docs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/README.md
+/game-agent-documentation-docs:
+  en: d6e1a847e1564423
+  zh: 5de68aaefaf89363
+/game-agent-documentation-docs/documentation-map:
+  en: c30180d862845fc6
+  zh: c74d9dfa98b96bad

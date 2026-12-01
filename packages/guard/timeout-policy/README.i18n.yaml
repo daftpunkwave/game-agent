@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/guard/timeout-policy/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/guard/timeout-policy/README.md
+/:
+  en: f898f72d4750697e
+  zh: 45297a84616ef99e
+/game-agent-tool-call-timeout-policy:
+  en: f4170d37dbb135f9
+  zh: f4170d37dbb135f9
+/game-agent-tool-call-timeout-policy/summary:
+  en: d327894ff0601962
+  zh: 78d8ca7665164dff
+/game-agent-tool-call-timeout-policy/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-tool-call-timeout-policy/use-this-package:
+  en: 2d9c17aa9a529648
+  zh: edf4f4f94a1a7e8d
+/game-agent-tool-call-timeout-policy/use-this-package/when-to-choose-it:
+  en: 055a5fb5a849930c
+  zh: 9a091154e8aa0a0f
+/game-agent-tool-call-timeout-policy/use-this-package/minimal-configuration:
+  en: 0184a1cbb3118eb9
+  zh: 2d7588e07b5b83e2
+/game-agent-tool-call-timeout-policy/understand-the-implementation:
+  en: 22d002bf2fa4077c
+  zh: 1d4e72f0a6fc6cfa
+/game-agent-tool-call-timeout-policy/understand-the-implementation/design-concept:
+  en: 914ae76866b8c30c
+  zh: 1adbf5102ac5eec4
+/game-agent-tool-call-timeout-policy/understand-the-implementation/source-map:
+  en: 1b817e5e0a98cc8a
+  zh: 00e4695a740581ac
+/game-agent-tool-call-timeout-policy/further-exploration:
+  en: 7519b1c01341f22a
+  zh: 939420088dd0c900
+/game-agent-tool-call-timeout-policy/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-call-timeout-policy/model-experience/tools-execute-timeout-substitution:
+  en: 857e7258bf2c773b
+  zh: c8d433f3f4656cf2
+/game-agent-tool-call-timeout-policy/model-experience/tools-execute-timeout-substitution/what-the-model-sees:
+  en: 9fb0cbc3b0ea6814
+  zh: 45f80a11319592d6
+/game-agent-tool-call-timeout-policy/model-experience/tools-execute-timeout-substitution/token-effect:
+  en: 8d6abd87cac7040e
+  zh: 2da04625a13d805f
+/game-agent-tool-call-timeout-policy/model-experience/tools-execute-timeout-substitution/kv-cache-effect:
+  en: 5be1e24b7eb383c2
+  zh: 62fe677db475f4d1
+/game-agent-tool-call-timeout-policy/known-limitations-and-deferred-work:
+  en: 45d2070ceffcbf7b
+  zh: 482dc045804e2a8f
+/game-agent-tool-call-timeout-policy/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

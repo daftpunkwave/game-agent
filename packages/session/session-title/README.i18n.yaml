@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-title/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-title/README.md
+/:
+  en: a255061a8a21b213
+  zh: 8501fd8e877bfe0a
+/game-agent-session-title:
+  en: 7934baad10e5c069
+  zh: 7934baad10e5c069
+/game-agent-session-title/summary:
+  en: 649cf65dab828ee8
+  zh: 2bfc4fe4c9b05533
+/game-agent-session-title/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-title/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-title/use-this-package/when-to-choose-it:
+  en: 3ccdbddf64ef2a69
+  zh: 1dbe521d5381a4d7
+/game-agent-session-title/use-this-package/minimal-configuration:
+  en: 62df55b7823f95c6
+  zh: decae9fd276c46d4
+/game-agent-session-title/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-title/understand-the-implementation/design-concept:
+  en: 57c2734d0562e53c
+  zh: a4fefeebf65417e5
+/game-agent-session-title/understand-the-implementation/source-map:
+  en: 0f419c1baf96164a
+  zh: b31a7e2866f1290f
+/game-agent-session-title/further-exploration:
+  en: e1be25239431a396
+  zh: f5c6420c85b3daab
+/game-agent-session-title/model-experience:
+  en: b854ad60569bbc97
+  zh: ce38f5d675db71a6
+/game-agent-session-title/model-experience/kv-cache-effect:
+  en: 0d03b07b306f3657
+  zh: 71f02f49108b360f
+/game-agent-session-title/known-limitations-and-deferred-work:
+  en: 6168255179ea8561
+  zh: 873e1aaa7a71d0ff
+/game-agent-session-title/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

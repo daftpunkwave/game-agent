@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/jobs/jobs-local/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/jobs/jobs-local/README.md
+/:
+  en: 08731ee1fe11923c
+  zh: 4b071ce7bc76db24
+/game-agent-jobs-local:
+  en: 6f52989fb8baeabd
+  zh: 6f52989fb8baeabd
+/game-agent-jobs-local/summary:
+  en: 99772187d6bfacde
+  zh: 7eb19fca110b85e6
+/game-agent-jobs-local/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-jobs-local/use-this-package:
+  en: 585db98f7902fb0f
+  zh: 2f4bca64f510edac
+/game-agent-jobs-local/use-this-package/when-to-choose-it:
+  en: cb5ed6ea85ccd809
+  zh: 07c9b5e25c212bfc
+/game-agent-jobs-local/use-this-package/minimal-configuration:
+  en: f59a0bff776a4061
+  zh: 49cccf620b2e3686
+/game-agent-jobs-local/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-jobs-local/understand-the-implementation/design-concept:
+  en: aa3e205e29173c85
+  zh: 2c6535a5bd6dd03d
+/game-agent-jobs-local/understand-the-implementation/source-map:
+  en: 8fc87fac5c570b83
+  zh: a5c6e1c5f4911461
+/game-agent-jobs-local/further-exploration:
+  en: 412faf2a3c9fee51
+  zh: 0893039a172eb0b2
+/game-agent-jobs-local/model-experience:
+  en: 8b37ba74ba583e5b
+  zh: 33ff14dff304583c
+/game-agent-jobs-local/model-experience/kv-cache-effect:
+  en: 4741d824dd637bef
+  zh: 5f42f6109833b47f
+/game-agent-jobs-local/known-limitations-and-deferred-work:
+  en: 29663d66fab68ee6
+  zh: 6f4615ce4e8c8a2a
+/game-agent-jobs-local/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

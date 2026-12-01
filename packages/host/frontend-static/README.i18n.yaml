@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/host/frontend-static/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/host/frontend-static/README.md
+/:
+  en: f2f5980a1a3ccc2e
+  zh: 7f411a96b5793de6
+/game-agent-host-frontend-static:
+  en: 2aad74ca9ebc24d5
+  zh: 2aad74ca9ebc24d5
+/game-agent-host-frontend-static/summary:
+  en: 2e7db9d60bd3038c
+  zh: 7baeb37b8a67d6f3
+/game-agent-host-frontend-static/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-host-frontend-static/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-host-frontend-static/use-this-package/when-to-choose-it:
+  en: 2267d79a458b77e2
+  zh: b5b0cbb351407956
+/game-agent-host-frontend-static/use-this-package/minimal-configuration:
+  en: eddf77db2c2925f7
+  zh: 00d5134627f3deab
+/game-agent-host-frontend-static/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-host-frontend-static/understand-the-implementation/design-concept:
+  en: 4d8b5d58c89126b8
+  zh: 8c1c6e0ec95778eb
+/game-agent-host-frontend-static/understand-the-implementation/source-map:
+  en: ffad1b34b6815ccd
+  zh: c2313bfffdd7eff5
+/game-agent-host-frontend-static/further-exploration:
+  en: a5d0539488279fca
+  zh: 230cfb3a6c4d1dee
+/game-agent-host-frontend-static/model-experience:
+  en: ac42cbebd5ccb15f
+  zh: ccbcdfa15ade5d15
+/game-agent-host-frontend-static/model-experience/kv-cache-effect:
+  en: f868fc47fc7f40bf
+  zh: 711b8d82cf5db134
+/game-agent-host-frontend-static/known-limitations-and-deferred-work:
+  en: df2221f3583607b3
+  zh: 8bec1d6b3caad9bb
+/game-agent-host-frontend-static/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/typert/generator/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/typert/generator/README.md
+/:
+  en: 1e03e583ae9560d7
+  zh: ba08d9a053226778
+/game-agent-typert-generator:
+  en: 03557dea29a2ff4c
+  zh: 03557dea29a2ff4c
+/game-agent-typert-generator/summary:
+  en: ab7796904fada6ce
+  zh: 6fc10bea1b91220f
+/game-agent-typert-generator/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-typert-generator/use-this-package:
+  en: c039a3cc53c5dc03
+  zh: 2635cfca5790be7a
+/game-agent-typert-generator/use-this-package/when-to-choose-it:
+  en: f3c597e029d5e6b5
+  zh: 85cca295c4c196bf
+/game-agent-typert-generator/use-this-package/entry-point:
+  en: 2a0a84dbf2358f93
+  zh: d91e2f5d0f64a4fe
+/game-agent-typert-generator/understand-the-implementation:
+  en: 9fb412c9ade19b5c
+  zh: 03cd1d9eacd355bc
+/game-agent-typert-generator/understand-the-implementation/design-concept:
+  en: 1c62e3d34c0bb184
+  zh: 6544a61c61e57673
+/game-agent-typert-generator/understand-the-implementation/source-map:
+  en: 2055eea4699e7984
+  zh: 352cdd3bf7c28e74
+/game-agent-typert-generator/further-exploration:
+  en: a74eb5b5b3c7ab57
+  zh: 04089fe95d488be5
+/game-agent-typert-generator/model-experience:
+  en: 109b55f364d8986d
+  zh: ac70c70869a4b296
+/game-agent-typert-generator/model-experience/kv-cache-effect:
+  en: 67559648048ddc02
+  zh: bbd14c104480c7aa
+/game-agent-typert-generator/known-limitations-and-deferred-work:
+  en: 9f3069b525376ca7
+  zh: d7d96ef8f7fbf8fc
+/game-agent-typert-generator/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

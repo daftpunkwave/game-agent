@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/ripgrep/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/ripgrep/README.md
+/:
+  en: ec0398e99babacff
+  zh: 3501bfd0133e2069
+/game-agent-util-ripgrep:
+  en: 6056c3e3f673fe96
+  zh: 6056c3e3f673fe96
+/game-agent-util-ripgrep/summary:
+  en: 387d1c8474efa43a
+  zh: 81af41f9b31b840d
+/game-agent-util-ripgrep/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-util-ripgrep/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-util-ripgrep/use-this-package/when-to-use-it:
+  en: 7ae9138edc651071
+  zh: 3555f7585c4d8c21
+/game-agent-util-ripgrep/use-this-package/entry-point:
+  en: e8637017e87310f7
+  zh: b88f305f272326e9
+/game-agent-util-ripgrep/understand-the-implementation:
+  en: 7d861b59688b8961
+  zh: 3bc3245189139c60
+/game-agent-util-ripgrep/understand-the-implementation/design-concept:
+  en: 1f78ee374ce393ac
+  zh: e232a8439a420339
+/game-agent-util-ripgrep/understand-the-implementation/source-map:
+  en: a4887cb4f1850fba
+  zh: 3c55878370387f9e
+/game-agent-util-ripgrep/further-exploration:
+  en: c004dc77145b794f
+  zh: 2bc9113745eb58d2
+/game-agent-util-ripgrep/model-experience:
+  en: 03458c9a7904a097
+  zh: c0e771e418391a77
+/game-agent-util-ripgrep/model-experience/kv-cache-effect:
+  en: b5884fee592e9bec
+  zh: 91efa1e423660f95
+/game-agent-util-ripgrep/known-limitations-and-deferred-work:
+  en: 9c89e8358f7d0b4e
+  zh: 7d2080f8117a5e4a
+/game-agent-util-ripgrep/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

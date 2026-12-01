@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/typert/registry/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/typert/registry/README.md
+/:
+  en: 5423705b92740daa
+  zh: 31744241450530a4
+/game-agent-typert-registry:
+  en: 08ca1e6626696da1
+  zh: 08ca1e6626696da1
+/game-agent-typert-registry/summary:
+  en: 7d50500479d4b4ef
+  zh: d864053693758f2d
+/game-agent-typert-registry/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-typert-registry/use-this-package:
+  en: f286500884055b46
+  zh: 58b56308456f265b
+/game-agent-typert-registry/use-this-package/when-to-choose-it:
+  en: 48ed66364c1cb5fb
+  zh: d75291ddc60e7326
+/game-agent-typert-registry/use-this-package/minimal-configuration:
+  en: 06e54f390d25057d
+  zh: a7410d16dd993ca2
+/game-agent-typert-registry/understand-the-implementation:
+  en: d47e51b2e65fc10d
+  zh: 4731a0179e354fdd
+/game-agent-typert-registry/understand-the-implementation/design-concept:
+  en: 1af3ce161d33b82c
+  zh: e8c89708ab8a1c9d
+/game-agent-typert-registry/understand-the-implementation/source-map:
+  en: c9c21a787746b1bc
+  zh: b9b7989c480d61c3
+/game-agent-typert-registry/further-exploration:
+  en: e0d198c64686b2d1
+  zh: 7f1296f8aaf2f76f
+/game-agent-typert-registry/model-experience:
+  en: 2541ee6ac1ac1ec7
+  zh: 7ea74fb0c502f998
+/game-agent-typert-registry/model-experience/kv-cache-effect:
+  en: 8be6c6fafb47fbd9
+  zh: d203e19adf65bc22
+/game-agent-typert-registry/known-limitations-and-deferred-work:
+  en: 8db8e996a887e250
+  zh: 830cff74bf93afab
+/game-agent-typert-registry/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

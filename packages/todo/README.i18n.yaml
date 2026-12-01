@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/todo/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/todo/README.md
+/:
+  en: 9462c511fcbb9b4e
+  zh: 3fc9426688ab1410
+/todo-session-todo-list-management:
+  en: 6cc28e3918d870e1
+  zh: 1d3bf3543dd17ab1
+/todo-session-todo-list-management/summary:
+  en: 051ed8a5d7ccf208
+  zh: 0a09dcb4b8ae77ea
+/todo-session-todo-list-management/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/todo-session-todo-list-management/packages:
+  en: cc747e806a11ca24
+  zh: ca7e31980143c683
+/todo-session-todo-list-management/related-documentation:
+  en: 1ff3606a5ed712b1
+  zh: ff6410f1eb9cc0ce
+/todo-session-todo-list-management/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

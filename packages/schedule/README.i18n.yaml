@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/schedule/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/schedule/README.md
+/:
+  en: 78ac729ab172a6e6
+  zh: 3a4db43d8db3b1b1
+/schedule-host-wide-scheduled-tasks:
+  en: f4e394b1159bda62
+  zh: 355b5ad2536f22a3
+/schedule-host-wide-scheduled-tasks/summary:
+  en: 689d07d6794ea971
+  zh: c26a0445750f615c
+/schedule-host-wide-scheduled-tasks/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/schedule-host-wide-scheduled-tasks/packages:
+  en: 94406e9d28fbdcbc
+  zh: 47a68feb775bf49c
+/schedule-host-wide-scheduled-tasks/related-documentation:
+  en: 2cbf365fa9cc86d6
+  zh: 6c94ac0dd7080f11
+/schedule-host-wide-scheduled-tasks/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

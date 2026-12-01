@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/behavior/behavior-tree/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/behavior/behavior-tree/README.md
+/:
+  en: 57b81a11656f8c5e
+  zh: d559a52c9d8b9f2b
+/game-agent-behavior-tree:
+  en: f5e3de4728823eb5
+  zh: f5e3de4728823eb5
+/game-agent-behavior-tree/summary:
+  en: 8778439d44f6d8f4
+  zh: b149a658bdbc203a
+/game-agent-behavior-tree/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-behavior-tree/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-behavior-tree/use-this-package/when-to-use-it:
+  en: ca5ae9108f13a475
+  zh: a7d36805413b1722
+/game-agent-behavior-tree/use-this-package/entry-point:
+  en: 7e134effdb6818b8
+  zh: 13c95666061da492
+/game-agent-behavior-tree/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-behavior-tree/understand-the-implementation/design-concept:
+  en: 5ca9886b3e68e10b
+  zh: 8aeb98834189bdbf
+/game-agent-behavior-tree/understand-the-implementation/source-map:
+  en: 525a8f982a773d81
+  zh: 9a411a1ccf436460
+/game-agent-behavior-tree/further-exploration:
+  en: d2e252cc70c76728
+  zh: 2115ea415f7c081b
+/game-agent-behavior-tree/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-behavior-tree/model-experience/decisionnode-and-blackboard-boundary:
+  en: 73af85d31f5063f6
+  zh: bbfb6782daec97a9
+/game-agent-behavior-tree/model-experience/decisionnode-and-blackboard-boundary/what-the-model-sees:
+  en: c4fc8ec8450660c7
+  zh: e19495fa0a18fa3b
+/game-agent-behavior-tree/model-experience/decisionnode-and-blackboard-boundary/token-effect:
+  en: 3edf724524bfd23e
+  zh: 773cf3801e367651
+/game-agent-behavior-tree/model-experience/decisionnode-and-blackboard-boundary/kv-cache-effect:
+  en: c07cebcc85a92e3e
+  zh: 2593d2a42a187389
+/game-agent-behavior-tree/known-limitations-and-deferred-work:
+  en: 228d51f30f1855a8
+  zh: 7a5b606f5f578350
+/game-agent-behavior-tree/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

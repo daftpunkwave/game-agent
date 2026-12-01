@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/llm/llm/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/llm/README.md
+/:
+  en: 0d586e78061011ff
+  zh: eb4b381a0b2e4b96
+/game-agent-llm:
+  en: 463ef6b3cfc8be32
+  zh: 463ef6b3cfc8be32
+/game-agent-llm/summary:
+  en: 2595e527897beb2c
+  zh: 876dc90d1d13000d
+/game-agent-llm/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-llm/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-llm/use-this-package/when-to-choose-it:
+  en: 57832355a2d2c963
+  zh: 3b582467e942cded
+/game-agent-llm/use-this-package/minimal-configuration:
+  en: 90b7f60b8fda932d
+  zh: b990ea30e1fb5ad3
+/game-agent-llm/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-llm/understand-the-implementation/design-concept:
+  en: 63021d6bf2442b4e
+  zh: c21ef4b765652bf4
+/game-agent-llm/understand-the-implementation/source-map:
+  en: 26691ad8c21ac72d
+  zh: 84b55d4a4dbad870
+/game-agent-llm/further-exploration:
+  en: a84ebf6a54e9f384
+  zh: 622c27c663c5ee17
+/game-agent-llm/model-experience:
+  en: f9ee5b6289709dfd
+  zh: e0228229a8aae1e5
+/game-agent-llm/model-experience/kv-cache-effect:
+  en: b895bb61bf527191
+  zh: 9bea70017ce590e7
+/game-agent-llm/known-limitations-and-deferred-work:
+  en: fc6b57090da1c578
+  zh: e4ed289a47e07671
+/game-agent-llm/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

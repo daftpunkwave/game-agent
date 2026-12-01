@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/telemetry/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/telemetry/README.md
+/:
+  en: a01922c4e1b42a66
+  zh: 78d0e50df4f71fd4
+/telemetry-trace-records-opentelemetry-channels:
+  en: b0fea9f74ba5dfc6
+  zh: 203a4a029fefbc70
+/telemetry-trace-records-opentelemetry-channels/summary:
+  en: 2f7c27e02352a5c1
+  zh: 158da2a411970561
+/telemetry-trace-records-opentelemetry-channels/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/telemetry-trace-records-opentelemetry-channels/packages:
+  en: f3d679e8f1038e6f
+  zh: 9fde669b2b0d1562
+/telemetry-trace-records-opentelemetry-channels/related-documentation:
+  en: 86b0738718534dd4
+  zh: e794fb1e9681cea5
+/telemetry-trace-records-opentelemetry-channels/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

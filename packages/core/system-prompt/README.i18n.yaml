@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/core/system-prompt/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/core/system-prompt/README.md
+/:
+  en: 751255153592c0ff
+  zh: ae12c17b281a68e2
+/game-agent-system-prompt:
+  en: cdd98dd0301389e6
+  zh: cdd98dd0301389e6
+/game-agent-system-prompt/summary:
+  en: 7e3a63f3474b37cd
+  zh: b2a6964bcb79b87a
+/game-agent-system-prompt/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-system-prompt/use-this-package:
+  en: 2197748b0867c18b
+  zh: 1ac77393b473991e
+/game-agent-system-prompt/use-this-package/when-to-choose-it:
+  en: 6fa7796ae9c2da30
+  zh: b27382d4db0d9137
+/game-agent-system-prompt/use-this-package/minimal-configuration:
+  en: 22b86b602d1cfee7
+  zh: 63cd7dd8ed9cea46
+/game-agent-system-prompt/understand-the-implementation:
+  en: 23670771275c89f5
+  zh: 6abadee330798b96
+/game-agent-system-prompt/understand-the-implementation/design-concept:
+  en: a297597acb8ae340
+  zh: 8e303830a48e8c6a
+/game-agent-system-prompt/understand-the-implementation/source-map:
+  en: 1db5f0ce3afbdfc5
+  zh: 9890367d75a78776
+/game-agent-system-prompt/further-exploration:
+  en: a1bbfa905af9846f
+  zh: 4b5f4a749f226531
+/game-agent-system-prompt/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-system-prompt/model-experience/renderprompt-rendercontextsnapshot-and-systemupdates:
+  en: 742648868024fc9c
+  zh: 06bcedd043ebd954
+/game-agent-system-prompt/model-experience/renderprompt-rendercontextsnapshot-and-systemupdates/what-the-model-sees:
+  en: b2478e67d987ce76
+  zh: 3e74d1837a587bd5
+/game-agent-system-prompt/model-experience/renderprompt-rendercontextsnapshot-and-systemupdates/token-effect:
+  en: 682ab9d3f02a0a50
+  zh: 80dc4e2623371c47
+/game-agent-system-prompt/model-experience/renderprompt-rendercontextsnapshot-and-systemupdates/kv-cache-effect:
+  en: d69f73ff041102bd
+  zh: b0b09b0a300a77b8
+/game-agent-system-prompt/known-limitations-and-deferred-work:
+  en: 0c4837c8f16067b5
+  zh: 8e5643a7acd1ee85
+/game-agent-system-prompt/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

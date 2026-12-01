@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for docs/architecture.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/architecture.md
+/architecture:
+  en: af5fe097f8a36d52
+  zh: 8339f5327e9dff12
+/architecture/1-the-agent-is-a-headless-game-client:
+  en: 1965f95f95f99fcd
+  zh: 48130c35d350815f
+/architecture/2-transport-adapters:
+  en: b0c6299b386a50af
+  zh: 30964ee2f13597bf
+/architecture/3-ingress-settle-crop-tag-store:
+  en: 24d87231d4adb63c
+  zh: 5000311ece7b53dc
+/architecture/4-egress-validate-quota-record-jitter-send:
+  en: ab5f310dc4c8a65a
+  zh: b95515582cd60e8e
+/architecture/5-intent-ledger:
+  en: ac3fd12b292dc4b2
+  zh: 32edbc7c98531a1e
+/architecture/6-behavior-tree-on-the-agent-side:
+  en: 56b893644df93e9e
+  zh: 02ced3efc111d2b9
+/architecture/7-bounded-decisions-ai-nodes:
+  en: be8a64ac7b1915b9
+  zh: 17ed3b1765eddaee
+/architecture/8-composition-and-scheduling:
+  en: 152827c5d1779634
+  zh: d16c0a5bb13121ae
+/architecture/9-fleet-operations:
+  en: 0c5caa6d35763de2
+  zh: ab8a31ab99d2e25a
+/architecture/10-observability:
+  en: d6c0886bcbfc0e3e
+  zh: 7964c5ca299271be

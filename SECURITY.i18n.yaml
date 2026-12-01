@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for SECURITY.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write SECURITY.md
+/security-policy:
+  en: d3f22e5a754e60b4
+  zh: fe691b8f2565a9f3
+/security-policy/reporting-a-vulnerability:
+  en: 53002c41cd9587ad
+  zh: ad9135720ea2d016
+/security-policy/security-boundaries-non-negotiables:
+  en: a800d38c805300f7
+  zh: c23a674ade66cd75

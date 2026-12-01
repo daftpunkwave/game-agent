@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/shell/tool-pwsh-persistent/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/tool-pwsh-persistent/README.md
+/:
+  en: 4dc96930b70e4004
+  zh: 4eb823070e16d62b
+/game-agent-tool-pwsh-persistent:
+  en: 9e439b35dd5942e2
+  zh: 9e439b35dd5942e2
+/game-agent-tool-pwsh-persistent/summary:
+  en: 4718a5f24c17e6a6
+  zh: 39ec1cf63fc2d0f5
+/game-agent-tool-pwsh-persistent/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-pwsh-persistent/use-this-package:
+  en: 3e280d032dbfdca6
+  zh: 888dfb3ae64a467b
+/game-agent-tool-pwsh-persistent/use-this-package/when-to-choose-it:
+  en: 4c0f0c873feb6b1a
+  zh: d1f95502b8100794
+/game-agent-tool-pwsh-persistent/use-this-package/minimal-configuration:
+  en: 0d1bef54fa48b91f
+  zh: a8df931a10f3fbe7
+/game-agent-tool-pwsh-persistent/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-tool-pwsh-persistent/understand-the-implementation/design-concept:
+  en: ffc85b2caa95deaf
+  zh: 974d09c164ac7937
+/game-agent-tool-pwsh-persistent/understand-the-implementation/source-map:
+  en: ca68318ba8c3bdeb
+  zh: 116206001de99718
+/game-agent-tool-pwsh-persistent/further-exploration:
+  en: b237669a9449df3b
+  zh: ae1ea2ae70714072
+/game-agent-tool-pwsh-persistent/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-pwsh-persistent/model-experience/pwsh-persistent:
+  en: 77c86fc312a12ee4
+  zh: 9cde10314885a4f4
+/game-agent-tool-pwsh-persistent/model-experience/pwsh-persistent/what-the-model-sees:
+  en: 040ba1eb33399fb9
+  zh: cf6b8608b06ecfeb
+/game-agent-tool-pwsh-persistent/model-experience/pwsh-persistent/token-effect:
+  en: eacf7b41c51cdfd0
+  zh: 9953771af0d78503
+/game-agent-tool-pwsh-persistent/model-experience/pwsh-persistent/kv-cache-effect:
+  en: c5aebcb41e15f061
+  zh: b67dc00a2f893e89
+/game-agent-tool-pwsh-persistent/known-limitations-and-deferred-work:
+  en: ca7c4773319f75d7
+  zh: 9710db44b52fa953
+/game-agent-tool-pwsh-persistent/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

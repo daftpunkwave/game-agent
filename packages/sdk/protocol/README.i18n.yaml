@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/sdk/protocol/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/sdk/protocol/README.md
+/:
+  en: e343ddf08a8e2be1
+  zh: efd898f016bbe11b
+/game-agent-sdk-protocol:
+  en: fce06a96ea19f6d9
+  zh: fce06a96ea19f6d9
+/game-agent-sdk-protocol/summary:
+  en: 7b843b39a5b4e193
+  zh: ff6d54a184eccb79
+/game-agent-sdk-protocol/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-sdk-protocol/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-sdk-protocol/use-this-package/when-to-use-it:
+  en: c130583441eda8d9
+  zh: 2ed2424c95e477b8
+/game-agent-sdk-protocol/use-this-package/entry-point:
+  en: 07da560514de8a21
+  zh: 8bb4a30117c8308f
+/game-agent-sdk-protocol/understand-the-implementation:
+  en: 3827acb89e71d6fc
+  zh: 4725a72a71945570
+/game-agent-sdk-protocol/further-exploration:
+  en: 0fc35c7edfdcd617
+  zh: bdc82304e062537a
+/game-agent-sdk-protocol/model-experience:
+  en: 32b4456a77674e80
+  zh: 815b6abea23ddfdf
+/game-agent-sdk-protocol/model-experience/kv-cache-effect:
+  en: cb90e1423beece90
+  zh: a1bdf8095db44e38
+/game-agent-sdk-protocol/known-limitations-and-deferred-work:
+  en: b42800c603d04e7c
+  zh: c6290496b78711b0
+/game-agent-sdk-protocol/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

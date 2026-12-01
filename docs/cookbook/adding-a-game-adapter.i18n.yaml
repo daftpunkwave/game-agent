@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for docs/cookbook/adding-a-game-adapter.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/cookbook/adding-a-game-adapter.md
+/adding-a-game-adapter:
+  en: 3a00e1a10801b871
+  zh: cea45d381022d1a9
+/adding-a-game-adapter/1-implement-the-transportadapter-port:
+  en: 3e743ac1b5977cd2
+  zh: c2cfaccb24ae9287
+/adding-a-game-adapter/2-translate-player-authored-text-safely:
+  en: a5b66b1817b85676
+  zh: e5bd57239927af6c
+/adding-a-game-adapter/3-author-a-three-stage-visibilitypolicy:
+  en: fb56756f2c22c611
+  zh: f624eafc6b40c7c3
+/adding-a-game-adapter/4-enforce-layer-boundaries-and-verify:
+  en: 9acaa23344266b68
+  zh: 834503f76be19e1e

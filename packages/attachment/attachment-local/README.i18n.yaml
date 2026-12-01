@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for packages/attachment/attachment-local/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/attachment/attachment-local/README.md
+/:
+  en: f6e6a8d58aece232
+  zh: 002a9b739257ecab
+/game-agent-attachment-local:
+  en: 29464952dd997a97
+  zh: 29464952dd997a97
+/game-agent-attachment-local/summary:
+  en: c46aa109225de36b
+  zh: 195eff66210b264b
+/game-agent-attachment-local/table-of-contents:
+  en: 51bc4fd7dbab3a75
+  zh: f14f34fce35a8d90
+/game-agent-attachment-local/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-attachment-local/use-this-package/install-and-mount:
+  en: f482257c1ba047ea
+  zh: 288e7c334b771ef7
+/game-agent-attachment-local/use-this-package/configuration:
+  en: f5d1f752922fcd7e
+  zh: ca9b073ca70cdd66
+/game-agent-attachment-local/use-this-package/public-api:
+  en: aed7cb0541c75d25
+  zh: a2f49f8e3c931bf2
+/game-agent-attachment-local/understand-the-implementation:
+  en: 821c63d4270a912e
+  zh: b5766a5b7f625689
+/game-agent-attachment-local/understand-the-implementation/design-concept:
+  en: 60acbe59a44cf6ae
+  zh: c67336dda76f8eda
+/game-agent-attachment-local/understand-the-implementation/source-map:
+  en: 5fd19bd1cadc8f75
+  zh: 2477dc67f66ad2c4
+/game-agent-attachment-local/further-exploration:
+  en: b341ed12b0a8d3b5
+  zh: 824e260c0a2bb8c9
+/game-agent-attachment-local/model-experience:
+  en: 649a1867734562e1
+  zh: 7df31cebe194004f
+/game-agent-attachment-local/model-experience/kv-cache-effect:
+  en: 77ca8a038ac1a8e8
+  zh: deacecbe35a8e6d1
+/game-agent-attachment-local/known-limitations-and-deferred-work:
+  en: 43509e90d3e8c826
+  zh: 6a84db0c6df41263
+/game-agent-attachment-local/known-limitations-and-deferred-work/dev-note:
+  en: 03c17374a5bba664
+  zh: d37d43b855485de4

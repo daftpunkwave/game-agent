@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/crypto/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/crypto/README.md
+/:
+  en: 185a3a1ae1a89e1f
+  zh: 5d92fd700af17b9a
+/game-agent-util-crypto:
+  en: e0146908d0c2e264
+  zh: e0146908d0c2e264
+/game-agent-util-crypto/summary:
+  en: 243ad2dd07450fd7
+  zh: ed92f14aa4d96aec
+/game-agent-util-crypto/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-util-crypto/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-util-crypto/use-this-package/when-to-use-it:
+  en: 648d4c9c5879e8c9
+  zh: dbc44cb43efbb242
+/game-agent-util-crypto/use-this-package/entry-point:
+  en: d22cb5120b3e7a68
+  zh: 6ccdc00191d345ff
+/game-agent-util-crypto/understand-the-implementation:
+  en: f7a83f3c0cbcedb7
+  zh: e878ea39cd70e6ab
+/game-agent-util-crypto/understand-the-implementation/design-concept:
+  en: 7f1ed88ed7f96148
+  zh: d5762cc6b9b386e0
+/game-agent-util-crypto/understand-the-implementation/source-map:
+  en: 87448d6b0897ecb2
+  zh: 9e7950da79b8c0ab
+/game-agent-util-crypto/further-exploration:
+  en: c73e8294f214ce6d
+  zh: 519dfbd9f03011e4
+/game-agent-util-crypto/model-experience:
+  en: 3c6a997231401042
+  zh: 6021276c701ee577
+/game-agent-util-crypto/model-experience/kv-cache-effect:
+  en: bd9a2a944d5e0be9
+  zh: c63a65d8abfc4f9e
+/game-agent-util-crypto/known-limitations-and-deferred-work:
+  en: ca3619c377734617
+  zh: 2c4fc6461a34beb7
+/game-agent-util-crypto/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

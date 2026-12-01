@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/llm.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/llm.md
+/llm-subsystem:
+  en: 93b6fdf553a15979
+  zh: dd43acf3e0e3488d
+/llm-subsystem/model-adapters-and-streaming-runtime:
+  en: 52c05c80f2fce816
+  zh: 9a48725e4ec2341b
+/llm-subsystem/credentials-authorization-and-guards:
+  en: d0e697ebef90b1e3
+  zh: 7067f6d4028ded1c

@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/protocol/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/protocol/README.md
+/:
+  en: 6c33396182ed6325
+  zh: a6f914827ddd8e88
+/protocol-game-protocol-boundary:
+  en: 8079a57c18560810
+  zh: 0947724a15b63815
+/protocol-game-protocol-boundary/summary:
+  en: 8eb759dad29f50ba
+  zh: f58c8b6a62ab1a2f
+/protocol-game-protocol-boundary/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/protocol-game-protocol-boundary/packages:
+  en: eadef86b2f1547c3
+  zh: 8100fb7f2df2d6c0
+/protocol-game-protocol-boundary/related-documentation:
+  en: 7a5bda6be4dd04db
+  zh: 5531a44a4dba4e24
+/protocol-game-protocol-boundary/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

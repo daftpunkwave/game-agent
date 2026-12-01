@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-telemetry/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-telemetry/README.md
+/:
+  en: 2c02f39c96f732a1
+  zh: 5f2250c085f311a5
+/game-agent-session-telemetry:
+  en: 24c30e100ad1e303
+  zh: 24c30e100ad1e303
+/game-agent-session-telemetry/summary:
+  en: f23ddcf3d9edaa13
+  zh: 4ab9b7d8600d4027
+/game-agent-session-telemetry/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-telemetry/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-telemetry/use-this-package/when-to-choose-it:
+  en: 5e20e89d1315670b
+  zh: b31bb99bd5716cc7
+/game-agent-session-telemetry/use-this-package/entry-point:
+  en: ee75e764b3724912
+  zh: 90cb7a4700cfd2f9
+/game-agent-session-telemetry/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-telemetry/understand-the-implementation/design-concept:
+  en: a0fad65bdc782ea2
+  zh: 343b428709c2cb8a
+/game-agent-session-telemetry/understand-the-implementation/source-map:
+  en: af96a8c4d3c05224
+  zh: a81f68581a58936f
+/game-agent-session-telemetry/further-exploration:
+  en: c548165f8b234f54
+  zh: 90dc101eb7575212
+/game-agent-session-telemetry/model-experience:
+  en: 1cf7e17a2f32d177
+  zh: e2b7627d4e1fb04b
+/game-agent-session-telemetry/model-experience/kv-cache-effect:
+  en: 330b6c3ea2c8e57b
+  zh: c5a94f1103c31850
+/game-agent-session-telemetry/known-limitations-and-deferred-work:
+  en: 0bf42cf60f10df5a
+  zh: 4802887bcfc18f20
+/game-agent-session-telemetry/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

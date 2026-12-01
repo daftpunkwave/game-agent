@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-turn-outline/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-turn-outline/README.md
+/:
+  en: 4ffa7e211a5d72b7
+  zh: c589d8757bf1e260
+/game-agent-session-turn-outline:
+  en: bc11413d88116c2f
+  zh: bc11413d88116c2f
+/game-agent-session-turn-outline/summary:
+  en: b516c921cd0adb72
+  zh: 35ad4205c9abf1b4
+/game-agent-session-turn-outline/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-turn-outline/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-turn-outline/use-this-package/when-to-choose-it:
+  en: f0b92c39aefe25fe
+  zh: 9d032fe076506505
+/game-agent-session-turn-outline/use-this-package/minimal-configuration:
+  en: 99041477a28a2ff2
+  zh: 81c31a0a7b096dd0
+/game-agent-session-turn-outline/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-turn-outline/understand-the-implementation/design-concept:
+  en: 26c5dfebac278e0b
+  zh: 164d16f3b35f377c
+/game-agent-session-turn-outline/understand-the-implementation/source-map:
+  en: b1d27df0e31c5118
+  zh: c3a19485d1b31c3e
+/game-agent-session-turn-outline/further-exploration:
+  en: 7d8c3e11a4f8e9b3
+  zh: 5df242db445f6528
+/game-agent-session-turn-outline/model-experience:
+  en: f81d09375adae744
+  zh: 0f5641ac1ea5d8a9
+/game-agent-session-turn-outline/model-experience/kv-cache-effect:
+  en: a3a613c90687db31
+  zh: 6f61e70a44187ea5
+/game-agent-session-turn-outline/known-limitations-and-deferred-work:
+  en: caf23feb42174564
+  zh: 9cd84e36f121ae16
+/game-agent-session-turn-outline/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

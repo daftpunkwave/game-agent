@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/native-command/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/native-command/README.md
+/:
+  en: f7cf8950661decb6
+  zh: ee3dfa8eb9402917
+/game-agent-native-command:
+  en: 9c69e1901b811467
+  zh: 9c69e1901b811467
+/game-agent-native-command/summary:
+  en: 4d02ac7f4bcf5d41
+  zh: 28e08d41ae9ac614
+/game-agent-native-command/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-native-command/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-native-command/use-this-package/when-to-use-it:
+  en: 7c8465077729b04c
+  zh: 37201aa48d229180
+/game-agent-native-command/use-this-package/entry-point:
+  en: 3afbad8136b3b12d
+  zh: eef00ddf3298c282
+/game-agent-native-command/understand-the-implementation:
+  en: f6cbdf342f34950c
+  zh: 1170827453ed9b6e
+/game-agent-native-command/understand-the-implementation/design-concept:
+  en: 4a54edcbd559ecf2
+  zh: 5eb26139f99d7642
+/game-agent-native-command/understand-the-implementation/source-map:
+  en: aa281355bb739e7a
+  zh: b1ac37174ff532c6
+/game-agent-native-command/further-exploration:
+  en: 9c95c524332aa233
+  zh: 07c9a6f42de43e89
+/game-agent-native-command/model-experience:
+  en: c2d72007d52241e9
+  zh: fb82625e3b4e07a5
+/game-agent-native-command/model-experience/kv-cache-effect:
+  en: 08dbc6af6110aecb
+  zh: 71405af8b961323f
+/game-agent-native-command/known-limitations-and-deferred-work:
+  en: 33f989ace44d4c64
+  zh: 6dfb3becd7330931
+/game-agent-native-command/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

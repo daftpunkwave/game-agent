@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/host/authentication-token/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/host/authentication-token/README.md
+/:
+  en: 4d1bf03a69a1d097
+  zh: 2c9533c666c7fef0
+/game-agent-host-authentication-token:
+  en: 8307fd1f90ad369c
+  zh: 8307fd1f90ad369c
+/game-agent-host-authentication-token/summary:
+  en: df8a8c1525a9dee8
+  zh: 8ead6d9376c84f4c
+/game-agent-host-authentication-token/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-host-authentication-token/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-host-authentication-token/use-this-package/when-to-choose-it:
+  en: 80be311b024efe73
+  zh: d3af891aed6db57d
+/game-agent-host-authentication-token/use-this-package/minimal-configuration:
+  en: 5dcde39f866f72a7
+  zh: e003ddcbe218b1d0
+/game-agent-host-authentication-token/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-host-authentication-token/understand-the-implementation/design-concept:
+  en: fea2c882e11c7dda
+  zh: ccb1b9d0d73e23fb
+/game-agent-host-authentication-token/understand-the-implementation/source-map:
+  en: c546c7889800e044
+  zh: df42680e4331eea3
+/game-agent-host-authentication-token/further-exploration:
+  en: 9855c6c04d68fa15
+  zh: 31f9f37d976bec86
+/game-agent-host-authentication-token/model-experience:
+  en: e0f3ad90ef874a54
+  zh: bf861f519b44c631
+/game-agent-host-authentication-token/model-experience/kv-cache-effect:
+  en: 14d9d34f478c163c
+  zh: 3206fee2e3537029
+/game-agent-host-authentication-token/known-limitations-and-deferred-work:
+  en: 4c06319f48fd4691
+  zh: 6c567d3785cfd295
+/game-agent-host-authentication-token/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

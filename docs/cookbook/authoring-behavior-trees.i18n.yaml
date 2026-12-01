@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for docs/cookbook/authoring-behavior-trees.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/cookbook/authoring-behavior-trees.md
+/authoring-behavior-trees:
+  en: aac193195257811d
+  zh: f025b9b1827ec090
+/authoring-behavior-trees/1-document-envelope:
+  en: dbfad9080cfcd89c
+  zh: 971ea801190fda17
+/authoring-behavior-trees/2-node-catalog:
+  en: 335b4bad9b1e33e3
+  zh: 6f0d09a5c1ed9481
+/authoring-behavior-trees/3-built-in-condition-predicates:
+  en: 797b5ecc0e046036
+  zh: 4cd99d8150ca3658
+/authoring-behavior-trees/4-validate-and-simulate-locally:
+  en: 5239d4b64b4e3181
+  zh: 4d5b8cd69c6e031e

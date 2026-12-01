@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/host/plugin-inventory/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/host/plugin-inventory/README.md
+/:
+  en: 551dac0e14bc1e3d
+  zh: 92afd140354cbe1f
+/game-agent-host-plugin-inventory:
+  en: 2daef6aa23406880
+  zh: 2daef6aa23406880
+/game-agent-host-plugin-inventory/summary:
+  en: 84be83bfba0f4ab4
+  zh: 69b4e4fc4a614cd7
+/game-agent-host-plugin-inventory/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-host-plugin-inventory/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-host-plugin-inventory/use-this-package/when-to-choose-it:
+  en: 7cd36c82fe94a960
+  zh: 56a13d824da8d587
+/game-agent-host-plugin-inventory/use-this-package/minimal-configuration:
+  en: e66eafb68e013054
+  zh: 28bb7525daa52aff
+/game-agent-host-plugin-inventory/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-host-plugin-inventory/understand-the-implementation/design-concept:
+  en: a8f8803fb8def84a
+  zh: e3f465815be55f1e
+/game-agent-host-plugin-inventory/understand-the-implementation/source-map:
+  en: 3e36498e6b9dc99b
+  zh: 2ab7a5650b0dacf6
+/game-agent-host-plugin-inventory/further-exploration:
+  en: a1991f85b8573637
+  zh: 079991f6c66a3b9a
+/game-agent-host-plugin-inventory/model-experience:
+  en: 386009b81a98b9c9
+  zh: f97491669133bb52
+/game-agent-host-plugin-inventory/model-experience/kv-cache-effect:
+  en: f1857b5dd6db89a8
+  zh: c7c480edae9cab72
+/game-agent-host-plugin-inventory/known-limitations-and-deferred-work:
+  en: 5e21ead5acb7c596
+  zh: cbceb412a0bb36f7
+/game-agent-host-plugin-inventory/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

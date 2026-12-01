@@ -1,0 +1,14 @@
+{
+  "excluded": [
+    ".agents/rules/",
+    ".agents/skills/",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "CODE_OF_CONDUCT.md",
+    "THIRD_PARTY_NOTICES.md",
+    "docs/AGENTS.md",
+    "docs/i18n/style-samples.md",
+    "docs/i18n/terminology.md",
+    "packages/AGENTS.md"
+  ]
+}

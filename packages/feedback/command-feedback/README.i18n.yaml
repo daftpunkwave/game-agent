@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/feedback/command-feedback/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/feedback/command-feedback/README.md
+/:
+  en: d143eb932829cd5d
+  zh: 2a671f26223d4462
+/game-agent-command-feedback:
+  en: 718d31ccab9901e0
+  zh: e42e1cf0dfe976ce
+/game-agent-command-feedback/summary:
+  en: 279f5ec31f7bde94
+  zh: d9e407dc43badcb9
+/game-agent-command-feedback/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-command-feedback/use-this-package:
+  en: cc388dca85de4e0d
+  zh: c9c51b8d5b91bf8f
+/game-agent-command-feedback/use-this-package/when-to-choose-it:
+  en: b7eb4d353736f318
+  zh: 450db0557f55f5ce
+/game-agent-command-feedback/use-this-package/minimal-configuration:
+  en: c22c7e7634cc6dd6
+  zh: 72ec132cf6aacce0
+/game-agent-command-feedback/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-command-feedback/understand-the-implementation/design-concept:
+  en: c7f82d47345d12c2
+  zh: 82ac1a4783e609dd
+/game-agent-command-feedback/understand-the-implementation/source-map:
+  en: cc69f6b57b45d994
+  zh: 8d2fc778d857335d
+/game-agent-command-feedback/further-exploration:
+  en: 7bc642216ea000b9
+  zh: 62d2b54a9d12dd66
+/game-agent-command-feedback/model-experience:
+  en: f548abaea459570f
+  zh: 44b513fc2e830de2
+/game-agent-command-feedback/model-experience/kv-cache-effect:
+  en: 08555ed569727716
+  zh: afe0e03379e99339
+/game-agent-command-feedback/known-limitations-and-deferred-work:
+  en: cb7b45eab0e65234
+  zh: d18a5e75575a98b7
+/game-agent-command-feedback/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

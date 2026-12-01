@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/fleet.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/fleet.md
+/fleet-subsystem:
+  en: 2fea70111d88d681
+  zh: 3ad4b0f6f38d201c
+/fleet-subsystem/data-model-model-ts:
+  en: c744860456974cbf
+  zh: a1f8c69a2ed06365
+/fleet-subsystem/operator-operations-fleet-ts-storage-ts:
+  en: 0de231630b3757e0
+  zh: 5f596b5a9235cb11

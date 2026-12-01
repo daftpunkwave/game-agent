@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/behavior/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/behavior/README.md
+/:
+  en: 9d04a5af0692ee4a
+  zh: 2e1ff9cc32dc7fbe
+/behavior-agent-side-behavior-trees:
+  en: 1bab52701cb58479
+  zh: 38e27ff63d6859c4
+/behavior-agent-side-behavior-trees/summary:
+  en: 9b0ae95e81691843
+  zh: 94bc08b891bc90b0
+/behavior-agent-side-behavior-trees/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/behavior-agent-side-behavior-trees/packages:
+  en: d6a0f1435d20d12a
+  zh: bc048327ba1aa850
+/behavior-agent-side-behavior-trees/related-documentation:
+  en: 0c9f85a797178561
+  zh: cc71563fbde3729c
+/behavior-agent-side-behavior-trees/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

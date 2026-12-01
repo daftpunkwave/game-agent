@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/interaction/user-questions/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/interaction/user-questions/README.md
+/:
+  en: f37b06b9b6ee5ec2
+  zh: e87929e634a12a07
+/game-agent-user-questions:
+  en: f6ba5a9fb558729c
+  zh: f6ba5a9fb558729c
+/game-agent-user-questions/summary:
+  en: 0a60f75e0fbe90cb
+  zh: 452730f201353c13
+/game-agent-user-questions/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-user-questions/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-user-questions/use-this-package/when-to-choose-it:
+  en: c653786970b91b8d
+  zh: 27efc5edf4ad4a14
+/game-agent-user-questions/use-this-package/minimal-configuration:
+  en: 701ac3acf24350ab
+  zh: e578ddb05cadae6e
+/game-agent-user-questions/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-user-questions/understand-the-implementation/design-concept:
+  en: 8139d71f314df27e
+  zh: 39821317fa16d02f
+/game-agent-user-questions/understand-the-implementation/source-map:
+  en: 8d22c1e775340133
+  zh: 5da594bc6200e6b3
+/game-agent-user-questions/further-exploration:
+  en: 134b21cbdd47c056
+  zh: 816a6e31fcb5d055
+/game-agent-user-questions/model-experience:
+  en: c01c2602506f5e54
+  zh: 1388da6f95b215c2
+/game-agent-user-questions/model-experience/kv-cache-effect:
+  en: d8c515128ddade91
+  zh: f4efdccbac73c183
+/game-agent-user-questions/known-limitations-and-deferred-work:
+  en: f2a8080ef938b6b3
+  zh: 58453a92f5288aa8
+/game-agent-user-questions/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -1,0 +1,13 @@
+# Bilingual-pair consistency record for docs/subsystems/session.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/session.md
+/session-subsystem:
+  en: 90585dc109b5f4cf
+  zh: b66a189b50b66374
+/session-subsystem/durability-migrations-and-search:
+  en: c48348db27ea5517
+  zh: b5536d96a5c1135b
+/session-subsystem/turn-context-compaction-and-interactive-capabilities:
+  en: dbe78f0b9decf23e
+  zh: 45c0d19a01f8ea82

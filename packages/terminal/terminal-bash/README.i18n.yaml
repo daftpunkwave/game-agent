@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/terminal/terminal-bash/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/terminal/terminal-bash/README.md
+/:
+  en: e55e3aec3a3d8dc1
+  zh: e4b003b7bcf51112
+/game-agent-terminal-bash:
+  en: 3dbd6ac0a4cc0899
+  zh: 3dbd6ac0a4cc0899
+/game-agent-terminal-bash/summary:
+  en: 0f1e5f52d7c784a2
+  zh: 65fdb57b5908145a
+/game-agent-terminal-bash/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-terminal-bash/use-this-package:
+  en: b74f07e7aa97db17
+  zh: aec61a1d91b2eb0a
+/game-agent-terminal-bash/use-this-package/when-to-choose-it:
+  en: 62bf5008d23c91fa
+  zh: 9182a48e60af68a7
+/game-agent-terminal-bash/use-this-package/minimal-configuration:
+  en: 21e80bf9dddc59d1
+  zh: ddcf2cbb2e65a8f7
+/game-agent-terminal-bash/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-terminal-bash/understand-the-implementation/design-concept:
+  en: cc80d041a47e66f3
+  zh: d0a94e29b23c1c09
+/game-agent-terminal-bash/understand-the-implementation/source-map:
+  en: e0d5a6889410a267
+  zh: 27e53101b4cfca17
+/game-agent-terminal-bash/further-exploration:
+  en: c266b22462216695
+  zh: 25840b51195518e1
+/game-agent-terminal-bash/model-experience:
+  en: be35bb81e52fed4c
+  zh: 104218e97b04e0f5
+/game-agent-terminal-bash/model-experience/kv-cache-effect:
+  en: 382d3e536a5251ab
+  zh: 3ead8917b86064f9
+/game-agent-terminal-bash/known-limitations-and-deferred-work:
+  en: d8a23d5140f647f3
+  zh: 903c17da5efeef08
+/game-agent-terminal-bash/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

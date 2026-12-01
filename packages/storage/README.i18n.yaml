@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/storage/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/storage/README.md
+/:
+  en: 5886e96f7c829df1
+  zh: 8cf0ecfcd8c4e12f
+/storage-storage-hub-domains-and-backends:
+  en: 3b14a6a8074c180d
+  zh: 2abb27c5912566dd
+/storage-storage-hub-domains-and-backends/summary:
+  en: 5b25c6fb700b9c0d
+  zh: 1a5582e4751a4c23
+/storage-storage-hub-domains-and-backends/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 22f60732c2660ab3
+/storage-storage-hub-domains-and-backends/packages:
+  en: fc11d03de63871d0
+  zh: e10ed1b89e45177b
+/storage-storage-hub-domains-and-backends/related-documentation:
+  en: c3f74ceec8124770
+  zh: 652231d9173a0691
+/storage-storage-hub-domains-and-backends/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

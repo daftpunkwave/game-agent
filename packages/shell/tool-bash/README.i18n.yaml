@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/shell/tool-bash/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/tool-bash/README.md
+/:
+  en: d31fbdb30087c194
+  zh: 738a8629486bacde
+/game-agent-tool-bash:
+  en: 6a4ecebeaed98cb8
+  zh: 6a4ecebeaed98cb8
+/game-agent-tool-bash/summary:
+  en: 90a5dc2f50fad6f4
+  zh: 8ee1d2eb967ab36e
+/game-agent-tool-bash/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-bash/use-this-package:
+  en: c5e0a48b497388c3
+  zh: 66810d9e67f0fe86
+/game-agent-tool-bash/use-this-package/when-to-choose-it:
+  en: 06a84266d70d77d5
+  zh: a452cdbe4c7cdd44
+/game-agent-tool-bash/use-this-package/minimal-configuration:
+  en: abe3c44db493c642
+  zh: b56ab1ebe60c9aeb
+/game-agent-tool-bash/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-tool-bash/understand-the-implementation/design-concept:
+  en: 5b2ceff4f36d841c
+  zh: cc8454285bb5b4ff
+/game-agent-tool-bash/understand-the-implementation/source-map:
+  en: 7be407fafe41b968
+  zh: a4b013c0bab843c0
+/game-agent-tool-bash/further-exploration:
+  en: e572fd4dba45cb51
+  zh: 07f22f34bda26ecf
+/game-agent-tool-bash/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-bash/model-experience/bash:
+  en: a8362f969e0089fd
+  zh: a8362f969e0089fd
+/game-agent-tool-bash/model-experience/bash/what-the-model-sees:
+  en: b66d1b5ed1587cad
+  zh: ff317bac2984651c
+/game-agent-tool-bash/model-experience/bash/token-effect:
+  en: f12ebd3677e24997
+  zh: 8c8d6d86585dc66a
+/game-agent-tool-bash/model-experience/bash/kv-cache-effect:
+  en: 849dd95e2bbc1abe
+  zh: 68d0fbfd9cd19ee6
+/game-agent-tool-bash/known-limitations-and-deferred-work:
+  en: adfc9767bc9a936c
+  zh: e84abb8da86ae2de
+/game-agent-tool-bash/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

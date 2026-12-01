@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/compaction/compaction-image-offload/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/compaction/compaction-image-offload/README.md
+/:
+  en: 40ae96066304bff9
+  zh: 7edda29229231e2d
+/game-agent-compaction-image-offload:
+  en: f1bfa51f2741a50c
+  zh: 02576ee92ec309b5
+/game-agent-compaction-image-offload/summary:
+  en: d0facecd4d3113b1
+  zh: d6d2e5fce05d584c
+/game-agent-compaction-image-offload/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-compaction-image-offload/use-this-package:
+  en: af406cc4d1efefca
+  zh: e86234c6f6abd387
+/game-agent-compaction-image-offload/use-this-package/when-to-choose-it:
+  en: b80cf935649f8d7a
+  zh: 7ae74e6a75920bba
+/game-agent-compaction-image-offload/use-this-package/minimal-configuration:
+  en: 71629795b79a1e20
+  zh: e93ec4a0171055ed
+/game-agent-compaction-image-offload/understand-the-implementation:
+  en: b1b6a7b47923db6d
+  zh: ca9be063bb272ec7
+/game-agent-compaction-image-offload/understand-the-implementation/design-concept:
+  en: 5660baceac9f862e
+  zh: aa1874ba1f70bca5
+/game-agent-compaction-image-offload/understand-the-implementation/source-map:
+  en: 05540bf15d50a04d
+  zh: 39dea65a25cb99d3
+/game-agent-compaction-image-offload/further-exploration:
+  en: d84614df76c790d2
+  zh: 8e4f4758677f19b8
+/game-agent-compaction-image-offload/model-experience:
+  en: aca11c36d1b9025f
+  zh: 1aa7bdaf61605e52
+/game-agent-compaction-image-offload/model-experience/game-agent-compaction-image-offload:
+  en: 144d7de71ddc89ca
+  zh: 144d7de71ddc89ca
+/game-agent-compaction-image-offload/model-experience/game-agent-compaction-image-offload/what-the-model-sees:
+  en: 23054e0dbcf852dc
+  zh: 7167558f019c4d1e
+/game-agent-compaction-image-offload/model-experience/game-agent-compaction-image-offload/token-effect:
+  en: 4061bb49bebedf25
+  zh: 9d685579711939d8
+/game-agent-compaction-image-offload/model-experience/game-agent-compaction-image-offload/kv-cache-effect:
+  en: eb52eb5bfedb65b0
+  zh: 6526190b76300b41
+/game-agent-compaction-image-offload/known-limitations-and-deferred-work:
+  en: 7182e1ea52b03879
+  zh: 51cff8bdbfdc1817
+/game-agent-compaction-image-offload/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

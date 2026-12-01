@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/protocol/intent-ledger/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/protocol/intent-ledger/README.md
+/:
+  en: 6a5f777b9e1b86cb
+  zh: eb6fa0f0e99573c6
+/game-agent-intent-ledger:
+  en: ab09d2a795ae3262
+  zh: ab09d2a795ae3262
+/game-agent-intent-ledger/summary:
+  en: 2978f76f4160b6cf
+  zh: 1d480be740b8528e
+/game-agent-intent-ledger/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-intent-ledger/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-intent-ledger/use-this-package/when-to-use-it:
+  en: ffc16644d37b3c27
+  zh: 569ea36300bed134
+/game-agent-intent-ledger/use-this-package/entry-point:
+  en: 35c4553d6dcdf8c6
+  zh: 48da885dc27f815f
+/game-agent-intent-ledger/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-intent-ledger/understand-the-implementation/design-concept:
+  en: 74aaa84f66f47b2a
+  zh: 1a337f3028ba0410
+/game-agent-intent-ledger/understand-the-implementation/source-map:
+  en: 19770c64c0818589
+  zh: 1b23386facb789a2
+/game-agent-intent-ledger/further-exploration:
+  en: 0e57df910a330148
+  zh: edc19d58846f990f
+/game-agent-intent-ledger/model-experience:
+  en: 45615d3af3f86d0c
+  zh: abe9804bd6c2bf75
+/game-agent-intent-ledger/model-experience/kv-cache-effect:
+  en: 65fa783c0dd6e7b1
+  zh: e57a693b49f54c34
+/game-agent-intent-ledger/known-limitations-and-deferred-work:
+  en: 0d2a5da8764cbecf
+  zh: 80102f7a724f6a9a
+/game-agent-intent-ledger/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

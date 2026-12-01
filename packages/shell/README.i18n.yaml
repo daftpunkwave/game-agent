@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/shell/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/shell/README.md
+/:
+  en: e6a5fd66d370cd5a
+  zh: 8c6255184d93c948
+/shell-shell-seam-environment-executors-and-tools:
+  en: 2c4d69b5f2a65700
+  zh: 0967d746c9f134a3
+/shell-shell-seam-environment-executors-and-tools/summary:
+  en: aa6ffac94f2001ce
+  zh: 387d3f18b4136f75
+/shell-shell-seam-environment-executors-and-tools/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/shell-shell-seam-environment-executors-and-tools/packages:
+  en: 8ef665ba2bf8a203
+  zh: 4b8f768d25d28cc3
+/shell-shell-seam-environment-executors-and-tools/related-documentation:
+  en: efb9d95166fcf4be
+  zh: 508d573dd4cc197c
+/shell-shell-seam-environment-executors-and-tools/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

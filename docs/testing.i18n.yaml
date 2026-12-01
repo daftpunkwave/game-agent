@@ -1,0 +1,22 @@
+# Bilingual-pair consistency record for docs/testing.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/testing.md
+/testing-policy:
+  en: 98a9366ac920088d
+  zh: c79cef00c58ab84c
+/testing-policy/test-resolution-and-vitest-lanes:
+  en: 2a3e14385bca1a86
+  zh: 66d985cdb56c6ed6
+/testing-policy/determinism-and-injected-ports:
+  en: e2e026a8d0cc3e21
+  zh: 1b9f96d9cf4f9a18
+/testing-policy/test-doubles-and-boundary-fidelity:
+  en: 7d1a1378445e4285
+  zh: a220879afbf134ea
+/testing-policy/verification-tiers:
+  en: 29301b8311c887f8
+  zh: 02a0bbbbcfbec0d3
+/testing-policy/smoke-verification:
+  en: e30588bbe6e6d1a0
+  zh: 307662291a5fc621

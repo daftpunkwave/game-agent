@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/http-proxy/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/http-proxy/README.md
+/:
+  en: 15e39c8d091c5c63
+  zh: 6256e89a64178976
+/game-agent-http-proxy:
+  en: 915d984dd47bf5f4
+  zh: 915d984dd47bf5f4
+/game-agent-http-proxy/summary:
+  en: 9b5f79d8b2fd3b31
+  zh: 6419c36feb04e43c
+/game-agent-http-proxy/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-http-proxy/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-http-proxy/use-this-package/when-to-use-it:
+  en: 6455cef825fa8ab2
+  zh: 5d643b83d931b3e3
+/game-agent-http-proxy/use-this-package/entry-point:
+  en: ac67358d94ef2c53
+  zh: d626772ebf82003a
+/game-agent-http-proxy/understand-the-implementation:
+  en: 7c16dcac9fcf0f81
+  zh: 381db364eb88e568
+/game-agent-http-proxy/understand-the-implementation/design-concept:
+  en: 2f942f357a183346
+  zh: c44e7c15dfde5008
+/game-agent-http-proxy/understand-the-implementation/source-map:
+  en: 59bcc7993b2a663f
+  zh: ea56f683ec5f3e4a
+/game-agent-http-proxy/further-exploration:
+  en: 1ff8d01f8d56754b
+  zh: e24f96fcdff25361
+/game-agent-http-proxy/model-experience:
+  en: 659d3e0320b761be
+  zh: bdddfdb58d5456ea
+/game-agent-http-proxy/model-experience/kv-cache-effect:
+  en: 88322d89530e3126
+  zh: c799267408f87bd7
+/game-agent-http-proxy/known-limitations-and-deferred-work:
+  en: 0cc98c8310944edc
+  zh: f452967f0ee34b9a
+/game-agent-http-proxy/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

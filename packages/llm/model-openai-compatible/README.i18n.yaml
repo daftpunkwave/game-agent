@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/llm/model-openai-compatible/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/model-openai-compatible/README.md
+/:
+  en: 89884b3ab3c1bc6e
+  zh: bdb0a9984f9c1804
+/game-agent-model-openai-compatible:
+  en: cd09b47e173283e7
+  zh: cd09b47e173283e7
+/game-agent-model-openai-compatible/summary:
+  en: 740c0c1c85634b9f
+  zh: 3c523cac69b5d458
+/game-agent-model-openai-compatible/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-model-openai-compatible/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-model-openai-compatible/use-this-package/when-to-use-it:
+  en: ecb1ba36148c3f3f
+  zh: d81efd68015c8ed7
+/game-agent-model-openai-compatible/use-this-package/entry-point:
+  en: 80664331fe55c465
+  zh: 4ef6987ea1ad5a1d
+/game-agent-model-openai-compatible/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-model-openai-compatible/understand-the-implementation/design-concept:
+  en: c1f7ce94dfb42d5b
+  zh: aa89955c68b74949
+/game-agent-model-openai-compatible/understand-the-implementation/source-map:
+  en: 43d76321873a9768
+  zh: 9ab6a107f16cf81c
+/game-agent-model-openai-compatible/further-exploration:
+  en: 4a7e78b890e051aa
+  zh: 592597c2462bc7d6
+/game-agent-model-openai-compatible/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-model-openai-compatible/model-experience/chat-completions-request-serialization-complete:
+  en: 4cca24a9164a00a4
+  zh: c6895fade9cf630d
+/game-agent-model-openai-compatible/model-experience/chat-completions-request-serialization-complete/what-the-model-sees:
+  en: bdb5d39888c58761
+  zh: 8fd604fd45c6d3c6
+/game-agent-model-openai-compatible/model-experience/chat-completions-request-serialization-complete/token-effect:
+  en: 667cd0182cecb30d
+  zh: 34822ae4ff133678
+/game-agent-model-openai-compatible/model-experience/chat-completions-request-serialization-complete/kv-cache-effect:
+  en: ec3868eae2f7add5
+  zh: 8bd9ee57a8bba39c
+/game-agent-model-openai-compatible/known-limitations-and-deferred-work:
+  en: ff184119bdfc5023
+  zh: c3f8d49b2fbe21e0
+/game-agent-model-openai-compatible/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

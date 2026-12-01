@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/util/timeout/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/util/timeout/README.md
+/:
+  en: 195abbe41b04aed4
+  zh: 93c25bb7b29fdb43
+/game-agent-timeout:
+  en: 6a77abacfda59092
+  zh: 6a77abacfda59092
+/game-agent-timeout/summary:
+  en: 2079d629fefff6da
+  zh: c4398156e6cb47ae
+/game-agent-timeout/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-timeout/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-timeout/use-this-package/when-to-use-it:
+  en: dce90f30383ec6d5
+  zh: 9a4029a35385e7f2
+/game-agent-timeout/use-this-package/entry-point:
+  en: 7a1a435ff34c3151
+  zh: a99ebf10f2c48e02
+/game-agent-timeout/understand-the-implementation:
+  en: 4354116f71ff3f79
+  zh: 93055efc2941cacf
+/game-agent-timeout/understand-the-implementation/design-concept:
+  en: d4a0eac915fd0995
+  zh: d084c84945e6bca7
+/game-agent-timeout/understand-the-implementation/source-map:
+  en: a5178dec690ced7e
+  zh: 38bad27df38ba707
+/game-agent-timeout/further-exploration:
+  en: f07540782b71651f
+  zh: 0277da2d9b2e5546
+/game-agent-timeout/model-experience:
+  en: ab6c510dafac4614
+  zh: 38aeb8f1b56dee49
+/game-agent-timeout/model-experience/kv-cache-effect:
+  en: 5fec9fe4fbef01c6
+  zh: 0f873e37db52fb7d
+/game-agent-timeout/known-limitations-and-deferred-work:
+  en: fc1ac1d54022e657
+  zh: 132b497c38c91e28
+/game-agent-timeout/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

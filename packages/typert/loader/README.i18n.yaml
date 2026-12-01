@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/typert/loader/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/typert/loader/README.md
+/:
+  en: 605dda1b143850fe
+  zh: 83047c5a4c651621
+/game-agent-typert-loader:
+  en: e336c3eb775b88c3
+  zh: e336c3eb775b88c3
+/game-agent-typert-loader/summary:
+  en: fc71d6fbccb290ce
+  zh: ed66de68f96474b8
+/game-agent-typert-loader/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-typert-loader/use-this-package:
+  en: c483cdde083893b7
+  zh: 67f9926bd3b8354c
+/game-agent-typert-loader/use-this-package/when-to-choose-it:
+  en: 8f9f71961e8a7d5d
+  zh: 33c4305d08cbb92e
+/game-agent-typert-loader/use-this-package/minimal-configuration:
+  en: 29d80b861765bc58
+  zh: c75816892233eb16
+/game-agent-typert-loader/understand-the-implementation:
+  en: bb9032cb57ad60e5
+  zh: d8e6fb5e06da577c
+/game-agent-typert-loader/understand-the-implementation/design-concept:
+  en: 630b1698df321ff2
+  zh: bd0e0c469fc25ec8
+/game-agent-typert-loader/understand-the-implementation/source-map:
+  en: 1ca431a7d35b2862
+  zh: eec2942bef9efd7c
+/game-agent-typert-loader/further-exploration:
+  en: f7fea3dc95f776d7
+  zh: 2eac38c1f1c738c8
+/game-agent-typert-loader/model-experience:
+  en: 0017e96d76bfbb22
+  zh: 7930c7da53b91ff5
+/game-agent-typert-loader/model-experience/kv-cache-effect:
+  en: 127b60c41115ba95
+  zh: a0a99c7c741ebf24
+/game-agent-typert-loader/known-limitations-and-deferred-work:
+  en: 187b65c7b0a867ac
+  zh: 60322e50815f7c39
+/game-agent-typert-loader/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

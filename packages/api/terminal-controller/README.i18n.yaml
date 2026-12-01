@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/api/terminal-controller/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/api/terminal-controller/README.md
+/:
+  en: 64c6fc6a6e6b5ef1
+  zh: 276743718f1f5d40
+/terminal-controller:
+  en: d41cc7cdf8b6a013
+  zh: d41cc7cdf8b6a013
+/terminal-controller/summary:
+  en: a93c518172455d58
+  zh: 5d8c4d164d997dbf
+/terminal-controller/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/terminal-controller/use-this-package:
+  en: e6aebf89f8f25919
+  zh: af9627105d2c7d6c
+/terminal-controller/use-this-package/key-exports-and-services:
+  en: 52df0c11e32aa1a5
+  zh: c4b6156e603f1366
+/terminal-controller/understand-the-implementation:
+  en: 5dcefc5f2cd5f15e
+  zh: 44ac01cd021335b0
+/terminal-controller/further-exploration:
+  en: dc951602fc9735d3
+  zh: e8617d48ba01ee5d
+/terminal-controller/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/terminal-controller/model-experience/what-the-model-sees:
+  en: 6a4176508f6f25c1
+  zh: 86c267241d122766
+/terminal-controller/model-experience/kv-cache-effect:
+  en: 5b1d7c465f15d130
+  zh: 70afe59243f93c0e
+/terminal-controller/known-limitations-and-deferred-work:
+  en: bbb1aea48ddd40b3
+  zh: fb516d6fe04443a2
+/terminal-controller/known-limitations-and-deferred-work/dev-note:
+  en: 696e8aac6e391fb0
+  zh: 41d67d0eb90cc09c

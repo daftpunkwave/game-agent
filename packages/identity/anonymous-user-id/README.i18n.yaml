@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/identity/anonymous-user-id/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/identity/anonymous-user-id/README.md
+/:
+  en: 409f95372f57a234
+  zh: 1f5b1bf31a1a3219
+/game-agent-anonymous-user-id:
+  en: a18631ec6508ef84
+  zh: a18631ec6508ef84
+/game-agent-anonymous-user-id/summary:
+  en: 44ef71b2b2629212
+  zh: 7bdabb42409e233d
+/game-agent-anonymous-user-id/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-anonymous-user-id/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-anonymous-user-id/use-this-package/when-to-use-it:
+  en: 54117481c3dfff84
+  zh: 39e12b99d66de741
+/game-agent-anonymous-user-id/use-this-package/entry-point:
+  en: 9ab2f93b98ac0a11
+  zh: b28dff5f5dc8ba8c
+/game-agent-anonymous-user-id/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-anonymous-user-id/understand-the-implementation/design-concept:
+  en: b59a6dff5dd5c681
+  zh: a7e033f4aad579ad
+/game-agent-anonymous-user-id/understand-the-implementation/source-map:
+  en: 92839c63cfc58cb5
+  zh: 43c8627bff56f5b8
+/game-agent-anonymous-user-id/further-exploration:
+  en: 6a95f3e6ca8b2b95
+  zh: 978b6c1c866cd609
+/game-agent-anonymous-user-id/model-experience:
+  en: 9b500d591f6b6ed1
+  zh: 117c228a883d4280
+/game-agent-anonymous-user-id/model-experience/kv-cache-effect:
+  en: 960dac89e6d80bf9
+  zh: 7201cf6e5c56e4ad
+/game-agent-anonymous-user-id/known-limitations-and-deferred-work:
+  en: 94683d4b7776a49a
+  zh: 20f41d2f3f935c08
+/game-agent-anonymous-user-id/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6
