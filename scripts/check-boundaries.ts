@@ -2,6 +2,8 @@
  * Responsibilities: Enforce package boundaries: declared dependencies, runtime declarations that source files use, imports only through declared package entries, an acyclic package graph, layer rules for the game protocol and agent runtime packages, no Node I/O modules in cognition packages, and isolation of third-party SDKs.
  * Contracts: Scans `packages/<group>/<name>` and `apps/<name>`; prints every violation and exits with code 1 when any exists.
  * Constraints: Static text analysis of import specifiers; run with `node scripts/check-boundaries.ts` from the repository root.
+ * A bundle package (`gameAgent.bundle` in its manifest) uses the packages its patch rows name, and a dependency on a
+ * bundle counts as used: profiles load bundles and their plugins by name, not through imports.
  * Service use is matched by property and string names, so a name shared with an unrelated property can keep a peer that
  * is not needed; it never rejects a peer that is. `devDependencies` are not checked for use: they also satisfy the peers
  * of test kits, which their names alone cannot show.
@@ -29,6 +31,10 @@ interface WorkspacePackage {
   readonly exposesSource: boolean
   /** Whether `exports` declares the generated `./typert` or `./remote` entries. */
   readonly publishesTypert: boolean
+  /** Whether the manifest declares `gameAgent.bundle`: a profile layer that is installed by name and has no import surface. */
+  readonly isBundle: boolean
+  /** Packages named by the plugin rows of the bundle's patch files; a bundle uses them by loading them at boot. */
+  readonly bundleUses: ReadonlySet<string>
 }
 
 /**
@@ -92,6 +98,8 @@ const NON_IMPORT_USE_PATTERN = /(?<![.\w$])(?:require|require\.resolve|import\.m
 /** Kernel `Context` augmentations, whose fields name the services a package provides. */
 const CONTEXT_AUGMENTATION_PATTERN = /declare\s+module\s+['"]@game-agent\/kernel['"]\s*\{\s*(?:export\s+)?interface\s+Context\s*\{([\s\S]*?)\n\s*\}/g
 const SERVICE_FIELD_PATTERN = /^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)\??\s*:/gm
+/** The plugin package of one patch row: `name: '<package>[/subpath]'`, quoted or bare. */
+const BUNDLE_ROW_NAME_PATTERN = /^\s*(?:-\s+)?name:\s*['"]?((?:@[\w.-]+\/)?[\w.-]+(?:\/[\w./-]+)?)['"]?\s*$/gm
 
 /**
  * Run-time imports of the modules that `pnpm build` generates for a package exporting `./typert` or `./remote`
@@ -136,6 +144,7 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
     name: string
     devDependencies?: Record<string, string>
     exports?: unknown
+    gameAgent?: { bundle?: { patch?: string | string[] } }
   } & Partial<Record<RuntimeSection, Record<string, string>>>
   const exportsField = manifest.exports
   const entries = typeof exportsField === 'object' && exportsField !== null && Object.keys(exportsField).every((key) => key.startsWith('.'))
@@ -149,10 +158,19 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
       for (const field of (block[1] ?? '').matchAll(SERVICE_FIELD_PATTERN)) if (field[1] !== undefined) services.add(field[1])
     }
   }
+  const bundlePatches = manifest.gameAgent?.bundle?.patch
+  const bundleUses = new Set<string>()
+  for (const patch of typeof bundlePatches === 'string' ? [bundlePatches] : bundlePatches ?? []) {
+    for (const row of (await readFile(join(dir, patch), 'utf8')).matchAll(BUNDLE_ROW_NAME_PATTERN)) {
+      if (row[1] !== undefined) bundleUses.add(packageNameOf(row[1]))
+    }
+  }
   return {
     entries: new Set(entries),
     exposesSource: typeof exportsField === 'object' && exportsField !== null && Object.hasOwn(exportsField, './src/*'),
     publishesTypert: entries.includes('./typert') || entries.includes('./remote'),
+    isBundle: bundlePatches !== undefined,
+    bundleUses,
     name: manifest.name,
     group,
     dir,
@@ -207,7 +225,7 @@ async function main(): Promise<number> {
   const violations: string[] = []
   for (const item of packages) {
     /** Packages that source files or the generated Typert modules import, resolve, or augment. */
-    const sourceUses = new Set<string>(item.publishesTypert ? TYPERT_ARTIFACT_IMPORTS : [])
+    const sourceUses = new Set<string>([...item.publishesTypert ? TYPERT_ARTIFACT_IMPORTS : [], ...item.bundleUses])
     let sourceText = ''
     for (const kind of ['src', 'tests'] as const) {
       for (const file of await listTypeScript(join(item.dir, kind))) {
@@ -266,6 +284,8 @@ async function main(): Promise<number> {
       if (sourceUses.has(name)) continue
       // A peer that provides a kernel service the source uses is a run-time requirement even without an import.
       const target = workspace.get(name)
+      // A bundle has no import surface: an installation that boots profiles uses it by installing it by name.
+      if (target?.isBundle === true) continue
       if (section === 'peerDependencies' && target !== undefined && [...target.services].some((service) => usesService(sourceText, service))) continue
       violations.push(`${manifestPath}: ${section} declares ${name}, but no source file imports, resolves, augments, or uses a service of it; declare it in devDependencies when only tests use it, otherwise remove it`)
     }
