@@ -3,13 +3,16 @@
  * under the same keys with different types, so a program that sees both faces fails with type conflicts far from
  * their cause. This module reports the cause at the import or project reference that introduces it.
  * Contracts: `faceViolations(root)` returns repository-relative diagnostics for:
- * - a Client source (`src/client/**` of any package, or `src/**` of a Client-face package) importing a workspace
- *   package entry that only the Host face compiles: the root entry or another non-`./client` entry of a Dual package;
- * - a Host source (`src/**` outside `src/client/` of a Host or Dual package) importing a `./client` entry;
- * - a `*.client.*` test importing a Host source of a Dual package (its `src/` outside `src/client/`), or a Host test
- *   (any other test file) importing a `./client` entry or a Dual package's `src/client/` module;
+ * - a Client file (`src/client/**`, `src/**` of a Client package, or a `*.client.*` test) importing a Host entry, a
+ *   Host source, or a relative Host module of a Dual package that reaches a kernel augmentation;
+ * - a Host file (Host sources and every other test) importing a `./client` entry, a Client package, or a Client
+ *   source of a Dual package that reaches a kernel augmentation;
  * - a project reference that enters a Dual package through the face file of the other face, or through its
  *   file-less `tsconfig.json`.
+ * A module is neutral, and allowed from either face, when neither it nor anything it reaches declares a kernel
+ * augmentation; the walk follows relative imports and imports of Dual Host entries. Single-face packages such as the
+ * kernel and the protocol types are shared leaves that both programs compile, and their augmentations do not
+ * conflict, so the walk stops there.
  * The face of a package is read from its project files: `tsconfig.host.json` plus `tsconfig.client.json` mark a Dual
  * package, and a `tsconfig.json` extending `tsconfig.base.client.json` marks a Client package.
  * Constraints: Static text analysis; run from the repository root after `pnpm sync:projects`. Type-only imports count:
@@ -39,6 +42,9 @@ function importSpecifiers(text: string): string[] {
 }
 
 const toPosix = (path: string): string => path.replaceAll('\\', '/')
+
+/** Workspace packages by name, filled by {@link faceViolations} before any neutrality walk. */
+const workspaceByName = new Map<string, FacePackage>()
 
 async function readJson<T>(path: string): Promise<T | undefined> {
   try {
@@ -133,6 +139,8 @@ export async function faceViolations(root: string): Promise<string[]> {
     if (item !== undefined) packages.push(item)
   }
   const byName = new Map(packages.map((item) => [item.name, item]))
+  workspaceByName.clear()
+  for (const [name, item] of byName) workspaceByName.set(name, item)
   const violations: string[] = []
   for (const item of packages) {
     for (const kind of ['src', 'tests']) {
@@ -143,11 +151,13 @@ export async function faceViolations(root: string): Promise<string[]> {
         const text = await readFile(file, 'utf8')
         for (const specifier of importSpecifiers(text)) {
           if (specifier.startsWith('.')) {
-            if (item.shape === 'dual' && face === 'host') {
+            if (item.shape === 'dual') {
               const resolved = resolve(dirname(file), specifier)
               const local = toPosix(relative(item.dir, resolved))
-              if (local.startsWith('src/client/') && !await isNeutralClientModule(resolved)) {
+              if (face === 'host' && local.startsWith('src/client/') && !await isNeutralClientModule(resolved)) {
                 violations.push(`${where}: ${specifier} is a Client source of ${item.name} that reaches a kernel augmentation; a Host file must not import it (move the test to a *.client.* file)`)
+              } else if (face === 'client' && local.startsWith('src/') && !local.startsWith('src/client/') && !await isNeutralModule(resolved)) {
+                violations.push(`${where}: ${specifier} is a Host source of ${item.name} that reaches a kernel augmentation; a Client file must not import it`)
               }
             }
             continue
@@ -157,8 +167,8 @@ export async function faceViolations(root: string): Promise<string[]> {
           const subpath = `.${specifier.slice(target.name.length)}`
           if (subpath.startsWith('./src/')) {
             const clientModule = subpath.startsWith('./src/client/')
-            if (target.shape === 'dual' && face === 'client' && !clientModule) {
-              violations.push(`${where}: ${specifier} is a Host source of ${target.name}; a Client file may only import its ./client entry or modules under src/client/`)
+            if (target.shape === 'dual' && face === 'client' && !clientModule && !await isNeutralModule(join(target.dir, subpath))) {
+              violations.push(`${where}: ${specifier} is a Host source of ${target.name} that reaches a kernel augmentation; a Client file may only import its ./client entry, modules under src/client/, or Host modules free of augmentations`)
             } else if (target.shape === 'dual' && face === 'host' && clientModule && !await isNeutralClientModule(join(target.dir, subpath))) {
               violations.push(`${where}: ${specifier} is a Client source of ${target.name} that reaches a kernel augmentation; a Host file must not import it (move the test to a *.client.* file)`)
             }
@@ -190,7 +200,12 @@ async function isNeutralHostEntry(target: FacePackage, subpath: string): Promise
   return isNeutralModule(join(target.dir, source))
 }
 
-/** Whether a module and every module it reaches through relative imports are free of kernel augmentations. */
+/**
+ * Whether a module is safe for either face: neither it nor any module it reaches declares a kernel augmentation of
+ * one face. The walk follows relative imports and imports of a Dual package's Host entries, whose augmentations
+ * conflict with that package's Client face. Imports of single-face packages (the kernel, protocol and session
+ * types) are shared leaves that both faces compile, so the walk stops there.
+ */
 async function isNeutralModule(file: string, seen = new Set<string>()): Promise<boolean> {
   if (seen.has(file)) return true
   seen.add(file)
@@ -198,8 +213,17 @@ async function isNeutralModule(file: string, seen = new Set<string>()): Promise<
   if (text === undefined) return false
   if (/declare\s+module\s+['"]@game-agent\/kernel['"]/.test(text)) return false
   for (const specifier of importSpecifiers(text)) {
-    if (!specifier.startsWith('.')) continue
-    if (!await isNeutralModule(resolve(dirname(file), specifier), seen)) return false
+    if (specifier.startsWith('.')) {
+      if (!await isNeutralModule(resolve(dirname(file), specifier), seen)) return false
+      continue
+    }
+    const target = workspaceByName.get(packageNameOf(specifier))
+    if (target?.shape !== 'dual') continue
+    const subpath = `.${specifier.slice(target.name.length)}`
+    if (!target.hostEntries.has(subpath)) continue
+    const manifest = await readJson<{ exports?: Record<string, unknown> }>(join(target.dir, 'package.json'))
+    const source = sourceTarget(manifest?.exports?.[subpath])
+    if (source === undefined || !await isNeutralModule(join(target.dir, source), seen)) return false
   }
   return true
 }

@@ -232,43 +232,55 @@ function references(project: Project, byName: ReadonlyMap<string, Project>, face
   return project.workspaceDependencies.map((dependency) => ({ path: referencePath(project.dir, byName.get(dependency) as Project, face) }))
 }
 
-/** The project files of one package, keyed by absolute path. */
+/**
+ * The project files of one package, keyed by absolute path. Extra compiler options a package keeps survive a change
+ * of shape: a package becoming Dual carries the options of its single `tsconfig.json` into both face files, and a
+ * Dual package becoming single keeps the options its two face files share.
+ */
 function packageConfigs(project: Project, byName: ReadonlyMap<string, Project>, existing: ReadonlyMap<string, ProjectConfig | undefined>): Map<string, ProjectConfig> {
   const base = (file: string): string => toPosix(relative(project.dir, join(root, file)))
   const configs = new Map<string, ProjectConfig>()
   const main = join(project.dir, 'tsconfig.json')
+  const hostPath = join(project.dir, 'tsconfig.host.json')
+  const clientPath = join(project.dir, 'tsconfig.client.json')
+  const wasDual = existing.get(hostPath) !== undefined && existing.get(clientPath) !== undefined
   if (project.shape !== 'dual') {
     const face = project.shape === 'client' ? 'client' : 'host'
+    const kept = wasDual ? sharedOptions(keptOptions(existing.get(hostPath)), keptOptions(existing.get(clientPath))) : keptOptions(existing.get(main))
     configs.set(main, {
       extends: base(face === 'client' ? 'tsconfig.base.client.json' : 'tsconfig.base.json'),
-      compilerOptions: { rootDir: 'src', outDir: 'lib', tsBuildInfoFile: 'lib/tsconfig.tsbuildinfo', ...keptOptions(existing.get(main)) },
+      compilerOptions: { rootDir: 'src', outDir: 'lib', tsBuildInfoFile: 'lib/tsconfig.tsbuildinfo', ...kept },
       include: ['src'],
       references: references(project, byName, face),
     })
     return configs
   }
+  const carried = wasDual ? undefined : keptOptions(existing.get(main))
   configs.set(main, { files: [], references: [{ path: './tsconfig.host.json' }, { path: './tsconfig.client.json' }] })
-  const hostPath = join(project.dir, 'tsconfig.host.json')
   configs.set(hostPath, {
     extends: base('tsconfig.base.json'),
-    compilerOptions: { rootDir: 'src', outDir: 'lib', tsBuildInfoFile: 'lib/tsconfig.host.tsbuildinfo', ...keptOptions(existing.get(hostPath)) },
+    compilerOptions: { rootDir: 'src', outDir: 'lib', tsBuildInfoFile: 'lib/tsconfig.host.tsbuildinfo', ...carried ?? keptOptions(existing.get(hostPath)) },
     include: ['src'],
     exclude: ['src/client'],
     references: references(project, byName, 'host'),
   })
-  const clientPath = join(project.dir, 'tsconfig.client.json')
   configs.set(clientPath, {
     extends: base('tsconfig.base.client.json'),
     compilerOptions: {
       rootDir: 'src',
       outDir: CLIENT_FACE_OUT_DIR,
       tsBuildInfoFile: 'lib/tsconfig.client.tsbuildinfo',
-      ...keptOptions(existing.get(clientPath)),
+      ...carried ?? keptOptions(existing.get(clientPath)),
     },
     include: ['src/client', ...project.sharedClientFiles],
     references: references(project, byName, 'client'),
   })
   return configs
+}
+
+/** Options with the same value in both face files: the ones a package returning to one face keeps. */
+function sharedOptions(host: Record<string, unknown>, client: Record<string, unknown>): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(host).filter(([key, value]) => JSON.stringify(client[key]) === JSON.stringify(value)))
 }
 
 /**
