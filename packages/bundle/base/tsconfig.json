@@ -25,7 +25,7 @@
       "path": "../../api/remote-access"
     },
     {
-      "path": "../../api/remote-gateway"
+      "path": "../../api/remote-gateway/tsconfig.host.json"
     },
     {
       "path": "../../attachment/attachment-local"
@@ -235,7 +235,7 @@
       "path": "../../typert/loader"
     },
     {
-      "path": "../../typert/registry"
+      "path": "../../typert/registry/tsconfig.host.json"
     },
     {
       "path": "../../interaction/user-approval"

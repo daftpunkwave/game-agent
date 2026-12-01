@@ -1,5 +1,5 @@
 {
-  "extends": "../../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.client.json",
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "lib",
@@ -10,7 +10,7 @@
   ],
   "references": [
     {
-      "path": "../../client/connection"
+      "path": "../../client/connection/tsconfig.client.json"
     },
     {
       "path": "../../kernel/kit"

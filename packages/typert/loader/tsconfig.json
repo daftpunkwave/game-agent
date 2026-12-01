@@ -22,7 +22,7 @@
       "path": "../../kernel/schema"
     },
     {
-      "path": "../registry"
+      "path": "../registry/tsconfig.host.json"
     }
   ]
 }

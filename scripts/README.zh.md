@@ -9,8 +9,8 @@
 | 脚本 | 命令 | 职责 |
 |---|---|---|
 | [`generate-typert.ts`](generate-typert.ts) | `pnpm generate:typert` | 在 `tsc -b` 之前生成 Typert 宿主反射与 Remote 客户端模块 |
-| [`sync-projects.ts`](sync-projects.ts) | `pnpm sync:projects` | 重新生成各包、应用与根目录的 `tsconfig.json` 项目引用（`--check` 仅校验是否最新） |
-| [`check-boundaries.ts`](check-boundaries.ts) | `pnpm check:boundaries` | 校验声明依赖、未使用的运行时依赖、导出入口限制、依赖无环图、分层规则、认知包 I/O 禁止与 MCP SDK 隔离 |
+| [`sync-projects.ts`](sync-projects.ts) | `pnpm sync:projects` | 按编译面重新生成根解决方案、宿主与客户端两个聚合配置以及各包的项目配置（`--check` 仅校验是否最新） |
+| [`check-boundaries.ts`](check-boundaries.ts) | `pnpm check:boundaries` | 校验声明依赖、未使用的运行时依赖、导出入口限制、依赖无环图、分层规则、认知包 I/O 禁止、MCP SDK 隔离，以及经 [`compiler-faces.ts`](compiler-faces.ts) 校验宿主面与客户端面分离 |
 | [`check-headers.ts`](check-headers.ts) | `pnpm check:headers` | 强制源码文件头包含 `Responsibilities`、`Contracts`、`Constraints`（或按例外清单检查），并禁止残留标记与 `console.log` |
 | [`check-notices.ts`](check-notices.ts) | `pnpm check:notices` | 校验 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) 与实际运行时依赖及许可白名单一致（`pnpm sync:notices` 可重写） |
 | [`check-smoke.ts`](check-smoke.ts) | `pnpm check:smoke` | 在 Node.js 下逐一导入每个已编译包的运行时入口，并执行 `apps/cli/lib/main.js help` |

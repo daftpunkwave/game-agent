@@ -52,7 +52,7 @@ scripts/                  repository and documentation gates
 pnpm install
 pnpm build              # generate Typert artifacts, then tsc -b: type-check everything and compile each package and app from src/ to lib/
 pnpm test               # vitest
-pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement; tsconfig references match package dependencies
+pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement, Host/Client compiler-face separation; tsconfig references match package dependencies
 pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
 pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; their licenses are on the allow list
 pnpm check:docs         # translation pairing, line wrapping, relative links/anchors, doc budgets, package README summaries and standards
@@ -61,7 +61,7 @@ pnpm check:static       # boundaries, headers, notices, and docs: platform-indep
 pnpm check:runtime      # build, test, and smoke: the platform-sensitive part
 pnpm check              # all of the above: check:static first, then check:runtime
 pnpm check:conventions  # Conventional Commits and English-only commit messages in origin/main..HEAD (CI also checks PR title and description)
-pnpm sync:projects      # regenerate tsconfig.json files after adding a package or changing workspace dependencies
+pnpm sync:projects      # regenerate the tsconfig files (root solution, Host and Client aggregates, per-package faces) after adding a package or changing workspace dependencies
 pnpm sync:notices       # regenerate the runtime dependency table of THIRD_PARTY_NOTICES.md after changing third-party dependencies
 pnpm game-agent help    # run the compiled CLI (after pnpm build)
 ```

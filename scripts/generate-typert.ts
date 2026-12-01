@@ -4,8 +4,8 @@
  * Remote methods, `lib/typert.remote-client.{js,d.ts,d.ts.map}` (the client binding of those methods).
  * Contracts: A contributor is a package whose `exports` declare `./typert` (and `./remote` when it has Remote methods)
  * as `{ types: ./lib/typert.<face>.d.ts, default: ./lib/typert.<face>.js }` and whose public entries reach a kernel
- * service, event, or tagged Typert root. Packages are read from source through the project references of the root
- * `tsconfig.json`; an import that would need compiled output fails the pass. Prints one summary line and exits with
+ * service, event, or tagged Typert root. Packages are read from source through the project references of the Host
+ * aggregate `tsconfig.host.json`; an import that would need compiled output fails the pass. Prints one summary line and exits with
  * code 0 when every artifact was written, 1 when generation or writing failed, and 2 for unexpected arguments.
  * Constraints: Run from the repository root with
  * `node --conditions=@game-agent/source --import tsx/esm scripts/generate-typert.ts`: the generator source uses
@@ -22,7 +22,7 @@ import type { WorkspaceEmitResult } from '../packages/typert/generator/src/works
 const FACES = ['host'] as const
 
 const GENERATION_OPTIONS = {
-  hostConfig: 'tsconfig.json',
+  hostConfig: 'tsconfig.host.json',
   checkDiagnostics: false,
   rejectBuildOutputs: true,
   checkPackageFiles: false,

@@ -176,7 +176,7 @@ async function nodeFixture(interactions: 'none' | 'answer') {
     await ctx.plugin({ apply, inject })
     await mount(ctx)
     return {
-      ctx, connection: ctx.get('connection') as unknown as ConnectionHandle, cookies, endpoints, upgrading,
+      ctx, connection: ctx.get('connection') as ConnectionHandle, cookies, endpoints, upgrading,
       get socket() { return socket }, upgrade: () => { upgrade() }, close,
     }
   } catch (error) {

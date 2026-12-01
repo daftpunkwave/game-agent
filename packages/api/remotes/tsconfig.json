@@ -16,7 +16,7 @@
       "path": "../../preset/agent-preset-registry"
     },
     {
-      "path": "../remote-gateway"
+      "path": "../remote-gateway/tsconfig.host.json"
     },
     {
       "path": "../session-controller"

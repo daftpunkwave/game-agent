@@ -19,7 +19,7 @@
       "path": "../../util/brand"
     },
     {
-      "path": "../connection"
+      "path": "../connection/tsconfig.host.json"
     },
     {
       "path": "../../interaction/commands"

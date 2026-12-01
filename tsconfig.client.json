@@ -1,0 +1,38 @@
+{
+  "extends": "./tsconfig.base.client.json",
+  "compilerOptions": {
+    "composite": false,
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": false,
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "packages/*/*/tests/**/*.client.*",
+    "apps/*/tests/**/*.client.*"
+  ],
+  "exclude": [
+    "packages/typert/generator/tests/fixtures/**"
+  ],
+  "references": [
+    {
+      "path": "./packages/api/remote-gateway/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/config"
+    },
+    {
+      "path": "./packages/client/connection/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/store"
+    },
+    {
+      "path": "./packages/test-support/remote-mock"
+    },
+    {
+      "path": "./packages/typert/registry/tsconfig.client.json"
+    }
+  ]
+}

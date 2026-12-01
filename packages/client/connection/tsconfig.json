@@ -1,43 +1,11 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "lib",
-    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
-  },
-  "include": [
-    "src"
-  ],
+  "files": [],
   "references": [
     {
-      "path": "../../attachment/attachment"
+      "path": "./tsconfig.host.json"
     },
     {
-      "path": "../../util/brand"
-    },
-    {
-      "path": "../config"
-    },
-    {
-      "path": "../../host/webserver"
-    },
-    {
-      "path": "../../kernel/kernel"
-    },
-    {
-      "path": "../../llm/llm"
-    },
-    {
-      "path": "../../kernel/schema"
-    },
-    {
-      "path": "../../core/scope"
-    },
-    {
-      "path": "../../core/session"
-    },
-    {
-      "path": "../../typert/protocol"
+      "path": "./tsconfig.client.json"
     }
   ]
 }

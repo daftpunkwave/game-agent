@@ -1,36 +1,23 @@
 /** A Node API client recovers from a dropped mux socket through a real token Host by exchanging its token again. */
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { createInterface } from 'node:readline'
+import { fileURLToPath } from 'node:url'
 import { Context } from '@game-agent/kernel'
-import Loader from '@game-agent/kernel-loader'
-import Include from '@game-agent/kernel-include'
-import * as Connection from '@game-agent/client-connection'
 import {
   ConnectionRejectedError,
   installConnection,
   type ConnectionHandle,
   type ConnectionState,
 } from '@game-agent/client-connection/client'
-import * as Token from '@game-agent/host-authentication-token'
-import { BrowserAuth } from '@game-agent/host-authentication-token/src/browser-auth.ts'
-import LocalCredentials from '@game-agent/credentials-local'
-import WebServer from '@game-agent/host-webserver'
-import * as FrontendStatic from '@game-agent/host-frontend-static'
 import TypertRegistry from '@game-agent/typert-registry'
-import TypertGateway from '@game-agent/api-remote-gateway'
-import RemoteAccess from '@game-agent/api-remote-access'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import WebSocket from 'ws'
 import { apply, inject } from '../src/client/index.ts'
-import OperatorConnectFixture from './operator-connect-fixture.ts'
 
 interface Host {
-  readonly ctx: Context
+  readonly process: ChildProcessWithoutNullStreams
   readonly origin: string
-  readonly root: string
   readonly tokenUrl: URL
 }
 
@@ -45,6 +32,7 @@ interface Client {
 const hosts: Host[] = []
 const clients: Client[] = []
 const FAST_RECOVERY = { backoffBaseMs: 20, backoffFactor: 2, backoffMaxMs: 100, generationReadyTimeoutMs: 5_000 }
+const HOST_SCRIPT = fileURLToPath(new URL('./token-host.host.ts', import.meta.url))
 
 afterEach(async () => {
   for (const client of clients.splice(0)) {
@@ -56,11 +44,7 @@ afterEach(async () => {
       }
     }
   }
-  for (const host of hosts.splice(0)) {
-    host.ctx.get('operatorConnectFixture')?.streamCleanup.resolve(undefined)
-    await host.ctx.fiber.dispose()
-    await rm(host.root, { recursive: true, force: true })
-  }
+  for (const host of hosts.splice(0)) await stop(host)
   vi.restoreAllMocks()
 })
 
@@ -105,6 +89,7 @@ describe('Node API client reconnect through a token Host', () => {
     const client = await connect(host, host.tokenUrl)
     await vi.waitFor(() => { expect(client.connection.state.getSnapshot()).toBe('connected') }, { timeout: 15_000 })
 
+    hosts.splice(hosts.indexOf(host), 1)
     await stop(host)
 
     await vi.waitFor(() => { expect(client.exchanges.filter(status => status === 0).length).toBeGreaterThanOrEqual(2) }, { timeout: 15_000 })
@@ -114,54 +99,39 @@ describe('Node API client reconnect through a token Host', () => {
   }, 60_000)
 })
 
+/**
+ * Spawn the token Host fixture and wait for the line carrying its origin and launch-token URL. The Host runs in its
+ * own process because the Host and Client faces merge different services into the kernel `Context` under the same
+ * keys, so a Client test cannot load the Host plugins.
+ */
 async function boot(): Promise<Host> {
-  const root = await mkdtemp(join(tmpdir(), 'game-agent-node-reconnect-'))
-  const distIndex = join(root, 'index.html')
-  await writeFile(distIndex, '<head></head><body>node reconnect fixture</body>')
-  const configPath = join(root, 'game-agent.yml')
-  const rows = [
-    { name: '@game-agent/credentials-local', config: { path: join(root, '.credentials.yaml'), watch: false } },
-    { name: '@game-agent/host-webserver', config: { host: '127.0.0.1', port: 0 } },
-    { name: '@game-agent/client-connection' },
-    { name: '@game-agent/host-authentication-token' },
-    { name: '@game-agent/host-frontend-static', config: { distIndex } },
-    { name: '@game-agent/typert-registry' },
-    { name: '@game-agent/api-remote-access' },
-    { name: '@game-agent/api-remote-gateway' },
-    { name: '@fixture/operator-connect' },
-  ]
-  await writeFile(configPath, rows.map(row => `- ${JSON.stringify({ ...row, name: `kernel:${row.name}` })}`).join('\n') + '\n')
-  const ctx = new Context()
-  ctx.baseUrl = pathToFileURL(root).href + '/'
-  await ctx.plugin(Loader)
-  Object.assign(ctx.loader.builtins, {
-    include: Include,
-    '@game-agent/credentials-local': LocalCredentials,
-    '@game-agent/host-webserver': WebServer,
-    '@game-agent/client-connection': Connection,
-    '@game-agent/host-authentication-token': Token,
-    '@game-agent/host-frontend-static': FrontendStatic,
-    '@game-agent/typert-registry': TypertRegistry,
-    '@game-agent/api-remote-access': RemoteAccess,
-    '@game-agent/api-remote-gateway': TypertGateway,
-    '@fixture/operator-connect': OperatorConnectFixture,
+  const child = spawn(process.execPath, ['--conditions=@game-agent/source', '--import', 'tsx/esm', HOST_SCRIPT], {
+    stdio: ['pipe', 'pipe', 'pipe'],
   })
-  await ctx.loader.create({ name: 'kernel:include', config: { path: pathToFileURL(configPath).href } })
-  await ctx.loader.await()
-  const origin = `http://127.0.0.1:${String(ctx.webServer.port)}`
-  const auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, 30)
-  const tokenUrl = new URL(auth.authenticatedUrl(`${origin}/connect`))
-  tokenUrl.searchParams.set('interactions', 'answer')
-  const host = { ctx, origin, root, tokenUrl }
+  let stderr = ''
+  child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString('utf8') })
+  const exited = once(child, 'exit').then(([code]): never => {
+    throw new Error(`token host exited with code ${String(code)} before it was ready:\n${stderr}`)
+  })
+  const ready = (async () => {
+    for await (const line of createInterface({ input: child.stdout })) return JSON.parse(line) as { origin: string; tokenUrl: string }
+    throw new Error(`token host closed standard output before it was ready:\n${stderr}`)
+  })()
+  const facts = await Promise.race([ready, exited])
+  exited.catch(() => undefined)
+  const host = { process: child, origin: facts.origin, tokenUrl: new URL(facts.tokenUrl) }
   hosts.push(host)
   return host
 }
 
+/** End the Host's standard input, which unloads it, and wait for the process to exit. */
 async function stop(host: Host): Promise<void> {
-  hosts.splice(hosts.indexOf(host), 1)
-  host.ctx.operatorConnectFixture.streamCleanup.resolve(undefined)
-  await host.ctx.fiber.dispose()
-  await rm(host.root, { recursive: true, force: true })
+  if (host.process.exitCode !== null || host.process.signalCode !== null) return
+  const exited = once(host.process, 'exit')
+  host.process.stdin.end()
+  const timer = setTimeout(() => { host.process.kill('SIGKILL') }, 10_000)
+  await exited
+  clearTimeout(timer)
 }
 
 /**
@@ -207,8 +177,7 @@ async function connect(host: Host, tokenUrl: URL): Promise<Client> {
       beforeConnect: exchange,
     },
   })
-  // `ctx.connection` is typed by the Host face in this shared program; the Client installs the Client handle.
-  const connection = ctx.get('connection') as unknown as ConnectionHandle
+  const connection = ctx.get('connection') as ConnectionHandle
   const states: ConnectionState[] = []
   connection.state.subscribe(() => {
     const state = connection.state.getSnapshot()
