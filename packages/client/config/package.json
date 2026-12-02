@@ -19,7 +19,8 @@
     "./client": {
       "@game-agent/source": "./src/client/index.ts",
       "types": "./lib/client/index.d.ts",
-      "default": "./lib/client/index.js"
+      "node": "./lib/client/index.js",
+      "default": "./lib/client.js"
     },
     "./locale/*.json": "./locale/*.json",
     "./src/*": {

@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for packages/client/script-realm-iframe/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/script-realm-iframe/README.md
+/:
+  en: 7fd2f70ab9e87fda
+  zh: 56555cca11e65a41
+/game-agent-client-script-realm-iframe:
+  en: 4ea5fce384ed82f0
+  zh: 4ea5fce384ed82f0
+/game-agent-client-script-realm-iframe/summary:
+  en: f5dbaaa1218e6c58
+  zh: bbab63fd577892e4
+/game-agent-client-script-realm-iframe/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: dc8dd4f5941b9f74
+/game-agent-client-script-realm-iframe/use-this-package:
+  en: 8300c1fc5b301b02
+  zh: 6ce4f32f4f1b19e8
+/game-agent-client-script-realm-iframe/understand-the-implementation:
+  en: 4941259f7f948d3e
+  zh: cbff0fe3744011be
+/game-agent-client-script-realm-iframe/further-exploration:
+  en: f6cdee1972ff456e
+  zh: 1705e61457e181e0
+/game-agent-client-script-realm-iframe/model-experience:
+  en: 91701b5ed41296fe
+  zh: caf84df42b9f91a8
+/game-agent-client-script-realm-iframe/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/game-agent-client-script-realm-iframe/known-limitations-and-deferred-work:
+  en: c9197ab798546993
+  zh: a92ce7153db4ab6d
+/game-agent-client-script-realm-iframe/known-limitations-and-deferred-work/dev-note:
+  en: 0a1253c6f7b5e8b9
+  zh: 9f56528562c7c914

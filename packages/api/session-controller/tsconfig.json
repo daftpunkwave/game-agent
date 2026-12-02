@@ -1,115 +1,11 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "lib",
-    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
-  },
-  "include": [
-    "src"
-  ],
+  "files": [],
   "references": [
     {
-      "path": "../../core/agent"
+      "path": "./tsconfig.host.json"
     },
     {
-      "path": "../../core/agent-default-model"
-    },
-    {
-      "path": "../../preset/agent-preset-registry"
-    },
-    {
-      "path": "../remote-access"
-    },
-    {
-      "path": "../remote-gateway/tsconfig.host.json"
-    },
-    {
-      "path": "../../attachment/attachment"
-    },
-    {
-      "path": "../../util/brand"
-    },
-    {
-      "path": "../../client/connection/tsconfig.host.json"
-    },
-    {
-      "path": "../../client/file-upload"
-    },
-    {
-      "path": "../../interaction/commands"
-    },
-    {
-      "path": "../../util/deque"
-    },
-    {
-      "path": "../../context/file-reference"
-    },
-    {
-      "path": "../../fs/fs"
-    },
-    {
-      "path": "../../kernel/kernel"
-    },
-    {
-      "path": "../../llm/llm"
-    },
-    {
-      "path": "../../util/native-command"
-    },
-    {
-      "path": "../../kernel/schema"
-    },
-    {
-      "path": "../../core/scope"
-    },
-    {
-      "path": "../../core/session"
-    },
-    {
-      "path": "../../session/session-persistence"
-    },
-    {
-      "path": "../../session/session-projection"
-    },
-    {
-      "path": "../../session/session-projection-cache"
-    },
-    {
-      "path": "../../session-query/session-query"
-    },
-    {
-      "path": "../../session/session-title"
-    },
-    {
-      "path": "../../settings/settings"
-    },
-    {
-      "path": "../../skill/skill"
-    },
-    {
-      "path": "../../subagent/subagent"
-    },
-    {
-      "path": "../../util/timeout"
-    },
-    {
-      "path": "../../typert/protocol"
-    },
-    {
-      "path": "../../typert/registry/tsconfig.host.json"
-    },
-    {
-      "path": "../../util/time"
-    },
-    {
-      "path": "../../util/values"
-    },
-    {
-      "path": "../../session/working-directory"
-    },
-    {
-      "path": "../../workspace/workspace"
+      "path": "./tsconfig.client.json"
     }
   ]
 }

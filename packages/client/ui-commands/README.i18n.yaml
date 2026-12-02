@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for packages/client/ui-commands/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-commands/README.md
+/:
+  en: b182ce122212f9b8
+  zh: 0eed77de9aef9039
+/game-agent-client-ui-commands:
+  en: 55b364f14089a3a7
+  zh: 55b364f14089a3a7
+/game-agent-client-ui-commands/summary:
+  en: 770b1f492ac735e7
+  zh: 5602493729149219
+/game-agent-client-ui-commands/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-commands/use-this-package:
+  en: 8a8041458e152f0e
+  zh: 50fbe8d27ac8f51e
+/game-agent-client-ui-commands/use-this-package/kinds-and-decorations:
+  en: 6811a288fcfba581
+  zh: 8234351015bbf5d5
+/game-agent-client-ui-commands/use-this-package/built-in-row-faces:
+  en: e96156be95ea87e3
+  zh: f5350db26483ec9f
+/game-agent-client-ui-commands/use-this-package/attachment-carrying-submissions:
+  en: 4feecdbec0c3f39e
+  zh: 618944ecade8a3a2
+/game-agent-client-ui-commands/understand-the-implementation:
+  en: 2c593ac2f3e712ec
+  zh: 53294c773105ea2e
+/game-agent-client-ui-commands/further-exploration:
+  en: 208cb890a3554aaa
+  zh: c6e7426b1bc4f0ce
+/game-agent-client-ui-commands/model-experience:
+  en: 3ec197644f2fe6ce
+  zh: a06a6fe8909b064f
+/game-agent-client-ui-commands/model-experience/kv-cache-effect:
+  en: 08efc268737977ca
+  zh: 7772a59064ea4039
+/game-agent-client-ui-commands/known-limitations-and-deferred-work:
+  en: cfce26d6a603cb7d
+  zh: 8332a8d1ad44abcf
+/game-agent-client-ui-commands/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

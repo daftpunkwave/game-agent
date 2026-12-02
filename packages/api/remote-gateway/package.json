@@ -14,7 +14,8 @@
     "./client": {
       "@game-agent/source": "./src/client/index.ts",
       "types": "./lib/client-face/client/index.d.ts",
-      "default": "./lib/client-face/client/index.js"
+      "node": "./lib/client-face/client/index.js",
+      "default": "./lib/client.js"
     },
     "./types": {
       "@game-agent/source": "./src/types.ts",

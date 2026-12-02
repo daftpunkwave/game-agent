@@ -16,10 +16,10 @@
       "path": "../../api/remote-gateway/tsconfig.client.json"
     },
     {
-      "path": "../../api/remotes"
+      "path": "../../api/remotes/tsconfig.client.json"
     },
     {
-      "path": "../../api/session-controller"
+      "path": "../../api/session-controller/tsconfig.client.json"
     },
     {
       "path": "../connection/tsconfig.client.json"

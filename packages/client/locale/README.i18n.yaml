@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for packages/client/locale/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/locale/README.md
+/:
+  en: c15329deb5b1110a
+  zh: bdb3be86ef559c67
+/game-agent-client-locale:
+  en: 636193c8b6af3b86
+  zh: 636193c8b6af3b86
+/game-agent-client-locale/summary:
+  en: 4a5bdfd4ad1fffe6
+  zh: aff2b4aa79e0b1f3
+/game-agent-client-locale/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: bda879a892f240f0
+/game-agent-client-locale/use-this-package:
+  en: 7fedfbcbc3ad8cea
+  zh: e29ba5230e0b9ecb
+/game-agent-client-locale/use-this-package/choosing-a-language:
+  en: 6b88a43542df87d6
+  zh: 3a813d1af215b129
+/game-agent-client-locale/use-this-package/registering-a-dictionary:
+  en: f19407c3ce8a94cc
+  zh: 3e5300ce7fa02987
+/game-agent-client-locale/use-this-package/resolving-package-text:
+  en: b65ec009da603a93
+  zh: 5de2b7025660ee68
+/game-agent-client-locale/use-this-package/registering-a-language-pack:
+  en: aa4e9c70523339cc
+  zh: 3359eddc4e9ef15e
+/game-agent-client-locale/use-this-package/what-the-host-half-does:
+  en: 2ab604965a66383f
+  zh: 286323b162296dc2
+/game-agent-client-locale/understand-the-implementation:
+  en: 288d8db39f9acfc5
+  zh: d65cf2ffae8ad35c
+/game-agent-client-locale/understand-the-implementation/design-concept:
+  en: f452511e2c248fa0
+  zh: db5352dae7dcc47e
+/game-agent-client-locale/understand-the-implementation/preference-resolution:
+  en: d602d957654641c6
+  zh: 2db822b746a6471d
+/game-agent-client-locale/understand-the-implementation/dictionary-lookup:
+  en: 68373e745761494c
+  zh: 43a5b8c19d03268a
+/game-agent-client-locale/understand-the-implementation/source-map:
+  en: 6f329e4872398634
+  zh: 9d8364dc4c03d055
+/game-agent-client-locale/further-exploration:
+  en: 4c525b55f53aae80
+  zh: 049b4dc0c0641433
+/game-agent-client-locale/model-experience:
+  en: 209321ba2d2e6710
+  zh: 21deb6c973f69b66
+/game-agent-client-locale/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-locale/known-limitations-and-deferred-work:
+  en: 500ede048ef44c6a
+  zh: 3103276da2067afb
+/game-agent-client-locale/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

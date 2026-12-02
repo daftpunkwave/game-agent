@@ -1,0 +1,82 @@
+# Bilingual-pair consistency record for packages/client/modules/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/modules/README.md
+/:
+  en: c586dd28e7d6a87e
+  zh: 9115219656e1c8a6
+/game-agent-client-modules:
+  en: aaabd233b3d588a0
+  zh: aaabd233b3d588a0
+/game-agent-client-modules/summary:
+  en: d028b609011a9a99
+  zh: 721949916c553837
+/game-agent-client-modules/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-modules/use-this-package:
+  en: dc5366a9c552ebac
+  zh: fc37252fa582b845
+/game-agent-client-modules/use-this-package/declaring-a-client-plugin:
+  en: afc88964f6913571
+  zh: b4d70dea584d805e
+/game-agent-client-modules/use-this-package/package-assets:
+  en: bc77e9c5d74134b0
+  zh: cd99a246d43472ea
+/game-agent-client-modules/use-this-package/what-the-browser-loads:
+  en: 1383d68472b3c057
+  zh: 94dd7d9abbdbccf3
+/game-agent-client-modules/use-this-package/live-plugin-composition:
+  en: 09ed5277078f44ee
+  zh: 3643210476149b2a
+/game-agent-client-modules/use-this-package/synced-plugin-configuration:
+  en: ced5043e5f59d439
+  zh: daf9f2a1d00d0452
+/game-agent-client-modules/use-this-package/host-release-changes:
+  en: 5c0aa6f1d8df8e1c
+  zh: 34005131c9bdce3b
+/game-agent-client-modules/use-this-package/sharing-modules:
+  en: 14bb6faf39f60fee
+  zh: c97051ea7eee9003
+/game-agent-client-modules/use-this-package/build-requirements:
+  en: b6a4d3b901c89efe
+  zh: 615b5f3eec41f281
+/game-agent-client-modules/understand-the-implementation:
+  en: 7ab11d2c2bdc6eaa
+  zh: 54c3c9091cf59711
+/game-agent-client-modules/understand-the-implementation/design-concept:
+  en: 418d973601a210a3
+  zh: df06540845d1c9f2
+/game-agent-client-modules/understand-the-implementation/lazy-cjs-model:
+  en: f9464dbb9f2d5efd
+  zh: c454748d40ea0ee1
+/game-agent-client-modules/understand-the-implementation/main-execution-environment:
+  en: 6888483e85d55157
+  zh: 5cd2b973cbbf2dbe
+/game-agent-client-modules/understand-the-implementation/incremental-composition:
+  en: d7c308664d006a97
+  zh: 1293f9c477af3b37
+/game-agent-client-modules/understand-the-implementation/boot-manifest-injection:
+  en: 4bf719331c563cc9
+  zh: 1d6b57a6ead70fa6
+/game-agent-client-modules/understand-the-implementation/entry-ownership:
+  en: a0d8dbb15e079ec0
+  zh: 7d215cb85fa8b2c7
+/game-agent-client-modules/understand-the-implementation/source-map:
+  en: 4a540a7ea0b2bb20
+  zh: e2aee8e8fcad1aba
+/game-agent-client-modules/further-exploration:
+  en: f5c7771685299806
+  zh: d9be2a31e46a7ae5
+/game-agent-client-modules/model-experience:
+  en: abb2fc0416e1482c
+  zh: 0e8a913d424a0c28
+/game-agent-client-modules/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-modules/known-limitations-and-deferred-work:
+  en: 3a75e5b53405bec4
+  zh: 38cda818ce815cb1
+/game-agent-client-modules/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

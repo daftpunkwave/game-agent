@@ -1,0 +1,50 @@
+{
+  "name": "@game-agent/client-ui-settings",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Settings domain base plugin: shared configuration forms and the canonical settings slot-type contract",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "node": "./lib/client-face/client/index.js",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-remotes"
+      ],
+      "platform": "web"
+    }
+  },
+  "dependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/schema": "workspace:*"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/settings": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "react": "^18.2.0"
+  }
+}

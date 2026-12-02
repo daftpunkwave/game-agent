@@ -1,0 +1,68 @@
+{
+  "name": "@game-agent/client-ui-reference",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Unified Web @file and @session reference source",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-remotes",
+        "@game-agent/api-session-controller",
+        "@game-agent/client-connection",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-input-trigger",
+        "@game-agent/client-ui-sidebar-right",
+        "@game-agent/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-context-menu": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-sidebar-right": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-reference": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-input-trigger": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/file-reference": "workspace:*",
+    "@game-agent/util-workspace-path": "workspace:*",
+    "react": "^18.2.0"
+  }
+}

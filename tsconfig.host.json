@@ -6,6 +6,7 @@
     "rewriteRelativeImportExtensions": false
   },
   "files": [
+    "packages/client/attach/tests/host-profile.host.ts",
     "packages/client/connection/tests/api-request-trust.host.spec.ts",
     "packages/client/connection/tests/authentication.host.spec.ts",
     "packages/client/connection/tests/binary-rpc.host.spec.ts",
@@ -14,7 +15,17 @@
     "packages/client/connection/tests/node-half.host.spec.ts",
     "packages/client/connection/tests/rpc-schema.host.spec.ts",
     "packages/client/connection/tests/web-authorization.host.spec.ts",
-    "packages/client/file-upload/tests/file-upload-http.host.spec.ts"
+    "packages/client/file-upload/tests/file-upload-http.host.spec.ts",
+    "packages/client/hmr/tests/node-half.host.spec.ts",
+    "packages/client/hmr/tests/plugin-events.host.spec.ts",
+    "packages/client/locale/tests/config.host.spec.ts",
+    "packages/client/shortcuts/tests/config.host.spec.ts",
+    "packages/client/ui-chat/tests/config.host.spec.ts",
+    "packages/client/ui-conversation/tests/config.host.spec.ts",
+    "packages/client/ui-session-status/tests/status.host.spec.ts",
+    "packages/client/ui-settings/tests/config.host.spec.ts",
+    "packages/client/ui-theme/tests/config.host.spec.ts",
+    "packages/client/ui-trajectory/tests/tool-results.host.spec.ts"
   ],
   "include": [
     "packages/*/*/tests/**/*",
@@ -35,31 +46,31 @@
   ],
   "references": [
     {
-      "path": "./packages/api/job-controller"
+      "path": "./packages/api/job-controller/tsconfig.host.json"
     },
     {
-      "path": "./packages/api/remote-access"
+      "path": "./packages/api/remote-access/tsconfig.host.json"
     },
     {
       "path": "./packages/api/remote-gateway/tsconfig.host.json"
     },
     {
-      "path": "./packages/api/remotes"
+      "path": "./packages/api/remotes/tsconfig.host.json"
     },
     {
-      "path": "./packages/api/session-controller"
+      "path": "./packages/api/session-controller/tsconfig.host.json"
     },
     {
       "path": "./packages/api/settings-controller"
     },
     {
-      "path": "./packages/api/terminal-controller"
+      "path": "./packages/api/terminal-controller/tsconfig.host.json"
     },
     {
-      "path": "./packages/api/workspace-controller"
+      "path": "./packages/api/workspace-controller/tsconfig.host.json"
     },
     {
-      "path": "./packages/api/workspace-files"
+      "path": "./packages/api/workspace-files/tsconfig.host.json"
     },
     {
       "path": "./packages/attachment/attachment"
@@ -101,10 +112,46 @@
       "path": "./packages/bundle/sdk-minimal"
     },
     {
+      "path": "./packages/bundle/web-app"
+    },
+    {
       "path": "./packages/client/connection/tsconfig.host.json"
     },
     {
-      "path": "./packages/client/file-upload"
+      "path": "./packages/client/file-upload/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/hmr/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/locale/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/modules/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/shortcuts/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-chat/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-context-menu/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-conversation/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-session-status/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-settings/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-theme/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-trajectory/tsconfig.host.json"
     },
     {
       "path": "./packages/compaction/command-compact"
@@ -420,6 +467,9 @@
     },
     {
       "path": "./packages/sdk/server"
+    },
+    {
+      "path": "./packages/session/message-quotes/tsconfig.host.json"
     },
     {
       "path": "./packages/session/session-checkpoint-policy"

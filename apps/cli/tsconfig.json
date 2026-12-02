@@ -92,6 +92,9 @@
     },
     {
       "path": "../../packages/transport/transport-simulated"
+    },
+    {
+      "path": "../../packages/bundle/web-app"
     }
   ]
 }

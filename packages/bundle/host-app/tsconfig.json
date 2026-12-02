@@ -10,19 +10,19 @@
   ],
   "references": [
     {
-      "path": "../../api/job-controller"
+      "path": "../../api/job-controller/tsconfig.host.json"
     },
     {
-      "path": "../../api/remotes"
+      "path": "../../api/remotes/tsconfig.host.json"
     },
     {
-      "path": "../../api/session-controller"
+      "path": "../../api/session-controller/tsconfig.host.json"
     },
     {
-      "path": "../../api/workspace-controller"
+      "path": "../../api/workspace-controller/tsconfig.host.json"
     },
     {
-      "path": "../../api/workspace-files"
+      "path": "../../api/workspace-files/tsconfig.host.json"
     },
     {
       "path": "../../boot/app-boot"
@@ -34,7 +34,7 @@
       "path": "../../client/connection/tsconfig.host.json"
     },
     {
-      "path": "../../client/file-upload"
+      "path": "../../client/file-upload/tsconfig.host.json"
     },
     {
       "path": "../../boot/cmdline"

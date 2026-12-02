@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for packages/client/ui-dockkit/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-dockkit/README.md
+/:
+  en: 9df25228a0fac735
+  zh: 86bf7fb1dd900955
+/game-agent-client-ui-dockkit:
+  en: 0e604ecf850844b1
+  zh: 0e604ecf850844b1
+/game-agent-client-ui-dockkit/summary:
+  en: 90b740a47e763e36
+  zh: 8fe9007282f4e564
+/game-agent-client-ui-dockkit/table-of-contents:
+  en: 2eac660a737d7adb
+  zh: 5750afc07d8bc686
+/game-agent-client-ui-dockkit/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-client-ui-dockkit/use-this-package/when-to-use-it:
+  en: 47d8e198461b9f78
+  zh: 9d22eb1e73608fd2
+/game-agent-client-ui-dockkit/use-this-package/entry-point:
+  en: 1f79ef3f8114a5ea
+  zh: 4f56d57e47f70650
+/game-agent-client-ui-dockkit/understand-the-implementation:
+  en: 416735d7d43a57b5
+  zh: 47b0c38793555692
+/game-agent-client-ui-dockkit/the-two-layers:
+  en: 718f52cfce426009
+  zh: e8282e2e3713d242
+/game-agent-client-ui-dockkit/embedding-it:
+  en: 5e025290e8881fa8
+  zh: 2bc9c3ff83914241
+/game-agent-client-ui-dockkit/interaction-rules-worth-keeping:
+  en: c7d19516e73752b0
+  zh: a9f05d6161ba8833
+/game-agent-client-ui-dockkit/build-shape:
+  en: f8e9d064d5add750
+  zh: 2da6a30e6cdcaf40
+/game-agent-client-ui-dockkit/model-experience:
+  en: cdebb91645623401
+  zh: fe262db316714fa8
+/game-agent-client-ui-dockkit/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/game-agent-client-ui-dockkit/known-limitations-and-deferred-work:
+  en: cc6355590d609217
+  zh: 1db8c0472ad1f48a
+/game-agent-client-ui-dockkit/known-limitations-and-deferred-work/dev-note:
+  en: c91bd4d903a8dfb6
+  zh: 58c73ba761366489

@@ -1,7 +1,7 @@
 /**
  * Responsibilities: Keep the runtime dependency table of THIRD_PARTY_NOTICES.md in step with the package manifests and the license allow list.
  * Contracts: Collects third-party `dependencies`, `peerDependencies`, and `optionalDependencies` of every `packages/<group>/<name>` and `apps/<name>` manifest; reads each installed package's `license`; reports a dependency missing from the table, a table row no manifest uses, a wrong license or "Used by" column, and a license outside `allow-licenses` of `.github/dependency-review-config.yml`. Exits with code 1 when any problem exists. With `--write` (`pnpm sync:notices`), first rewrites the table from the manifests and installed licenses; the allow list is still enforced.
- * Constraints: Requires `pnpm install` to have run; reads files only; development dependencies are out of scope because they do not ship with the runtime.
+ * Constraints: Requires `pnpm install` to have run; reads files only; development dependencies are out of scope because they do not ship with the runtime. Licenses under `build-time-only-licenses` of the policy are rejected for runtime dependencies.
  */
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
@@ -24,16 +24,27 @@ async function listDirectories(path: string): Promise<string[]> {
   }
 }
 
-/** Read the `allow-licenses` list from the dependency review policy (a flat YAML list of strings). */
-async function allowedLicenses(root: string): Promise<Set<string>> {
-  const allowed = new Set<string>()
+/** Read a top-level flat YAML list of strings, such as `allow-licenses`, from the dependency review policy. */
+async function policyList(root: string, key: string): Promise<Set<string>> {
+  const values = new Set<string>()
   let inList = false
   for (const line of (await readFile(join(root, POLICY_FILE), 'utf8')).split(/\r?\n/)) {
-    if (/^allow-licenses:\s*$/.test(line)) inList = true
-    else if (inList && /^\s+-\s+/.test(line)) allowed.add(line.replace(/^\s+-\s+/, '').replace(/['"]/g, '').trim())
+    if (line.trimEnd() === `${key}:`) inList = true
+    else if (inList && /^\s+-\s+/.test(line)) values.add(line.replace(/^\s+-\s+/, '').replace(/['"]/g, '').trim())
     else if (inList && line.trim() !== '' && !line.trimStart().startsWith('#')) inList = false
   }
-  return allowed
+  return values
+}
+
+/**
+ * Licenses the policy admits for build tools only (issue #47). The dependency review action applies one allow list to
+ * every dependency scope, so the runtime check takes them out here.
+ */
+const BUILD_TIME_ONLY_LICENSES: ReadonlySet<string> = new Set(['MPL-2.0'])
+
+/** Licenses a runtime dependency may carry: `allow-licenses` without the build-time-only licenses. */
+async function allowedLicenses(root: string): Promise<Set<string>> {
+  return new Set([...await policyList(root, 'allow-licenses')].filter((license) => !BUILD_TIME_ONLY_LICENSES.has(license)))
 }
 
 /** Whether an SPDX expression is acceptable: every `AND` operand allowed, or any `OR` alternative allowed. */

@@ -27,7 +27,10 @@
  *   as `./lib/<name>.js` with a matching `src/<name>.ts` that starts with `#!/usr/bin/env node` and is not exported;
  * - a Host package or application may declare a Client package in a runtime section (`dependencies`,
  *   `optionalDependencies`, or `peerDependencies`) only when that package is `"node"` and declares at least one `bin`
- *   command: Host code then reaches it as a separate process (resolving its manifest), never by importing it;
+ *   command: Host code then reaches it as a separate process (resolving its manifest), never by importing it. Three
+ *   declarations import nothing and are accepted as well: a bundle's dependency on a package its patch rows name (the
+ *   Loader loads it by name), a Dual package's dependency on a package only its Client face imports, and a dependency
+ *   on a package that exports no module (a built front end located through its manifest);
  * - a test that is not a `*.client.*` file must not import the sources of a Client package by relative path: the
  *   Host program compiles it.
  * Constraints: Static text analysis; run from the repository root after `pnpm sync:projects`. Type-only imports count:
@@ -283,6 +286,50 @@ interface ClientManifest {
   readonly gameAgent?: { readonly client?: unknown }
 }
 
+/**
+ * Packages named by the plugin rows (`name: '<package>[/subpath]'`) of a bundle's `gameAgent.bundle.patch` files: the
+ * Loader imports each by name when a profile boots, so the bundle itself never does.
+ * @param dir - package directory.
+ * @param manifest - its manifest.
+ * @returns the package names, empty for a package that is not a bundle.
+ */
+async function bundleRowPackages(dir: string, manifest: ClientManifest): Promise<ReadonlySet<string>> {
+  const declared = (manifest.gameAgent as { readonly bundle?: { readonly patch?: unknown } } | undefined)?.bundle?.patch
+  const patches = typeof declared === 'string' ? [declared] : Array.isArray(declared) ? declared.filter((patch): patch is string => typeof patch === 'string') : []
+  const names = new Set<string>()
+  for (const patch of patches) {
+    for (const line of (await readFile(join(dir, patch), 'utf8').catch(() => '')).split('\n')) {
+      const match = /^\s*(?:-\s+)?name:\s*['"]?([^'"\s#]+)/.exec(line)
+      if (match?.[1] !== undefined && !match[1].startsWith('.')) names.add(packageNameOf(match[1]))
+    }
+  }
+  return names
+}
+
+/**
+ * Workspace packages that the Host face of a Dual package imports: its sources outside `src/client/`.
+ * @param item - the Dual package.
+ * @returns imported package names.
+ */
+async function hostImportedPackages(item: FacePackage): Promise<ReadonlySet<string>> {
+  const names = new Set<string>()
+  for (const file of await listTypeScript(join(item.dir, 'src'))) {
+    if (fileFace(item, file) !== 'host') continue
+    for (const specifier of importSpecifiers(await readFile(file, 'utf8'))) {
+      if (!specifier.startsWith('.') && !specifier.startsWith('node:')) names.add(packageNameOf(specifier))
+    }
+  }
+  return names
+}
+
+/**
+ * Whether a manifest exports at least one importable module: an entry other than `./package.json` and wildcard file
+ * patterns such as `./dist/*`.
+ */
+function exportsModule(manifest: ClientManifest): boolean {
+  return Object.keys(manifest.exports ?? {}).some((subpath) => subpath !== './package.json' && !subpath.includes('*'))
+}
+
 /** Manifest sections that install a package at run time, the same set `check-boundaries.ts` treats as runtime. */
 const RUNTIME_SECTIONS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
 
@@ -392,11 +439,19 @@ export async function clientDeclarationViolations(root: string): Promise<string[
       if (shape.length === 0 && entry.platform === 'node') violations.push(...await nodeClientViolations(root, entry))
     }
     if (entry.item.shape !== 'client') {
+      const loadedByName = await bundleRowPackages(entry.item.dir, entry.manifest)
+      const importedByHost = entry.item.shape === 'dual' ? await hostImportedPackages(entry.item) : undefined
       for (const section of RUNTIME_SECTIONS) {
         for (const name of Object.keys(entry.manifest[section] ?? {})) {
           const target = byName.get(name)
           if (target?.item.shape !== 'client') continue
           if (target.platform === 'node' && hasBinCommand(target.manifest)) continue
+          // A bundle loads the packages its patch rows name at boot; it never imports them.
+          if (loadedByName.has(name)) continue
+          // A package that exports no module, only files such as a built front end, cannot be imported.
+          if (!exportsModule(target.manifest)) continue
+          // A Dual package installs Client packages for its own Client face; only an import from its Host face crosses.
+          if (importedByHost !== undefined && !importedByHost.has(name)) continue
           violations.push(`${where}: ${section} declares the Client package ${name}; Host code may depend at run time only on a Node-hosted Client package with a bin, which it runs as a separate process`)
         }
       }

@@ -1,0 +1,83 @@
+{
+  "name": "@game-agent/web-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The game-agent browser bundle: the browser UI layered over the host-app bundle, with front-end serving, the browser plugin roster, and the default-browser handoff",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./startup": {
+      "@game-agent/source": "./src/startup.ts",
+      "types": "./lib/startup.d.ts",
+      "default": "./lib/startup.js"
+    },
+    "./game-agent.patch.yml": "./game-agent.patch.yml",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./startup/locale/*.json": "./locale/startup/*.json",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/app-boot": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-hmr": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-modules": "workspace:*",
+    "@game-agent/client-resources": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-ui-approval": "workspace:*",
+    "@game-agent/client-ui-chat": "workspace:*",
+    "@game-agent/client-ui-commands": "workspace:*",
+    "@game-agent/client-ui-context-menu": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-file-drag": "workspace:*",
+    "@game-agent/client-ui-goal": "workspace:*",
+    "@game-agent/client-ui-input-trigger": "workspace:*",
+    "@game-agent/client-ui-layout": "workspace:*",
+    "@game-agent/client-ui-reference": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-secret-mask": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-session-status": "workspace:*",
+    "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/client-ui-sidebar": "workspace:*",
+    "@game-agent/client-ui-sidebar-right": "workspace:*",
+    "@game-agent/client-ui-skill": "workspace:*",
+    "@game-agent/client-ui-theme": "workspace:*",
+    "@game-agent/client-ui-tool": "workspace:*",
+    "@game-agent/client-ui-trajectory": "workspace:*",
+    "@game-agent/client-ui-user-questions": "workspace:*",
+    "@game-agent/client-ui-workspace": "workspace:*",
+    "@game-agent/cmdline": "workspace:*",
+    "@game-agent/host-app": "workspace:*",
+    "@game-agent/host-frontend-static": "workspace:*",
+    "@game-agent/host-webserver": "workspace:*",
+    "@game-agent/launch-environment": "workspace:*",
+    "@game-agent/message-quotes": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/shell-env": "workspace:*",
+    "@game-agent/subprocess": "workspace:*",
+    "@game-agent/web-frontend": "workspace:*",
+    "open": "^11.0.2"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-include": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*"
+  }
+}

@@ -1,73 +1,11 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "lib",
-    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
-  },
-  "include": [
-    "src"
-  ],
+  "files": [],
   "references": [
     {
-      "path": "../../core/agent"
+      "path": "./tsconfig.host.json"
     },
     {
-      "path": "../../preset/agent-preset-registry"
-    },
-    {
-      "path": "../remote-gateway/tsconfig.host.json"
-    },
-    {
-      "path": "../session-controller"
-    },
-    {
-      "path": "../../interaction/commands"
-    },
-    {
-      "path": "../../credentials/credentials"
-    },
-    {
-      "path": "../../util/deque"
-    },
-    {
-      "path": "../../goal/goal"
-    },
-    {
-      "path": "../../kernel/kernel"
-    },
-    {
-      "path": "../../llm/llm"
-    },
-    {
-      "path": "../../interaction/permission-presets"
-    },
-    {
-      "path": "../../schedule/schedule"
-    },
-    {
-      "path": "../../core/scope"
-    },
-    {
-      "path": "../../core/session"
-    },
-    {
-      "path": "../../settings/settings"
-    },
-    {
-      "path": "../../typert/protocol"
-    },
-    {
-      "path": "../../interaction/user-approval"
-    },
-    {
-      "path": "../../interaction/user-questions"
-    },
-    {
-      "path": "../../util/values"
-    },
-    {
-      "path": "../../web/web"
+      "path": "./tsconfig.client.json"
     }
   ]
 }

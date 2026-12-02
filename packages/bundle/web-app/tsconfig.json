@@ -1,0 +1,139 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../../boot/app-boot"
+    },
+    {
+      "path": "../../client/connection/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/hmr/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/locale/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/modules/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/resources"
+    },
+    {
+      "path": "../../client/shortcuts/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-approval"
+    },
+    {
+      "path": "../../client/ui-chat/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-commands"
+    },
+    {
+      "path": "../../client/ui-context-menu/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-conversation/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-file-drag"
+    },
+    {
+      "path": "../../client/ui-goal"
+    },
+    {
+      "path": "../../client/ui-input-trigger"
+    },
+    {
+      "path": "../../client/ui-layout"
+    },
+    {
+      "path": "../../client/ui-reference"
+    },
+    {
+      "path": "../../client/ui-renderer"
+    },
+    {
+      "path": "../../client/ui-secret-mask"
+    },
+    {
+      "path": "../../client/ui-session"
+    },
+    {
+      "path": "../../client/ui-session-status/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-settings/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-sidebar"
+    },
+    {
+      "path": "../../client/ui-sidebar-right"
+    },
+    {
+      "path": "../../client/ui-skill"
+    },
+    {
+      "path": "../../client/ui-theme/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-tool"
+    },
+    {
+      "path": "../../client/ui-trajectory/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-user-questions"
+    },
+    {
+      "path": "../../client/ui-workspace"
+    },
+    {
+      "path": "../../boot/cmdline"
+    },
+    {
+      "path": "../host-app"
+    },
+    {
+      "path": "../../host/frontend-static"
+    },
+    {
+      "path": "../../host/webserver"
+    },
+    {
+      "path": "../../kernel/kernel"
+    },
+    {
+      "path": "../../kernel/loader"
+    },
+    {
+      "path": "../../util/launch-environment"
+    },
+    {
+      "path": "../../session/message-quotes/tsconfig.host.json"
+    },
+    {
+      "path": "../../kernel/schema"
+    },
+    {
+      "path": "../../shell/shell-env"
+    },
+    {
+      "path": "../../subprocess/subprocess"
+    },
+    {
+      "path": "../../../apps/web"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "name": "@game-agent/client-ui-tool",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Client Tool call-tree renderer and keyed per-tool presentation slot",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-workspace-controller",
+        "@game-agent/client-connection",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/api-session-controller"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-context-menu": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/ptc-runtime": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/spill": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/token-meter": "workspace:*",
+    "@game-agent/tool-executor-native": "workspace:*",
+    "@game-agent/tool-executor-ptc": "workspace:*",
+    "@game-agent/tool-jobs": "workspace:*",
+    "@game-agent/tool-testkit": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "@game-agent/workspace": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "react-dom": "^18.2.0"
+  },
+  "dependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-ui-chat": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/fs-patch": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/spill-policy": "workspace:*",
+    "@game-agent/user-questions": "workspace:*",
+    "@game-agent/util-workspace-path": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0"
+  }
+}

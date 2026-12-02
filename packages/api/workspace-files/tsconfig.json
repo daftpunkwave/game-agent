@@ -1,49 +1,11 @@
 {
-  "extends": "../../../tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "lib",
-    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
-  },
-  "include": [
-    "src"
-  ],
+  "files": [],
   "references": [
     {
-      "path": "../../util/deque"
+      "path": "./tsconfig.host.json"
     },
     {
-      "path": "../../fs/fs"
-    },
-    {
-      "path": "../../kernel/kernel"
-    },
-    {
-      "path": "../../sandbox/sandbox-policy"
-    },
-    {
-      "path": "../../kernel/schema"
-    },
-    {
-      "path": "../../core/session"
-    },
-    {
-      "path": "../../session/session-persistence"
-    },
-    {
-      "path": "../../session/session-projection-cache"
-    },
-    {
-      "path": "../../subprocess/subprocess"
-    },
-    {
-      "path": "../../typert/protocol"
-    },
-    {
-      "path": "../../util/ripgrep"
-    },
-    {
-      "path": "../../session/working-directory"
+      "path": "./tsconfig.client.json"
     }
   ]
 }

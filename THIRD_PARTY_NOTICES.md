@@ -282,6 +282,10 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@joplin/turndown-plugin-gfm` | MIT | `packages/web/tool-web` |
 | `@jridgewell/gen-mapping` | MIT | `packages/typert/generator` |
 | `@js-temporal/polyfill` | ISC | `packages/schedule/schedule`, `packages/util/time` |
+| `@lexical/history` | MIT | `packages/client/ui-conversation` |
+| `@lexical/plain-text` | MIT | `packages/client/ui-conversation` |
+| `@lexical/text` | MIT | `packages/client/ui-conversation` |
+| `@lexical/utils` | MIT | `packages/client/ui-conversation` |
 | `@modelcontextprotocol/client` | Apache-2.0 | `packages/mcp/mcp-client`, `packages/transport/transport-mcp` |
 | `@modelcontextprotocol/core` | Apache-2.0 | `packages/mcp/mcp-client` |
 | `@modelcontextprotocol/server` | Apache-2.0 | `packages/transport/mcp-game-server` |
@@ -292,7 +296,11 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@opentelemetry/otlp-transformer` | Apache-2.0 | `packages/telemetry/otel` |
 | `@opentelemetry/resources` | Apache-2.0 | `packages/telemetry/otel` |
 | `@opentelemetry/sdk-logs` | Apache-2.0 | `packages/telemetry/otel` |
+| `@shikijs/langs` | MIT | `packages/client/ui-primitives` |
 | `@standard-schema/spec` | MIT | `packages/kernel/kernel`, `packages/kernel/schema` |
+| `@tanstack/react-virtual` | MIT | `packages/client/ui-chat`, `packages/client/ui-trajectory`, `packages/client/web` |
+| `@testing-library/dom` | MIT | `packages/test-support/client-runtime` |
+| `@testing-library/react` | MIT | `packages/test-support/client-runtime` |
 | `@vitest/spy` | MIT | `packages/test-support/remote-mock` |
 | `@vscode/ripgrep` | MIT | `packages/util/ripgrep` |
 | `@xterm/addon-serialize` | MIT | `packages/api/terminal-controller` |
@@ -300,11 +308,13 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `acorn` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `acorn-walk` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `ajv` | MIT | `packages/boot/app-boot` |
+| `anser` | MIT | `packages/client/ui-primitives` |
 | `birpc` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `chokidar` | MIT | `packages/boot/hmr`, `packages/credentials/credentials-local`, `packages/fs/fs-local`, `packages/kernel/hmr`, `packages/skill/skill-filesystem` |
+| `clsx` | MIT | `packages/client/ui-commands`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-input-trigger`, `packages/client/ui-primitives`, `packages/client/ui-sidebar`, `packages/client/ui-sidebar-right`, `packages/client/ui-theme`, `packages/client/ui-tool`, `packages/client/ui-user-questions`, `packages/client/ui-workspace` |
 | `commander` | MIT | `apps/cli`, `packages/bundle/headless`, `packages/bundle/host-app`, `packages/bundle/sdk-app` |
 | `compression` | MIT | `packages/host/webserver` |
-| `diff` | BSD-3-Clause | `packages/deliverables/workspace-changes`, `packages/fs/tool-fs` |
+| `diff` | BSD-3-Clause | `packages/client/ui-primitives`, `packages/client/ui-trajectory`, `packages/deliverables/workspace-changes`, `packages/fs/tool-fs` |
 | `eventsource-parser` | MIT | `packages/llm/llm-messages` |
 | `execa` | MIT | `packages/test-support/loader-smoke` |
 | `fuzzysort` | MIT | `packages/util/text-search` |
@@ -312,25 +322,45 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `immer` | MIT | `packages/client/store` |
 | `ipaddr.js` | MIT | `packages/host/webserver` |
 | `js-yaml` | MIT | `packages/test-support/session-snapshot` |
+| `katex` | MIT | `packages/client/ui-primitives` |
 | `koffi` | MIT | `packages/fs/fs-local`, `packages/native/system`, `packages/sandbox/sandbox-windows-acl`, `packages/session/session-persistence-jsonl`, `packages/session/session-persistence-sqlite`, `packages/subprocess/subprocess-local`, `packages/subprocess/win32-process` |
+| `lexical` | MIT | `packages/client/ui-conversation` |
+| `mdast-util-from-markdown` | MIT | `packages/client/ui-primitives` |
+| `mdast-util-gfm` | MIT | `packages/client/ui-primitives` |
+| `mdast-util-math` | MIT | `packages/client/ui-primitives` |
+| `micromark-core-commonmark` | MIT | `packages/client/ui-primitives` |
+| `micromark-extension-gfm` | MIT | `packages/client/ui-primitives` |
+| `micromark-extension-math` | MIT | `packages/client/ui-primitives` |
+| `micromark-factory-space` | MIT | `packages/client/ui-primitives` |
+| `micromark-util-character` | MIT | `packages/client/ui-primitives` |
+| `micromark-util-classify-character` | MIT | `packages/client/ui-primitives` |
+| `micromark-util-decode-string` | MIT | `packages/client/ui-primitives` |
+| `micromark-util-sanitize-uri` | MIT | `packages/client/ui-primitives` |
+| `micromark-util-symbol` | MIT | `packages/client/ui-primitives` |
 | `mime` | MIT | `packages/util/file-drag` |
 | `mime-types` | MIT | `packages/api/session-controller` |
 | `negotiator` | MIT | `packages/host/webserver` |
 | `node-addon-require-builtin` | MIT | `packages/boot/app-boot`, `packages/boot/hmr`, `packages/kernel/loader` |
 | `node-pty` | MIT | `packages/subprocess/subprocess-local` |
+| `open` | MIT | `packages/bundle/web-app` |
 | `p-limit` | MIT | `packages/session/session-persistence-jsonl`, `packages/session/session-persistence-sqlite` |
-| `picomatch` | MIT | `packages/boot/hmr`, `packages/kernel/hmr` |
+| `picomatch` | MIT | `packages/boot/hmr`, `packages/client/ui-sidebar-right`, `packages/kernel/hmr` |
+| `react` | MIT | `packages/client/locale`, `packages/client/ui-approval`, `packages/client/ui-chat`, `packages/client/ui-commands`, `packages/client/ui-context-menu`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-goal`, `packages/client/ui-input-trigger`, `packages/client/ui-layout`, `packages/client/ui-primitives`, `packages/client/ui-reference`, `packages/client/ui-renderer`, `packages/client/ui-secret-mask`, `packages/client/ui-sidebar`, `packages/client/ui-sidebar-right`, `packages/client/ui-skill`, `packages/client/ui-theme`, `packages/client/ui-tool`, `packages/client/ui-trajectory`, `packages/client/ui-user-questions`, `packages/client/ui-workspace`, `packages/client/web`, `packages/session/message-quotes`, `packages/test-support/client-runtime` |
+| `react-dom` | MIT | `packages/client/ui-approval`, `packages/client/ui-chat`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-primitives`, `packages/client/ui-renderer`, `packages/client/ui-sidebar-right`, `packages/client/web` |
 | `resolve.exports` | MIT | `packages/boot/app-boot` |
 | `rrule` | BSD-3-Clause | `packages/util/time` |
 | `semver` | ISC | `packages/boot/app-boot`, `packages/llm/llm-messages` |
 | `sharp` | Apache-2.0 | `packages/attachment/attachment-local` |
+| `shiki` | MIT | `packages/client/ui-primitives` |
+| `simple-icons` | CC0-1.0 | `packages/client/ui-primitives` |
 | `supports-color` | MIT | `packages/kernel/logger-console` |
 | `tsx` | MIT | `packages/test-support/loader-smoke` |
 | `turndown` | MIT | `packages/web/tool-web` |
 | `typescript` | Apache-2.0 | `packages/typert/generator` |
 | `undici` | MIT | `packages/util/http-proxy`, `packages/web/web-fetch-http` |
-| `vitest` | MIT | `packages/test-support/session-snapshot` |
+| `use-sync-external-store` | MIT | `packages/client/ui-renderer` |
+| `vitest` | MIT | `packages/test-support/client-runtime`, `packages/test-support/session-snapshot` |
 | `ws` | MIT | `packages/api/remote-gateway`, `packages/client/attach` |
 | `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings`, `packages/skill/skill-filesystem` |
-| `zod` | MIT | `packages/api/job-controller`, `packages/api/remote-access`, `packages/api/session-controller`, `packages/api/settings-controller`, `packages/api/terminal-controller`, `packages/api/workspace-controller`, `packages/api/workspace-files`, `packages/client/connection`, `packages/client/file-upload`, `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/experimental/timeline`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/goal/goal`, `packages/host/plugin-inventory`, `packages/interaction/action-cards`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/mcp/mcp-client`, `packages/mcp/mcp-manager`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/schedule/schedule`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/web/web`, `packages/workspace/workspace` |
+| `zod` | MIT | `packages/api/job-controller`, `packages/api/remote-access`, `packages/api/session-controller`, `packages/api/settings-controller`, `packages/api/terminal-controller`, `packages/api/workspace-controller`, `packages/api/workspace-files`, `packages/client/connection`, `packages/client/file-upload`, `packages/client/hmr`, `packages/client/ui-conversation`, `packages/client/ui-session-status`, `packages/client/ui-sidebar-right`, `packages/client/ui-trajectory`, `packages/client/web`, `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/experimental/timeline`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/goal/goal`, `packages/host/plugin-inventory`, `packages/interaction/action-cards`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/mcp/mcp-client`, `packages/mcp/mcp-manager`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/schedule/schedule`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/web/web`, `packages/workspace/workspace` |
 | `zustand` | MIT | `packages/client/store` |

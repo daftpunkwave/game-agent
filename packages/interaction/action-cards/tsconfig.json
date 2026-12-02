@@ -13,7 +13,7 @@
       "path": "../../core/agent"
     },
     {
-      "path": "../../api/remote-access"
+      "path": "../../api/remote-access/tsconfig.host.json"
     },
     {
       "path": "../../util/brand"
