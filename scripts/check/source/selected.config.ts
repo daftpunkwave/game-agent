@@ -6,7 +6,7 @@
 import { defineConfig } from 'vitest/config'
 import base from '../../../vitest.config.ts'
 import { readPlan } from '../plan/contracts.ts'
-import { platformExclusion, PROCESS_BOUND } from './suites.ts'
+import { platformExclusion, requiresVmFlag } from './suites.ts'
 import type { Platform } from '../plan/contracts.ts'
 
 const planPath = process.env.GAME_AGENT_CHECK_PLAN
@@ -16,8 +16,8 @@ const plan = readPlan(planPath)
 const platform: Platform = process.platform === 'win32' ? 'windows' : 'linux'
 const files = (lane === 'source' ? plan.source : plan[lane as 'integration' | 'artifacts'][platform])
   .filter((file) => platformExclusion(file, platform, process.env.GITHUB_ACTIONS === 'true') === undefined)
-const ordinary = lane === 'source' ? files.filter((file) => !PROCESS_BOUND.includes(file)) : []
-const vm = lane === 'source' ? files.filter((file) => PROCESS_BOUND.includes(file)) : files
+const ordinary = files.filter((file) => !requiresVmFlag(file))
+const vm = files.filter(requiresVmFlag)
 const settings = {
   environment: 'node' as const,
   pool: 'forks' as const,

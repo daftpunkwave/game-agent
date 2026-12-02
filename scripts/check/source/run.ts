@@ -44,7 +44,7 @@ export function reportProblems(report: TestReport, files: readonly string[], str
 export function suiteEnvironment(lane: 'source' | 'integration' | 'artifacts', coverage: boolean, environment: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const env = { ...environment }
   for (const name of ['NODE_OPTIONS', 'MODEL_API_KEY', 'MODEL_BASE_URL', 'GAME_AGENT_MCP_REFERENCE_BIN', 'GAME_AGENT_PACKAGED_RUNTIME', 'GAME_AGENT_AUTO_REVIEW_CERTIFICATION']) delete env[name]
-  if (lane !== 'artifacts') env.NODE_OPTIONS = '--conditions=@game-agent/source'
+  if (lane === 'source') env.NODE_OPTIONS = '--conditions=@game-agent/source'
   if (lane !== 'source') env.MODEL_BASE_URL = 'http://127.0.0.1:9/'
   env.GAME_AGENT_COVERAGE = coverage ? 'true' : 'false'
   return env

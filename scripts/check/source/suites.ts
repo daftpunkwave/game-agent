@@ -11,9 +11,7 @@ export const SOURCE_INTEGRATION = [
   'packages/goal/goal/tests/goal.e2e.ts',
   'packages/session-query/session-query-sqlite/tests/load-path.e2e.ts',
   'packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts',
-  'packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts',
   'packages/session/session-persistence-jsonl/tests/teardown-loader.e2e.ts',
-  'packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts',
   'packages/session/session-projection/tests/loader-compatibility.e2e.ts',
   'packages/session/session-telemetry-otel/tests/loader-composition.e2e.ts',
   'packages/experimental/auto-review/tests/auto-review.e2e.ts',
@@ -23,6 +21,9 @@ export const SOURCE_INTEGRATION = [
 
 /** Tests exercise plain-Node children through compiled package exports, while the assertions run in a TypeScript test process. */
 export const ARTIFACT_SUITES = [
+  'packages/client/attach/tests/attach.client.spec.ts',
+  'packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts',
+  'packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts',
   'packages/api/job-controller/tests/built-lib.e2e.ts',
   'packages/core/tool-executor-ptc/tests/exports.built.e2e.ts',
   'packages/core/tools/tests/exports.built.e2e.ts',
@@ -72,6 +73,11 @@ const STANDARD_USER_ACL = /^packages\/sandbox\/sandbox-windows-acl\/tests\/(diag
 const WINDOWS_ONLY = /^packages\/(subprocess\/win32-process|sandbox\/sandbox-windows-acl)\/tests\//
 const HOSTED_WINDOWS_ONLY = 'packages/shell/tool-pwsh-persistent/tests/loader-composition.spec.ts'
 
+/** Only suites whose own worker constructs VM modules receive the experimental VM flag. */
+export function requiresVmFlag(file: string): boolean {
+  return PROCESS_BOUND.includes(file) || file.endsWith('.e2e.ts')
+}
+
 /** Process-backed and compiler-matrix suites belong to the authorized source integration lane. */
 export function isHeavySource(file: string): boolean {
   return PROCESS_BOUND.includes(file)
@@ -90,9 +96,9 @@ export function platformExclusion(file: string, platform: Platform, hosted = tru
 
 /** Return an exhaustive E2E classification, refusing unregistered prerequisites. */
 export function suiteLane(file: string): 'source' | 'integration' | 'artifacts' | 'external' {
+  if ((ARTIFACT_SUITES as readonly string[]).includes(file)) return 'artifacts'
   if (/\.(test|spec)\.ts$/.test(file)) return isHeavySource(file) ? 'integration' : 'source'
   if ((SOURCE_INTEGRATION as readonly string[]).includes(file)) return 'integration'
-  if ((ARTIFACT_SUITES as readonly string[]).includes(file)) return 'artifacts'
   if (Object.hasOwn(EXTERNAL_SUITES, file)) return 'external'
   throw new Error(`${file}: classify the E2E prerequisite in scripts/check/source/suites.ts`)
 }

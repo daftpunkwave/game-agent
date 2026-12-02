@@ -12,7 +12,7 @@ import { test } from 'node:test'
 import { affectedPackages } from '../plan/impact.ts'
 import { changedFiles } from '../plan/changes.ts'
 import { createPlan, isDocumentation, planArguments, staticGates } from '../plan/plan.ts'
-import { needsWindows, platformExclusion, suiteLane } from '../source/suites.ts'
+import { needsWindows, platformExclusion, requiresVmFlag, suiteLane } from '../source/suites.ts'
 import { approvalConfigured } from '../ci/approval.ts'
 import { reportProblems, suiteEnvironment } from '../source/run.ts'
 import { trustedRun, type WorkflowRun } from '../ci/github.ts'
@@ -120,6 +120,11 @@ test('E2E lanes are exhaustive and platform exclusions are explicit', () => {
   equal(suiteLane('packages/core/agent-loop/tests/request-cache.e2e.ts'), 'external')
   equal(suiteLane('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts'), 'integration')
   equal(suiteLane('packages/client/attach/tests/units.client.spec.ts'), 'integration')
+  equal(suiteLane('packages/client/attach/tests/attach.client.spec.ts'), 'artifacts')
+  equal(suiteLane('packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts'), 'artifacts')
+  equal(suiteLane('packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts'), 'artifacts')
+  equal(requiresVmFlag('packages/ptc-runtime/ptc-runtime-node/tests/imports-process.spec.ts'), false)
+  equal(requiresVmFlag('packages/ptc-runtime/ptc-runtime-node/tests/imports.spec.ts'), true)
   equal(suiteLane('packages/deliverables/workspace-changes/tests/plugin.spec.ts'), 'integration')
   throws(() => suiteLane('packages/core/unknown/tests/unknown.e2e.ts'), /classify/)
   equal(platformExclusion('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts', 'windows') !== undefined, true)
@@ -178,6 +183,8 @@ test('source children inherit only the source condition, while artifact children
   equal(source.NODE_OPTIONS, '--conditions=@game-agent/source')
   equal(source.MODEL_API_KEY, undefined)
   equal(source.MODEL_BASE_URL, undefined)
+  const integration = suiteEnvironment('integration', false, ambient)
+  equal(integration.NODE_OPTIONS, undefined)
   const artifacts = suiteEnvironment('artifacts', false, ambient)
   equal(artifacts.NODE_OPTIONS, undefined)
   equal(artifacts.MODEL_API_KEY, undefined)
