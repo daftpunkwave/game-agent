@@ -42,3 +42,24 @@ Match local commands to the changed surface:
 ## Smoke verification
 
 `pnpm check:smoke` proves that compiled `lib/` artifacts actually load under Node.js (catching export mismatches or build omissions that source-resolved Vitest tests do not exercise) and runs `apps/cli/lib/main.js help`.
+
+## End-to-end suites
+
+Files named `*.e2e.ts` are outside the default run. [`vitest.e2e.config.ts`](../vitest.e2e.config.ts) collects them with the same source resolution and setup file; continuous integration does not run it. Run it after `pnpm build`:
+
+```bash
+pnpm exec vitest run --config vitest.e2e.config.ts [<file or directory> ...]
+```
+
+Each suite skips itself when its prerequisite is missing, so a plain run reports which suites ran:
+
+| Suite needs | Examples | Provide |
+|---|---|---|
+| Nothing beyond the repository | `time-context`, `goal`, `timeline` process restart, JSONL and SQLite two-process ownership, the `mcp-client` fixture servers, scripted `auto-review` | — |
+| Compiled `lib/` output | `*.built.e2e.ts`, `built-*.e2e.ts`, `ptc-runtime-node`, `subprocess-local` runner, the migration verifier | `pnpm build` first |
+| A real model | `agent-instructions`, `request-cache`, `fs-tools`, `spawn-in-process`, `workflow-ptc.e2e.ts` | `MODEL_API_KEY` and `MODEL_BASE_URL` in the environment or a gitignored root `.env`; the suites use the model id `example-flash` |
+| Linux sandbox backends | `sandbox-local` and `bash-sandbox` bubblewrap and Landlock suites | Linux with `bwrap`, or the Landlock launcher; `packed-install` also needs the `native/system` packages, which this repository does not ship |
+| Windows ACL runner | `pwsh-sandbox` ACL confinement | Windows with PowerShell 7, as a standard user |
+| External programs | the `mcp-client` reference-server suites; the packaged PTC carrier | `GAME_AGENT_MCP_REFERENCE_BIN` (see the file header); `GAME_AGENT_PACKAGED_RUNTIME` |
+
+Without a model credential, the config points `MODEL_BASE_URL` at an unroutable local address, because keyless suites boot profiles that configure the Messages adapter but answer from scripted models. `GAME_AGENT_AUTO_REVIEW_CERTIFICATION=1` switches `auto-review` to the real reviewer model. Real model calls get a 120-second deadline and two retries; `GAME_AGENT_E2E_MAX_WORKERS` (default 4) bounds parallel files. On a loaded developer machine, profile-booting suites can exceed their 30-second process deadline from source; `GAME_AGENT_EXAMPLE_MODE=lib` boots them from compiled output instead.

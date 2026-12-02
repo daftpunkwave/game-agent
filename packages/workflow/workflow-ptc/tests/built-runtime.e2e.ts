@@ -11,7 +11,7 @@ const packageRoot = fileURLToPath(new URL('..', import.meta.url))
 const built = [
   new URL('../lib/index.js', import.meta.url),
   new URL('../../../ptc-runtime/ptc-runtime-node/lib/index.js', import.meta.url),
-  new URL('../../../ptc-runtime/ptc-runtime-node/lib/process.js', import.meta.url),
+  new URL('../../../ptc-runtime/ptc-runtime-node/lib/process-entry.js', import.meta.url),
 ].every(path => existsSync(path))
 const runNode = promisify(execFile)
 

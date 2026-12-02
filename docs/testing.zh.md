@@ -42,3 +42,24 @@ Vitest 通过独立的 `forks` 工作进程池运行两条测试车道：
 ## 冒烟校验
 
 `pnpm check:smoke` 验证编译后的 `lib/` 产物能够在纯 Node.js 下正常加载（捕获源码解析模式下的 Vitest 无法暴露的导出缺失或构建遗漏问题），并执行 `apps/cli/lib/main.js help`。
+
+## 端到端套件
+
+命名为 `*.e2e.ts` 的文件不在默认运行范围内。[`vitest.e2e.config.ts`](../vitest.e2e.config.ts) 以相同的源码解析方式与 setup 文件收集它们；持续集成不运行这套配置。先执行 `pnpm build`，再运行：
+
+```bash
+pnpm exec vitest run --config vitest.e2e.config.ts [<file or directory> ...]
+```
+
+每个套件在缺少前提条件时会自行跳过，因此直接运行即可看出哪些套件实际执行了：
+
+| 套件需要 | 示例 | 提供方式 |
+|---|---|---|
+| 仅需本仓库 | `time-context`、`goal`、`timeline` 进程重启、JSONL 与 SQLite 双进程所有权、`mcp-client` 的夹具服务器、脚本化的 `auto-review` | — |
+| 编译后的 `lib/` 产物 | `*.built.e2e.ts`、`built-*.e2e.ts`、`ptc-runtime-node`、`subprocess-local` 运行器、迁移校验器 | 先执行 `pnpm build` |
+| 真实模型 | `agent-instructions`、`request-cache`、`fs-tools`、`spawn-in-process`、`workflow-ptc.e2e.ts` | 在环境变量或被 git 忽略的根目录 `.env` 中设置 `MODEL_API_KEY` 与 `MODEL_BASE_URL`；套件使用模型 id `example-flash` |
+| Linux 沙箱后端 | `sandbox-local` 与 `bash-sandbox` 的 bubblewrap、Landlock 套件 | 装有 `bwrap` 的 Linux，或 Landlock 启动器；`packed-install` 还需要本仓库未附带的 `native/system` 包 |
+| Windows ACL 运行器 | `pwsh-sandbox` 的 ACL 限制 | 装有 PowerShell 7 的 Windows，以普通用户身份运行 |
+| 外部程序 | `mcp-client` 的参考服务器套件；打包后的 PTC 载体 | `GAME_AGENT_MCP_REFERENCE_BIN`（见文件头）；`GAME_AGENT_PACKAGED_RUNTIME` |
+
+没有模型凭据时，配置会把 `MODEL_BASE_URL` 指向一个不可路由的本地地址，因为无密钥套件启动的 profile 会配置 Messages 适配器，但实际由脚本化模型应答。设置 `GAME_AGENT_AUTO_REVIEW_CERTIFICATION=1` 后，`auto-review` 改用真实审查模型。真实模型调用的时限为 120 秒并重试两次；`GAME_AGENT_E2E_MAX_WORKERS`（默认 4）限制并行文件数。在负载较高的开发机上，从源码启动 profile 的套件可能超过 30 秒的进程时限；设置 `GAME_AGENT_EXAMPLE_MODE=lib` 可改为从编译产物启动。

@@ -6,13 +6,13 @@ import { SESSION_FORMAT_VERSION } from '@game-agent/session'
 import { describe, expect, it } from 'vitest'
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url))
-const built = ['lib/index.js', 'lib/worker.cjs']
+const built = ['lib/index.js', 'lib/worker.js']
   .every(path => existsSync(join(packageRoot, path)))
 
 describe.skipIf(!built)('built migration verifier (plain node)', () => {
   it('publishes history and verifies it without runtime workspace imports', async () => {
     const script = `
-      import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+      import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
       import { tmpdir } from 'node:os'
       import { join } from 'node:path'
       import { Worker } from 'node:worker_threads'
@@ -41,12 +41,11 @@ describe.skipIf(!built)('built migration verifier (plain node)', () => {
         await ctx.sessionPersistence.flush()
         const currentPath = join(directory, 'session.v' + SESSION_FORMAT_VERSION + '.jsonl')
         const header = JSON.parse((await readFile(currentPath, 'utf8')).trim())
-        await mkdir(join(root, 'lib'))
-        await copyFile('package.json', join(root, 'package.json'))
-        const workerPath = join(root, 'lib', 'worker.cjs')
-        await copyFile('lib/worker.cjs', workerPath)
+        // tsc output keeps one module per source file, so the compiled worker runs from lib/ in place.
+        const workerPath = join(process.cwd(), 'lib', 'worker.js')
         async function verify(expectedEventCount) {
-          const worker = new Worker(workerPath, { workerData: {
+          // The verifier spawns its Worker with an empty execArgv; match it so the eval flags of this script stay out.
+          const worker = new Worker(workerPath, { execArgv: [], workerData: {
             path: currentPath, compression: 'none', expectedId: id, expectedEventCount,
           } })
           try {

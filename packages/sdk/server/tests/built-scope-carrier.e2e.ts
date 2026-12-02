@@ -33,7 +33,7 @@ const [
   { RigSdkJsonRpcServer },
   { brandString },
 ] = await Promise.all([
-  load("vendor/kernel/lib/index.js"),
+  load("packages/kernel/kernel/lib/index.js"),
   load("packages/core/agent-loop/lib/index.js"),
   load("packages/test-support/agent-loop-testkit/lib/index.js"),
   load("packages/subagent/subagent/lib/index.js"),

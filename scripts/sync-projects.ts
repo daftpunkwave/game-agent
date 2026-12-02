@@ -16,8 +16,8 @@
  *   files outside it that `src/client/` reaches through relative imports). The Host face emits to `lib/`, the Client
  *   face to `lib/client-face/`, so the two never write the same file in one `tsc -b`.
  * The root `tsconfig.json` is a file-less solution over `tsconfig.host.json` (Host and Dual Host projects, plus the
- * Host tests, `scripts/`, and `vitest.config.ts`) and `tsconfig.client.json` (Client and Dual Client projects, plus
- * every `*.client.*` test file).
+ * Host tests, `scripts/`, `vitest.config.ts`, and `vitest.e2e.config.ts`) and `tsconfig.client.json` (Client and Dual
+ * Client projects, plus every `*.client.*` test file).
  * Constraints: References come from `dependencies`, `peerDependencies`, and the `devDependencies` that source
  * files import (type-only augmentation imports); other `devDependencies` serve tests, which the root aggregates
  * type-check, and would otherwise create reference cycles. A reference from a Client project into a Dual package
@@ -65,7 +65,7 @@ export const CLIENT_FACE_OUT_DIR = 'lib/client-face'
 
 const TEST_GLOBS = ['packages/*/*/tests/**/*', 'apps/*/tests/**/*']
 const CLIENT_TEST_GLOBS = ['packages/*/*/tests/**/*.client.*', 'apps/*/tests/**/*.client.*']
-const HOST_ONLY_INCLUDE = ['scripts/**/*', 'vitest.config.ts']
+const HOST_ONLY_INCLUDE = ['scripts/**/*', 'vitest.config.ts', 'vitest.e2e.config.ts']
 /**
  * Test inputs that are self-contained TypeScript workspaces with their own tsconfig files and ambient module
  * declarations; the tests compile them, and the aggregates must not merge their declarations into their own.
