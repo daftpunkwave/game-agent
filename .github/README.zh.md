@@ -8,7 +8,7 @@
 
 | 文件 | 检查项 | 触发时机与职责 |
 |---|---|---|
-| [`workflows/check.yml`](workflows/check.yml) | `plan`、`static`、`source (linux)`、`approve-certification`、`verify (linux)`、`verify (windows)`、`certification`、`check (ubuntu-latest)` | PR 创建、重新打开和新提交：按影响运行快检，再执行获批的平台认证；手动运行采用全量范围。 |
+| [`workflows/check.yml`](workflows/check.yml) | `plan`、`static`、`source (linux)`、`approve-certification`、`verify (linux)`、`verify (windows)`、`certification`、`check (ubuntu-latest)` | PR 创建、重新打开、新提交和转为可审查：按影响运行快检，再执行获批的平台认证；手动运行采用全量范围。 |
 | [`workflows/pull-request.yml`](workflows/pull-request.yml) | `conventions` | PR 创建、编辑、重新打开、同步：校验提交与 PR 的语言和格式规范。 |
 | [`workflows/repo-hygiene.yml`](workflows/repo-hygiene.yml) | `hygiene` | PR 更新与手动运行：检查空白、冲突标记和追踪的凭据文件。 |
 | [`workflows/dependencies.yml`](workflows/dependencies.yml) | `dependency-review` | PR 更新：检查新增依赖的漏洞与许可。 |
@@ -18,7 +18,7 @@
 
 现有必需名称保持为 `hygiene`、`conventions`、`dependency-review` 和 `check (ubuntu-latest)`。后者只汇总结果，不再次执行检查：它等待 `plan`、`static`、`source (linux)` 和 `certification`。因此，即使仓库所有者尚未把 `certification` 添加为独立的必需上下文，认证仍然阻止未验证的合并。无需修改规则集即可保持保护。分支必须与 main 同步，并通过 squash 合并。
 
-静态失败会阻止源码测试，快检失败会阻止认证。编译矩阵、加载器／HMR、shell／终端、子进程和 PTC 运行时套件归入重型源码集成，而非每次 push 的快速反馈。每个选定平台只有一个 `verify` 作业，编译冒烟、源码集成、产物 E2E 共用一次安装和构建。Windows 快速源码检查与 Linux 一样，在创建 `lib/` 前执行，避免自动源码／编译启动选择污染源码验证。快速源码车道遇到首个失败即停止，再决定是否执行昂贵步骤。矩阵只包含适用平台。浏览器 TSX 用例保留 DOM setup，依赖生成绑定时在集成车道执行；编译凭据也包含应用的 `dist/` 产物。纯文档变更无需运行时认证；必需用例被跳过不能算作凭据。新 push 取消过时的 PR 运行；main 按提交标识设置并发组，不取消已有运行。重试同一提交时应重新运行全部工作流作业：产物由当前尝试替换，混合当前运行的不同尝试不能满足认证。Gzip 产物归档上传时不再重复 ZIP 压缩。
+静态失败会阻止源码测试，快检失败会阻止认证。编译矩阵、加载器／HMR、shell／终端、子进程和 PTC 运行时套件归入重型源码集成，而非每次 push 的快速反馈。每个选定平台只有一个 `verify` 作业，编译冒烟、源码集成、产物 E2E 共用一次安装和构建。Windows 快速源码检查与 Linux 一样，在创建 `lib/` 前执行，避免自动源码／编译启动选择污染源码验证。快速源码车道遇到首个失败即停止，再决定是否执行昂贵步骤。矩阵只包含适用平台。浏览器 TSX 用例保留 DOM setup，依赖生成绑定时在集成车道执行；编译凭据也包含应用的 `dist/` 产物。纯文档变更无需运行时认证；必需用例被跳过不能算作凭据。新 push 取消过时的 PR 运行；main 按提交标识设置并发组，不取消已有运行。重试同一提交时应重新运行全部工作流作业：产物由当前尝试替换，混合当前运行的不同尝试不能满足认证。Gzip 产物归档上传时不再重复 ZIP 压缩。草稿转为可审查时刷新全部必需工作流上下文；普通标题／正文编辑仍仅重跑 conventions。
 
 ### 原生审批
 

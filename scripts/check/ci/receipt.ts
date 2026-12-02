@@ -54,7 +54,7 @@ export function fileDigest(file: string): string {
   return createHash('sha256').update(readFileSync(file)).digest('hex')
 }
 
-/** Origin commits may differ on reuse; the GitHub reader separately binds them to the original run's plan. */
+/** Fingerprints permit reuse; each receipt is still reissued by the current run after verified output restoration. */
 export function receiptMatches(plan: CheckPlan, receipt: VerificationReceipt, platform: Platform): boolean {
   return validPlan(plan) && record(receipt) && plan.platforms.includes(platform)
     && receipt.version === 1 && receipt.platform === platform
@@ -76,6 +76,7 @@ export function combinedReceiptMatches(plan: CheckPlan, receipt: CombinedReceipt
     && receipt.policy === plan.fingerprints.policy && receipt.runtime === plan.fingerprints.runtime
     && receipt.smoke === plan.smoke && strings(receipt.platforms) && JSON.stringify(receipt.platforms) === JSON.stringify(plan.platforms)
     && receipt.verification.length === plan.platforms.length
+    && receipt.verification.every((item) => record(item) && item.runId === receipt.runId && item.attempt === receipt.attempt)
     && plan.platforms.every((platform) => {
       const items = receipt.verification.filter((item) => record(item) && item.platform === platform)
       return items.length === 1 && receiptMatches(plan, items[0] as VerificationReceipt, platform)
@@ -87,7 +88,7 @@ export function combineReceipts(plan: CheckPlan, receipts: readonly Verification
   const combined: CombinedReceipt = { version: 1, runId, attempt, commit: plan.commit, tree: plan.tree,
     policy: plan.fingerprints.policy, runtime: plan.fingerprints.runtime, smoke: plan.smoke,
     platforms: plan.platforms, verification: [...receipts] }
-  if (receipts.some((receipt) => receipt.runId === runId && receipt.attempt !== attempt)) throw new Error('Mixed attempts in the current run; rerun all verification jobs')
+  if (receipts.some((receipt) => receipt.runId !== runId || receipt.attempt !== attempt)) throw new Error('Mixed attempts or foreign run receipts; record every platform in the current attempt')
   if (!combinedReceiptMatches(plan, combined)) throw new Error('Missing or stale verification receipt, or invalid plan identity')
   return combined
 }

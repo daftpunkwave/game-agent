@@ -5,6 +5,7 @@ name: check
 
 on:
   pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
   workflow_dispatch:
     inputs:
       coverage:
@@ -120,7 +121,7 @@ jobs:
         with:
           name: plan
       - name: Run related source tests without building
-        if: needs.plan.outputs.reuse == '' && !inputs.coverage
+        if: needs.plan.outputs.reuse == ''
         run: node scripts/check/source/run.ts source plan.json
       - name: Explain source result reuse
         if: needs.plan.outputs.reuse != ''
@@ -179,7 +180,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REUSE: ${{ needs.plan.outputs.reuse }}
           PLATFORM: ${{ matrix.platform }}
-        run: node scripts/check/ci/restore.ts plan.json "$REUSE" "$PLATFORM" receipt.json
+        run: node scripts/check/ci/restore.ts plan.json "$REUSE" "$PLATFORM"
       - name: Windows-related source tests (before creating lib outputs)
         if: matrix.platform == 'windows' && needs.plan.outputs.reuse == ''
         run: node scripts/check/source/run.ts source plan.json
@@ -201,8 +202,7 @@ jobs:
       - name: Archive certified outputs
         if: needs.plan.outputs.reuse == ''
         run: node scripts/check/artifacts/archive.ts pack outputs.tar.gz
-      - name: Record successful platform verification
-        if: needs.plan.outputs.reuse == ''
+      - name: Record current-attempt platform verification (executed or reused)
         env:
           PLATFORM: ${{ matrix.platform }}
         run: node scripts/check/ci/receipt.ts write plan.json "$PLATFORM" outputs.tar.gz receipt.json

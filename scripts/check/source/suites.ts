@@ -81,7 +81,8 @@ export function requiresVmFlag(file: string): boolean {
 /** Process-backed and compiler-matrix suites belong to the authorized source integration lane. */
 export function isHeavySource(file: string): boolean {
   return PROCESS_BOUND.includes(file)
-    || /^packages\/(typert\/generator|ptc-runtime\/ptc-runtime-node|subprocess\/subprocess-local|boot\/(app-boot|hmr)|client\/|deliverables\/workspace-changes|shell\/|terminal\/)/.test(file)
+    || /\.client\.(test|spec)\.tsx?$/.test(file)
+    || /^packages\/(typert\/generator|ptc-runtime\/ptc-runtime-node|subprocess\/subprocess-local|boot\/(app-boot|hmr)|client\/|test-support\/client-runtime|deliverables\/workspace-changes|shell\/|terminal\/)/.test(file)
     || file === 'packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts'
 }
 

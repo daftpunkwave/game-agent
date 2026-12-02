@@ -133,6 +133,8 @@ test('E2E lanes are exhaustive and platform exclusions are explicit', () => {
   equal(suiteLane('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts'), 'integration')
   equal(suiteLane('packages/client/attach/tests/units.client.spec.ts'), 'integration')
   equal(suiteLane('packages/client/ui-chat/tests/chat.client.spec.tsx'), 'integration')
+  equal(suiteLane('packages/test-support/client-runtime/tests/assembly-test-client.client.spec.ts'), 'integration')
+  equal(suiteLane('packages/api/job-controller/tests/client-apply.client.spec.ts'), 'integration')
   equal(suiteLane('packages/client/attach/tests/attach.client.spec.ts'), 'artifacts')
   equal(suiteLane('packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts'), 'artifacts')
   equal(suiteLane('packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts'), 'artifacts')
@@ -209,6 +211,7 @@ test('receipt invalidation and main tree parity are enforced', () => {
     throws(() => combineReceipts(plan, [], '1', '1'), /Missing/)
     const combined = combineReceipts(plan, [proof], '1', '1')
     throws(() => combineReceipts(plan, [proof], '1', '2'), /Mixed attempts/)
+    throws(() => combineReceipts(plan, [{ ...proof, runId: '2' }], '1', '1'), /foreign run/)
     equal(reusable(plan, plan, combined), true)
     equal(mainReceiptMatches({ ...plan, tree: 'different' }, plan, combined), false)
   } finally { rmSync(f.root, { recursive: true, force: true }) }

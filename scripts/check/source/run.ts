@@ -61,7 +61,8 @@ export function runSuites(planPath: string, lane: 'source' | 'integration' | 'ar
   }
   const directory = mkdtempSync(join(tmpdir(), 'game-agent-check-report-'))
   const reportPath = join(directory, 'report.json')
-  const env = suiteEnvironment(lane, lane === 'source' && plan.coverage && platform === 'linux')
+  // Full coverage has its own approved command; fast preflight never collects a partial report.
+  const env = suiteEnvironment(lane, false)
   try {
     env.GAME_AGENT_CHECK_PLAN = resolve(planPath)
     env.GAME_AGENT_CHECK_LANE = lane

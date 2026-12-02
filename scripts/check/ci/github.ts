@@ -6,7 +6,6 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readPlan } from '../plan/contracts.ts'
 import type { CheckPlan, CombinedReceipt, Platform, VerificationReceipt } from '../plan/contracts.ts'
 import { combinedReceiptMatches, fileDigest } from './receipt.ts'
 
@@ -58,7 +57,7 @@ export function downloadArtifact(repository: string, id: number, name: string, d
   return true
 }
 
-/** Verify saved bytes and the actual producing run, including receipts carried forward by a later reuse job. */
+/** Verify saved bytes and the current producing attempt, whether verification ran or reused matched prior results. */
 export function verifyRunProof(repository: string, run: WorkflowRun, plan: CheckPlan, receipt: CombinedReceipt, directory: string, prNumber: number, platforms: readonly Platform[] = plan.platforms): boolean {
   if (!combinedReceiptMatches(plan, receipt) || receipt.runId !== String(run.id) || receipt.attempt !== String(run.run_attempt)
     || !run.pull_requests.some((pr) => pr.number === prNumber)
@@ -71,22 +70,8 @@ export function verifyRunProof(repository: string, run: WorkflowRun, plan: Check
     const saved = JSON.parse(readFileSync(join(outputs, 'receipt.json'), 'utf8')) as VerificationReceipt
     if (JSON.stringify(saved) !== JSON.stringify(expected) || fileDigest(join(outputs, 'outputs.tar.gz')) !== expected.outputDigest
       || (expected.coverageDigest !== null && fileDigest(join(outputs, 'coverage/lcov.info')) !== expected.coverageDigest)) return false
-    if (expected.runId === String(run.id)) {
-      if (expected.attempt !== String(run.run_attempt) || expected.commit !== plan.commit || expected.tree !== plan.tree) return false
-      continue
-    }
-    const origin = api<WorkflowRun>(`repos/${repository}/actions/runs/${expected.runId}`)
-    const originDirectory = join(directory, `origin-${platform}`)
-    if (String(origin.id) !== expected.runId || expected.attempt !== String(origin.run_attempt)
-      || !origin.pull_requests.some((pr) => pr.number === prNumber)
-      || !downloadArtifact(repository, origin.id, 'receipt', originDirectory)) return false
-    const originPlan = readPlan(join(originDirectory, 'plan.json'))
-    const originReceipt = JSON.parse(readFileSync(join(originDirectory, 'combined.json'), 'utf8')) as CombinedReceipt
-    if (!combinedReceiptMatches(originPlan, originReceipt) || originReceipt.runId !== expected.runId || originReceipt.attempt !== expected.attempt
-      || (['policy', 'runtime', 'source'] as const).some((key) => originPlan.fingerprints[key] !== plan.fingerprints[key])
-      || expected.commit !== originPlan.commit || expected.tree !== originPlan.tree
-      || !trustedRun(origin, runJobs(repository, origin.id, origin.run_attempt), originPlan.platforms)
-      || JSON.stringify(originReceipt.verification.find((item) => item.platform === platform)) !== JSON.stringify(expected)) return false
+    if (expected.runId !== String(run.id) || expected.attempt !== String(run.run_attempt)
+      || expected.commit !== plan.commit || expected.tree !== plan.tree) return false
   }
   return true
 }
