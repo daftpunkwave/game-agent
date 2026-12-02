@@ -6,7 +6,7 @@ This document describes **game-agent**'s testing architecture, Vitest execution 
 
 ## Test resolution and Vitest lanes
 
-[`vitest.config.ts`](../vitest.config.ts) discovers all tests matching `packages/*/*/tests/**/*.{test,spec}.ts` and `apps/*/tests/**/*.{test,spec}.ts`. Workspace packages resolve through the `@game-agent/source` export condition directly to `src/`, so unit and integration tests run without a prior build. Standard decorators are lowered via a pre-transform using TypeScript, and [`scripts/test-setup.ts`](../scripts/test-setup.ts) strips ambient proxy environment variables before modules load.
+[`vitest.config.ts`](../vitest.config.ts) discovers all tests matching `packages/*/*/tests/**/*.{test,spec}.ts` and `apps/*/tests/**/*.{test,spec}.ts`. Workspace packages resolve through the `@game-agent/source` export condition directly to `src/`, so fast source tests run without a prior build. Integration that consumes generated Remote bindings requires generation/compilation and runs in the approved lane. Standard decorators are lowered via a pre-transform using TypeScript, and [`scripts/test-setup.ts`](../scripts/test-setup.ts) strips ambient proxy environment variables before modules load.
 
 Vitest executes two forked-worker projects:
 

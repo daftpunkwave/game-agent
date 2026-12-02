@@ -75,7 +75,7 @@ const HOSTED_WINDOWS_ONLY = 'packages/shell/tool-pwsh-persistent/tests/loader-co
 /** Process-backed and compiler-matrix suites belong to the authorized source integration lane. */
 export function isHeavySource(file: string): boolean {
   return PROCESS_BOUND.includes(file)
-    || /^packages\/(typert\/generator|ptc-runtime\/ptc-runtime-node|subprocess\/subprocess-local|boot\/(app-boot|hmr)|shell\/|terminal\/)/.test(file)
+    || /^packages\/(typert\/generator|ptc-runtime\/ptc-runtime-node|subprocess\/subprocess-local|boot\/(app-boot|hmr)|client\/attach|deliverables\/workspace-changes|shell\/|terminal\/)/.test(file)
     || file === 'packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts'
 }
 

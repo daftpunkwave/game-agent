@@ -6,7 +6,7 @@
 
 ## 测试解析与 Vitest 车道
 
-[`vitest.config.ts`](../vitest.config.ts) 自动发现所有匹配 `packages/*/*/tests/**/*.{test,spec}.ts` 与 `apps/*/tests/**/*.{test,spec}.ts` 的测试文件。工作区包通过 `@game-agent/source` 导出条件直接解析到 `src/`，因此单元与集成测试无需预先构建即可运行。标准装饰器通过 TypeScript 预处理钩子降级转换，[`scripts/test-setup.ts`](../scripts/test-setup.ts) 则会在测试模块加载前清理宿主机代理环境变量。
+[`vitest.config.ts`](../vitest.config.ts) 自动发现所有匹配 `packages/*/*/tests/**/*.{test,spec}.ts` 与 `apps/*/tests/**/*.{test,spec}.ts` 的测试文件。工作区包通过 `@game-agent/source` 导出条件直接解析到 `src/`，因此快速源码测试无需预先构建即可运行。使用生成的 Remote 绑定的集成测试要求先生成和编译，并在获批车道中运行。标准装饰器通过 TypeScript 预处理钩子降级转换，[`scripts/test-setup.ts`](../scripts/test-setup.ts) 则会在测试模块加载前清理宿主机代理环境变量。
 
 Vitest 通过独立的 `forks` 工作进程池运行两条测试车道：
 

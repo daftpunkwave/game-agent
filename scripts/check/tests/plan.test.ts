@@ -119,6 +119,8 @@ test('E2E lanes are exhaustive and platform exclusions are explicit', () => {
   equal(suiteLane('packages/ptc-runtime/ptc-runtime-node/tests/built-lib.e2e.ts'), 'artifacts')
   equal(suiteLane('packages/core/agent-loop/tests/request-cache.e2e.ts'), 'external')
   equal(suiteLane('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts'), 'integration')
+  equal(suiteLane('packages/client/attach/tests/units.client.spec.ts'), 'integration')
+  equal(suiteLane('packages/deliverables/workspace-changes/tests/plugin.spec.ts'), 'integration')
   throws(() => suiteLane('packages/core/unknown/tests/unknown.e2e.ts'), /classify/)
   equal(platformExclusion('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts', 'windows') !== undefined, true)
 })
