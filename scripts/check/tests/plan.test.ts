@@ -144,6 +144,19 @@ test('unprotected or missing approval reviewers cannot authorize heavy execution
   equal(approvalConfigured({ protection_rules: [{ type: 'required_reviewers', reviewers: [{ type: 'User', reviewer: { id: 1 } }] }] }), true)
 })
 
+test('full coverage does not put generated-binding tests into the pre-build Windows lane', () => {
+  const f = fixture()
+  try {
+    f.put('packages/client/attach/package.json', '{"name":"@game-agent/client-attach"}')
+    f.put('packages/client/attach/tests/units.client.spec.ts', 'export {}\n')
+    const plan = createPlan(f.root, { base: f.base, coverage: true })
+    equal(plan.mode, 'full')
+    equal(plan.source.includes('packages/client/attach/tests/units.client.spec.ts'), false)
+    equal(plan.integration.linux.includes('packages/client/attach/tests/units.client.spec.ts'), false)
+    equal(plan.integration.windows.includes('packages/client/attach/tests/units.client.spec.ts'), true)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
 test('unknown CLI flags do not silently change verification scope', () => {
   throws(() => planArguments(['--base']), /requires a value/)
   throws(() => planArguments(['--fast']), /Unknown/)

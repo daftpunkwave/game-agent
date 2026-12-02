@@ -180,6 +180,9 @@ jobs:
           REUSE: ${{ needs.plan.outputs.reuse }}
           PLATFORM: ${{ matrix.platform }}
         run: node scripts/check/ci/restore.ts plan.json "$REUSE" "$PLATFORM" receipt.json
+      - name: Windows-related source tests (before creating lib outputs)
+        if: matrix.platform == 'windows' && needs.plan.outputs.reuse == ''
+        run: node scripts/check/source/run.ts source plan.json
       - name: Build and type-check
         if: needs.plan.outputs.reuse == ''
         run: pnpm build
@@ -188,13 +191,10 @@ jobs:
         run: pnpm check:smoke
       - name: Authorized full Linux source coverage
         if: matrix.platform == 'linux' && inputs.coverage && needs.plan.outputs.reuse == ''
-        run: node scripts/check/source/run.ts source plan.json
+        run: pnpm test --coverage
       - name: Source integration (no artifact-resolution oracle)
         if: needs.plan.outputs.reuse == ''
         run: node scripts/check/source/run.ts integration plan.json
-      - name: Windows-related source tests
-        if: matrix.platform == 'windows' && needs.plan.outputs.reuse == ''
-        run: node scripts/check/source/run.ts source plan.json
       - name: Plain-Node artifact E2E
         if: needs.plan.outputs.reuse == ''
         run: node scripts/check/source/run.ts artifacts plan.json

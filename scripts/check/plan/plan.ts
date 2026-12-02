@@ -51,7 +51,7 @@ export function createPlan(root: string, options: { base: string; full?: boolean
   const tests = files.filter((file) => /\/(tests)\/.*\.(test|spec|e2e)\.ts$/.test(file) && /^(packages|apps)\//.test(file))
   for (const file of tests) suiteLane(file)
   const selected = tests.filter((file) => packages.includes(packageRoot(file) ?? ''))
-  const source = selected.filter((file) => options.coverage === true ? /\.(test|spec)\.ts$/.test(file) : suiteLane(file) === 'source')
+  const source = selected.filter((file) => suiteLane(file) === 'source')
   const platforms: Platform[] = packages.length === 0 ? [] : full || needsWindows(packages) ? ['linux', 'windows'] : ['linux']
   const integration: Record<Platform, string[]> = { linux: [], windows: [] }
   const artifacts: Record<Platform, string[]> = { linux: [], windows: [] }
@@ -61,7 +61,7 @@ export function createPlan(root: string, options: { base: string; full?: boolean
     return platforms.flatMap((platform) => {
       const reason = platformExclusion(file, platform)
       if (reason !== undefined) return [{ file, reason: `${platform}: ${reason}` }]
-      if (lane === 'integration' && !(options.coverage === true && /\.(test|spec)\.ts$/.test(file))) integration[platform].push(file)
+      if (lane === 'integration' && !(options.coverage === true && platform === 'linux' && /\.(test|spec)\.ts$/.test(file))) integration[platform].push(file)
       if (lane === 'artifacts') artifacts[platform].push(file)
       return []
     })

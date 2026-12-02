@@ -66,7 +66,7 @@ export function runSuites(planPath: string, lane: 'source' | 'integration' | 'ar
     env.GAME_AGENT_CHECK_PLAN = resolve(planPath)
     env.GAME_AGENT_CHECK_LANE = lane
     const result = spawnSync(process.execPath, [resolve(root, 'node_modules/vitest/vitest.mjs'), 'run', '--config', 'scripts/check/source/selected.config.ts',
-      '--reporter=default', '--reporter=json', '--outputFile.json', reportPath], {
+      '--reporter=default', '--reporter=json', '--outputFile.json', reportPath, ...(lane === 'source' ? ['--bail=1'] : [])], {
       cwd: root, env, stdio: 'inherit', timeout: 20 * 60_000,
     })
     if (result.error !== undefined) throw result.error
