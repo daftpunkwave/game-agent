@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 232 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 233 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -85,7 +85,7 @@ kind: "package-group"
 | [`sdk/`](sdk/README.zh.md) | Stdio JSON-RPC 线协议、独立服务端插件与 TypeScript 客户端 | 3 |
 | [`typert/`](typert/README.zh.md) | 类型反射协议、AST 生成器、运行时注册表与自动挂载加载器 | 4 |
 | [`host/`](host/README.zh.md) | HTTP/HTTPS 服务、令牌鉴权、目录选择器、静态前端与插件盘点 | 5 |
-| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、同步配置类型、客户端存储与流式文件上传 | 4 |
+| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入客户端、同步配置类型、客户端存储与流式文件上传 | 5 |
 | [`settings/`](settings/README.zh.md) | 分层运行时设置领域服务 | 1 |
 | [`storage/`](storage/README.zh.md) | 分域键值存储 seam 及 JSON/SQLite 后端 | 4 |
 | [`identity/`](identity/README.zh.md) | 匿名安装标识生成与持久辅助 | 1 |

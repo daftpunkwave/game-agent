@@ -21,6 +21,7 @@
     "@game-agent/app-boot": "workspace:*",
     "@game-agent/base": "workspace:*",
     "@game-agent/behavior-tree": "workspace:*",
+    "@game-agent/client-attach": "workspace:*",
     "@game-agent/cmdline": "workspace:*",
     "@game-agent/contracts": "workspace:*",
     "@game-agent/decision": "workspace:*",

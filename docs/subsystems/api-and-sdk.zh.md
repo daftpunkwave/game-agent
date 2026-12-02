@@ -18,7 +18,7 @@
 |---|---|---|
 | [`typert`](../../packages/typert/README.zh.md) | `protocol`、`generator`、`registry`、`loader` | 构建期 TypeScript 类型反射（`scripts/generate-typert.ts`）、`./typert`/`./remote` 产物、`@Remote` 元数据与自动挂载 |
 | [`api`](../../packages/api/README.zh.md) | `remote-gateway`、`remote-access`、`remotes`、`job-controller`、`session-controller`、`settings-controller`、`terminal-controller`、`workspace-controller`、`workspace-files` | 方法级访问控制与覆盖会话、后台任务、设置、终端及工作区文件的强类型 Remote 控制器 |
-| [`sdk`](../../packages/sdk/README.zh.md) 与 [`client`](../../packages/client/README.zh.md) | `sdk-protocol`、`sdk-jsonrpc-server`、`sdk-client`、`config`、`connection`、`file-upload`、`store` | 基于 stdio 的换行分隔 JSON-RPC 协议服务端（管理 `shutdown`/EOF 优雅停机）及启动它的 TypeScript 客户端、宿主与浏览器/Node 客户端传输、同步配置类型、客户端存储与文件上传绑定 |
+| [`sdk`](../../packages/sdk/README.zh.md) 与 [`client`](../../packages/client/README.zh.md) | `sdk-protocol`、`sdk-jsonrpc-server`、`sdk-client`、`attach`、`config`、`connection`、`file-upload`、`store` | 基于 stdio 的换行分隔 JSON-RPC 协议服务端（管理 `shutdown`/EOF 优雅停机）及启动它的 TypeScript 客户端、宿主与浏览器/Node 客户端传输、运行中宿主的 `game-agent attach` 终端客户端、同步配置类型、客户端存储与文件上传绑定 |
 
 ## 存储、设置、标识与测试支持
 

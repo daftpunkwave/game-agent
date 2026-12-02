@@ -25,6 +25,9 @@ import type {
   TypertRemoteScopeApi,
   TypertRemoteNamespace,
 } from '@game-agent/typert-protocol'
+// Declares the `agent` Context key these tests register. An augmentation-only import is dropped from emitted
+// declarations, so it must be imported here rather than reached through another package's types.
+import type {} from '@game-agent/agent/types'
 import TypertRegistry from '@game-agent/typert-registry'
 import type { ClientRemote } from '../src/client/index.ts'
 import { apply, inject, isRemoteFailure, RemoteStream } from '../src/client/index.ts'
