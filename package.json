@@ -12,6 +12,7 @@
     "generate:typert": "node --conditions=@game-agent/source --import tsx/esm scripts/generate-typert.ts",
     "build": "pnpm generate:typert && tsc -b tsconfig.json",
     "test": "vitest run",
+    "test:codacy-coverage": "node --test scripts/tests/codacy-coverage.test.ts",
     "sync:projects": "node scripts/sync-projects.ts",
     "sync:notices": "node scripts/check-notices.ts --write",
     "check:boundaries": "node scripts/check-boundaries.ts && node scripts/sync-projects.ts --check",

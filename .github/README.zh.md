@@ -19,6 +19,8 @@
 
 运行 `pnpm test --coverage` 可在本地生成报告。Codacy 仪表板反映 `main` 上的 Linux 测试覆盖率。
 
+在 Bash（Windows 上使用 Git Bash）中运行 `pnpm test:codacy-coverage`，可验证 Vitest 覆盖率开关、LCOV 源码路径和上传错误处理。测试使用临时报告目录和离线下载替身。
+
 ## 模板与策略
 
 - [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md)：官方 Pull Request 检查清单与正文模板。

@@ -19,6 +19,8 @@ On pushes to `main`, the Linux job generates `coverage/lcov.info` from the Vites
 
 Run `pnpm test --coverage` to generate the report locally. The Codacy dashboard reflects the Linux test run on `main`.
 
+Run `pnpm test:codacy-coverage` from Bash (Git Bash on Windows) to verify the Vitest coverage switch, LCOV source paths, and uploader error handling. The tests use a temporary report directory and an offline download stub.
+
 ## Templates and policies
 
 - [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md): official pull request checklist and structure.
