@@ -24,9 +24,9 @@
  * - a `"node"` package lives in the `client` group, has no `src/client/` directory, exports no `./client` entry, sets
  *   none of `inject`, `external`, and `immediately` (they describe a browser bundle), and declares each `bin` command
  *   as `./lib/<name>.js` with a matching `src/<name>.ts` that starts with `#!/usr/bin/env node` and is not exported;
- * - a Host package or application may declare a Client package as a runtime dependency only when that package is
- *   `"node"` and declares a `bin`: Host code then reaches it as a separate process (resolving its manifest), never by
- *   importing it;
+ * - a Host package or application may declare a Client package in a runtime section (`dependencies`,
+ *   `optionalDependencies`, or `peerDependencies`) only when that package is `"node"` and declares at least one `bin`
+ *   command: Host code then reaches it as a separate process (resolving its manifest), never by importing it;
  * - a test that is not a `*.client.*` file must not import the sources of a Client package by relative path: the
  *   Host program compiles it.
  * Constraints: Static text analysis; run from the repository root after `pnpm sync:projects`. Type-only imports count:
@@ -259,8 +259,17 @@ interface ClientManifest {
   readonly bin?: unknown
   readonly exports?: Record<string, unknown>
   readonly dependencies?: Record<string, string>
+  readonly optionalDependencies?: Record<string, string>
   readonly peerDependencies?: Record<string, string>
   readonly gameAgent?: { readonly client?: unknown }
+}
+
+/** Manifest sections that install a package at run time, the same set `check-boundaries.ts` treats as runtime. */
+const RUNTIME_SECTIONS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
+
+/** Whether a manifest declares at least one `bin` command: a non-empty object of command names. */
+function hasBinCommand(manifest: ClientManifest): boolean {
+  return manifest.bin !== null && typeof manifest.bin === 'object' && !Array.isArray(manifest.bin) && Object.keys(manifest.bin).length > 0
 }
 
 interface DeclaredPackage {
@@ -311,8 +320,8 @@ async function nodeClientViolations(root: string, declared: DeclaredPackage): Pr
     if (fields[key] !== undefined) violations.push(`${where}: gameAgent.client.${key} describes a browser bundle; a Node-hosted Client package does not set it`)
   }
   if (manifest.bin === undefined) return violations
-  if (manifest.bin === null || typeof manifest.bin !== 'object' || Array.isArray(manifest.bin)) {
-    violations.push(`${where}: bin must be an object mapping each command name to ./lib/<name>.js`)
+  if (!hasBinCommand(manifest)) {
+    violations.push(`${where}: bin must be a non-empty object mapping each command name to ./lib/<name>.js`)
     return violations
   }
   const exported = new Set(Object.values(manifest.exports ?? {}).flatMap(exportTargets))
@@ -364,11 +373,11 @@ export async function clientDeclarationViolations(root: string): Promise<string[
       if (shape.length === 0 && entry.platform === 'node') violations.push(...await nodeClientViolations(root, entry))
     }
     if (entry.item.shape !== 'client') {
-      for (const section of ['dependencies', 'peerDependencies'] as const) {
+      for (const section of RUNTIME_SECTIONS) {
         for (const name of Object.keys(entry.manifest[section] ?? {})) {
           const target = byName.get(name)
           if (target?.item.shape !== 'client') continue
-          if (target.platform === 'node' && target.manifest.bin !== undefined) continue
+          if (target.platform === 'node' && hasBinCommand(target.manifest)) continue
           violations.push(`${where}: ${section} declares the Client package ${name}; Host code may depend at run time only on a Node-hosted Client package with a bin, which it runs as a separate process`)
         }
       }

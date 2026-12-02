@@ -55,13 +55,18 @@ async function exists(path: string): Promise<boolean> {
   return access(path).then(() => true, () => false)
 }
 
-/** The `bin` commands a package declares, as absolute paths of their compiled files. */
-async function binsOf(dir: string): Promise<{ command: string; file: string }[]> {
-  const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')) as { bin?: unknown }
-  if (manifest.bin === null || typeof manifest.bin !== 'object') return []
+/**
+ * The `bin` commands a package declares, as absolute paths of their compiled files. Both npm forms count: a string
+ * names one command after the package, and an object maps command names to files. A value of any other type is
+ * returned with no file, so the caller reports it instead of skipping it.
+ */
+async function binsOf(dir: string): Promise<{ command: string; file: string | undefined }[]> {
+  const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')) as { name?: string; bin?: unknown }
+  if (manifest.bin === undefined) return []
+  if (typeof manifest.bin === 'string') return [{ command: manifest.name ?? manifest.bin, file: join(dir, manifest.bin) }]
+  if (manifest.bin === null || typeof manifest.bin !== 'object' || Array.isArray(manifest.bin)) return [{ command: 'bin', file: undefined }]
   return Object.entries(manifest.bin as Record<string, unknown>)
-    .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
-    .map(([command, target]) => ({ command, file: join(dir, target) }))
+    .map(([command, target]) => ({ command, file: typeof target === 'string' ? join(dir, target) : undefined }))
 }
 
 async function main(): Promise<number> {
@@ -72,6 +77,10 @@ async function main(): Promise<number> {
   for (const group of await listDirectories(join(root, 'packages'))) {
     for (const name of await listDirectories(join(root, 'packages', group))) {
       for (const { command, file } of await binsOf(join(root, 'packages', group, name))) {
+        if (file === undefined) {
+          failures.push(`packages/${group}/${name}/package.json: bin ${command} names no file`)
+          continue
+        }
         const where = relative(root, file).replaceAll('\\', '/')
         if (!(await exists(file))) {
           failures.push(`${where}: not built; run \`pnpm build\` first`)
