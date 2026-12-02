@@ -23,25 +23,32 @@ try {
 // Keyless suites boot profiles and plugin trees that mount the Messages adapter but answer from scripted or mock
 // models, so no request leaves the machine; the adapter still needs an endpoint to configure. Without a credential,
 // give it an unroutable one. With a credential, the endpoint must come from the caller.
-if (!process.env.MODEL_API_KEY && !process.env.MODEL_BASE_URL) process.env.MODEL_BASE_URL = 'http://127.0.0.1:9/'
+const isUnset = (value: string | undefined): boolean => value === undefined || value === ''
+if (isUnset(process.env.MODEL_API_KEY) && isUnset(process.env.MODEL_BASE_URL)) process.env.MODEL_BASE_URL = 'http://127.0.0.1:9/'
 
 const DEFAULT_E2E_MAX_WORKERS = 4
 
-function positiveIntFromEnv(name: string, fallback: number): number {
-  const raw = process.env[name]
-  if (raw === undefined || raw === '') return fallback
+/**
+ * Read the parallel-file bound from `GAME_AGENT_E2E_MAX_WORKERS`.
+ * @returns the configured positive integer, or the default when the variable is unset or empty.
+ */
+function maxWorkersFromEnv(): number {
+  const raw = process.env.GAME_AGENT_E2E_MAX_WORKERS
+  if (raw === undefined || raw === '') return DEFAULT_E2E_MAX_WORKERS
   const value = Number(raw)
-  if (!Number.isInteger(value) || value < 1) throw new Error(`${name} must be a positive integer, got ${JSON.stringify(raw)}`)
+  if (!Number.isInteger(value) || value < 1) {
+    throw new Error(`GAME_AGENT_E2E_MAX_WORKERS must be a positive integer, got ${JSON.stringify(raw)}`)
+  }
   return value
 }
 
-const maxWorkers = positiveIntFromEnv('GAME_AGENT_E2E_MAX_WORKERS', DEFAULT_E2E_MAX_WORKERS)
-
-// Reuse the default run's plugins and resolution; its test projects stay behind.
-const { test: _projects, ...shared } = base
+const maxWorkers = maxWorkersFromEnv()
 
 export default defineConfig({
-  ...shared,
+  // Reuse the default run's plugins and resolution; its test projects stay behind.
+  plugins: base.plugins ?? [],
+  resolve: base.resolve ?? {},
+  ssr: base.ssr ?? {},
   test: {
     name: 'e2e',
     include: ['packages/*/*/tests/**/*.e2e.ts', 'apps/*/tests/**/*.e2e.ts'],
