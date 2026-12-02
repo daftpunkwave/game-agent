@@ -1,0 +1,62 @@
+{
+  "name": "@game-agent/timeline",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Replace Todo in long-running sessions with task trees, a live progress bar, and timed reports",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./game-agent.patch.yml": "./game-agent.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/kit": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/util-crypto": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/error": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/tools": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/error": "workspace:*",
+    "@game-agent/fs": "workspace:*",
+    "@game-agent/fs-local": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/scope": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-persistence-jsonl": "workspace:*",
+    "@game-agent/session-title": "workspace:*",
+    "@game-agent/settings": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*"
+  }
+}

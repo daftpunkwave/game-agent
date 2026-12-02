@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs'
-import { copyFile, mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,21 +8,23 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 
 /**
  * Keyless built-artifact smoke: plain Node imports the package by name through its exports map,
- * then exercises type stripping, sibling `process.js` loading, bindings, and logs. Unit tests use
- * `src/process.ts`; this pins the downstream `lib/index.js` path. It skips when `lib/` is absent,
- * and CI runs it after the build.
+ * then exercises type stripping, the compiled child entry `process-entry.js`, bindings, and logs. Unit
+ * tests use `src/process.ts`; this pins the downstream `lib/index.js` path. It skips when `lib/` is
+ * absent; run it after `pnpm build`.
  */
 
 const pkgDir = fileURLToPath(new URL('..', import.meta.url))
-const built = ['lib/index.js', 'lib/process.js'].every(file => existsSync(join(pkgDir, file)))
+const built = ['lib/index.js', 'lib/process-entry.js', 'lib/persistent-process-entry.js'].every(file => existsSync(join(pkgDir, file)))
   && existsSync(join(pkgDir, '../ptc-runtime/lib/index.js'))
 
 describe.skipIf(!built)('built lib real load path (plain node)', () => {
-  it.each(['process', 'persistent-process'])('loads a copied %s bundle before rejecting a missing control channel', async (entry) => {
+  it.each(['process-entry', 'persistent-process-entry'])('runs the compiled %s until it rejects a missing control channel', async (entry) => {
+    // tsc output keeps one module per source file and resolves workspace imports through the package's own
+    // dependencies, so the child entry runs from lib/ in place. A module that only defines the program loop would
+    // exit 0 without reading the control channel.
     const directory = await mkdtemp(join(tmpdir(), 'game-agent-standalone-worker-'))
     onTestFinished(async () => { await rm(directory, { recursive: true, force: true }) })
-    const path = join(directory, 'worker.mjs')
-    await copyFile(join(pkgDir, `lib/${entry}.js`), path)
+    const path = join(pkgDir, 'lib', `${entry}.js`)
     const result = await execa(process.execPath, ['--experimental-vm-modules', path, '100000'], {
       cwd: directory, env: { GAME_AGENT_SUBPROCESS_CONTROL: '' }, stdin: 'ignore',
       timeout: 55_000, killSignal: 'SIGKILL', reject: false,

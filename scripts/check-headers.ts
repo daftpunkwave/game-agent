@@ -1,7 +1,7 @@
 /**
  * Responsibilities: Enforce the source file header and the zero-leftover rule on hand-written TypeScript.
  * Contracts: Every scanned file starts (after an optional shebang) with a TSDoc block that contains the required fields Responsibilities, Contracts, and Constraints, each with text; the block may hold any other text as well. Source files contain no debug statements or leftover task markers.
- * Constraints: Scans `.ts`, `.tsx`, `.mts`, and `.cts` files (not declaration files) in packages, apps, scripts, and root config files; prints every violation and exits with code 1 when any exists.
+ * Constraints: Scans `.ts`, `.tsx`, `.mts`, and `.cts` files (not declaration files) in packages, apps, scripts, and the root Vitest configs; prints every violation and exits with code 1 when any exists.
  */
 import { readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
@@ -67,6 +67,13 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/deliverables/deliverable-file-references/',
   'packages/deliverables/tool-present/',
   'packages/deliverables/workspace-changes/',
+  'packages/experimental/auto-review/',
+  'packages/experimental/session-inspector/',
+  'packages/experimental/session-search/',
+  'packages/experimental/timeline/',
+  'packages/experimental/tool-session-query/',
+  'packages/experimental/webhook/',
+  'packages/experimental/webhook-github/',
   'packages/feedback/command-feedback/',
   'packages/feedback/message-feedback/',
   'packages/fs/fs-local/',
@@ -270,6 +277,7 @@ async function main(): Promise<number> {
     ...(await collect(join(root, 'apps'))),
     ...(await collect(join(root, 'scripts'))),
     join(root, 'vitest.config.ts'),
+    join(root, 'vitest.e2e.config.ts'),
   ]
   const violations: string[] = []
   for (const file of files) {

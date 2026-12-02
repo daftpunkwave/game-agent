@@ -1,5 +1,5 @@
 ---
-description: "packages/ 下 49 个工作区包分组的总索引与分层依赖规则。"
+description: "packages/ 下 50 个工作区包分组的总索引与分层依赖规则。"
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 224 个 `@game-agent/*` 工作区包按 49 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 231 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -78,6 +78,7 @@ kind: "package-group"
 | [`workflow/`](workflow/README.zh.md) | 工作流引擎接口、沙箱化 Node.js 引擎与 workflow 工具 | 3 |
 | [`web/`](web/README.zh.md) | 网页提供方注册表、匿名 HTTP(S) 抓取与网页搜索/抓取工具 | 3 |
 | [`deliverables/`](deliverables/README.zh.md) | 文件引用指引、present 工具与按轮工作区改动 | 3 |
+| [`experimental/`](experimental/README.zh.md) | 按需启用的宿主插件：工具授权审查、历史会话检索、时间线规划与 webhook 发起的会话 | 7 |
 | [`workspace/`](workspace/README.zh.md) | 当前活跃工作区解析与目录上下文服务 | 1 |
 | [`native/`](native/README.zh.md) | 宿主机操作系统信息辅助原语 | 1 |
 | [`api/`](api/README.zh.md) | 远程网关、方法级权限控制与领域 BFF 控制器 | 9 |

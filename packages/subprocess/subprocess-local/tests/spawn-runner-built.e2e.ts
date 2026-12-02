@@ -1,8 +1,7 @@
 import { spawn } from 'node:child_process'
 import type { Buffer } from 'node:buffer'
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { SubprocessSpawnSpec } from '@game-agent/subprocess'
 import {
@@ -21,7 +20,11 @@ import { launchWindowsJob } from '../src/windows-job.ts'
 
 const repoRoot = resolve(import.meta.dirname, '../../../..')
 const sourceRunner = resolve(repoRoot, 'packages/subprocess/subprocess-local/src/bin.ts')
-const builtRunner = fileURLToPath(import.meta.resolve('@game-agent/subprocess-local/runner'))
+// The built `./runner` target. Vitest resolves package exports with the `@game-agent/source` condition, so
+// import.meta.resolve here would return src/bin.ts; read the export's `default` target instead.
+const builtRunner = resolve(import.meta.dirname, '..', (JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8')) as {
+  exports: Record<string, { default: string }>
+}).exports['./runner']!.default)
 
 function targetEnv(): Record<string, string> {
   return {

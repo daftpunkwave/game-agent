@@ -10,7 +10,7 @@ const bundle = fileURLToPath(new URL('../lib/index.js', import.meta.url))
 const execFileAsync = promisify(execFile)
 const probe = String.raw`
 import assert from 'node:assert/strict'
-import { Context } from './vendor/kernel/lib/index.js'
+import { Context } from './packages/kernel/kernel/lib/index.js'
 import AgentRegistry from './packages/core/agent/lib/index.js'
 import SessionProjectionRegistry from './packages/session/session-projection/lib/index.js'
 import LocalFileSystem from './packages/fs/fs-local/lib/index.js'

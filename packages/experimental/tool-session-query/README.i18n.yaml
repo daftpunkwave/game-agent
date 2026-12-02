@@ -1,0 +1,106 @@
+# Bilingual-pair consistency record for packages/experimental/tool-session-query/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/tool-session-query/README.md
+/:
+  en: f019dabd8fd88830
+  zh: bae3bd7f60e79159
+/game-agent-tool-session-query:
+  en: 2e442e28fbd80c97
+  zh: 2ba2ca8f5d33a74c
+/game-agent-tool-session-query/summary:
+  en: ae73bec997986c3c
+  zh: 3970a210d3d259be
+/game-agent-tool-session-query/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-session-query/use-this-package:
+  en: d9832870bf07ea85
+  zh: 90ae461efdce4ba3
+/game-agent-tool-session-query/use-this-package/when-to-choose-it:
+  en: dbbb88e190f72404
+  zh: 881f530d5dc5a567
+/game-agent-tool-session-query/use-this-package/minimal-configuration:
+  en: 874a40a0b3867a83
+  zh: ea79c8b02080277b
+/game-agent-tool-session-query/understand-the-implementation:
+  en: 630e009ba4607019
+  zh: 34909877f14a1e74
+/game-agent-tool-session-query/understand-the-implementation/design-concept:
+  en: 72a02508a93ffd2b
+  zh: ec8f39ac8fd0f9ca
+/game-agent-tool-session-query/understand-the-implementation/source-map:
+  en: a6f56e6ce2dc233e
+  zh: 643ab7b676951288
+/game-agent-tool-session-query/further-exploration:
+  en: 134784713b5fea7c
+  zh: e8f3c873a97cc0cf
+/game-agent-tool-session-query/model-experience:
+  en: 41cebe9beba95485
+  zh: 3a0fed33add79d6f
+/game-agent-tool-session-query/model-experience/session-search:
+  en: bc1938b9ed437f49
+  zh: bc1938b9ed437f49
+/game-agent-tool-session-query/model-experience/session-search/what-the-model-sees:
+  en: d2a0dfa44f36555f
+  zh: 34055c38dbbe5916
+/game-agent-tool-session-query/model-experience/session-search/token-effect:
+  en: 29f422b3c411bac1
+  zh: e1f3c94ce81fed7f
+/game-agent-tool-session-query/model-experience/session-search/kv-cache-effect:
+  en: e693f65581ee6457
+  zh: 5d36b15ab31d40fc
+/game-agent-tool-session-query/model-experience/sessioneventsearch:
+  en: ca7c1ea28cc7ab04
+  zh: ca7c1ea28cc7ab04
+/game-agent-tool-session-query/model-experience/sessioneventsearch/what-the-model-sees:
+  en: b9544ca48485d9d4
+  zh: 78faaa0ea389b851
+/game-agent-tool-session-query/model-experience/sessioneventsearch/token-effect:
+  en: 1c1470d3843eea8b
+  zh: 252c3fdded8f617e
+/game-agent-tool-session-query/model-experience/sessioneventsearch/kv-cache-effect:
+  en: 039353db8efcb1da
+  zh: 19c729876a7befe4
+/game-agent-tool-session-query/model-experience/session-trace:
+  en: f26d1b9aedfd74b2
+  zh: f26d1b9aedfd74b2
+/game-agent-tool-session-query/model-experience/session-trace/what-the-model-sees:
+  en: 8e36f24e8bb01082
+  zh: 3a189bc784ceca14
+/game-agent-tool-session-query/model-experience/session-trace/token-effect:
+  en: d8421b1f6a862d3c
+  zh: b1c48d52210532bd
+/game-agent-tool-session-query/model-experience/session-trace/kv-cache-effect:
+  en: 039353db8efcb1da
+  zh: 19c729876a7befe4
+/game-agent-tool-session-query/model-experience/sessioneventtrace:
+  en: 6be5e1b9e017db97
+  zh: 6be5e1b9e017db97
+/game-agent-tool-session-query/model-experience/sessioneventtrace/what-the-model-sees:
+  en: 426714ff337f1b0f
+  zh: 32cd0501b4f48837
+/game-agent-tool-session-query/model-experience/sessioneventtrace/token-effect:
+  en: 141a20a7bc814032
+  zh: 56114876bd4c494d
+/game-agent-tool-session-query/model-experience/sessioneventtrace/kv-cache-effect:
+  en: 039353db8efcb1da
+  zh: 19c729876a7befe4
+/game-agent-tool-session-query/model-experience/sessioneventread:
+  en: 5da28bb29c00162b
+  zh: 5da28bb29c00162b
+/game-agent-tool-session-query/model-experience/sessioneventread/what-the-model-sees:
+  en: e8e03ff2ea9df2bd
+  zh: e0cde82d6bd791ee
+/game-agent-tool-session-query/model-experience/sessioneventread/token-effect:
+  en: d41d84f4a9e8552d
+  zh: 881e499b768c485b
+/game-agent-tool-session-query/model-experience/sessioneventread/kv-cache-effect:
+  en: 990dc1bfdedf3d56
+  zh: d0fa37319ead4993
+/game-agent-tool-session-query/known-limitations-and-deferred-work:
+  en: d59005fc9a1944b8
+  zh: 9a0f783c85f0ed92
+/game-agent-tool-session-query/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

@@ -1,0 +1,70 @@
+# Bilingual-pair consistency record for packages/experimental/auto-review/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/auto-review/README.md
+/:
+  en: 830346199e084bbc
+  zh: 9f0fb64ac529f8c6
+/game-agent-experimental-auto-review:
+  en: b243cc92a1f4f396
+  zh: b243cc92a1f4f396
+/game-agent-experimental-auto-review/summary:
+  en: 71114da5b7c61cca
+  zh: 5e0a1cfe4320995c
+/game-agent-experimental-auto-review/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-experimental-auto-review/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-experimental-auto-review/use-this-package/using-this-bundle-in-a-profile:
+  en: 8d4c1ba70a5dd578
+  zh: 3bfac0cc8d0fbc2e
+/game-agent-experimental-auto-review/use-this-package/what-you-get:
+  en: 0fd6a536cd882106
+  zh: 89a0eafbd83ba1d8
+/game-agent-experimental-auto-review/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-experimental-auto-review/understand-the-implementation/design-concept:
+  en: 7329469c2d80c6ee
+  zh: 775aaf4bf4d532ca
+/game-agent-experimental-auto-review/understand-the-implementation/source-map:
+  en: e1332c6cdacb98ab
+  zh: cdebd07e47095aa7
+/game-agent-experimental-auto-review/further-exploration:
+  en: 83b32178af138d99
+  zh: 664561c77b2edd61
+/game-agent-experimental-auto-review/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-experimental-auto-review/model-experience/reviewer-request:
+  en: 029e3b86ecd02de9
+  zh: f06ca41cd998f963
+/game-agent-experimental-auto-review/model-experience/reviewer-request/what-the-model-sees:
+  en: 8e3a93808b42a51f
+  zh: c1570970c87317ab
+/game-agent-experimental-auto-review/model-experience/reviewer-request/token-effect:
+  en: af1f8d51d21fdace
+  zh: d56a73e4c3b455c8
+/game-agent-experimental-auto-review/model-experience/reviewer-request/kv-cache-effect:
+  en: c5f32a9901d16ba3
+  zh: 24eb7626a87b7abb
+/game-agent-experimental-auto-review/model-experience/reviewed-agent:
+  en: 99298ba8fc4fecee
+  zh: 3eb58cb3274f21ff
+/game-agent-experimental-auto-review/model-experience/reviewed-agent/what-the-model-sees:
+  en: a079858c7daeefa9
+  zh: 1335a50fb59d7e43
+/game-agent-experimental-auto-review/model-experience/reviewed-agent/token-effect:
+  en: 8179818facc7968e
+  zh: e51a11073efedc8e
+/game-agent-experimental-auto-review/model-experience/reviewed-agent/kv-cache-effect:
+  en: 3a088ae313ecfbc1
+  zh: 587b85611a406165
+/game-agent-experimental-auto-review/known-limitations-and-deferred-work:
+  en: 3cb060356d7c92d7
+  zh: d00fcd82f99832e6
+/game-agent-experimental-auto-review/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

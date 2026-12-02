@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/experimental/webhook-github/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/webhook-github/README.md
+/:
+  en: 513e9ac7b748c4a0
+  zh: b694db0ff8410ffd
+/game-agent-webhook-github:
+  en: a35c210c1a8da75a
+  zh: 953b44706347e40b
+/game-agent-webhook-github/summary:
+  en: 398065594d936ea6
+  zh: e6d90dc4bba6cbdf
+/game-agent-webhook-github/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-webhook-github/use-this-package:
+  en: 977847c796d8b68b
+  zh: 3514b0a799ff6272
+/game-agent-webhook-github/use-this-package/when-to-choose-it:
+  en: f5da1c15cdea2f4d
+  zh: de5f066b03a34725
+/game-agent-webhook-github/use-this-package/minimal-configuration:
+  en: 90556e18a097dd5d
+  zh: 2b57a8b7bb97c15d
+/game-agent-webhook-github/understand-the-implementation:
+  en: a1cec7a8585a7d9e
+  zh: 121e208af7221c8a
+/game-agent-webhook-github/understand-the-implementation/design-concept:
+  en: a4638fa2814ea558
+  zh: 5510addb7df8a0b3
+/game-agent-webhook-github/understand-the-implementation/source-map:
+  en: 72850f65c57715c0
+  zh: 727881b85293728d
+/game-agent-webhook-github/further-exploration:
+  en: c3f6fafe4ef8d8e7
+  zh: 89a43ff28120222e
+/game-agent-webhook-github/model-experience:
+  en: 0cf5922905743fa6
+  zh: 61c9454c215a7bca
+/game-agent-webhook-github/model-experience/kv-cache-effect:
+  en: cc9a68e7eefcd7f3
+  zh: 0ceead74981182e5
+/game-agent-webhook-github/known-limitations-and-deferred-work:
+  en: e5ff6fb8fbfc3afb
+  zh: 68bece78be3022c5
+/game-agent-webhook-github/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

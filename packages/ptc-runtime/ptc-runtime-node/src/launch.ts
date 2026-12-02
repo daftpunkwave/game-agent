@@ -59,9 +59,12 @@ function scriptBootstrapArgs(
     if (result === undefined) throw new Error(`PTC runtime bootstrap is unavailable in the subprocess execution world: ${path}`)
     return result
   }
-  /* v8 ignore next 3 -- built-lib.e2e.ts executes the bundled provider and sibling process.js under plain Node. */
+  // Compiled output starts the child entry, which opens the inherited control channel and runs the program loop;
+  // the sibling process.js only defines that loop. Persistent runs use the same entry: each request carries its
+  // program format.
+  /* v8 ignore next 3 -- built-lib.e2e.ts executes the compiled provider and its child entry under plain Node. */
   if (!new URL(import.meta.url).pathname.endsWith('.ts')) {
-    return [mapped(fileURLToPath(new URL('./process.js', import.meta.url))), String(maxMessageBytes)]
+    return [mapped(fileURLToPath(new URL('./process-entry.js', import.meta.url))), String(maxMessageBytes)]
   }
   const entry = mapped(fileURLToPath(new URL('./process.ts', import.meta.url)))
   const subprocess = dirname(fileURLToPath(import.meta.resolve('@game-agent/subprocess/package.json')))

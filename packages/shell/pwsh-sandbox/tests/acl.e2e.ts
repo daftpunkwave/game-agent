@@ -17,6 +17,7 @@ import type { SandboxExecutionPolicy } from '@game-agent/sandbox'
 import { resolvePwshPath } from '@game-agent/pwsh-local'
 import { LocalSandboxProvider } from '@game-agent/sandbox-local'
 import { SandboxPolicyService } from '@game-agent/sandbox-policy'
+import SessionProjectionRegistry from '@game-agent/session-projection'
 import LocalSubprocessRuntime from '@game-agent/subprocess-local'
 import { SandboxPwshExecutor } from '../src/index.ts'
 import type { ShellExecSpec, ShellExecution, ShellRunResult } from '@game-agent/shell'
@@ -54,6 +55,8 @@ describe.skipIf(!isWin32 || !pwshAvailable())('pwsh-sandbox real ACL confinement
     escapeFile = join(scratchRoot, 'escaped.txt')
 
     const ctx = new Context()
+    // SandboxPolicyService injects sessionProjections; without the registry it never activates.
+    await ctx.plugin(SessionProjectionRegistry)
     await ctx.plugin(LocalSandboxProvider, {})
     await ctx.plugin(SandboxPolicyService, { mode: 'workspace-write', workspaceRoot: writableDir })
     await ctx.plugin(LocalSubprocessRuntime)

@@ -1,0 +1,136 @@
+# Bilingual-pair consistency record for packages/experimental/timeline/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/timeline/README.md
+/:
+  en: e6c194955fbaf79d
+  zh: aee27896c423a928
+/game-agent-timeline:
+  en: 1a350afdcf4c08ce
+  zh: 1a350afdcf4c08ce
+/game-agent-timeline/summary:
+  en: c282b6e70c02777a
+  zh: 4fe916bb1869e885
+/game-agent-timeline/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-timeline/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-timeline/use-this-package/using-this-bundle-in-a-profile:
+  en: 5fd8f826ab750fb6
+  zh: 174cc4dced49a5b5
+/game-agent-timeline/use-this-package/what-you-get:
+  en: 8dcadbc31b4210f1
+  zh: 8c5b0a82fd136999
+/game-agent-timeline/use-this-package/when-to-choose-it:
+  en: 89e2d22a35dd59b4
+  zh: 76a8e4eae7eece26
+/game-agent-timeline/use-this-package/minimal-configuration:
+  en: 5e30a77aa37acf0e
+  zh: ebf59860f2caa2fa
+/game-agent-timeline/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-timeline/understand-the-implementation/design-concept:
+  en: b83923d1ee110b01
+  zh: e2bcf77f0d902e52
+/game-agent-timeline/understand-the-implementation/source-map:
+  en: f0ceac633f116144
+  zh: f91e8896c918f0cf
+/game-agent-timeline/further-exploration:
+  en: c79ca66222e6ffad
+  zh: e600cd80e28d5818
+/game-agent-timeline/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-timeline/model-experience/planning-guidance-and-turn-context:
+  en: 504ac9b4126aece9
+  zh: b4930132ad005f19
+/game-agent-timeline/model-experience/planning-guidance-and-turn-context/what-the-model-sees:
+  en: faa0f76734ae8ea6
+  zh: 4abe98d4c2090579
+/game-agent-timeline/model-experience/planning-guidance-and-turn-context/token-effect:
+  en: 7e770fa4bc7e5aa9
+  zh: 39de57320e1a1774
+/game-agent-timeline/model-experience/planning-guidance-and-turn-context/kv-cache-effect:
+  en: 72fb020f0107cfa5
+  zh: 84df5b0fb7dc5150
+/game-agent-timeline/model-experience/timeline-tree:
+  en: fceb280617442b68
+  zh: fceb280617442b68
+/game-agent-timeline/model-experience/timeline-tree/what-the-model-sees:
+  en: 7c0619f9ef4664cd
+  zh: 37e31f4cd0d0843e
+/game-agent-timeline/model-experience/timeline-tree/token-effect:
+  en: 0775de807ecbe18e
+  zh: a0ea21821239df15
+/game-agent-timeline/model-experience/timeline-tree/kv-cache-effect:
+  en: 039353db8efcb1da
+  zh: 19c729876a7befe4
+/game-agent-timeline/model-experience/timeline-tasks:
+  en: 61ea6d19ebeb03aa
+  zh: 61ea6d19ebeb03aa
+/game-agent-timeline/model-experience/timeline-tasks/what-the-model-sees:
+  en: 36a936d77265e0cf
+  zh: f8f964862ecec7d9
+/game-agent-timeline/model-experience/timeline-tasks/token-effect:
+  en: 102f757a86165cac
+  zh: 2b8e37a6d27e205e
+/game-agent-timeline/model-experience/timeline-tasks/kv-cache-effect:
+  en: ae544bd0df31c55e
+  zh: d695ae2e442aa6d5
+/game-agent-timeline/model-experience/timeline-pull:
+  en: bc60532479362504
+  zh: bc60532479362504
+/game-agent-timeline/model-experience/timeline-pull/what-the-model-sees:
+  en: 84654e682c1326d5
+  zh: 1690d864d908d6ed
+/game-agent-timeline/model-experience/timeline-pull/token-effect:
+  en: 2181fdb3da7f5c12
+  zh: 89a6db0318681658
+/game-agent-timeline/model-experience/timeline-pull/kv-cache-effect:
+  en: 5ac14185c705aa14
+  zh: eb4a532bc036442d
+/game-agent-timeline/model-experience/timeline-read:
+  en: 6bf3a854eb6e1a05
+  zh: 6bf3a854eb6e1a05
+/game-agent-timeline/model-experience/timeline-read/what-the-model-sees:
+  en: 3437e885c4b9398e
+  zh: 04ba41e93a9418b7
+/game-agent-timeline/model-experience/timeline-read/token-effect:
+  en: 75b8ed52f59411ef
+  zh: c4f1a0cbe7c61317
+/game-agent-timeline/model-experience/timeline-read/kv-cache-effect:
+  en: 039353db8efcb1da
+  zh: 19c729876a7befe4
+/game-agent-timeline/model-experience/timeline-reply:
+  en: 13f6f0356d52e2f8
+  zh: 13f6f0356d52e2f8
+/game-agent-timeline/model-experience/timeline-reply/what-the-model-sees:
+  en: 65818ad8d03892cd
+  zh: 0fe6d005443bcc6c
+/game-agent-timeline/model-experience/timeline-reply/token-effect:
+  en: 6bc507730a6b75d8
+  zh: fd1867ca438ab4ef
+/game-agent-timeline/model-experience/timeline-reply/kv-cache-effect:
+  en: 039353db8efcb1da
+  zh: 19c729876a7befe4
+/game-agent-timeline/model-experience/interval-reports:
+  en: 47895ea3f3d1c62c
+  zh: 4af9c436fc701434
+/game-agent-timeline/model-experience/interval-reports/what-the-model-sees:
+  en: 8c32169a1fa7df17
+  zh: 8f51cee1e8d677a9
+/game-agent-timeline/model-experience/interval-reports/token-effect:
+  en: 87e827262a002bc2
+  zh: 131c0f91323ee579
+/game-agent-timeline/model-experience/interval-reports/kv-cache-effect:
+  en: 7a4fff44cb80f1ad
+  zh: afab2c7c009c0215
+/game-agent-timeline/known-limitations-and-deferred-work:
+  en: f5d765658bc4cb0e
+  zh: d3d606e63de243be
+/game-agent-timeline/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f
