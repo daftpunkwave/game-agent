@@ -1,0 +1,55 @@
+# Bilingual-pair consistency record for packages/experimental/session-search/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/session-search/README.md
+/:
+  en: 21b244d4dd26191b
+  zh: a4b88e1be38204e4
+/game-agent-experimental-session-search:
+  en: 89a7b44b3f8beb9c
+  zh: 89a7b44b3f8beb9c
+/game-agent-experimental-session-search/summary:
+  en: ed94431e3cea3dda
+  zh: 889aac6e3ed80082
+/game-agent-experimental-session-search/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-experimental-session-search/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-experimental-session-search/use-this-package/using-this-bundle-in-a-profile:
+  en: c8ec3497f2e0a461
+  zh: 36f41481b627103e
+/game-agent-experimental-session-search/use-this-package/what-you-get:
+  en: 15cf0146667104ae
+  zh: 891841ace2c1c860
+/game-agent-experimental-session-search/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: ef16c45879a68d62
+/game-agent-experimental-session-search/understand-the-implementation/design-concept:
+  en: 7527be6c09cdb972
+  zh: b381b8001983a749
+/game-agent-experimental-session-search/understand-the-implementation/source-map:
+  en: 31d2246058ab30b6
+  zh: 81698a5634bbe7d9
+/game-agent-experimental-session-search/further-exploration:
+  en: 086081e0263d4056
+  zh: 1ce6b43a7af37555
+/game-agent-experimental-session-search/model-experience:
+  en: 610b8a4fe48ee1ad
+  zh: cd29839feb194fa3
+/game-agent-experimental-session-search/model-experience/what-the-model-sees:
+  en: cde9c09ceae33e0b
+  zh: f2f60791f97002bb
+/game-agent-experimental-session-search/model-experience/token-effect:
+  en: c27fba81d887792a
+  zh: afa1f6f5fb511113
+/game-agent-experimental-session-search/model-experience/kv-cache-effect:
+  en: 2341cef658cebeea
+  zh: 5ed102f05d9615ce
+/game-agent-experimental-session-search/known-limitations-and-deferred-work:
+  en: 77331522a786fe20
+  zh: 92d02d10ae9ff67d
+/game-agent-experimental-session-search/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

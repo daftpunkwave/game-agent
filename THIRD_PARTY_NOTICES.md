@@ -7,6 +7,35 @@ MIT License
 
 Copyright (c) 2026 DeepSeek
 Copyright (c) 2021-present Shigma
+Copyright (c) 2026 Magolor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## MIT portions adapted from a progress-check plugin
+
+The interval-report scheduler, the independent model query, and the compact report format in `packages/experimental/timeline` are adapted from kermanx's progress-check plugin. Those portions remain under the MIT License below.
+
+```text
+MIT License
+
+Copyright (c) 2026 kermanx
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -256,6 +285,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@modelcontextprotocol/client` | Apache-2.0 | `packages/mcp/mcp-client`, `packages/transport/transport-mcp` |
 | `@modelcontextprotocol/core` | Apache-2.0 | `packages/mcp/mcp-client` |
 | `@modelcontextprotocol/server` | Apache-2.0 | `packages/transport/mcp-game-server` |
+| `@octokit/webhooks` | MIT | `packages/experimental/webhook-github` |
 | `@opentelemetry/api` | Apache-2.0 | `packages/session/session-telemetry-otel`, `packages/telemetry/otel` |
 | `@opentelemetry/core` | Apache-2.0 | `packages/telemetry/otel` |
 | `@opentelemetry/otlp-exporter-base` | Apache-2.0 | `packages/telemetry/otel` |
@@ -302,5 +332,5 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `vitest` | MIT | `packages/test-support/session-snapshot` |
 | `ws` | MIT | `packages/api/remote-gateway` |
 | `yaml` | ISC | `packages/boot/config-editor`, `packages/credentials/credentials-local`, `packages/kernel/include`, `packages/sandbox/sandbox-windows-acl`, `packages/settings/settings`, `packages/skill/skill-filesystem` |
-| `zod` | MIT | `packages/api/job-controller`, `packages/api/remote-access`, `packages/api/session-controller`, `packages/api/settings-controller`, `packages/api/terminal-controller`, `packages/api/workspace-controller`, `packages/api/workspace-files`, `packages/client/connection`, `packages/client/file-upload`, `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/goal/goal`, `packages/host/plugin-inventory`, `packages/interaction/action-cards`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/mcp/mcp-client`, `packages/mcp/mcp-manager`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/schedule/schedule`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/web/web`, `packages/workspace/workspace` |
+| `zod` | MIT | `packages/api/job-controller`, `packages/api/remote-access`, `packages/api/session-controller`, `packages/api/settings-controller`, `packages/api/terminal-controller`, `packages/api/workspace-controller`, `packages/api/workspace-files`, `packages/client/connection`, `packages/client/file-upload`, `packages/compaction/compaction-basic`, `packages/context/session-reference`, `packages/context/time-context`, `packages/core/agent`, `packages/core/agent-loop`, `packages/core/system-prompt`, `packages/experimental/timeline`, `packages/feedback/command-feedback`, `packages/feedback/message-feedback`, `packages/goal/goal`, `packages/host/plugin-inventory`, `packages/interaction/action-cards`, `packages/interaction/commands`, `packages/interaction/permission-presets`, `packages/interaction/user-approval`, `packages/interaction/user-questions`, `packages/llm/llm`, `packages/llm/llm-retry`, `packages/llm/token-meter`, `packages/mcp/mcp-client`, `packages/mcp/mcp-manager`, `packages/preset/agent-preset-registry`, `packages/sandbox/sandbox-policy`, `packages/schedule/schedule`, `packages/session-query/session-query`, `packages/session/session-persistence-sqlite`, `packages/session/session-projection`, `packages/session/session-projection-cache`, `packages/session/session-stats`, `packages/session/session-title`, `packages/session/session-turn-outline`, `packages/session/working-directory`, `packages/storage/storage-domain`, `packages/subagent/subagent`, `packages/todo/tool-todo`, `packages/typert/protocol`, `packages/typert/registry`, `packages/util/chunked-list`, `packages/web/web`, `packages/workspace/workspace` |
 | `zustand` | MIT | `packages/client/store` |

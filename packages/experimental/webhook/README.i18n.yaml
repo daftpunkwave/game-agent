@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/experimental/webhook/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/webhook/README.md
+/:
+  en: 1e8eb263445cb50b
+  zh: 4d8177b47f07682e
+/game-agent-webhook:
+  en: 34e653f414c498e1
+  zh: 245ac3363d625212
+/game-agent-webhook/summary:
+  en: 78c5412e376e867e
+  zh: 7ef780fb67343948
+/game-agent-webhook/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-webhook/use-this-package:
+  en: 315251e2be2f6516
+  zh: 09cf12e5ba8e22e5
+/game-agent-webhook/use-this-package/when-to-choose-it:
+  en: a7f5fdbd5d8a378f
+  zh: 086cd73b3149b175
+/game-agent-webhook/use-this-package/minimal-configuration:
+  en: 1903c2d4674db79e
+  zh: e4d0e69aafad18e7
+/game-agent-webhook/understand-the-implementation:
+  en: f5b276d4e331d431
+  zh: 3efc2e8ad9564c4d
+/game-agent-webhook/understand-the-implementation/design-concept:
+  en: 6cd8c6ee9e1f5a21
+  zh: e04672c557d32659
+/game-agent-webhook/understand-the-implementation/source-map:
+  en: 4b9d4ef1f93eac6b
+  zh: 5850f77b98e45af3
+/game-agent-webhook/further-exploration:
+  en: 35e9aea9602ff48b
+  zh: 25521cfa1a380ae5
+/game-agent-webhook/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-webhook/model-experience/webhook-created-sessions:
+  en: 5b5365f547056881
+  zh: bbb8d0076107818b
+/game-agent-webhook/model-experience/webhook-created-sessions/what-the-model-sees:
+  en: 2ae3ad6f8d4eb31b
+  zh: d1fc091b119a13ba
+/game-agent-webhook/model-experience/webhook-created-sessions/token-effect:
+  en: c49653d6c70ddbde
+  zh: e225c353e434e5b0
+/game-agent-webhook/model-experience/webhook-created-sessions/kv-cache-effect:
+  en: dc7a23a99e0a2881
+  zh: 5f1c9087062bda48
+/game-agent-webhook/known-limitations-and-deferred-work:
+  en: 4db596f4ffc7e35d
+  zh: 8b1476a897583441
+/game-agent-webhook/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

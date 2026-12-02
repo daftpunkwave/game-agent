@@ -2937,6 +2937,357 @@ importers:
         specifier: workspace:*
         version: link:../../session/working-directory
 
+  packages/experimental/auto-review:
+    dependencies:
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/agent-instructions':
+        specifier: workspace:*
+        version: link:../../context/agent-instructions
+      '@game-agent/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@game-agent/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@game-agent/bash-sandbox':
+        specifier: workspace:*
+        version: link:../../shell/bash-sandbox
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/compaction':
+        specifier: workspace:*
+        version: link:../../compaction/compaction
+      '@game-agent/fs-local':
+        specifier: workspace:*
+        version: link:../../fs/fs-local
+      '@game-agent/fs-observation-policy':
+        specifier: workspace:*
+        version: link:../../fs/fs-observation-policy
+      '@game-agent/fs-sandbox':
+        specifier: workspace:*
+        version: link:../../fs/fs-sandbox
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/llm-messages':
+        specifier: workspace:*
+        version: link:../../llm/llm-messages
+      '@game-agent/llm-messages-api-key':
+        specifier: workspace:*
+        version: link:../../llm/llm-messages-api-key
+      '@game-agent/messages-auth':
+        specifier: workspace:*
+        version: link:../../llm/messages-auth
+      '@game-agent/permission-presets':
+        specifier: workspace:*
+        version: link:../../interaction/permission-presets
+      '@game-agent/ptc-runtime-node':
+        specifier: workspace:*
+        version: link:../../ptc-runtime/ptc-runtime-node
+      '@game-agent/sandbox':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox
+      '@game-agent/sandbox-policy':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-policy
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@game-agent/shell':
+        specifier: workspace:*
+        version: link:../../shell/shell
+      '@game-agent/shell-env':
+        specifier: workspace:*
+        version: link:../../shell/shell-env
+      '@game-agent/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@game-agent/subprocess-local':
+        specifier: workspace:*
+        version: link:../../subprocess/subprocess-local
+      '@game-agent/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@game-agent/tool-bash':
+        specifier: workspace:*
+        version: link:../../shell/tool-bash
+      '@game-agent/tool-executor-native':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-native
+      '@game-agent/tool-executor-ptc':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-ptc
+      '@game-agent/tool-fs':
+        specifier: workspace:*
+        version: link:../../fs/tool-fs
+      '@game-agent/tool-subagent':
+        specifier: workspace:*
+        version: link:../../subagent/tool-subagent
+      '@game-agent/tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@game-agent/user-approval':
+        specifier: workspace:*
+        version: link:../../interaction/user-approval
+      '@game-agent/working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+
+  packages/experimental/session-inspector:
+    devDependencies:
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+
+  packages/experimental/session-search:
+    dependencies:
+      '@game-agent/session-query-sqlite':
+        specifier: workspace:*
+        version: link:../../session-query/session-query-sqlite
+      '@game-agent/tool-session-query':
+        specifier: workspace:*
+        version: link:../tool-session-query
+    devDependencies:
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+
+  packages/experimental/timeline:
+    dependencies:
+      '@game-agent/kit':
+        specifier: workspace:*
+        version: link:../../kernel/kit
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@game-agent/util-crypto':
+        specifier: workspace:*
+        version: link:../../util/crypto
+      zod:
+        specifier: 4.6.6
+        version: 4.6.6
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/agent-loop-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/agent-loop-testkit
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../../client/connection
+      '@game-agent/commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@game-agent/error':
+        specifier: workspace:*
+        version: link:../../util/error
+      '@game-agent/fs':
+        specifier: workspace:*
+        version: link:../../fs/fs
+      '@game-agent/fs-local':
+        specifier: workspace:*
+        version: link:../../fs/fs-local
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/scope':
+        specifier: workspace:*
+        version: link:../../core/scope
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-persistence':
+        specifier: workspace:*
+        version: link:../../session/session-persistence
+      '@game-agent/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@game-agent/session-title':
+        specifier: workspace:*
+        version: link:../../session/session-title
+      '@game-agent/settings':
+        specifier: workspace:*
+        version: link:../../settings/settings
+      '@game-agent/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+
+  packages/experimental/tool-session-query:
+    dependencies:
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/agent-loop':
+        specifier: workspace:*
+        version: link:../../core/agent-loop
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-persistence':
+        specifier: workspace:*
+        version: link:../../session/session-persistence
+      '@game-agent/session-persistence-jsonl':
+        specifier: workspace:*
+        version: link:../../session/session-persistence-jsonl
+      '@game-agent/session-projection':
+        specifier: workspace:*
+        version: link:../../session/session-projection
+      '@game-agent/session-query':
+        specifier: workspace:*
+        version: link:../../session-query/session-query
+      '@game-agent/session-query-sqlite':
+        specifier: workspace:*
+        version: link:../../session-query/session-query-sqlite
+      '@game-agent/session-title':
+        specifier: workspace:*
+        version: link:../../session/session-title
+      '@game-agent/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@game-agent/timeout':
+        specifier: workspace:*
+        version: link:../../util/timeout
+      '@game-agent/tool-call-timeout-policy':
+        specifier: workspace:*
+        version: link:../../guard/timeout-policy
+      '@game-agent/tool-executor-native':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-native
+      '@game-agent/tool-testkit':
+        specifier: workspace:*
+        version: link:../../test-support/tool-testkit
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+
+  packages/experimental/webhook:
+    dependencies:
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/agent-default-model':
+        specifier: workspace:*
+        version: link:../../core/agent-default-model
+      '@game-agent/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../kernel/include
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/permission-presets':
+        specifier: workspace:*
+        version: link:../../interaction/permission-presets
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-title':
+        specifier: workspace:*
+        version: link:../../session/session-title
+      '@game-agent/workspace':
+        specifier: workspace:*
+        version: link:../../workspace/workspace
+
+  packages/experimental/webhook-github:
+    dependencies:
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+      '@octokit/webhooks':
+        specifier: ^14.2.0
+        version: 14.3.0
+    devDependencies:
+      '@game-agent/credentials':
+        specifier: workspace:*
+        version: link:../../credentials/credentials
+      '@game-agent/host-webserver':
+        specifier: workspace:*
+        version: link:../../host/webserver
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../kernel/include
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/webhook':
+        specifier: workspace:*
+        version: link:../webhook
+
   packages/feedback/command-feedback:
     dependencies:
       '@game-agent/brand':
@@ -8990,6 +9341,27 @@ packages:
       '@emnapi/core': ^1.7.1 || 2.0.0-beta.2
       '@emnapi/runtime': ^1.7.1 || 2.0.0-beta.2
 
+  '@octokit/openapi-types@29.0.1':
+    resolution: {integrity: sha512-9qWOMFNxxLokERcms42rU0PTLqQmVs7g5E41TI4mCOxmpFayD1rfC7XxOL55cG9MBZLFlC31BrR37myMKardwg==}
+
+  '@octokit/openapi-webhooks-types@12.2.0':
+    resolution: {integrity: sha512-akLRXeXspSB3jZDcfxEafNbpDbTQA/86Mshg7Wq6Hn5pKSKt6epct6nSZqxlnY4hdvPkZR7G1fDXqqUn7qoAQA==}
+
+  '@octokit/request-error@7.1.2':
+    resolution: {integrity: sha512-XZRuT3xZ84D3gYErI1DZvhJ33dCWVV6uzBtWkaBB4TvA/L6eOeTZodxLFVB44bBEEo3vEx7y00UfX1tBLrtLRg==}
+    engines: {node: '>= 20'}
+
+  '@octokit/types@18.0.0':
+    resolution: {integrity: sha512-l6bAF43PNxkJp6g+W4PjoUSSkxHomXw2nOum5CTftJz1NlV3vu93NImgOYtLf6CbBUb5j+fiuzW0PPQ5JTSvZA==}
+
+  '@octokit/webhooks-methods@6.0.0':
+    resolution: {integrity: sha512-MFlzzoDJVw/GcbfzVC1RLR36QqkTLUf79vLVO3D+xn7r0QgxnFoLZgtrzxiQErAjFUOdH6fas2KeQJ1yr/qaXQ==}
+    engines: {node: '>= 20'}
+
+  '@octokit/webhooks@14.3.0':
+    resolution: {integrity: sha512-fDVM5r8BlsgPCOm/GcA62SwVyee/xD//K77srXGejfrfvVJXAaUFKfwizM4wN4/SK4SbFEYXgA+BWu71oJPRbQ==}
+    engines: {node: '>= 20'}
+
   '@opentelemetry/api@1.10.0':
     resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
     engines: {node: '>=8.0.0'}
@@ -10482,6 +10854,26 @@ snapshots:
       '@emnapi/runtime': 2.0.0-beta.2
       '@tybys/wasm-util': 0.10.5
     optional: true
+
+  '@octokit/openapi-types@29.0.1': {}
+
+  '@octokit/openapi-webhooks-types@12.2.0': {}
+
+  '@octokit/request-error@7.1.2':
+    dependencies:
+      '@octokit/types': 18.0.0
+
+  '@octokit/types@18.0.0':
+    dependencies:
+      '@octokit/openapi-types': 29.0.1
+
+  '@octokit/webhooks-methods@6.0.0': {}
+
+  '@octokit/webhooks@14.3.0':
+    dependencies:
+      '@octokit/openapi-webhooks-types': 12.2.0
+      '@octokit/request-error': 7.1.2
+      '@octokit/webhooks-methods': 6.0.0
 
   '@opentelemetry/api@1.10.0': {}
 

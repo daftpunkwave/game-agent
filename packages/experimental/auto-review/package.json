@@ -1,0 +1,76 @@
+{
+  "name": "@game-agent/experimental-auto-review",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Per-tool LLM authorization review for the Auto permission preset",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./game-agent.patch.yml": "./game-agent.patch.yml"
+  },
+  "gameAgent": {
+    "bundle": {
+      "patch": "./game-agent.patch.yml"
+    }
+  },
+  "dependencies": {
+    "@game-agent/util-values": "workspace:*"
+  },
+  "peerDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-instructions": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/working-directory": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-instructions": "workspace:*",
+    "@game-agent/agent-loop": "workspace:*",
+    "@game-agent/agent-loop-testkit": "workspace:*",
+    "@game-agent/bash-sandbox": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/compaction": "workspace:*",
+    "@game-agent/fs-local": "workspace:*",
+    "@game-agent/fs-observation-policy": "workspace:*",
+    "@game-agent/fs-sandbox": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-messages": "workspace:*",
+    "@game-agent/llm-messages-api-key": "workspace:*",
+    "@game-agent/messages-auth": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/ptc-runtime-node": "workspace:*",
+    "@game-agent/sandbox": "workspace:*",
+    "@game-agent/sandbox-policy": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/shell": "workspace:*",
+    "@game-agent/shell-env": "workspace:*",
+    "@game-agent/subagent": "workspace:*",
+    "@game-agent/subprocess-local": "workspace:*",
+    "@game-agent/system-prompt": "workspace:*",
+    "@game-agent/tool-bash": "workspace:*",
+    "@game-agent/tool-executor-native": "workspace:*",
+    "@game-agent/tool-executor-ptc": "workspace:*",
+    "@game-agent/tool-fs": "workspace:*",
+    "@game-agent/tool-subagent": "workspace:*",
+    "@game-agent/tool-testkit": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/working-directory": "workspace:*"
+  }
+}

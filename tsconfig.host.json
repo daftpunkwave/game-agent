@@ -171,6 +171,27 @@
       "path": "./packages/deliverables/workspace-changes"
     },
     {
+      "path": "./packages/experimental/auto-review"
+    },
+    {
+      "path": "./packages/experimental/session-inspector"
+    },
+    {
+      "path": "./packages/experimental/session-search"
+    },
+    {
+      "path": "./packages/experimental/timeline"
+    },
+    {
+      "path": "./packages/experimental/tool-session-query"
+    },
+    {
+      "path": "./packages/experimental/webhook"
+    },
+    {
+      "path": "./packages/experimental/webhook-github"
+    },
+    {
       "path": "./packages/feedback/command-feedback"
     },
     {

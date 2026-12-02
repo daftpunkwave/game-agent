@@ -1,0 +1,3 @@
+- insert:
+    - id: auto-review
+      name: '@game-agent/experimental-auto-review'
