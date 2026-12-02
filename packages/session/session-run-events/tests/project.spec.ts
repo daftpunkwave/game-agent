@@ -111,6 +111,24 @@ describe('run-event projection', () => {
     expect(projector.project(wire('step/end', { turn: 1, step: 2 }))[0]).toMatchObject({ usage: { inputTokens: 2, outputTokens: 2 } })
   })
 
+  it('ignores an invalid usage sample and treats an invalid optional bucket as unreported', () => {
+    const projector = createRunEventProjector()
+    const stepUsage = (...samples: unknown[]) => {
+      for (const usage of samples) projector.project(message([], { usage }))
+      return projector.project(wire('step/end', { turn: 1, step: 1 }))[0]
+    }
+    expect(stepUsage({ inputTokens: -1, outputTokens: 2 })).not.toHaveProperty('usage')
+    expect(stepUsage({ inputTokens: 1.5, outputTokens: 2 })).not.toHaveProperty('usage')
+    expect(stepUsage({ inputTokens: Number.NaN, outputTokens: 2 })).not.toHaveProperty('usage')
+    expect(stepUsage({ inputTokens: 1, outputTokens: '2' })).not.toHaveProperty('usage')
+    expect(stepUsage({ inputTokens: 1, outputTokens: 2, totalTokens: 'lots', cacheReadTokens: -3, reasoningTokens: 4, extra: 9 }))
+      .toEqual({ type: 'status', phase: 'step_end', turn: 1, step: 1, usage: { inputTokens: 1, outputTokens: 2, reasoningTokens: 4 } })
+    // An invalid bucket in one attempt drops that bucket from the step total instead of corrupting it.
+    expect(stepUsage({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }, { inputTokens: 2, outputTokens: 2, totalTokens: 'x' }))
+      .toMatchObject({ usage: { inputTokens: 3, outputTokens: 3 } })
+    expect(stepUsage({ inputTokens: 1, outputTokens: 1, totalTokens: 2 }, { inputTokens: 2, outputTokens: 2, totalTokens: 'x' })).not.toHaveProperty('usage.totalTokens')
+  })
+
   it('keeps step usage separate between projector instances', () => {
     const first = createRunEventProjector()
     const second = createRunEventProjector()

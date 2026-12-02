@@ -3,7 +3,9 @@
  * Contracts: `boundJsonLine` caps every string and object key at `maxStringBytes` UTF-8 bytes and the serialized line,
  *   plus the newline a writer appends, at `maxEventBytes`; any cut adds `truncated: true`. When the line is still too
  *   long, scalar fields survive and structured fields are dropped; when even those are too long, only `type` and
- *   `truncated` remain. Containers nested past 64 levels are replaced by `'[truncated: depth]'`.
+ *   `truncated` remain, with `type` cut or finally dropped to fit. The result fits whenever `maxEventBytes` is at least
+ *   19 bytes (`{"truncated":true}` and its newline); below that no JSON object fits and that minimal line is returned.
+ *   Containers nested past 64 levels are replaced by `'[truncated: depth]'`.
  * Constraints: Pure and portable: byte lengths come from the string itself and truncation from `TextEncoder` and
  *   `TextDecoder`, so the module runs in Node.js and in browsers. A split trailing multibyte character is dropped, and
  *   a leading byte order mark is kept, matching Node.js `Buffer` decoding.
@@ -130,5 +132,26 @@ export function boundJsonLine(
   scalars['truncated'] = true
   const short = JSON.stringify(scalars)
   if (utf8ByteLength(short) <= limit) return short
-  return JSON.stringify({ type: bounded['type'], truncated: true })
+  return typeOnlyLine(bounded['type'], limit)
+}
+
+/** The smallest line a writer can emit: no `type`, only the truncation flag. */
+const MINIMAL_LINE = JSON.stringify({ truncated: true })
+
+/**
+ * The last reduction: `type` and `truncated` only, with `type` cut further when even that line is too long. When the
+ * limit cannot hold `{"type":"","truncated":true}`, the type is dropped; below the length of `{"truncated":true}` no
+ * JSON object fits, and that minimal line is returned anyway, so callers must allow at least 19 bytes per line.
+ */
+function typeOnlyLine(type: unknown, limit: number): string {
+  const full = JSON.stringify({ type, truncated: true })
+  if (utf8ByteLength(full) <= limit) return full
+  if (typeof type === 'string') {
+    // Escaping can only grow a string, so the room left after the empty-type line bounds the raw prefix too.
+    for (let room = limit - utf8ByteLength(JSON.stringify({ type: '', truncated: true })); room >= 0; room -= 1) {
+      const line = JSON.stringify({ type: truncateUtf8(type, room), truncated: true })
+      if (utf8ByteLength(line) <= limit) return line
+    }
+  }
+  return MINIMAL_LINE
 }

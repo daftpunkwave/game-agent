@@ -6,7 +6,8 @@
  *   executor parses them; an appended `tool/result` becomes `tool_result`. A compaction replacement of an older
  *   result, a discarded attempt, and every other event type project nothing. `step_end` carries the usage summed over
  *   the step's attempts, and omits it when any attempt reported no sample. Text and reasoning come only from committed
- *   messages, never from a live attempt that may still be retried.
+ *   messages, never from a live attempt that may still be retried. A usage sample counts only when its input and
+ *   output counts are non-negative safe integers; an optional bucket that is not one counts as unreported.
  * Constraints: Pure and structural: an event is read as `{ type, data, surfaceOp }`, so the in-memory event a Host
  *   listener receives and the wire event a remote client follows project the same way. Fields are copied as the
  *   event carries them; a field of the wrong shape is skipped instead of throwing, because wire data is not trusted.
@@ -83,11 +84,28 @@ function list(value: unknown): readonly unknown[] {
   return Array.isArray(value) ? value : []
 }
 
-/** A well-formed usage sample, or undefined. */
+/** Optional usage buckets, summed only when every contribution reports them. */
+const OPTIONAL_USAGE_KEYS = ['totalTokens', 'cacheReadTokens', 'cacheWriteTokens', 'reasoningTokens'] as const
+
+function tokenCount(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : undefined
+}
+
+/**
+ * A normalized usage sample, or undefined when the required counts are missing or invalid. An optional bucket that is
+ * not a non-negative safe integer counts as unreported, so malformed wire data cannot corrupt a step total.
+ */
 function usageOf(value: unknown): RunStepUsage | undefined {
   const usage = fields(value)
-  if (usage === undefined || typeof usage['inputTokens'] !== 'number' || typeof usage['outputTokens'] !== 'number') return undefined
-  return usage as unknown as RunStepUsage
+  const inputTokens = tokenCount(usage?.['inputTokens'])
+  const outputTokens = tokenCount(usage?.['outputTokens'])
+  if (inputTokens === undefined || outputTokens === undefined) return undefined
+  const optional: Partial<Record<typeof OPTIONAL_USAGE_KEYS[number], number>> = {}
+  for (const key of OPTIONAL_USAGE_KEYS) {
+    const count = tokenCount(usage?.[key])
+    if (count !== undefined) optional[key] = count
+  }
+  return { inputTokens, outputTokens, ...optional }
 }
 
 /** The usage a provider reported in one attempt's stream: its last `usage` chunk. */

@@ -56,6 +56,29 @@ describe('boundJsonLine', () => {
     expect(JSON.parse(boundJsonLine({ type: 'text', text: 'x'.repeat(2000) }, 4096, 64))).toEqual({ type: 'text', truncated: true })
   })
 
+  it('cuts, then drops, the type when even the type-only line exceeds the cap', () => {
+    const type = `tool_${'r'.repeat(40)}`
+    for (const maxEventBytes of [64, 40, 30, 29, 28, 19]) {
+      const line = boundJsonLine({ type, text: 'x'.repeat(200) }, 4096, maxEventBytes)
+      expect(Buffer.byteLength(`${line}\n`, 'utf8')).toBeLessThanOrEqual(maxEventBytes)
+      const parsed = JSON.parse(line) as Record<string, unknown>
+      expect(parsed['truncated']).toBe(true)
+      if (typeof parsed['type'] === 'string') expect(type.startsWith(parsed['type'])).toBe(true)
+    }
+    expect(JSON.parse(boundJsonLine({ type, text: 'x'.repeat(200) }, 4096, 29))).toEqual({ type: '', truncated: true })
+    expect(JSON.parse(boundJsonLine({ type, text: 'x'.repeat(200) }, 4096, 28))).toEqual({ truncated: true })
+    // Below 19 bytes no JSON object fits; the minimal line is returned rather than an empty one.
+    expect(boundJsonLine({ type, text: 'x' }, 4096, 4)).toBe('{"truncated":true}')
+    expect(JSON.parse(boundJsonLine({ type: 7, text: 'x'.repeat(200) }, 4096, 25))).toEqual({ truncated: true })
+  })
+
+  it('cuts a multibyte type without splitting a character', () => {
+    const line = boundJsonLine({ type: '事件'.repeat(10), text: 'x'.repeat(200) }, 4096, 40)
+    expect(Buffer.byteLength(`${line}\n`, 'utf8')).toBeLessThanOrEqual(40)
+    // 40 bytes minus the newline minus `{"type":"","truncated":true}` (28) leaves 11: three 3-byte characters fit, four do not.
+    expect(JSON.parse(line)).toEqual({ type: '事件事', truncated: true })
+  })
+
   it('reserves the trailing newline inside the line cap', () => {
     const line = boundJsonLine({ type: 'text', text: 'x'.repeat(39) }, 4096, 64)
     expect(Buffer.byteLength(`${line}\n`, 'utf8')).toBeLessThanOrEqual(64)
