@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-`session` 分组在 [`@game-agent/session`](../core/session/README.zh.md) 事件日志之上构建持久化、版本演化、增量状态投影、遥测导出与工作目录绑定。内部清晰划分为：相邻版本格式与迁移编解码器（`session-format*`）、存储 seam 及 JSONL/SQLite 实现（`session-persistence*`、`session-checkpoint-policy`）、日志折叠投影（`session-projection*`、`session-stats`、`session-title`、`session-turn-outline`）、OTLP 遥测（`session-telemetry*`）及 `working-directory`。
+`session` 分组在 [`@game-agent/session`](../core/session/README.zh.md) 事件日志之上构建持久化、版本演化、增量状态投影、遥测导出与工作目录绑定。内部清晰划分为：相邻版本格式与迁移编解码器（`session-format*`）、存储 seam 及 JSONL/SQLite 实现（`session-persistence*`、`session-checkpoint-policy`）、日志折叠投影（`session-projection*`、`session-stats`、`session-title`、`session-turn-outline`）、供输出流共用的运行事件投影（`session-run-events`）、OTLP 遥测（`session-telemetry*`）及 `working-directory`。
 
 ## 目录
 
@@ -41,6 +41,7 @@ kind: "package-group"
 | [`session-stats/`](session-stats/README.zh.md) | 插件（`package-reference`） | 注册全日志轮次计数与耗时统计投影单元 `sessionStats` |
 | [`session-title/`](session-title/README.zh.md) | `ctx.sessionTitle`（`package-reference`） | 日志驱动的会话标题服务，带确定性回退与提供方注册 |
 | [`session-turn-outline/`](session-turn-outline/README.zh.md) | 插件（`package-reference`） | 注册全日志轮次大纲索引投影单元 `turnOutline` |
+| [`session-run-events/`](session-run-events/README.zh.md) | 库（`package-library`） | 把已提交事件纯函数式投影为有界运行事件，供 headless `--json` 与远程客户端共用 |
 | [`session-telemetry/`](session-telemetry/README.zh.md) | `ctx.sessionTelemetry`（`package-library`） | 会话事件采集、脱敏及向上报后端移交的 seam |
 | [`session-telemetry-otel/`](session-telemetry-otel/README.zh.md) | 插件（`package-reference`） | 基于 `ctx.otel` 经授权且受字节约束的 OpenTelemetry HTTP 日志通道 |
 | [`working-directory/`](working-directory/README.zh.md) | `ctx.workingDirectory`（`package-reference`） | 会话专属工作目录持久化、访问控制策略与模型上下文注入 |

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/session/session-run-events/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/session-run-events/README.md
+/:
+  en: b581370e54f379a5
+  zh: aa4a4eaa533494e4
+/game-agent-session-run-events:
+  en: 1153916e53add3d2
+  zh: 1153916e53add3d2
+/game-agent-session-run-events/summary:
+  en: 6fa10ca71136a983
+  zh: 829b260922b164a9
+/game-agent-session-run-events/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-session-run-events/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-session-run-events/use-this-package/when-to-use-it:
+  en: 9247fb6262944a39
+  zh: 39266e494ce3206b
+/game-agent-session-run-events/use-this-package/entry-point:
+  en: 0ed058acf0455674
+  zh: 6f02b66871720172
+/game-agent-session-run-events/understand-the-implementation:
+  en: ce7e776e9d516bdb
+  zh: 3b0539a981bfcadd
+/game-agent-session-run-events/understand-the-implementation/design-concept:
+  en: 8012d6da5a4696d3
+  zh: c9b88527bb896d26
+/game-agent-session-run-events/understand-the-implementation/source-map:
+  en: dd40cf3027628942
+  zh: eeb27f45e73a46d6
+/game-agent-session-run-events/further-exploration:
+  en: 435864cb0c64280a
+  zh: 42f63cec1ffeb2e0
+/game-agent-session-run-events/model-experience:
+  en: 86701ac31781ef47
+  zh: d13796147de8b8e3
+/game-agent-session-run-events/model-experience/kv-cache-effect:
+  en: 8b39de77c6ce9f2b
+  zh: 202eb5de390692d7
+/game-agent-session-run-events/known-limitations-and-deferred-work:
+  en: 7a6e6c452fcd6fb5
+  zh: 6725b5135cef0c65
+/game-agent-session-run-events/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

@@ -75,7 +75,7 @@ pnpm game-agent --profile headless --session-id session-123 --permission-mode wo
 
 ### 设计概念
 
-[`src/startup.ts`](src/startup.ts) 使用 Commander（`parseCmdline`）解析内部参数并提供 `HEADLESS_STARTUP_SERVICE`（`ctx.headlessStartup`），若在启用 `--json` 时发生语法校验错误，会先向 `stdout` 输出 `type: 'error'` 的 JSON 行再退出。[`src/index.ts`](src/index.ts) 会先等待 `ctx.get('loader')?.await()` 以确保同级工具全部挂载完毕，随后校验权限预设、审批策略与 `--add-dir` 前置条件，通过 `agent.followup` 提交任务，循环等待 `agent.whenIdle()` 与 `subagents?.waitForTreeWork(agent)`，调用 `sessions.flush(agent.session)` 刷盘，并从持久化 `session` 事件中汇总最终输出。[`src/json-stream.ts`](src/json-stream.ts) 将已提交的 `turn/*`、`step/*`、`assistant/message`、`tool/call` 与 `tool/result` 事件投影为有界 NDJSON 流（`MAX_STRING_BYTES = 8 * 1024`、`MAX_EVENT_BYTES = 32 * 1024`、`MAX_DEPTH = 64`），同时保证终态 `final` 事件完整无截断。
+[`src/startup.ts`](src/startup.ts) 使用 Commander（`parseCmdline`）解析内部参数并提供 `HEADLESS_STARTUP_SERVICE`（`ctx.headlessStartup`），若在启用 `--json` 时发生语法校验错误，会先向 `stdout` 输出 `type: 'error'` 的 JSON 行再退出。[`src/index.ts`](src/index.ts) 会先等待 `ctx.get('loader')?.await()` 以确保同级工具全部挂载完毕，随后校验权限预设、审批策略与 `--add-dir` 前置条件，通过 `agent.followup` 提交任务，循环等待 `agent.whenIdle()` 与 `subagents?.waitForTreeWork(agent)`，调用 `sessions.flush(agent.session)` 刷盘，并从持久化 `session` 事件中汇总最终输出。[`src/json-stream.ts`](src/json-stream.ts) 借助远程客户端共用词汇的 [`@game-agent/session-run-events`](../../session/session-run-events/README.zh.md)，将已提交的 `turn/*`、`step/*`、`assistant/message`、`tool/call` 与 `tool/result` 事件投影为有界 NDJSON 流（`MAX_STRING_BYTES = 8 * 1024`、`MAX_EVENT_BYTES = 32 * 1024`、`MAX_DEPTH = 64`），并负责开头的 `session` 事件与终态 `final` 事件，后者完整无截断。
 
 ### 源码映射
 
@@ -85,7 +85,7 @@ pnpm game-agent --profile headless --session-id session-123 --permission-mode wo
 | [`package.json`](package.json) | 声明 `gameAgent.bundle.patch` 并导出 `.` 与 `./startup` |
 | [`src/index.ts`](src/index.ts) | `headless-runner` 插件（`Config`、`resolveAgent`、`streamReasoning`、`apply`） |
 | [`src/startup.ts`](src/startup.ts) | `headless-startup` 插件，解析 CLI 参数并提供 `ctx.headlessStartup` |
-| [`src/json-stream.ts`](src/json-stream.ts) | `projectJsonRun` 与 `boundJsonLine` 已提交事件 NDJSON 流投影 |
+| [`src/json-stream.ts`](src/json-stream.ts) | 基于 `@game-agent/session-run-events` 的 `projectJsonRun` 订阅，并重导出 `boundJsonLine` |
 | [`src/runner-internals.ts`](src/runner-internals.ts) | 仅供测试替换的 `stdout`、`stderr` 与 `readStdin` 内部 seam |
 | [`src/startup-internals.ts`](src/startup-internals.ts) | 仅供测试替换的 `stdinIsTty` 与 `stdout` 内部 seam |
 
