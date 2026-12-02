@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { parseAttachArgs } from '../src/args.ts'
-import { parseAccessUrl, redactToken } from '../src/connect.ts'
+import { onHost, parseAccessUrl, redactToken } from '../src/connect.ts'
 import { AttachError } from '../src/errors.ts'
 import { createWriter, textLines } from '../src/render.ts'
 
@@ -63,6 +63,17 @@ describe('parseAccessUrl and redactToken', () => {
   ])('rejects %j with exit code 2', (text, message) => {
     expect(() => parseAccessUrl(text)).toThrow(message)
     try { parseAccessUrl(text) } catch (error) { expect((error as AttachError).exitCode).toBe(2) }
+  })
+
+  it('rejects user info in the access URL', () => {
+    expect(() => parseAccessUrl('http://user:pass@127.0.0.1:3080/?token=t')).toThrow('the access URL must not carry a user name or password')
+  })
+
+  it('keeps every request on the host origin', () => {
+    expect(onHost('/api/session/list', 'http://127.0.0.1:3080').href).toBe('http://127.0.0.1:3080/api/session/list')
+    expect(onHost('connect?x=1', 'http://127.0.0.1:3080').href).toBe('http://127.0.0.1:3080/connect?x=1')
+    expect(() => onHost('http://evil.example/api', 'http://127.0.0.1:3080')).toThrow('refusing a request outside the host: http://evil.example')
+    expect(() => onHost('//evil.example/api', 'http://127.0.0.1:3080')).toThrow('refusing a request outside the host')
   })
 
   it('removes the token from any text', () => {

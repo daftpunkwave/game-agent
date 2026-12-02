@@ -99,52 +99,65 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     report({ ...item.view, state })
   }
 
+  /**
+   * Queue one forwarded request until the person answers it or the host withdraws it.
+   * @param item - builds the pending entry from its `ref` and the function that settles the host's request.
+   */
+  const enqueue = <Answer>(
+    kind: 'approval' | 'question',
+    key: string,
+    signal: AbortSignal | undefined,
+    item: (ref: string, settle: (answer: Answer) => void) => Pending,
+  ): Promise<Answer> => new Promise<Answer>((resolve) => {
+    const ref = refFor(kind, key)
+    const entry = item(ref, (answer) => {
+      pending.delete(ref)
+      resolve(answer)
+    })
+    pending.set(ref, entry)
+    signal?.addEventListener('abort', () => { aborted(ref, signal.reason) }, { once: true })
+    report(entry.view)
+  })
+
   if (options.answer) {
     const sessionCtx = ctx.extend()
     disposers.push(ctx.typert.contexts.registerClient('agent', {
       identity: candidate => candidate === sessionCtx ? sessionId : undefined,
       resolve: id => id === sessionId ? sessionCtx : undefined,
     }))
-    disposers.push(sessionCtx.remote.$on('approval/request', request => new Promise<ApprovalOutcome>((resolve) => {
-      const key = [request.toolName, request.callId ?? '', request.reason ?? ''].join('\0')
-      const ref = refFor('approval', key)
-      const view: ApprovalView = {
-        type: 'approval', ref, tool: request.toolName, state: 'pending',
-        ...request.callId === undefined ? {} : { callId: request.callId },
-        ...request.reason === undefined ? {} : { reason: request.displayReason?.en ?? request.reason },
-      }
-      pending.set(ref, {
-        kind: 'approval', view,
-        settle: (outcome) => {
-          pending.delete(ref)
-          resolve(outcome)
+    disposers.push(sessionCtx.remote.$on('approval/request', request => enqueue<ApprovalOutcome>(
+      'approval',
+      [request.toolName, request.callId ?? '', request.reason ?? ''].join('\0'),
+      request.signal,
+      (ref, settle) => ({
+        kind: 'approval',
+        settle,
+        view: {
+          type: 'approval', ref, tool: request.toolName, state: 'pending',
+          ...request.callId === undefined ? {} : { callId: request.callId },
+          ...request.reason === undefined ? {} : { reason: request.displayReason?.en ?? request.reason },
         },
-      })
-      request.signal?.addEventListener('abort', () => { aborted(ref, request.signal?.reason) }, { once: true })
-      report(view)
-    })))
-    disposers.push(sessionCtx.remote.$on('user-questions/request', request => new Promise<AskUserQuestionAnswer>((resolve) => {
-      const key = request.questions.map(item => `${item.id}\0${item.question}`).join('\0')
-      const ref = refFor('question', key)
-      const view: QuestionView = {
-        type: 'question', ref, state: 'pending',
-        questions: request.questions.map(item => ({
-          id: item.id,
-          question: item.question,
-          options: (item.options ?? []).map(option => option.label),
-          multiSelect: item.multiSelect === true,
-        })),
-      }
-      pending.set(ref, {
-        kind: 'question', view, items: request.questions,
-        settle: (answer) => {
-          pending.delete(ref)
-          resolve(answer)
+      }),
+    )))
+    disposers.push(sessionCtx.remote.$on('user-questions/request', request => enqueue<AskUserQuestionAnswer>(
+      'question',
+      request.questions.map(item => `${item.id}\0${item.question}`).join('\0'),
+      request.signal,
+      (ref, settle) => ({
+        kind: 'question',
+        settle,
+        items: request.questions,
+        view: {
+          type: 'question', ref, state: 'pending',
+          questions: request.questions.map(item => ({
+            id: item.id,
+            question: item.question,
+            options: (item.options ?? []).map(option => option.label),
+            multiSelect: item.multiSelect === true,
+          })),
         },
-      })
-      request.signal?.addEventListener('abort', () => { aborted(ref, request.signal?.reason) }, { once: true })
-      report(view)
-    })))
+      }),
+    )))
   }
 
   return {
@@ -185,8 +198,10 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
 function parseChoice(question: AskUserQuestionItem, raw: string): AskUserQuestionAnswer['answers'][number] | string {
   const text = raw.trim()
   const labels = (question.options ?? []).map(option => option.label)
-  if (/^\d+(\s*,\s*\d+)*$/.test(text) && labels.length > 0) {
-    const numbers = text.split(',').map(part => Number(part.trim()))
+  // Option numbers are comma-separated digits; split instead of matching a repeated pattern, so the cost stays linear.
+  const parts = text.split(',').map(part => part.trim())
+  if (labels.length > 0 && parts.every(part => part !== '' && [...part].every(char => char >= '0' && char <= '9'))) {
+    const numbers = parts.map(Number)
     if (numbers.some(number => number < 1 || number > labels.length)) return `choose between 1 and ${String(labels.length)}`
     if (numbers.length > 1 && question.multiSelect !== true) return 'this part takes one choice'
     return { id: question.id, selected: [...new Set(numbers)].map(number => labels[number - 1] as string) }

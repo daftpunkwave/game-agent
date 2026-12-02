@@ -1,7 +1,8 @@
 /**
  * Responsibilities: Turn a host access URL into a connected Remote client.
  * Contracts: `parseAccessUrl` accepts the line a host prints (`http(s)://host:port/?token=...`) and rejects any other
- *   shape. `connectToHost` exchanges the launch token at `/connect` for an API cookie, composes the client Connection
+ *   shape, including user info. Every request goes to the origin of that URL: `onHost` refuses a path that resolves
+ *   elsewhere, so the token and the cookie never leave the host the person named. `connectToHost` exchanges the launch token at `/connect` for an API cookie, composes the client Connection
  *   with that cookie on every HTTP call and WebSocket, mounts the session namespace, and exchanges the token again
  *   before every reconnect attempt. A `/connect` answer of 401 means the host restarted or the token is wrong: the
  *   first exchange throws `AttachError` with exit code 3, and a later one stops the Connection in its `rejected`
@@ -62,6 +63,8 @@ export function parseAccessUrl(text: string): AccessUrl {
     throw new AttachError('the access URL is not a valid URL', 2)
   }
   if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new AttachError('the access URL must use http or https', 2)
+  // A host prints `scheme://host:port/?token=...`; user info would be sent nowhere useful and only hides the target.
+  if (url.username !== '' || url.password !== '') throw new AttachError('the access URL must not carry a user name or password', 2)
   const token = url.searchParams.get('token')
   if (token === null || token === '') throw new AttachError('the access URL carries no token; copy the whole line the host printed', 2)
   return { origin: url.origin, token }
@@ -80,6 +83,20 @@ export function redactToken(text: string, token?: string): string {
 }
 
 /**
+ * Resolve a request path against the host and refuse anything that leaves it, so the cookie and the launch token are
+ * only ever sent to the origin of the access URL the person gave.
+ * @param input - a path or URL the Connection asks for.
+ * @param origin - the host origin.
+ * @returns the absolute URL on the host.
+ * @throws {Error} when the resolved URL has another origin.
+ */
+export function onHost(input: string | URL, origin: string): URL {
+  const url = new URL(input, `${origin}/`)
+  if (url.origin !== origin) throw new Error(`refusing a request outside the host: ${url.origin}`)
+  return url
+}
+
+/**
  * Exchange the launch token for an API cookie.
  * @param access - origin and token.
  * @param interactions - the forwarded-event participation the cookie admits.
@@ -88,7 +105,7 @@ export function redactToken(text: string, token?: string): string {
  * @throws {ConnectionRejectedError} when the host answers 401; any other failure is a plain error.
  */
 async function exchangeToken(access: AccessUrl, interactions: 'answer' | 'none', timeoutMs: number): Promise<string> {
-  const url = new URL('/connect', access.origin)
+  const url = onHost('/connect', access.origin)
   url.searchParams.set('token', access.token)
   url.searchParams.set('interactions', interactions)
   const response = await fetch(url, { redirect: 'manual', signal: AbortSignal.timeout(timeoutMs) })
@@ -127,7 +144,7 @@ export async function connectToHost(access: AccessUrl, options: ConnectOptions):
     ...options.recovery === undefined ? {} : { recovery: options.recovery },
     transport: {
       streamBaseUrl: base,
-      fetch: (input, init) => fetch(new URL(input, base), {
+      fetch: (input, init) => fetch(onHost(input, access.origin), {
         ...init,
         headers: { ...Object.fromEntries(new Headers(init.headers)), cookie },
       }),
