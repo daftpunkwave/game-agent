@@ -51,7 +51,14 @@ test('coverage includes repository-relative source records and omits test and ge
   for (const file of files) {
     match(file, /^(?:packages\/[^/]+\/[^/]+|apps\/[^/]+)\/src\/.+\.tsx?$/)
     ok(!file.split('/').includes('..'), 'expected a path inside the repository: ' + file)
-    doesNotMatch(file, /^packages\/test-support\/|\.d\.ts$|^packages\/session\/session-format-catalog\/src\/generated\.ts$/)
+    doesNotMatch(file, /^packages\/test-support\/|\.d\.ts$/)
+  }
+  for (const file of [
+    'packages/core/session/src/known-event-types.ts',
+    'packages/session/session-format-catalog/src/generated.ts',
+    'packages/workflow/workflow-ptc/src/guest-source.ts',
+  ]) {
+    ok(!files.includes(file), 'expected generated source to be excluded: ' + file)
   }
 })
 

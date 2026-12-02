@@ -21,6 +21,8 @@
 
 在 Bash（Windows 上使用 Git Bash）中运行 `pnpm test:codacy-coverage`，可验证 Vitest 覆盖率开关、LCOV 源码路径和上传错误处理。测试使用临时报告目录和离线下载替身。
 
+Codacy 静态分析覆盖应用和包的 `src/` 目录中的手写源码。静态分析排除项在 [`.codacy.yml`](../.codacy.yml) 中维护。LCOV 报告包含哪些源码，由 [`vitest.config.ts`](../vitest.config.ts) 中的 Vitest 配置决定。
+
 ## 模板与策略
 
 - [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md)：官方 Pull Request 检查清单与正文模板。

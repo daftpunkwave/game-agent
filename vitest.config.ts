@@ -122,7 +122,9 @@ export default defineConfig({
       exclude: [
         '**/*.d.ts',
         'packages/test-support/**',
+        'packages/core/session/src/known-event-types.ts',
         'packages/session/session-format-catalog/src/generated.ts',
+        'packages/workflow/workflow-ptc/src/guest-source.ts',
       ],
     },
     projects: [

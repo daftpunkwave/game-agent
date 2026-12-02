@@ -21,6 +21,8 @@ Run `pnpm test --coverage` to generate the report locally. The Codacy dashboard 
 
 Run `pnpm test:codacy-coverage` from Bash (Git Bash on Windows) to verify the Vitest coverage switch, LCOV source paths, and uploader error handling. The tests use a temporary report directory and an offline download stub.
 
+Codacy's static analysis covers handwritten code under the app and package `src/` directories. Maintain the static analysis exclusions in [`.codacy.yml`](../.codacy.yml). Vitest defines which sources appear in the LCOV report in [`vitest.config.ts`](../vitest.config.ts).
+
 ## Templates and policies
 
 - [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md): official pull request checklist and structure.
