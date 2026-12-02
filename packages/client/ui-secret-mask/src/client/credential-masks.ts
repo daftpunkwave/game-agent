@@ -104,8 +104,9 @@ export class CredentialMasks {
     let index = start
     while (index < end) {
       ordinary.lastIndex = index
-      ordinary.test(text)
-      const stop = Math.min(ordinary.lastIndex, end)
+      // The pattern matches the empty string, so a sticky exec always succeeds and moves lastIndex to the run end.
+      const run = ordinary.exec(text)
+      const stop = Math.min(index + (run?.[0].length ?? 0), end)
       count += stop - index
       if (stop === end) break
       const code = text.charCodeAt(stop)

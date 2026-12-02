@@ -47,7 +47,7 @@ export function remoteNamespacesOf(modules: ReadonlyMap<string, ClientPluginModu
     if (slash > 0 && !endpoint.startsWith('$')) names.add(endpoint.slice(0, slash))
   }
   for (const [namespace, owner] of Object.entries(SELF_MOUNTED_NAMESPACES)) if (modules.has(owner)) names.delete(namespace)
-  return [...names].sort()
+  return [...names].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
 }
 
 function injectNames(inject: ClientPluginModule['inject']): readonly string[] {

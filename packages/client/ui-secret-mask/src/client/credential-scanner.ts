@@ -41,8 +41,8 @@ function isWideSpace(code: number): boolean {
 /** Offset after the run that sticky `pattern` matches at `start`. */
 function runEnd(pattern: RegExp, text: string, start: number): number {
   pattern.lastIndex = start
-  pattern.test(text)
-  return pattern.lastIndex
+  const run = pattern.exec(text)
+  return run === null ? start : start + run[0].length
 }
 
 /**

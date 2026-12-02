@@ -57,8 +57,11 @@ export function normalizeBinding(binding: ShortcutBinding, platform: ShortcutPla
  * @param binding - normalized physical key and modifiers.
  * @returns stable index used for both matching and conflict checks.
  */
+/** Locale-independent order of physical key codes, so one chord always yields one index. */
+const compareCodes = (left: string, right: string): number => (left < right ? -1 : left > right ? 1 : 0)
+
 export function bindingKey(binding: NormalizedBinding): string {
-  const codes = binding.secondCode === undefined ? [binding.code] : [binding.code, binding.secondCode].sort()
+  const codes = binding.secondCode === undefined ? [binding.code] : [binding.code, binding.secondCode].sort(compareCodes)
   return [...binding.modifiers, ...codes].join('+')
 }
 

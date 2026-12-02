@@ -48,11 +48,10 @@ export default class SessionToolResults extends TypertRemoteService {
       const state = this.forSession(session)
       state.values.set(exec.callId, result.value)
       if (state.values.size <= config.maxResultsPerSession) return
-      for (const oldest of state.values.keys()) {
-        state.values.delete(oldest)
-        if (typeof oldest === 'number') for (const listener of state.listeners) listener(oldest)
-        break
-      }
+      const oldest = state.values.keys().next()
+      if (oldest.done === true) return
+      state.values.delete(oldest.value)
+      if (typeof oldest.value === 'number') for (const listener of state.listeners) listener(oldest.value)
     }, { global: true })
     ctx.on('session/event', (session, event) => {
       const callId = event.type === 'tool/result' ? event.data.message.toolCallId

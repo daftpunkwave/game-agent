@@ -49,7 +49,7 @@ function domToReact(node: ChildNode, key: number): ReactNode {
     else if (attribute.name === 'style') props['style'] = styleObject(attribute.value)
     else props[attribute.name] = attribute.value
   }
-  const children = [...element.childNodes].map(domToReact)
+  const children = [...element.childNodes].map((child, index) => domToReact(child, index))
   return children.length === 0
     ? createElement(element.localName, props)
     : createElement(element.localName, props, ...children)
@@ -86,5 +86,5 @@ export function renderTexToReact(value: string, displayMode: boolean): ReactNode
     }
   }
   const parsed = new DOMParser().parseFromString(html, 'text/html')
-  return [...parsed.body.childNodes].map(domToReact)
+  return [...parsed.body.childNodes].map((child, index) => domToReact(child, index))
 }

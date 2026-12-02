@@ -15,7 +15,7 @@ import type {
 
 /** Replace the rev query while preserving absolute, protocol-relative, or path-relative form. */
 function atRevision(url: string, rev: string): string {
-  if (!/[?&]rev=[^&#]*/.test(url)) {
+  if (!url.includes('?rev=') && !url.includes('&rev=')) {
     throw new Error(`client-modules: bundle URL ${url} has no revision`)
   }
   return url.replace(/([?&]rev=)[^&#]*/, `$1${encodeURIComponent(rev)}`)

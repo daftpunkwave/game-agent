@@ -821,7 +821,7 @@
 .toolCallNameTypeface {
   color: var(--ui-alias-label-primary);
   font: 400 12px/18px Menlo, Consolas, 'Liberation Mono', 'PingFang SC',
-    'Microsoft YaHei';
+    'Microsoft YaHei', monospace;
 }
 
 .toolCallPayload {

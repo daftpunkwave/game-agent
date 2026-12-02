@@ -147,7 +147,7 @@ export class DocumentStyles {
         }
       }
     }
-    for (const ownerId of [...groups.keys()].sort()) visit(ownerId)
+    for (const ownerId of [...groups.keys()].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))) visit(ownerId)
     for (const key of this.conflicts) if (!conflicting.has(key)) this.conflicts.delete(key)
     return requested
   }

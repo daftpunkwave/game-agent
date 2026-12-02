@@ -8,6 +8,8 @@
  * Pure function; it reads only the environment it is given.
  */
 
+import { compareCodeUnits } from '../packages/kernel/kit/src/order.ts'
+
 /** Prefix reserved for build-time values that may be embedded in browser artifacts. */
 const CLIENT_BUILD_ENV_PREFIX = 'GAME_AGENT_CLIENT_'
 
@@ -24,7 +26,7 @@ const CLIENT_BUILD_ENV_PREFIX = 'GAME_AGENT_CLIENT_'
  */
 export function clientBuildEnvironmentDefines(environment: NodeJS.ProcessEnv): Record<string, string> {
   const defines: Record<string, string> = { 'process.env': '{}' }
-  const names = Object.keys(environment).filter(name => name.startsWith(CLIENT_BUILD_ENV_PREFIX)).sort()
+  const names = Object.keys(environment).filter(name => name.startsWith(CLIENT_BUILD_ENV_PREFIX)).sort(compareCodeUnits)
   for (const name of names) {
     const value = environment[name]
     if (value !== undefined) defines[`process.env.${name}`] = JSON.stringify(value)

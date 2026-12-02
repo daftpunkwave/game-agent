@@ -169,7 +169,7 @@ export class MenuRegistry {
   }
 
   private publishKinds(): void {
-    const kinds = [...new Set([...this.providers.values()].map(provider => provider.kind))].sort()
+    const kinds = [...new Set([...this.providers.values()].map(provider => provider.kind))].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
     const previous = this.kindsSource.getSnapshot()
     if (kinds.length === previous.length && kinds.every((kind, index) => kind === previous[index])) return
     this.kindsSource.set(kinds)
