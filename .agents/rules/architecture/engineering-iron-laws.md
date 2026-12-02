@@ -37,7 +37,7 @@ Before fixing any issue, verify four items in sequence:
 ### 2.2 Single Responsibility & Physical Isolation (SRP)
 - Keep each file focused on a single cohesive responsibility. Split mixed domains physically regardless of line count.
 - **No Wrapper Hell**: Never create shallow forwarding shells with no real logic.
-- **File Size Guideline**: Keep source files at or below ~500 lines; split along natural domain seams when exceeded.
+- **File Size Guideline & Ceiling**: Aim for hand-written source files at or below ~1,000 lines; split along natural domain seams when responsibilities diverge. This target may be relaxed when a file has strong functional cohesion, consists primarily of cohesive utility or internal helper functions, or has another sound engineering reason. However, hand-written production source files must never exceed **3,000 lines** (generated artifacts, dependency manifests/lockfiles, and test snapshots/fixtures are exempt).
 
 ### 2.3 Dependency Inversion & Testability (DIP)
 - Inject external capabilities (`Clock`, `Rng`, `IdGenerator`, `SecretStore`, `TransportAdapter`) explicitly via constructor or plugin context.

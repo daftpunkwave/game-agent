@@ -79,7 +79,7 @@ Read only the specifications relevant to the current task to minimize context no
 | **Bug Fix / Targeted Diagnosis** | Target module source & tests; [Architecture Iron Laws](.agents/rules/architecture/engineering-iron-laws.md) | Four-step root-cause verification, minimal fix, preserve contracts |
 | **New Module / Protocol Adapter / Refactor** | [Architecture Iron Laws](.agents/rules/architecture/engineering-iron-laws.md), [Naming & Headers](.agents/rules/conventions/naming-and-headers.md), [packages/AGENTS.md](packages/AGENTS.md) | Decoupling over cohesion, single ingress/egress boundary, unidirectional deps, package contracts |
 | **Documentation & Bilingual Pairing** | [docs/AGENTS.md](docs/AGENTS.md), [docs/i18n/README.md](docs/i18n/README.md), [packages/AGENTS.md](packages/AGENTS.md) | One home per fact, bilingual sibling pairs (`*.md` / `*.zh.md` / `*.i18n.yaml`), doc gates (`pnpm check:docs`) |
-| **Code Review & Quality Triage** | [Twelve-Dimensional Review](.agents/rules/review/twelve-dimensional-criteria.md), [Gates & Triage](.agents/rules/review/gates-and-triage.md) | Red-line zero tolerance, non-blocking alert tracking, thread resolution |
+| **Coding & Code Review** | [Twelve-Dimensional Criteria](.agents/rules/review/twelve-dimensional-criteria.md), [Gates & Triage](.agents/rules/review/gates-and-triage.md), [Wave Review Skill](.agents/skills/wave-review/SKILL.md) | Profile-calibrated coding/review standard, red-line zero tolerance, thread resolution |
 | **Git / Commit / PR / Issue** | [Commit Standards](.agents/rules/git/commit-standards.md), [PR Lifecycle](.agents/rules/git/pr-lifecycle.md), [Issue Workflow](.agents/rules/issue/issue-workflow.md) | Conventional Commits, official templates, squash merge, sidebar metadata |
 | **Testing & Verification** | [Verification & Testing](.agents/rules/testing/verification-and-testing.md) | Targeted check tiers, strong assertions, anti-fragile tests |
 
@@ -92,9 +92,9 @@ Read only the specifications relevant to the current task to minimize context no
 | **PR Lifecycle** | [pr-lifecycle.md](.agents/rules/git/pr-lifecycle.md) | Branching, end-to-end PR ownership, PR template, pre-push self-review, CI wait discipline, dual-channel feedback, thread resolve rules, squash merge |
 | **Git Commits** | [commit-standards.md](.agents/rules/git/commit-standards.md) | Conventional Commits types/scopes, English language rule, subject/body quality, diff perspective |
 | **Issues** | [issue-workflow.md](.agents/rules/issue/issue-workflow.md) | On-demand issue creation, issue template, GitHub Sidebar Type/Fields/Labels, lifecycle closure |
-| **Code Review** | [twelve-dimensional-criteria.md](.agents/rules/review/twelve-dimensional-criteria.md) | 12 engineering review dimensions (Correctness through Testing) plus Final Verification |
+| **Coding & Review** | [twelve-dimensional-criteria.md](.agents/rules/review/twelve-dimensional-criteria.md) | Profile-calibrated 12-dimension coding and review standard (Correctness through Testing) plus Final Verification |
 | **Quality Gates** | [gates-and-triage.md](.agents/rules/review/gates-and-triage.md) | Repository CI gates, red-line items, non-blocking alert triage (no silent drops) |
-| **Architecture** | [engineering-iron-laws.md](.agents/rules/architecture/engineering-iron-laws.md) | Pluginized decoupling, SRP (500-line guideline), DIP, single-port game protocol boundary, unidirectional deps |
+| **Architecture** | [engineering-iron-laws.md](.agents/rules/architecture/engineering-iron-laws.md) | Pluginized decoupling, SRP (1,000-line guideline / 3,000-line ceiling), DIP, single-port game protocol boundary, unidirectional deps |
 | **Naming & Style** | [naming-and-headers.md](.agents/rules/conventions/naming-and-headers.md) | Intent-oriented naming, forbidden names, generic-word control, self-documenting code, file headers with required fields |
 | **Testing** | [verification-and-testing.md](.agents/rules/testing/verification-and-testing.md) | Change-scoped verification tiers, strong assertions, anti-fragile mocks, zero test weakening |
 
