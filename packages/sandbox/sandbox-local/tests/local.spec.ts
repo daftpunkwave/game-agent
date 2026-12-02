@@ -499,9 +499,9 @@ describe('the windows-acl probe (runner invocation contract)', () => {
       windowsAclRunnerEntry: absentRunnerEntry(),
     })
     const confined = await sandbox.confine(['true'], RO)
-    expect(confined.argv.slice(0, 2)).toEqual([process.execPath, '--import'])
-    expect(confined.argv[2]).toMatch(/^data:text\/javascript,/)
-    expect(confined.argv[3]).toMatch(/runner\.ts$/)
+    expect(confined.argv.slice(0, 3)).toEqual([process.execPath, '--conditions=@game-agent/source', '--import'])
+    expect(confined.argv[3]).toMatch(/^data:text\/javascript,/)
+    expect(confined.argv[4]).toMatch(/runner\.ts$/)
   })
 
   it('loads the full source runner independently of cwd and ambient tsconfig', async () => {
@@ -515,7 +515,7 @@ describe('the windows-acl probe (runner invocation contract)', () => {
     })
     const { argv } = await sandbox.confine(['true'], RO)
     for (const ambientConfig of [undefined, join(cwd, 'absent-ambient-tsconfig.json')]) {
-      const result = spawnSync(argv[0]!, argv.slice(1, 4), {
+      const result = spawnSync(argv[0]!, argv.slice(1, 5), {
         cwd,
         encoding: 'utf8',
         timeout: 5000,

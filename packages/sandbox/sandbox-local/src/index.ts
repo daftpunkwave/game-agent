@@ -606,10 +606,9 @@ export class LocalSandboxProvider extends SandboxProvider {
   /**
    * The windows-acl runner argv prefix: the built lib/runner.js entry when
    * present (production), else the package source through tsx (development).
-   * Pin the source loader and TypeScript paths to this installation, independently
-   * of target cwd or environment overrides.
-   * The prefix stays `[node, runner, ...]` — a future native-exe runner keeps
-   * the same argv contract and only swaps these entries.
+   * Pin the source loader, export condition and TypeScript paths to this installation,
+   * independently of target cwd or environment overrides. The built branch retains
+   * plain-Node resolution; the source branch explicitly selects workspace sources.
    */
   private windowsAclRunnerInvocation(): string[] {
     const override = this.internals.windowsAclRunnerArgs
@@ -619,7 +618,7 @@ export class LocalSandboxProvider extends SandboxProvider {
     const sourceEntry = fileURLToPath(import.meta.resolve('@game-agent/sandbox-windows-acl/src/runner.ts'))
     const sourceConfig = fileURLToPath(new URL('../../../../tsconfig.base.json', import.meta.url))
     const registration = `import { register } from ${JSON.stringify(import.meta.resolve('tsx/esm/api'))}; register({ tsconfig: ${JSON.stringify(sourceConfig)} });`
-    return [process.execPath, '--import', `data:text/javascript,${encodeURIComponent(registration)}`, sourceEntry]
+    return [process.execPath, '--conditions=@game-agent/source', '--import', `data:text/javascript,${encodeURIComponent(registration)}`, sourceEntry]
   }
 }
 
