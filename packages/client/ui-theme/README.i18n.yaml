@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/client/ui-theme/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-theme/README.md
+/:
+  en: 488b56ca14819cfd
+  zh: 1faac615dcb16345
+/game-agent-client-ui-theme:
+  en: ca087c1206621014
+  zh: ca087c1206621014
+/game-agent-client-ui-theme/summary:
+  en: 1f4ed9bced71b1af
+  zh: 77223a47b391467b
+/game-agent-client-ui-theme/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-theme/use-this-package:
+  en: 57bb1bdaa3c6d581
+  zh: 3bdac800851030d6
+/game-agent-client-ui-theme/use-this-package/appearance-and-font-size:
+  en: 7dff01929847efd1
+  zh: ec04b4c4485aba96
+/game-agent-client-ui-theme/use-this-package/fonts:
+  en: b45d5b48ca799c3a
+  zh: af65514b3759204f
+/game-agent-client-ui-theme/use-this-package/registering-a-theme:
+  en: e219eeb762519759
+  zh: 60b93184f8e781bd
+/game-agent-client-ui-theme/use-this-package/pre-plugin-palette:
+  en: 818f186701419e51
+  zh: 86c31d87b97b8917
+/game-agent-client-ui-theme/understand-the-implementation:
+  en: aeb50add1a0c5edf
+  zh: 61cc6648c8657e82
+/game-agent-client-ui-theme/understand-the-implementation/stylesheets:
+  en: 3758d6f509208deb
+  zh: 3757469a9866f29a
+/game-agent-client-ui-theme/understand-the-implementation/scrollbar-rebinding:
+  en: 57e0eb12eb0ca1ca
+  zh: 59f7cc112f883f4e
+/game-agent-client-ui-theme/understand-the-implementation/preference-persistence:
+  en: f8c4af9197573219
+  zh: 984d2094b0e98758
+/game-agent-client-ui-theme/further-exploration:
+  en: 7b96aa39c750d6c6
+  zh: 3d06074919514e2d
+/game-agent-client-ui-theme/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-theme/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-theme/known-limitations-and-deferred-work:
+  en: 2388061abb1dd40f
+  zh: 1a4ad9a8e12472df
+/game-agent-client-ui-theme/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

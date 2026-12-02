@@ -13,7 +13,7 @@
       "path": "../../core/agent"
     },
     {
-      "path": "../../api/session-controller"
+      "path": "../../api/session-controller/tsconfig.host.json"
     },
     {
       "path": "../../util/brand"

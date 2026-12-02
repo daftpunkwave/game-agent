@@ -43,7 +43,8 @@ function standardDecorators(): Plugin {
   }
 }
 
-const INCLUDE = ['packages/*/*/tests/**/*.{test,spec}.ts', 'apps/*/tests/**/*.{test,spec}.ts']
+// `.tsx`: Client component specs, which select jsdom per file with a `@vitest-environment jsdom` comment.
+const INCLUDE = ['packages/*/*/tests/**/*.{test,spec}.{ts,tsx}', 'apps/*/tests/**/*.{test,spec}.{ts,tsx}']
 
 /** Suites that import modules through the VM API and need `--experimental-vm-modules`. */
 const PROCESS_BOUND = [
@@ -138,7 +139,7 @@ export default defineConfig({
           pool: 'forks',
           testTimeout: TEST_TIMEOUT_MS,
           hookTimeout: Math.max(TEST_TIMEOUT_MS, 10_000),
-          setupFiles: ['./scripts/test-setup.ts'],
+          setupFiles: ['./scripts/test-setup.ts', './scripts/test-dom-environment.ts'],
         },
       },
       {
@@ -152,7 +153,7 @@ export default defineConfig({
           testTimeout: TEST_TIMEOUT_MS,
           hookTimeout: Math.max(TEST_TIMEOUT_MS, 10_000),
           execArgv: ['--experimental-vm-modules'],
-          setupFiles: ['./scripts/test-setup.ts'],
+          setupFiles: ['./scripts/test-setup.ts', './scripts/test-dom-environment.ts'],
         },
       },
     ],

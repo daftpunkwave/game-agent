@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for packages/client/ui-primitives/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-primitives/README.md
+/:
+  en: 2271c6b68a3058b4
+  zh: 251e73efb132c1f4
+/game-agent-client-ui-primitives:
+  en: 20e691d8ff6ba871
+  zh: 20e691d8ff6ba871
+/game-agent-client-ui-primitives/summary:
+  en: 978b5a5df0a1b086
+  zh: 48b5b43ba3036f36
+/game-agent-client-ui-primitives/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-primitives/use-this-package:
+  en: 3b87c2879de19612
+  zh: 2131a86e8be7883f
+/game-agent-client-ui-primitives/use-this-package/component-catalog:
+  en: 3a3fff52a5f85117
+  zh: ac507f20c85bd266
+/game-agent-client-ui-primitives/use-this-package/controls-and-icons:
+  en: e9c55ae58b5fd3ce
+  zh: 9783f819433e7308
+/game-agent-client-ui-primitives/use-this-package/rendering-agent-output:
+  en: a0338a16629721fa
+  zh: b2a625fdaeafdbbc
+/game-agent-client-ui-primitives/use-this-package/localizing-copy:
+  en: feafe4919db13609
+  zh: 5216b661f4f84220
+/game-agent-client-ui-primitives/understand-the-implementation:
+  en: c4a6710a4513290b
+  zh: cb25fbe290db43f7
+/game-agent-client-ui-primitives/understand-the-implementation/source-map:
+  en: a39e67d79e171221
+  zh: 593e260c073336f9
+/game-agent-client-ui-primitives/understand-the-implementation/input-modality:
+  en: afe9605a2c9109cc
+  zh: 866db5721fc258f4
+/game-agent-client-ui-primitives/understand-the-implementation/streaming-markdown:
+  en: 8bbfa14c27f3bfd7
+  zh: 88f7548ac3a114e1
+/game-agent-client-ui-primitives/understand-the-implementation/geometry-and-overflow:
+  en: 45f4cd1ef96bb6d2
+  zh: f264d25b780ad1dc
+/game-agent-client-ui-primitives/further-exploration:
+  en: 0b0daf7ffcf69a6d
+  zh: 0f9c16687055e716
+/game-agent-client-ui-primitives/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-primitives/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-primitives/known-limitations-and-deferred-work:
+  en: 01324e366224f9f7
+  zh: 69298debc7129ff1
+/game-agent-client-ui-primitives/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

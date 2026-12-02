@@ -10,14 +10,39 @@
   },
   "include": [
     "packages/*/*/tests/**/*.client.*",
-    "apps/*/tests/**/*.client.*"
+    "apps/*/tests/**/*.client.*",
+    "packages/client/*/tests/**/*",
+    "packages/*/*/src/css-modules.d.ts",
+    "scripts/shipped-locales.ts"
   ],
   "exclude": [
+    "packages/client/*/tests/**/*.host.*",
     "packages/typert/generator/tests/fixtures/**"
   ],
   "references": [
     {
+      "path": "./packages/api/job-controller/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/api/remote-access/tsconfig.client.json"
+    },
+    {
       "path": "./packages/api/remote-gateway/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/api/remotes/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/api/session-controller/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/api/terminal-controller/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/api/workspace-controller/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/api/workspace-files/tsconfig.client.json"
     },
     {
       "path": "./packages/client/attach"
@@ -29,13 +54,127 @@
       "path": "./packages/client/connection/tsconfig.client.json"
     },
     {
+      "path": "./packages/client/file-upload/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/hmr/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/locale/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/modules/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/resources"
+    },
+    {
+      "path": "./packages/client/script-realm"
+    },
+    {
+      "path": "./packages/client/script-realm-iframe"
+    },
+    {
+      "path": "./packages/client/shortcuts/tsconfig.client.json"
+    },
+    {
       "path": "./packages/client/store"
+    },
+    {
+      "path": "./packages/client/ui-approval"
+    },
+    {
+      "path": "./packages/client/ui-chat/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-commands"
+    },
+    {
+      "path": "./packages/client/ui-context-menu/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-conversation/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-dockkit"
+    },
+    {
+      "path": "./packages/client/ui-file-drag"
+    },
+    {
+      "path": "./packages/client/ui-goal"
+    },
+    {
+      "path": "./packages/client/ui-input-trigger"
+    },
+    {
+      "path": "./packages/client/ui-layout"
+    },
+    {
+      "path": "./packages/client/ui-primitives"
+    },
+    {
+      "path": "./packages/client/ui-reference"
+    },
+    {
+      "path": "./packages/client/ui-renderer"
+    },
+    {
+      "path": "./packages/client/ui-secret-mask"
+    },
+    {
+      "path": "./packages/client/ui-session"
+    },
+    {
+      "path": "./packages/client/ui-session-status/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-settings/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-sidebar"
+    },
+    {
+      "path": "./packages/client/ui-sidebar-right"
+    },
+    {
+      "path": "./packages/client/ui-skill"
+    },
+    {
+      "path": "./packages/client/ui-slots"
+    },
+    {
+      "path": "./packages/client/ui-theme/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-tool"
+    },
+    {
+      "path": "./packages/client/ui-trajectory/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/client/ui-user-questions"
+    },
+    {
+      "path": "./packages/client/ui-workspace"
+    },
+    {
+      "path": "./packages/client/web"
+    },
+    {
+      "path": "./packages/session/message-quotes/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/test-support/client-runtime"
     },
     {
       "path": "./packages/test-support/remote-mock"
     },
     {
       "path": "./packages/typert/registry/tsconfig.client.json"
+    },
+    {
+      "path": "./apps/web"
     }
   ]
 }

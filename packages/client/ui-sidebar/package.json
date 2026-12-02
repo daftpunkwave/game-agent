@@ -1,0 +1,60 @@
+{
+  "name": "@game-agent/client-ui-sidebar",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Sidebar plugin: session multi-level tree, search, grouping, state dots",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-workspace-controller",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-layout",
+        "@game-agent/client-ui-session",
+        "@game-agent/client-ui-workspace",
+        "@game-agent/client-locale",
+        "@game-agent/client-shortcuts"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-layout": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-workspace": "workspace:*",
+    "@game-agent/kernel": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0"
+  }
+}

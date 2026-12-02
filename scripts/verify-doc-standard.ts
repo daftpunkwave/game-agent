@@ -12,6 +12,7 @@ const root = resolve(import.meta.dirname, '..')
 const REQUIRED_DIRECTORY_READMES = [
   'apps/README.md',
   'apps/cli/README.md',
+  'apps/web/README.md',
   'docs/README.md',
   'docs/i18n/README.md',
   'docs/cookbook/README.md',

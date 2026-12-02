@@ -11,6 +11,12 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "node": "./lib/client-face/client/index.js",
+      "default": "./lib/client.js"
+    },
     "./types": {
       "@game-agent/source": "./src/types.ts",
       "types": "./lib/types.d.ts",
@@ -30,11 +36,22 @@
       "default": "./lib/typert.remote-client.js"
     }
   },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-remote-gateway",
+        "@game-agent/client-resources"
+      ],
+      "platform": "web"
+    }
+  },
   "dependencies": {
+    "@game-agent/client-ui-slots": "workspace:*",
     "@game-agent/deque": "workspace:*",
     "@game-agent/schema": "workspace:*",
     "@game-agent/typert-protocol": "workspace:*",
     "@game-agent/util-ripgrep": "workspace:*",
+    "@game-agent/util-workspace-path": "workspace:*",
     "zod": "4.6.6"
   },
   "peerDependencies": {
@@ -45,10 +62,13 @@
     "@game-agent/api-remote-gateway": "workspace:*",
     "@game-agent/brand": "workspace:*",
     "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-resources": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
     "@game-agent/fs": "workspace:*",
     "@game-agent/fs-local": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/kit": "workspace:*",
+    "@game-agent/remote-mock": "workspace:*",
     "@game-agent/sandbox-policy": "workspace:*",
     "@game-agent/session": "workspace:*",
     "@game-agent/session-persistence": "workspace:*",
@@ -56,7 +76,6 @@
     "@game-agent/subprocess": "workspace:*",
     "@game-agent/subprocess-local": "workspace:*",
     "@game-agent/typert-registry": "workspace:*",
-    "@game-agent/util-workspace-path": "workspace:*",
     "@game-agent/working-directory": "workspace:*"
   }
 }

@@ -12,34 +12,16 @@
   ],
   "references": [
     {
-      "path": "../remote-access"
-    },
-    {
       "path": "../../util/brand"
     },
     {
       "path": "../../client/connection/tsconfig.client.json"
     },
     {
-      "path": "../../boot/cmdline"
-    },
-    {
       "path": "../../util/deque"
     },
     {
-      "path": "../../host/webserver"
-    },
-    {
       "path": "../../kernel/kernel"
-    },
-    {
-      "path": "../../kernel/kit"
-    },
-    {
-      "path": "../../kernel/schema"
-    },
-    {
-      "path": "../../util/timeout"
     },
     {
       "path": "../../typert/protocol"

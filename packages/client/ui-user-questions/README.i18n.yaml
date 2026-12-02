@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/client/ui-user-questions/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-user-questions/README.md
+/:
+  en: a93e320007a464a3
+  zh: 884abfc15a2aaad0
+/game-agent-client-ui-user-questions:
+  en: ee0cd9f897b20fa0
+  zh: ee0cd9f897b20fa0
+/game-agent-client-ui-user-questions/summary:
+  en: 1aa6291852d48a08
+  zh: 414eed268fb2cf1f
+/game-agent-client-ui-user-questions/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-user-questions/use-this-package:
+  en: f63c46f9fc2edb1f
+  zh: 82ad1b2e56a61a52
+/game-agent-client-ui-user-questions/use-this-package/answering:
+  en: 8900fbf9cbd72083
+  zh: 67a951d58a029a58
+/game-agent-client-ui-user-questions/use-this-package/reading-a-settled-question-back:
+  en: d51f61aec8981c28
+  zh: 9973db6ce3fe6b72
+/game-agent-client-ui-user-questions/use-this-package/the-plan-review-card:
+  en: db33763a1135877f
+  zh: c352b3b12c7f5bdc
+/game-agent-client-ui-user-questions/use-this-package/failure-and-recovery:
+  en: b0183dae5eb982a9
+  zh: 28696354340c56a8
+/game-agent-client-ui-user-questions/understand-the-implementation:
+  en: 77e1b2585acdf67b
+  zh: d433ec185c6b8f57
+/game-agent-client-ui-user-questions/understand-the-implementation/reopening-a-panel:
+  en: 6e2ba74c2fe5f504
+  zh: 48a6ce345abd990b
+/game-agent-client-ui-user-questions/understand-the-implementation/intent-surface-election:
+  en: 126a889edbc42edd
+  zh: 7e08968cd61d42a2
+/game-agent-client-ui-user-questions/understand-the-implementation/copy-and-locale:
+  en: bf102c492c2fad8b
+  zh: 6c0809452a823dd9
+/game-agent-client-ui-user-questions/further-exploration:
+  en: f3e24e4fc125ec31
+  zh: 5ab16ed8133c4e9d
+/game-agent-client-ui-user-questions/model-experience:
+  en: 87999a72de7b08db
+  zh: 034abcb1ef457bf5
+/game-agent-client-ui-user-questions/model-experience/kv-cache-effect:
+  en: 60046d7446240b66
+  zh: ca4c4221de078606
+/game-agent-client-ui-user-questions/known-limitations-and-deferred-work:
+  en: d61767a407077aaf
+  zh: 891e7bffa61f3017
+/game-agent-client-ui-user-questions/known-limitations-and-deferred-work/dev-note:
+  en: 4ff0c667c1b130df
+  zh: 3f42eaff797dc46d

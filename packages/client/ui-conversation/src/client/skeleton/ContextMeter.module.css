@@ -1,0 +1,222 @@
+/* Context-occupancy control below the composer plus its click-open breakdown
+   panel (menu surface: elevation-prominent). */
+
+.root {
+  display: inline-flex;
+  flex: none;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 1px 8px;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-alias-label-tertiary);
+  font-family: inherit;
+  font-size: calc(var(--game-agent-content-font-size-secondary, 13px) - 1px);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  line-height: calc(20px + var(--game-agent-content-font-delta-secondary, 0px));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trigger[aria-expanded='true'] {
+  background: var(--ui-alias-interactive-bg-hover);
+  color: var(--ui-alias-label-secondary);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background: var(--ui-alias-interactive-bg-hover);
+    color: var(--ui-alias-label-secondary);
+  }
+}
+
+.track {
+  fill: none;
+  stroke: var(--ui-alias-border-l3);
+  stroke-width: 2;
+}
+
+.fill {
+  fill: none;
+  stroke: var(--ui-alias-label-tertiary);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.panel {
+  position: fixed;
+  z-index: 1100;
+  box-sizing: border-box;
+  width: min(264px, calc(100vw - 24px));
+  padding: 12px;
+  border: 0;
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-specific-menu);
+  backdrop-filter: var(--ui-menu-backdrop-filter);
+  --ui-elevation-stroke-color: var(--ui-alias-border-l1);
+  box-shadow: var(--ui-elevation-prominent);
+  font-size: 12px;
+  line-height: 20px;
+  color: var(--ui-alias-label-secondary);
+  cursor: default;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 12px - max(12px, var(--game-agent-frame-overlay-top, 12px)));
+  overflow-x: hidden;
+  overflow-y: auto;
+  --game-agent-scrollbar-thumb: var(--ui-alias-scrollbar-bg-l2);
+  --game-agent-scrollbar-thumb-hover: var(--ui-alias-scrollbar-hover-l2);
+  position-area: none;
+  top: max(12px, var(--game-agent-frame-overlay-top, 12px));
+  bottom: max(12px, calc(anchor(top) + 8px));
+  left: max(12px, anchor(left));
+  right: 12px;
+  position-try-fallbacks: --game-agent-context-window, --game-agent-context-opposite, --game-agent-context-wide-opposite, --game-agent-context-tall, --game-agent-context-viewport;
+  align-self: end;
+  justify-self: start;
+  height: fit-content;
+  min-height: 0;
+  margin: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.figures {
+  margin-left: auto;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-alias-label-primary);
+}
+
+.percent {
+  font-weight: 500;
+  color: var(--ui-alias-label-primary);
+}
+
+.headline {
+  color: var(--ui-alias-label-tertiary);
+}
+
+/* The headline brackets the reading, so the side a locale leaves empty must
+   drop out of the flex row rather than spend a gap. */
+.headline:empty {
+  display: none;
+}
+
+.bar {
+  display: flex;
+  gap: 1px;
+  margin: 10px 0 12px;
+  height: 4px;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--ui-alias-interactive-bg-hover);
+  overflow: hidden;
+}
+
+.segment {
+  flex: none;
+  min-width: 2px;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--meter-tint, var(--ui-alias-label-tertiary));
+}
+
+.swatch {
+  display: inline-block;
+  margin-right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--meter-tint);
+  vertical-align: baseline;
+}
+
+.colorSystem {
+  --meter-tint: var(--ui-alias-chart-system);
+}
+
+.colorTools {
+  --meter-tint: var(--ui-alias-chart-tools);
+}
+
+.colorMessages {
+  --meter-tint: var(--ui-alias-chart-messages);
+}
+
+.rows {
+  margin: 6px 0 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.row dt {
+  color: var(--ui-alias-label-secondary);
+}
+
+.row dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-alias-label-primary);
+}
+
+@position-try --game-agent-context-window {
+  position-area: none;
+  top: max(12px, var(--game-agent-frame-overlay-top, 12px));
+  bottom: max(12px, calc(anchor(top) + 8px));
+  left: 12px;
+  right: 12px;
+  margin: 0;
+  align-self: safe end;
+  justify-self: safe end;
+}
+
+@position-try --game-agent-context-opposite {
+  top: max(12px, calc(anchor(bottom) + 8px));
+  bottom: 12px;
+  align-self: start;
+}
+
+@position-try --game-agent-context-wide-opposite {
+  top: max(12px, calc(anchor(bottom) + 8px));
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  align-self: start;
+  justify-self: safe end;
+}
+
+@position-try --game-agent-context-tall {
+  position-area: none;
+  top: max(12px, var(--game-agent-frame-overlay-top, 12px));
+  bottom: 12px;
+  left: max(12px, anchor(left));
+  right: 12px;
+  margin: 0;
+  align-self: safe start;
+  justify-self: start;
+}
+
+@position-try --game-agent-context-viewport {
+  position-area: none;
+  inset: max(12px, var(--game-agent-frame-overlay-top, 12px)) 12px 12px;
+  margin: 0;
+  align-self: safe start;
+  justify-self: safe end;
+}

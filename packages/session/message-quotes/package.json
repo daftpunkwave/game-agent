@@ -1,0 +1,56 @@
+{
+  "name": "@game-agent/message-quotes",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Selected-text quotation and Markdown blockquote presentation",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-session-controller",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-chat",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-chat": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "react": "^18.2.0"
+  }
+}

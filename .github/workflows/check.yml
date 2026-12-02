@@ -25,7 +25,9 @@ jobs:
   check:
     name: check (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    # The runtime gate builds both compiler faces and the browser artifacts, then runs every suite: about 14 minutes on
+    # hosted runners. The limit leaves headroom for runner variance without letting a hung test hold a runner for long.
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

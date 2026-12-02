@@ -19,25 +19,16 @@
       "path": "../../util/brand"
     },
     {
-      "path": "../config"
-    },
-    {
       "path": "../../host/webserver"
     },
     {
       "path": "../../kernel/kernel"
     },
     {
-      "path": "../../llm/llm"
-    },
-    {
       "path": "../../kernel/schema"
     },
     {
       "path": "../../core/scope"
-    },
-    {
-      "path": "../../core/session"
     },
     {
       "path": "../../typert/protocol"

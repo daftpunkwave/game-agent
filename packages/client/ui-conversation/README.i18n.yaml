@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for packages/client/ui-conversation/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-conversation/README.md
+/:
+  en: c5c65783ac7bb8cd
+  zh: 1c5b6c24a8506f7c
+/game-agent-client-ui-conversation:
+  en: e86906c460b70bd7
+  zh: 871175f3a29ddfdc
+/game-agent-client-ui-conversation/summary:
+  en: 8811c28013fdc6dc
+  zh: 0a86edc422b38ba8
+/game-agent-client-ui-conversation/table-of-contents:
+  en: f2a5a583d6e210a8
+  zh: 119d5e04da1ebb67
+/game-agent-client-ui-conversation/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-client-ui-conversation/use-this-package/when-to-use-it:
+  en: d73570de864f80cb
+  zh: 1498bfbb310302e5
+/game-agent-client-ui-conversation/use-this-package/entry-point:
+  en: f6a343fd67c0a98f
+  zh: ab47ceef46b089d5
+/game-agent-client-ui-conversation/understand-the-implementation:
+  en: 5dcfe1e430274528
+  zh: cde6d3f3bb12ba62
+/game-agent-client-ui-conversation/conversation-assembly:
+  en: 2e19dfd9969c2874
+  zh: 43234d88af5b8f81
+/game-agent-client-ui-conversation/sent-user-text:
+  en: 3ca11bd1c7fe2809
+  zh: 0c1034b882effd55
+/game-agent-client-ui-conversation/shell-and-standard-props:
+  en: f0abf8de49ab3a05
+  zh: d805f31fef461464
+/game-agent-client-ui-conversation/shell-and-standard-props/control-geometry:
+  en: 876be274c65b56d9
+  zh: c3adbf5a16e0e38e
+/game-agent-client-ui-conversation/temporary-composer-entries:
+  en: 2e68dc39a8028031
+  zh: 0591bc7b6f2b714b
+/game-agent-client-ui-conversation/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-client-ui-conversation/model-experience/manual-continuation-request:
+  en: 6a7ae99570c9c007
+  zh: 26e86063e97d82c7
+/game-agent-client-ui-conversation/model-experience/manual-continuation-request/what-the-model-sees:
+  en: 017391d7ad0f9eb7
+  zh: 2693ed29d44b1164
+/game-agent-client-ui-conversation/model-experience/manual-continuation-request/token-effect:
+  en: 517c56dbd522c929
+  zh: 55fa3a02d026e36a
+/game-agent-client-ui-conversation/model-experience/manual-continuation-request/kv-cache-effect:
+  en: f8621bbc481c26ae
+  zh: 5be844989dc80803
+/game-agent-client-ui-conversation/known-limitations-and-deferred-work:
+  en: d4cfd5291a1bdcba
+  zh: 009fcec69f8e9627
+/game-agent-client-ui-conversation/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for packages/session/message-quotes/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session/message-quotes/README.md
+/:
+  en: 58e02e35375d9cfc
+  zh: a302ee5a5dfbd120
+/game-agent-message-quotes:
+  en: be1f10d5a4c85616
+  zh: be1f10d5a4c85616
+/game-agent-message-quotes/summary:
+  en: e401a8adf8275766
+  zh: 25513e09aadd0b25
+/game-agent-message-quotes/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 405b30feaf48c087
+/game-agent-message-quotes/use-this-package:
+  en: 5a2c3edf0a026abe
+  zh: aec2f54b6d833591
+/game-agent-message-quotes/understand-the-implementation:
+  en: a462cdf0dce63ad0
+  zh: d30fe8a5682ec747
+/game-agent-message-quotes/further-exploration:
+  en: faceb7e233487004
+  zh: 80036f859ab5ff25
+/game-agent-message-quotes/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-message-quotes/model-experience/quoted-message-text:
+  en: 4570ae90b328ddf5
+  zh: 5c2c95075c5e0fa4
+/game-agent-message-quotes/model-experience/quoted-message-text/what-the-model-sees:
+  en: 913152fe14c493f6
+  zh: 3bdf114beaff1e04
+/game-agent-message-quotes/model-experience/quoted-message-text/token-effect:
+  en: af92deb8bf69432b
+  zh: 2582520fcb9b982e
+/game-agent-message-quotes/model-experience/quoted-message-text/kv-cache-effect:
+  en: 626c54bc58b74f8f
+  zh: 82a5a8a445734d64
+/game-agent-message-quotes/known-limitations-and-deferred-work:
+  en: 4d2c9783f0268d55
+  zh: 663f3f165365e8e7
+/game-agent-message-quotes/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 8ec3e73528ddb1a6

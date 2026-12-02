@@ -15,16 +15,10 @@
   ],
   "references": [
     {
-      "path": "../../attachment/attachment"
-    },
-    {
       "path": "../../util/brand"
     },
     {
       "path": "../config"
-    },
-    {
-      "path": "../../host/webserver"
     },
     {
       "path": "../../kernel/kernel"
@@ -34,9 +28,6 @@
     },
     {
       "path": "../../kernel/schema"
-    },
-    {
-      "path": "../../core/scope"
     },
     {
       "path": "../../core/session"

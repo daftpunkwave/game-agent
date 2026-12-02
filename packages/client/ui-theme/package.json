@@ -1,0 +1,65 @@
+{
+  "name": "@game-agent/client-ui-theme",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Theme plugin: Host bootstrap for the pre-plugin palette; ThemeRuntime for light/dark/system state and icon replacements; --ui-* token styles and Appearance settings row",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./brand-font.css": "./src/styles/brand-font.css",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-connection",
+        "@game-agent/client-locale",
+        "@game-agent/client-shortcuts",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-settings",
+        "@game-agent/api-remotes"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/host-webserver": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/settings": "workspace:*"
+  }
+}

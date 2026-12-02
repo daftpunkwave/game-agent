@@ -1,0 +1,99 @@
+{
+  "name": "@game-agent/client-ui-conversation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Target-neutral Conversation assembly, shell, composer, queue, and view navigation",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-session-controller",
+        "@game-agent/client-file-upload",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-layout",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-session",
+        "@game-agent/client-ui-session-status",
+        "@game-agent/client-ui-settings",
+        "@game-agent/client-ui-workspace",
+        "@game-agent/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "dependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-context-menu": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/file-reference": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/util-crypto": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
+    "@game-agent/util-workspace-path": "workspace:*",
+    "@lexical/history": "^0.49.0",
+    "@lexical/plain-text": "^0.49.0",
+    "@lexical/text": "^0.49.0",
+    "@lexical/utils": "^0.49.0",
+    "clsx": "^2.0.0",
+    "lexical": "^0.49.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-config": "workspace:*",
+    "@game-agent/client-file-upload": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-commands": "workspace:*",
+    "@game-agent/client-ui-input-trigger": "workspace:*",
+    "@game-agent/client-ui-layout": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-session-status": "workspace:*",
+    "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/client-ui-workspace": "workspace:*",
+    "@game-agent/commands": "workspace:*",
+    "@game-agent/goal": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm-retry": "workspace:*",
+    "@game-agent/message-quotes": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/settings": "workspace:*",
+    "@game-agent/token-meter": "workspace:*",
+    "@game-agent/tool-todo": "workspace:*",
+    "@game-agent/workspace": "workspace:*",
+    "@lexical/headless": "^0.49.0"
+  }
+}

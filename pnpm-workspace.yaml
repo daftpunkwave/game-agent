@@ -6,6 +6,22 @@ packages:
 # syntax that older Node.js releases lack, and a mismatched install only surfaces later as unrelated test failures.
 engineStrict: true
 
+overrides:
+  # The Markdown autolink parser the browser client renders with: the patched release, so the patch below applies.
+  mdast-util-gfm-autolink-literal: 2.0.1
+  # The DOM that the headless Lexical editor runs on in Client tests: 21.0.4 fixes GHSA-834v-8h66-3h79 and
+  # GHSA-c8p4-j97h-3vg8, which affect the release @lexical/headless requests.
+  happy-dom: 21.0.4
+
+# Fixes carried by the browser client, kept as patches until the projects release them:
+# - lexical: the caret stays visible when an on-screen keyboard pans the page (visual viewport offset).
+# - the GFM autolink literal parser (micromark syntax and the mdast transform): a URL ends before non-ASCII
+#   punctuation, symbols, and whitespace, so `。`, `，`, and `　` in CJK prose are not swallowed into the link.
+patchedDependencies:
+  lexical@0.49.0: patches/lexical@0.49.0.patch
+  mdast-util-gfm-autolink-literal@2.0.1: patches/mdast-util-gfm-autolink-literal@2.0.1.patch
+  micromark-extension-gfm-autolink-literal@2.1.0: patches/micromark-extension-gfm-autolink-literal@2.1.0.patch
+
 # Dependencies whose install scripts run. Every other install script is skipped.
 allowBuilds:
   # Prebuilt platform binaries ship as optional dependencies; the install script is not needed.

@@ -1,0 +1,30 @@
+{
+  "name": "@game-agent/client-ui-slots",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Slot registry pure core: typed ordinary Slots and reusable Component Factories, derived props, Store seats, and renderer installation",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "browser": "./lib/static/index.js",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "react": "^18.2.0"
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*"
+  }
+}

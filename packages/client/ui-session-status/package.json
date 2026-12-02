@@ -1,0 +1,81 @@
+{
+  "name": "@game-agent/client-ui-session-status",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Client Session status table over Host reading records: running state, the effective pending interaction, and read or unread reminders shared by clients of one Host",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "node": "./lib/client-face/client/index.js",
+      "default": "./lib/client.js"
+    },
+    "./types": {
+      "@game-agent/source": "./src/types.ts",
+      "types": "./lib/types.d.ts",
+      "default": "./lib/types.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./typert": {
+      "types": "./lib/typert.host.d.ts",
+      "default": "./lib/typert.host.js"
+    },
+    "./remote": {
+      "types": "./lib/typert.remote-client.d.ts",
+      "default": "./lib/typert.remote-client.js"
+    }
+  },
+  "gameAgent": {
+    "client": {
+      "external": [
+        "@game-agent/api-remote-gateway/client"
+      ],
+      "inject": [
+        "@game-agent/api-remote-gateway",
+        "@game-agent/api-remote-access",
+        "@game-agent/api-remotes",
+        "@game-agent/api-session-controller",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-session"
+      ],
+      "platform": "web"
+    }
+  },
+  "dependencies": {
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/deque": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "zod": "4.6.6"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remote-access": "workspace:*",
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/remote-mock": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-persistence": "workspace:*",
+    "@game-agent/session-projection": "workspace:*",
+    "@game-agent/typert-registry": "workspace:*"
+  }
+}

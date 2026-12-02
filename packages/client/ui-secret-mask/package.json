@@ -1,0 +1,49 @@
+{
+  "name": "@game-agent/client-ui-secret-mask",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web display masking for recognized credentials in sent user text",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/kernel": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "react": "^18.2.0"
+  }
+}

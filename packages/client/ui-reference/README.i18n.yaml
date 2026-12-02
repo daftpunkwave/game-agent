@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for packages/client/ui-reference/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-reference/README.md
+/:
+  en: be84ef7c52114ecc
+  zh: c2d29ab02709fd4d
+/game-agent-client-ui-reference:
+  en: 94f7675291c056f9
+  zh: 94f7675291c056f9
+/game-agent-client-ui-reference/summary:
+  en: f9f32e7a23c2cd07
+  zh: 7c97eff67c612491
+/game-agent-client-ui-reference/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-reference/use-this-package:
+  en: 779a9a534eaad38b
+  zh: 3dd159a2c35702d6
+/game-agent-client-ui-reference/use-this-package/what-a-pick-inserts:
+  en: b06c365f218418bc
+  zh: ce0d4172c0a4edaf
+/game-agent-client-ui-reference/use-this-package/sent-file-and-folder-mentions:
+  en: 87c27115eae5a660
+  zh: a9a20431928072ec
+/game-agent-client-ui-reference/use-this-package/failure-behavior:
+  en: 386bbd9dc0a2c322
+  zh: 3014a367157532b7
+/game-agent-client-ui-reference/understand-the-implementation:
+  en: dbfe93987c800112
+  zh: 200d477cc8cd8a1a
+/game-agent-client-ui-reference/understand-the-implementation/candidate-flow:
+  en: 6c77da1e946f72e1
+  zh: b7b8e1e1d4f5a102
+/game-agent-client-ui-reference/understand-the-implementation/serialization:
+  en: d5361ab770fa1315
+  zh: 87d9f17f61a39410
+/game-agent-client-ui-reference/further-exploration:
+  en: 1cf9f952578fbe78
+  zh: 406046d2c89c828e
+/game-agent-client-ui-reference/model-experience:
+  en: f7fa58a80d82d63a
+  zh: 8235157cbbbd18cf
+/game-agent-client-ui-reference/model-experience/kv-cache-effect:
+  en: ff23f8026f7c6050
+  zh: 6b0841800076bcd2
+/game-agent-client-ui-reference/known-limitations-and-deferred-work:
+  en: 4ce27f85f834f919
+  zh: 7059da1ac86e2d33
+/game-agent-client-ui-reference/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

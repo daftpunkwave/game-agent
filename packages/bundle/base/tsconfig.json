@@ -22,7 +22,7 @@
       "path": "../../core/agent-loop"
     },
     {
-      "path": "../../api/remote-access"
+      "path": "../../api/remote-access/tsconfig.host.json"
     },
     {
       "path": "../../api/remote-gateway/tsconfig.host.json"

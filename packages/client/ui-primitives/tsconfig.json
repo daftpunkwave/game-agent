@@ -1,0 +1,25 @@
+{
+  "extends": "../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.tsbuildinfo"
+  },
+  "include": [
+    "src"
+  ],
+  "references": [
+    {
+      "path": "../store"
+    },
+    {
+      "path": "../../util/code-language"
+    },
+    {
+      "path": "../../util/file-drag"
+    },
+    {
+      "path": "../../util/workspace-path"
+    }
+  ]
+}

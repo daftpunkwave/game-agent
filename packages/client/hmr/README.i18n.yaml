@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for packages/client/hmr/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/hmr/README.md
+/:
+  en: 445c0b07cd1eaf93
+  zh: 0a7f7c44fad55309
+/game-agent-client-hmr:
+  en: 5bf1ef7677a1fbe1
+  zh: 5bf1ef7677a1fbe1
+/game-agent-client-hmr/summary:
+  en: 7f6f63894a704ee2
+  zh: e9bf6964284df9c2
+/game-agent-client-hmr/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-hmr/use-this-package:
+  en: be71f36f66f316cb
+  zh: 63cd12c0ad40bd88
+/game-agent-client-hmr/use-this-package/starting-the-reload-chain:
+  en: e1c5d886bc7da5bc
+  zh: da8f0c309e178b74
+/game-agent-client-hmr/use-this-package/what-a-reload-does:
+  en: 4c72f150b89c2bb7
+  zh: a6773cfd92c72f61
+/game-agent-client-hmr/use-this-package/configuration:
+  en: 9a9fbcc506a33f24
+  zh: 785cf65bd9cc6036
+/game-agent-client-hmr/use-this-package/observing-success:
+  en: 751c7ff7f8a4e70d
+  zh: 34da8830a069f7f5
+/game-agent-client-hmr/understand-the-implementation:
+  en: e5cdd3f10a344b10
+  zh: 70c8efd12531039d
+/game-agent-client-hmr/understand-the-implementation/design-concept:
+  en: 05ae245b00ad9b05
+  zh: a047862b9f472568
+/game-agent-client-hmr/understand-the-implementation/the-browser-swap:
+  en: 269ff43822114dc8
+  zh: 8604c39c8050858a
+/game-agent-client-hmr/understand-the-implementation/cascade-and-self-reload:
+  en: fd4c2f77950c4517
+  zh: 601cd8139e6921ca
+/game-agent-client-hmr/understand-the-implementation/failure-policy:
+  en: cc2114489f83dc70
+  zh: 6268962333946c82
+/game-agent-client-hmr/understand-the-implementation/source-map:
+  en: e8ae5ad4073c5774
+  zh: ee0c6e11f2e78f45
+/game-agent-client-hmr/further-exploration:
+  en: c66f7da617a200cb
+  zh: 5a6b83cb096cb448
+/game-agent-client-hmr/model-experience:
+  en: b8a047df4bc523aa
+  zh: 2cec909a451a8929
+/game-agent-client-hmr/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-hmr/known-limitations-and-deferred-work:
+  en: 98abf5b8b1a9c32a
+  zh: 579fd09b1946966c
+/game-agent-client-hmr/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

@@ -1,0 +1,137 @@
+# The web-app bundle patch: the browser UI over the host-app layer, which is applied after base.
+# Rows here override earlier rows by id, with the profile's own patch and any --patch overlays still to come. A patch
+# replaces the targeted row's whole `config`, so each row below restates every key it owns.
+#
+# host-app owns the listener, launch-token authentication, the Remote controllers, the printed access URL, and the
+# access file. This layer swaps its command-line row for `web-startup`, which parses the same flags plus --no-open and
+# provides both `hostStartup` and `webStartup`, and adds the browser rows: the module table and plugin stream, the
+# front-end runtime, and the browser plugin roster (`gameAgent.client` rows, scanned into the page by `modules`).
+# `game-agent --profile web --help` provides neither service, so no server binds.
+
+# One command line, parsed once: the web startup row replaces the host one.
+- id: host-startup
+  disabled: true
+
+# The access file is named after the profile, so a host profile and a web profile on one machine do not collide.
+- id: host-runtime
+  inject: [hostStartup]
+  config:
+    publicUrl: !!js ctx.hostStartup.publicUrl
+    accessFileHome: !!js gameAgentHomePath()
+    accessFileName: web
+    printUrl: true
+
+- insert:
+    - id: web-startup
+      name: '@game-agent/web-app/startup'
+      config:
+        profile: web
+
+    # Front-end serving, the `webApp` service, the GAME_AGENT_WEB_URL shell variable, and the browser handoff.
+    - id: web-runtime
+      name: '@game-agent/web-app'
+      inject: [webStartup]
+      config:
+        publicUrl: !!js ctx.webStartup.publicUrl
+        surfaceContext: true
+        openBrowser: !!js ctx.webStartup.openBrowser
+
+    # The plugin-events stream: graph changes, synced configuration, and rebuilt bundles while a watcher rewrites
+    # them. A row rather than a child of web-runtime, because its node half is a client-side package.
+    - id: client-hmr
+      name: '@game-agent/client-hmr'
+
+    # ── browser plugin roster (gameAgent.client rows; node halves are host rows) ──
+
+    # Dual-face: the node half scans this tree, composes the page boot data, and serves /plugins/<id>/client.js;
+    # the browser half is the module table the shell kernel constructs first.
+    - id: modules
+      name: '@game-agent/client-modules'
+
+    - id: ui-theme
+      name: '@game-agent/client-ui-theme'
+
+    - id: locale
+      name: '@game-agent/client-locale'
+
+    - id: shortcuts
+      name: '@game-agent/client-shortcuts'
+
+    - id: ui-layout
+      name: '@game-agent/client-ui-layout'
+
+    - id: ui-renderer
+      name: '@game-agent/client-ui-renderer'
+
+    - id: ui-context-menu
+      name: '@game-agent/client-ui-context-menu'
+
+    - id: ui-session
+      name: '@game-agent/client-ui-session'
+
+    # Host reading records (ctx.sessionStatus) and the session status table behind useSessionStatus.
+    - id: ui-session-status
+      name: '@game-agent/client-ui-session-status'
+
+    # Unified resource model: protocol providers behind the useResource hook.
+    - id: resources
+      name: '@game-agent/client-resources'
+
+    - id: ui-sidebar
+      name: '@game-agent/client-ui-sidebar'
+
+    # The right sidebar: one docking surface per session.
+    - id: ui-sidebar-right
+      name: '@game-agent/client-ui-sidebar-right'
+
+    - id: ui-settings
+      name: '@game-agent/client-ui-settings'
+
+    - id: ui-conversation
+      name: '@game-agent/client-ui-conversation'
+
+    - id: ui-approval
+      name: '@game-agent/client-ui-approval'
+
+    - id: ui-user-questions
+      name: '@game-agent/client-ui-user-questions'
+
+    - id: message-quotes
+      name: '@game-agent/message-quotes'
+
+    - id: ui-chat
+      name: '@game-agent/client-ui-chat'
+
+    - id: ui-file-drag
+      name: '@game-agent/client-ui-file-drag'
+
+    # Tool call tree, generic fallback, and keyed tool views.
+    - id: ui-tool
+      name: '@game-agent/client-ui-tool'
+
+    - id: ui-trajectory
+      name: '@game-agent/client-ui-trajectory'
+
+    - id: ui-workspace
+      name: '@game-agent/client-ui-workspace'
+
+    # Input triggers: the '/' and '@' pipeline, the command surface over it, and the reference sources.
+    - id: ui-input-trigger
+      name: '@game-agent/client-ui-input-trigger'
+
+    - id: ui-commands
+      name: '@game-agent/client-ui-commands'
+
+    - id: ui-skill
+      name: '@game-agent/client-ui-skill'
+
+    - id: ui-reference
+      name: '@game-agent/client-ui-reference'
+
+    # Display masking for recognized credentials in sent user text; remove this row to draw credentials as written.
+    - id: ui-secret-mask
+      name: '@game-agent/client-ui-secret-mask'
+
+    # Goal surface: the goal bar in the input dock over the goal session projection.
+    - id: ui-goal
+      name: '@game-agent/client-ui-goal'

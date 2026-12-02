@@ -11,6 +11,12 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "node": "./lib/client-face/client/index.js",
+      "default": "./lib/client.js"
+    },
     "./types": {
       "@game-agent/source": "./src/types.ts",
       "types": "./lib/types.d.ts",
@@ -35,8 +41,22 @@
       "default": "./lib/typert.remote-client.js"
     }
   },
+  "gameAgent": {
+    "client": {
+      "external": [
+        "@game-agent/api-remote-gateway/client"
+      ],
+      "inject": [
+        "@game-agent/api-remote-gateway",
+        "@game-agent/client-connection"
+      ],
+      "platform": "web"
+    }
+  },
   "dependencies": {
+    "@game-agent/api-remote-gateway": "workspace:*",
     "@game-agent/brand": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
     "@game-agent/deque": "workspace:*",
     "@game-agent/native-command": "workspace:*",
     "@game-agent/schema": "workspace:*",
@@ -52,11 +72,12 @@
   },
   "devDependencies": {
     "@game-agent/api-remote-access": "workspace:*",
-    "@game-agent/api-remote-gateway": "workspace:*",
     "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
     "@game-agent/host-directory-picker": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/kit": "workspace:*",
+    "@game-agent/remote-mock": "workspace:*",
     "@game-agent/session": "workspace:*",
     "@game-agent/storage": "workspace:*",
     "@game-agent/storage-domain": "workspace:*",

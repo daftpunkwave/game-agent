@@ -1,0 +1,61 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib",
+    "tsBuildInfoFile": "lib/tsconfig.host.tsbuildinfo",
+    "lib": [
+      "ES2024",
+      "DOM",
+      "DOM.Iterable"
+    ]
+  },
+  "files": [
+    "src/client/entries.ts",
+    "src/client/entry-lifecycle.ts",
+    "src/client/main-realm.ts",
+    "src/client/manifest.ts",
+    "src/client/notify.ts",
+    "src/client/release-change.ts",
+    "src/client/synced-config.ts",
+    "src/client/system.ts"
+  ],
+  "include": [
+    "src"
+  ],
+  "exclude": [
+    "src/client"
+  ],
+  "references": [
+    {
+      "path": "../config"
+    },
+    {
+      "path": "../script-realm"
+    },
+    {
+      "path": "../store"
+    },
+    {
+      "path": "../../host/webserver"
+    },
+    {
+      "path": "../../kernel/kernel"
+    },
+    {
+      "path": "../../kernel/loader"
+    },
+    {
+      "path": "../../util/package-manifest"
+    },
+    {
+      "path": "../../kernel/schema"
+    },
+    {
+      "path": "../../typert/protocol"
+    },
+    {
+      "path": "../../util/values"
+    }
+  ]
+}
