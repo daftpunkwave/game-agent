@@ -4,7 +4,7 @@
  * Constraints: Assertions cover deletions, renamed packages, stale/failing proof and mandatory skipped test cases.
  */
 import { deepEqual, equal, throws } from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -14,7 +14,7 @@ import { changedFiles } from '../plan/changes.ts'
 import { createPlan, isDocumentation, planArguments, staticGates } from '../plan/plan.ts'
 import { needsWindows, platformExclusion, suiteLane } from '../source/suites.ts'
 import { approvalConfigured } from '../ci/approval.ts'
-import { reportProblems } from '../source/run.ts'
+import { reportProblems, suiteEnvironment } from '../source/run.ts'
 import { trustedRun, type WorkflowRun } from '../ci/github.ts'
 import { combineReceipts, receiptMatches } from '../ci/receipt.ts'
 import { reusable } from '../ci/reuse.ts'
@@ -166,6 +166,38 @@ test('receipt invalidation and main tree parity are enforced', () => {
     const combined = combineReceipts(plan, [proof], '1', '1')
     equal(reusable(plan, plan, combined), true)
     equal(mainReceiptMatches({ ...plan, tree: 'different' }, plan, combined), false)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('source children inherit only the source condition, while artifact children cannot resolve source exports', () => {
+  const ambient = { NODE_OPTIONS: '--require preload.cjs', MODEL_API_KEY: 'fixture-secret', MODEL_BASE_URL: 'https://example.invalid' }
+  const source = suiteEnvironment('source', false, ambient)
+  equal(source.NODE_OPTIONS, '--conditions=@game-agent/source')
+  equal(source.MODEL_API_KEY, undefined)
+  equal(source.MODEL_BASE_URL, undefined)
+  const artifacts = suiteEnvironment('artifacts', false, ambient)
+  equal(artifacts.NODE_OPTIONS, undefined)
+  equal(artifacts.MODEL_API_KEY, undefined)
+  equal(ambient.NODE_OPTIONS, '--require preload.cjs')
+})
+
+test('an unbuilt source subprocess loads the source branch, but an artifact subprocess fails on absent output', () => {
+  const f = fixture()
+  try {
+    f.put('node_modules/@fixture/entry/package.json', JSON.stringify({ type: 'module', exports: { '@game-agent/source': './source.js', default: './absent.js' } }))
+    f.put('node_modules/@fixture/entry/source.js', 'export const value = 42\n')
+    const args = ['--input-type=module', '--eval', 'const entry = await import("@fixture/entry"); process.stdout.write(String(entry.value))']
+    const source = spawnSync(process.execPath, args, { cwd: f.root, env: suiteEnvironment('source', false), encoding: 'utf8' })
+    equal(source.status, 0, source.stderr)
+    equal(source.stdout, '42')
+    f.put('worker.mjs', 'import { parentPort } from "node:worker_threads"; import { value } from "@fixture/entry"; parentPort.postMessage(value)')
+    const workerProgram = `import { Worker } from "node:worker_threads"; const worker = new Worker(${JSON.stringify(join(f.root, 'worker.mjs'))}, { execArgv: [] }); const value = await new Promise((resolve, reject) => { worker.once("message", resolve); worker.once("error", reject) }); process.stdout.write(String(value))`
+    const worker = spawnSync(process.execPath, ['--input-type=module', '--eval', workerProgram], { cwd: f.root, env: suiteEnvironment('source', false), encoding: 'utf8', timeout: 5_000 })
+    equal(worker.status, 0, worker.stderr)
+    equal(worker.stdout, '42')
+    const artifacts = spawnSync(process.execPath, args, { cwd: f.root, env: suiteEnvironment('artifacts', false), encoding: 'utf8' })
+    equal(artifacts.status, 1)
+    equal(artifacts.stderr.includes('ERR_MODULE_NOT_FOUND'), true)
   } finally { rmSync(f.root, { recursive: true, force: true }) }
 })
 

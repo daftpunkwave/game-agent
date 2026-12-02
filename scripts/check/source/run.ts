@@ -40,6 +40,16 @@ export function reportProblems(report: TestReport, files: readonly string[], str
   return problems
 }
 
+/** Source children need the same export condition as Vitest; artifact children must never inherit it. */
+export function suiteEnvironment(lane: 'source' | 'integration' | 'artifacts', coverage: boolean, environment: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const env = { ...environment }
+  for (const name of ['NODE_OPTIONS', 'MODEL_API_KEY', 'MODEL_BASE_URL', 'GAME_AGENT_MCP_REFERENCE_BIN', 'GAME_AGENT_PACKAGED_RUNTIME', 'GAME_AGENT_AUTO_REVIEW_CERTIFICATION']) delete env[name]
+  if (lane !== 'artifacts') env.NODE_OPTIONS = '--conditions=@game-agent/source'
+  if (lane !== 'source') env.MODEL_BASE_URL = 'http://127.0.0.1:9/'
+  env.GAME_AGENT_COVERAGE = coverage ? 'true' : 'false'
+  return env
+}
+
 /** Run one lane on the current platform; return its actual command exit code. */
 export function runSuites(planPath: string, lane: 'source' | 'integration' | 'artifacts', root = process.cwd()): number {
   const plan = readPlan(planPath)
@@ -51,10 +61,7 @@ export function runSuites(planPath: string, lane: 'source' | 'integration' | 'ar
   }
   const directory = mkdtempSync(join(tmpdir(), 'game-agent-check-report-'))
   const reportPath = join(directory, 'report.json')
-  const env = { ...process.env }
-  for (const name of ['NODE_OPTIONS', 'MODEL_API_KEY', 'MODEL_BASE_URL', 'GAME_AGENT_MCP_REFERENCE_BIN', 'GAME_AGENT_PACKAGED_RUNTIME', 'GAME_AGENT_AUTO_REVIEW_CERTIFICATION']) delete env[name]
-  env.MODEL_BASE_URL = 'http://127.0.0.1:9/'
-  env.GAME_AGENT_COVERAGE = lane === 'source' && plan.coverage && platform === 'linux' ? 'true' : 'false'
+  const env = suiteEnvironment(lane, lane === 'source' && plan.coverage && platform === 'linux')
   try {
     env.GAME_AGENT_CHECK_PLAN = resolve(planPath)
     env.GAME_AGENT_CHECK_LANE = lane

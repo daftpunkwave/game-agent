@@ -45,7 +45,7 @@ Vitest 通过独立的 `forks` 工作进程池运行两条测试车道：
 
 ## 端到端套件
 
-[scripts/check/source/suites.ts](../scripts/check/source/suites.ts) 中的 CI 清单将每个 E2E 分类为无密钥源码集成、编译产物或可选外部认证；未分类 E2E 会使计划失败。`pnpm test:source` 执行快速源码车道，`pnpm test:integration` 执行重型无密钥源码车道，`pnpm test:artifacts` 执行构建产物车道。选定范围作为配置数据传入，不拼接长参数列表。必需集成／产物用例不能静默跳过，可选 MCP 参考服务器用例单独标识。源码和产物执行会清理模型凭据。
+[scripts/check/source/suites.ts](../scripts/check/source/suites.ts) 中的 CI 清单将每个 E2E 分类为无密钥源码集成、编译产物或可选外部认证；未分类 E2E 会使计划失败。`pnpm test:source` 执行快速源码车道，`pnpm test:integration` 执行重型无密钥源码车道，`pnpm test:artifacts` 执行构建产物车道。选定范围作为配置数据传入，不拼接长参数列表。必需集成／产物用例不能静默跳过，可选 MCP 参考服务器用例单独标识。源码和产物执行会清理模型凭据。源码子进程和 worker 仅继承 `--conditions=@game-agent/source`；产物车道移除该标志，缺少编译入口时不能静默回退到源码。
 
 [`vitest.e2e.config.ts`](../vitest.e2e.config.ts) 保留为显式按需的环境相关运行，不作为常规 CI 入口。先执行 `pnpm build`，再运行：
 
