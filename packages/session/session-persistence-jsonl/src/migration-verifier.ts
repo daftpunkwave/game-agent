@@ -72,11 +72,12 @@ class VerificationScheduler {
 const verificationScheduler = new VerificationScheduler()
 
 function workerSpawn(request: VerificationRequest): { readonly entry: string | URL; readonly options: WorkerOptions } {
-  // The single-file runtime resolves string Worker entries through its embedded filesystem.
-  /* v8 ignore next 3 -- built-worker coverage owns the bundled path. */
+  // Compiled output runs the sibling worker module; the package is ESM, so Node loads it as a module Worker. A
+  // single-file runtime resolves string Worker entries through its embedded filesystem.
+  /* v8 ignore next 3 -- built-migration-worker.e2e.ts owns the compiled path. */
   if (!import.meta.url.endsWith('.ts')) {
     return {
-      entry: fileURLToPath(new URL('./worker.cjs', import.meta.url)),
+      entry: fileURLToPath(new URL('./worker.js', import.meta.url)),
       options: { workerData: request, execArgv: [] },
     }
   }
