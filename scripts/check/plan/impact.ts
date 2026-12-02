@@ -25,7 +25,7 @@ interface Manifest {
 
 /** Return a package or app root, independent of whether its manifest still exists. */
 export function packageRoot(file: string): string | undefined {
-  return /^(packages\/[^/]+\/[^/]+|apps\/[^/]+)(?:\/|$)/.exec(file)?.[1]
+  return /^(packages\/[a-z0-9-]+\/[a-z0-9-]+|apps\/[a-z0-9-]+)(?:\/|$)/.exec(file)?.[1]
 }
 
 function packageName(specifier: string): string {

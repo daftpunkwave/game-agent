@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { test } from 'node:test'
-import { affectedPackages } from '../plan/impact.ts'
+import { affectedPackages, packageRoot } from '../plan/impact.ts'
 import { changedFiles } from '../plan/changes.ts'
 import { createPlan, isDocumentation, planArguments, staticGates } from '../plan/plan.ts'
 import { needsWindows, platformExclusion, requiresVmFlag, suiteLane } from '../source/suites.ts'
@@ -60,6 +60,18 @@ test('the base and current package graph preserve removed and renamed consumers'
     { name: 'c', dir: 'packages/core/c', dependencies: ['b'] },
   ]
   deepEqual(affectedPackages(['packages/core/old/src/index.ts'], graph), ['packages/core/b', 'packages/core/c', 'packages/core/old'])
+})
+
+test('package-group build helpers are global inputs, not phantom package roots', () => {
+  equal(packageRoot('packages/client/tsdown.client.ts'), undefined)
+  equal(packageRoot('packages/client/ui-chat/src/client/index.ts'), 'packages/client/ui-chat')
+  const f = fixture()
+  try {
+    const plan = createPlan(f.root, { base: f.base, changed: ['packages/client/tsdown.client.ts'] })
+    equal(plan.mode, 'full')
+    equal(plan.source.length, 2)
+    deepEqual(plan.platforms, ['linux', 'windows'])
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
 })
 
 test('gate families skip unrelated dependencies but keep document link validation', () => {
