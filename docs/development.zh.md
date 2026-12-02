@@ -29,7 +29,7 @@ pnpm check
 
 - **源码条件与编译产物**：每个 `package.json` 的 `exports` 均声明 `@game-agent/source`（指向 `./src/*.ts`，供 Vitest 与 Typert 生成器直接加载源码）、`types`（`./lib/*.d.ts`）以及 `default`（`./lib/*.js`，供 Node.js 运行时加载）。
 - **相对导入后缀**：源码中的相对导入必须显式保留 `.ts` 扩展名（例如 `export * from './types.ts'`），TypeScript 编译器会在输出到 `lib/` 时将其改写为 `.js`。
-- **项目引用与编译面**：根目录 `tsconfig.json` 是一个不含文件的解决方案，引用两个聚合配置。`tsconfig.host.json` 检查宿主代码、宿主测试与 `scripts/`；`tsconfig.client.json` 检查浏览器代码（基于 `tsconfig.base.client.json`，带 DOM 库与 React JSX）以及所有 `*.client.*` 测试。两者分开，是因为两个面会在内核 `Context` 的同一个键上声明类型不同的服务。`src/client/` 与宿主插件入口并存的包是双面包：它的 `tsconfig.json` 引用 `tsconfig.host.json`（输出到 `lib/`）和 `tsconfig.client.json`（输出到 `lib/client-face/`）。`pnpm check:boundaries` 会拒绝跨面的导入或项目引用。每当新增包或修改任意 `package.json` 中的工作区依赖后，都必须重新生成所有项目配置：
+- **项目引用与编译面**：根目录 `tsconfig.json` 是一个不含文件的解决方案，引用两个聚合配置。`tsconfig.host.json` 检查宿主代码、宿主测试与 `scripts/`；`tsconfig.client.json` 检查浏览器代码（基于 `tsconfig.base.client.json`，带 DOM 库与 React JSX）以及所有 `*.client.*` 测试。两者分开，是因为两个面会在内核 `Context` 的同一个键上声明类型不同的服务。`src/client/` 与宿主插件入口并存的包是双面包：它的 `tsconfig.json` 引用 `tsconfig.host.json`（输出到 `lib/`）和 `tsconfig.client.json`（输出到 `lib/client-face/`）。在 `package.json` 里声明 `gameAgent.client.platform: "node"` 的客户端包运行在 Node.js 中，例如连接到运行中宿主的终端客户端：它使用 `tsconfig.base.client-node.json`（客户端基础配置加 Node.js 类型），命令以 `bin` 入口提供，宿主代码以子进程运行它们，而不导入。`pnpm check:boundaries` 会拒绝跨面的导入或项目引用，并检查 `gameAgent.client` 声明。每当新增包或修改任意 `package.json` 中的工作区依赖后，都必须重新生成所有项目配置：
 
 ```sh
 pnpm sync:projects
