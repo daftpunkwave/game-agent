@@ -75,7 +75,7 @@ This section explains how the package realizes the behavior above; the observabl
 
 ### Design concept
 
-[`src/startup.ts`](src/startup.ts) parses inner arguments with Commander (`parseCmdline`) and provides `HEADLESS_STARTUP_SERVICE` (`ctx.headlessStartup`), emitting a `type: 'error'` JSON line before exiting when `--json` is active and CLI parsing fails. [`src/index.ts`](src/index.ts) awaits `ctx.get('loader')?.await()` so all sibling tools are mounted before creating or resuming an `Agent`, enforces permission/approval/`--add-dir` prerequisites, submits the prompt via `agent.followup`, loops `agent.whenIdle()` plus `subagents?.waitForTreeWork(agent)`, flushes `sessions.flush(agent.session)`, and derives the terminal answer from durable `session` events. [`src/json-stream.ts`](src/json-stream.ts) projects committed `turn/*`, `step/*`, `assistant/message`, `tool/call`, and `tool/result` events as bounded NDJSON (`MAX_STRING_BYTES = 8 * 1024`, `MAX_EVENT_BYTES = 32 * 1024`, `MAX_DEPTH = 64`), keeping the terminal `final` event lossless.
+[`src/startup.ts`](src/startup.ts) parses inner arguments with Commander (`parseCmdline`) and provides `HEADLESS_STARTUP_SERVICE` (`ctx.headlessStartup`), emitting a `type: 'error'` JSON line before exiting when `--json` is active and CLI parsing fails. [`src/index.ts`](src/index.ts) awaits `ctx.get('loader')?.await()` so all sibling tools are mounted before creating or resuming an `Agent`, enforces permission/approval/`--add-dir` prerequisites, submits the prompt via `agent.followup`, loops `agent.whenIdle()` plus `subagents?.waitForTreeWork(agent)`, flushes `sessions.flush(agent.session)`, and derives the terminal answer from durable `session` events. [`src/json-stream.ts`](src/json-stream.ts) projects committed `turn/*`, `step/*`, `assistant/message`, `tool/call`, and `tool/result` events as bounded NDJSON (`MAX_STRING_BYTES = 8 * 1024`, `MAX_EVENT_BYTES = 32 * 1024`, `MAX_DEPTH = 64`) through [`@game-agent/session-run-events`](../../session/session-run-events/README.md), the vocabulary remote clients share, and keeps the opening `session` event and the terminal `final` event, which stays lossless.
 
 ### Source map
 
@@ -85,7 +85,7 @@ This section explains how the package realizes the behavior above; the observabl
 | [`package.json`](package.json) | Declares `gameAgent.bundle.patch` and exports `.` and `./startup` |
 | [`src/index.ts`](src/index.ts) | `headless-runner` plugin (`Config`, `resolveAgent`, `streamReasoning`, `apply`) |
 | [`src/startup.ts`](src/startup.ts) | `headless-startup` plugin parsing CLI flags and providing `ctx.headlessStartup` |
-| [`src/json-stream.ts`](src/json-stream.ts) | `projectJsonRun` and `boundJsonLine` committed-event NDJSON stream projection |
+| [`src/json-stream.ts`](src/json-stream.ts) | `projectJsonRun` subscription over `@game-agent/session-run-events`, re-exporting `boundJsonLine` |
 | [`src/runner-internals.ts`](src/runner-internals.ts) | Internal `stdout`, `stderr`, and `readStdin` test substitution seam |
 | [`src/startup-internals.ts`](src/startup-internals.ts) | Internal `stdinIsTty` and `stdout` test substitution seam |
 

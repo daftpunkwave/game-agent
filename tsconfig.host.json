@@ -442,6 +442,9 @@
       "path": "./packages/session/session-projection-cache"
     },
     {
+      "path": "./packages/session/session-run-events"
+    },
+    {
       "path": "./packages/session/session-stats"
     },
     {

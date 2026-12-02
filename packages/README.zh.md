@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 231 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 232 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -54,7 +54,7 @@ kind: "package-group"
 | [`llm/`](llm/README.zh.md) | LLM 运行时、Messages 与 OpenAI 兼容适配器、认证、重试与计量 | 8 |
 | [`credentials/`](credentials/README.zh.md) | 凭证存储 seam、本地密钥库与宿主授权 | 3 |
 | [`guard/`](guard/README.zh.md) | 重复工具调用提醒与执行超时守卫 | 2 |
-| [`session/`](session/README.zh.md) | 格式迁移、JSONL/SQLite 持久化、投影缓存与工作目录 | 18 |
+| [`session/`](session/README.zh.md) | 格式迁移、JSONL/SQLite 持久化、投影缓存与工作目录 | 19 |
 | [`session-query/`](session-query/README.zh.md) | 会话检索服务契约、SQLite FTS5 后端与列表工具 | 3 |
 | [`compaction/`](compaction/README.zh.md) | 上下文压缩摘要、图片卸载、结果裁剪与 `/compact` 命令 | 5 |
 | [`context/`](context/README.zh.md) | 工作区指令加载、`@file`/会话引用与当前时间上下文 | 5 |
