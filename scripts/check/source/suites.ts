@@ -21,7 +21,7 @@ export const SOURCE_INTEGRATION = [
   'packages/mcp/mcp-client/tests/mcp-client.e2e.ts',
 ] as const
 
-/** Tests exercise plain-Node children through compiled package exports, even when the assertion harness uses TS. */
+/** Tests exercise plain-Node children through compiled package exports, while the assertions run in a TypeScript test process. */
 export const ARTIFACT_SUITES = [
   'packages/api/job-controller/tests/built-lib.e2e.ts',
   'packages/core/tool-executor-ptc/tests/exports.built.e2e.ts',

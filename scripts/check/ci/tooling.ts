@@ -1,6 +1,6 @@
 /**
  * Responsibilities: Discover and run the lightweight repository-checker regression tests.
- * Contracts: Runs node:test files under scripts/check/tests, without the expensive coverage uploader harness.
+ * Contracts: Runs node:test files under scripts/check/tests, without the expensive coverage uploader tests.
  * Constraints: Does not build packages or invoke application suites. No broad --pass-with-no-tests escape hatch.
  */
 import { readdirSync } from 'node:fs'
