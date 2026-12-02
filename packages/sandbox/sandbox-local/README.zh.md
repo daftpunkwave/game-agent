@@ -56,7 +56,7 @@ kind: "package-reference"
 <details>
 <summary>实现内部机制 — 点击展开</summary>
 
-`LocalSandboxProvider` 在实例生命周期内缓存一次平台运行器裁决结果，并将后端专属的 `denialSignatures` 与 `runnerFailureRules` 附着在每次 `ConfinedArgv` 返回值上。未构建的 Windows 运行器启动会固定 tsx 加载器、工作区源码导出条件和 TypeScript 配置，不依赖目标 cwd 或环境；已构建的运行器保持纯 Node 解析。
+`LocalSandboxProvider` 在实例生命周期内缓存一次平台运行器裁决结果，并将后端专属的 `denialSignatures` 与 `runnerFailureRules` 附着在每次 `ConfinedArgv` 返回值上。未构建的 Windows 运行器启动会固定 tsx 加载器、工作区源码导出条件和 TypeScript 配置，不依赖目标 cwd 或环境；已构建的 JavaScript 运行器保持纯 Node 解析。导出入口解析到已存在的 TypeScript 源码时，不会仅因文件存在就将其视为已构建产物。
 
 ### 设计理念
 

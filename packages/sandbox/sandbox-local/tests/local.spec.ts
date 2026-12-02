@@ -11,6 +11,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Context } from '@game-agent/kernel'
 import { LAUNCHER_FAILURE_EXIT } from '@game-agent/native-system/landlock-run'
@@ -502,6 +503,17 @@ describe('the windows-acl probe (runner invocation contract)', () => {
     expect(confined.argv.slice(0, 3)).toEqual([process.execPath, '--conditions=@game-agent/source', '--import'])
     expect(confined.argv[3]).toMatch(/^data:text\/javascript,/)
     expect(confined.argv[4]).toMatch(/runner\.ts$/)
+  })
+
+  it('uses source bootstrap when the runner export resolves to an existing TypeScript entry', async () => {
+    const sourceEntry = fileURLToPath(new URL('../../sandbox-windows-acl/src/runner.ts', import.meta.url))
+    const { sandbox } = await setup({}, {
+      chain: ['windows-acl', 'bwrap'], probeWindowsAcl: () => true,
+      windowsAclRunnerEntry: sourceEntry,
+    })
+    const { argv } = await sandbox.confine(['true'], RO)
+    expect(argv.slice(0, 3)).toEqual([process.execPath, '--conditions=@game-agent/source', '--import'])
+    expect(argv[4]).toBe(sourceEntry)
   })
 
   it('loads the full source runner independently of cwd and ambient tsconfig', async () => {

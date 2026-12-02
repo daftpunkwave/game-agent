@@ -56,7 +56,7 @@ See [`src/index.ts`](src/index.ts) and [`src/profiles.ts`](src/profiles.ts) for 
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-`LocalSandboxProvider` caches the selected platform runner once and stamps backend-specific `denialSignatures` and `runnerFailureRules` onto every `ConfinedArgv`. An unbuilt Windows runner launch pins its tsx loader, workspace source export condition and TypeScript configuration independently of target cwd and environment; a built runner keeps plain-Node resolution.
+`LocalSandboxProvider` caches the selected platform runner once and stamps backend-specific `denialSignatures` and `runnerFailureRules` onto every `ConfinedArgv`. An unbuilt Windows runner launch pins its tsx loader, workspace source export condition and TypeScript configuration independently of target cwd and environment; a built JavaScript runner keeps plain-Node resolution. A runner export resolved to an existing TypeScript source is never treated as built merely because the file exists.
 
 ### Design concept
 
