@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import ts from 'typescript'
-import { git } from './changes.ts'
+import { compareCodeUnits, git } from './changes.ts'
 
 export interface PackageNode {
   readonly name: string
@@ -62,7 +62,7 @@ export function readPackageGraph(root: string, files: readonly string[]): Packag
         }
       }
     }
-    nodes.push({ name: manifest.name, dir, dependencies: [...dependencies].sort() })
+    nodes.push({ name: manifest.name, dir, dependencies: [...dependencies].sort(compareCodeUnits) })
   }
   return nodes
 }
@@ -87,7 +87,7 @@ export function basePackageGraph(root: string, base: string): PackageNode[] {
     return {
       name: manifest.name,
       dir: dirname(file).replaceAll('\\', '/'),
-      dependencies: Object.keys({ ...manifest.dependencies, ...manifest.optionalDependencies, ...manifest.peerDependencies, ...manifest.devDependencies }).sort(),
+      dependencies: Object.keys({ ...manifest.dependencies, ...manifest.optionalDependencies, ...manifest.peerDependencies, ...manifest.devDependencies }).sort(compareCodeUnits),
     }
   })
 }
@@ -112,5 +112,5 @@ export function affectedPackages(changed: readonly string[], graphs: readonly Pa
       }
     }
   }
-  return [...selected].sort()
+  return [...selected].sort(compareCodeUnits)
 }

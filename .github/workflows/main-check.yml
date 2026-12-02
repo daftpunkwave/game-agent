@@ -9,8 +9,6 @@ on:
 
 permissions:
   contents: read
-  actions: read
-  pull-requests: read
 
 concurrency:
   group: main-check-${{ github.sha }}
@@ -19,6 +17,10 @@ concurrency:
 jobs:
   receipt:
     name: receipt
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 8
     outputs:

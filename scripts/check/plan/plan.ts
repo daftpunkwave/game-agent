@@ -6,7 +6,7 @@
 import { writeFileSync, appendFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { affectedPackages, basePackageGraph, packageRoot, readPackageGraph } from './impact.ts'
-import { changedFiles, commitOf, hashFiles, projectFiles, treeOf } from './changes.ts'
+import { changedFiles, commitOf, compareCodeUnits, hashFiles, projectFiles, treeOf } from './changes.ts'
 import { EXTERNAL_SUITES, needsWindows, platformExclusion, suiteLane } from '../source/suites.ts'
 import type { CheckPlan, Platform, StaticGates } from './contracts.ts'
 
@@ -47,7 +47,7 @@ export function createPlan(root: string, options: { base: string; full?: boolean
   const packages = [...new Set([
     ...affectedPackages(runtimeChanges, graphs, full),
     ...executableChanges.filter((file) => file.includes('/tests/')).map(packageRoot).filter((dir): dir is string => dir !== undefined),
-  ])].sort()
+  ])].sort(compareCodeUnits)
   const tests = files.filter((file) => /\/(tests)\/.*\.(test|spec|e2e)\.ts$/.test(file) && /^(packages|apps)\//.test(file))
   for (const file of tests) suiteLane(file)
   const selected = tests.filter((file) => packages.includes(packageRoot(file) ?? ''))

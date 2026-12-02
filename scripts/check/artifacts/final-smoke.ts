@@ -7,6 +7,7 @@ import { deepEqual, equal, ok } from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { compareCodeUnits } from '../../../packages/kernel/kit/src/order.ts'
 
 const SIMULATION_ARGS = ['simulate', '--tree', 'examples/simulated-farm/tree.json', '--hours', '1', '--step-minutes', '5', '--seed', '1', '--json'] as const
 const CITY_FIELDS = ['city.farmLevel', 'city.food', 'city.upgradeCost', 'city.upgrading', 'city.wood'] as const
@@ -42,7 +43,7 @@ export function assertSimulationOutput(value: unknown): asserts value is Simulat
   }
   ok(typeof counts['intent.accepted'] === 'number' && counts['intent.accepted'] >= 1, 'The simulation must accept at least one intent')
   equal(counts['intent.rejected'] ?? 0, 0, 'The simulation must not reject an intent')
-  deepEqual(Object.keys(city).sort(), CITY_FIELDS, 'The city must expose exactly the simulated visibility whitelist')
+  deepEqual(Object.keys(city).sort(compareCodeUnits), CITY_FIELDS, 'The city must expose exactly the simulated visibility whitelist')
   ok(Array.isArray(output.trace), 'Simulation trace must be an array')
   let accepted = 0
   let rejected = 0

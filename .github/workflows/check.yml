@@ -18,11 +18,13 @@ concurrency:
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
   plan:
     name: plan
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -140,6 +142,9 @@ jobs:
 
   verify:
     name: verify (${{ matrix.platform }})
+    permissions:
+      contents: read
+      actions: read
     needs: [plan, static, source, approve]
     if: >-
       always() && needs.plan.result == 'success' && needs.static.result == 'success' &&
