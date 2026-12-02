@@ -149,6 +149,9 @@ export interface ApprovalRequest extends ApprovalRequestEvent {
   readonly signal?: AbortSignal
 }
 
+/** Largest delay a platform timer accepts, in milliseconds. */
+const MAX_TIMER_DELAY_MS = 2_147_483_647
+
 /** Plugin config. All optional — `static Config` supplies the defaults. */
 export interface Config {
   /**
@@ -158,6 +161,15 @@ export interface Config {
    * prompting (the deterministic CI/unattended stance).
    */
   readonly policy?: ApprovalPolicy
+  /**
+   * How long an `'ask'` request waits for an answerer, in milliseconds. When
+   * it elapses, the pending answerers are withdrawn (their signal aborts, so a
+   * forwarding Remote gateway retracts the question from every Client) and the
+   * request settles `'unavailable'`, the outcome every caller already denies.
+   * An expired wait never grants. Omitted means no deadline: a request waits
+   * until an answerer settles it or its own signal aborts.
+   */
+  readonly timeoutMs?: number
 }
 
 /**
@@ -170,6 +182,7 @@ export class ApprovalService extends Service {
 
   static Config: z<Config> = z.object({
     policy: z.union(['ask', 'never'] as const).default('ask'),
+    timeoutMs: z.natural().min(1).max(MAX_TIMER_DELAY_MS),
   })
 
   private approvalProjectionHandle!: ProjectionHandle<ApprovalState>
@@ -286,7 +299,8 @@ export class ApprovalService extends Service {
   }
 
   /**
-   * Dispatch the waterfall, contained and raced against the request signal.
+   * Dispatch the waterfall, contained and raced against the request signal and
+   * the configured deadline.
    * @param req - the borrowed public request.
    * @param session - the request agent's session used for policy lookup.
    * @returns the normalized closed outcome.
@@ -300,11 +314,35 @@ export class ApprovalService extends Service {
     // documented promise that 'never' rejects deterministically regardless
     // of registration order — only the service's own request path can.
     if (this.effectivePolicy(session) === 'never') return 'rejected'
+    const timeoutMs = this.config.timeoutMs
+    if (timeoutMs === undefined) return this.race(this.dispatch(req), signal)
+    // Answerers see the deadline as the request's own cancellation, so a
+    // forwarding gateway retracts the question from every Client on expiry.
+    const deadline = new AbortController()
+    const timer = setTimeout(() => { deadline.abort(new Error(`approval was not answered within ${String(timeoutMs)} ms`)) }, timeoutMs)
+    const answerSignal = signal === undefined ? deadline.signal : AbortSignal.any([signal, deadline.signal])
+    try {
+      const outcome = await this.race(this.dispatch({ ...req, signal: answerSignal }), answerSignal)
+      // An expired wait is the absence of an answerer, never a grant. Only the
+      // deadline's own abort maps here; an answerer that returns 'cancelled'
+      // in time keeps its outcome.
+      return outcome === 'cancelled' && deadline.signal.aborted && signal?.aborted !== true ? 'unavailable' : outcome
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  /**
+   * Run the answerer waterfall with its failures contained.
+   * @param req - the request answerers receive.
+   * @returns the normalized closed outcome.
+   */
+  private dispatch(req: ApprovalRequest): Promise<ApprovalOutcome> {
     // Enter the promise chain BEFORE dispatching: a listener that throws
     // SYNCHRONOUSLY (before its first await) must land in the same rejection
     // path as an async one — `Promise.resolve(call())` would let it escape
     // the containment into the caller.
-    const answer: Promise<ApprovalOutcome> = Promise.resolve().then(
+    return Promise.resolve().then(
       () => this.ctx.waterfall(
         scopeTarget(req.agent, req.agent), 'approval/request', req,
         () => Promise.resolve<ApprovalOutcome>('unavailable'),
@@ -317,6 +355,15 @@ export class ApprovalService extends Service {
       // tool call open — the seam contains its callbacks.
       () => 'unavailable',
     )
+  }
+
+  /**
+   * Settle `'cancelled'` as soon as the signal aborts, discarding a late answer.
+   * @param answer - the contained answerer outcome.
+   * @param signal - cancellation that wins the race when it aborts first.
+   * @returns the first of the answer and the abort.
+   */
+  private async race(answer: Promise<ApprovalOutcome>, signal: AbortSignal | undefined): Promise<ApprovalOutcome> {
     if (signal === undefined) return answer
     return await new Promise<ApprovalOutcome>((resolve) => {
       const onAbort = () => {
@@ -324,6 +371,7 @@ export class ApprovalService extends Service {
         resolve('cancelled')
       }
       signal.addEventListener('abort', onAbort, { once: true })
+      if (signal.aborted) onAbort()
       void answer.then((outcome) => {
         signal.removeEventListener('abort', onAbort)
         // After an abort won the race this resolve is a settled-promise no-op:

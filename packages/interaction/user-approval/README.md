@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/user-approval` provides `ApprovalService` (`ctx.approval`), the kernel seam gating privileged or destructive agent actions. It supports deployment-level `ask` vs `never` defaults (`Config.policy`), per-session overrides (`setApprovalPolicy` / `setPolicy`) backed by `ctx.sessionProjections`, and scope-filtered `approval/request` waterfall dispatch that fails closed when no UI or policy listener grants permission.
+`@game-agent/user-approval` provides `ApprovalService` (`ctx.approval`), the kernel seam gating privileged or destructive agent actions. It supports deployment-level `ask` vs `never` defaults (`Config.policy`), per-session overrides (`setApprovalPolicy` / `setPolicy`) backed by `ctx.sessionProjections`, scope-filtered `approval/request` waterfall dispatch that fails closed when no UI or policy listener grants permission, and an optional deadline (`Config.timeoutMs`) after which an unanswered request is withdrawn and denied.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to choose it
 
-Mount `@game-agent/user-approval` whenever shell, filesystem, or external action tools ask for human confirmation before proceeding. Set `policy: never` in deterministic unattended runs or CI suites so prompts never block, or `policy: ask` when interactive UIs handle `approval/request`.
+Mount `@game-agent/user-approval` whenever shell, filesystem, or external action tools ask for human confirmation before proceeding. Set `policy: never` in deterministic unattended runs or CI suites so prompts never block, or `policy: ask` when interactive UIs handle `approval/request`. Add `timeoutMs` when answerers may be absent for long periods, as on a long-lived host whose clients come and go, so an unanswered request cannot stall the agent.
 
 ### Minimal configuration
 
@@ -38,11 +38,13 @@ Mount `@game-agent/user-approval` whenever shell, filesystem, or external action
   name: '@game-agent/user-approval'
   config:
     policy: ask
+    timeoutMs: 300000
 ```
 
 | Field | Default | Purpose |
 |---|---|---|
 | `policy` | `'ask'` | Deployment default `ApprovalPolicy` (`'ask'` dispatches `approval/request`; `'never'` auto-rejects prompts cleanly) |
+| `timeoutMs` | none | Milliseconds an `'ask'` request waits; on expiry the answerers' signal aborts and the request settles `'unavailable'`, so it is denied and never granted. Omitted means no deadline |
 
 -----
 
@@ -62,7 +64,7 @@ This section explains how the package realizes the behavior above; the observabl
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `ApprovalService` (`ctx.approval`), `Config` (`policy`), `setPolicy`, `request`, projection wiring |
+| [`src/index.ts`](src/index.ts) | `ApprovalService` (`ctx.approval`), `Config` (`policy`, `timeoutMs`), `setPolicy`, `request` and its deadline, projection wiring |
 | [`src/types.ts`](src/types.ts) | `ApprovalRequestId`, `ApprovalOutcome`, and scoped `approval/request` event (`./types`) |
 
 </details>
@@ -94,6 +96,7 @@ This service does not alter system prefixes or message formatting directly, so K
 Approval enforcement relies on strict fail-closed semantics:
 
 - When `policy` is `'ask'` and no active listener handles `approval/request`, requests fail closed rather than allowing execution.
+- A forwarding Remote gateway holds a request until a client answers; without `timeoutMs` such a request waits until the turn is cancelled. An expired deadline is recorded as `unavailable`, the same outcome as having no answerer.
 - Requires `ctx.sessionProjections` to persist and replay per-session `approval/policy` overrides.
 
 <a id="dev-note"></a>

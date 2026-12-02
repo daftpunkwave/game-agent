@@ -89,6 +89,8 @@ Calling `apply` branches on `config.mode` once at mount time so only one `ask_us
 
 The model sees the `ask_user_question` tool schema (`questions` array with structured options) in its offered tool catalog and receives user selections or `skippedAnswerGuidance` back as standard tool results.
 
+When `ctx.userQuestions` answers an expired blocking question by its `onTimeout` rule, the result also carries `auto: "timeout"` and a `message` stating that the deployment chose the answers, that they are not the user's choice, and that they are never permission.
+
 #### Token effect
 
 Contributes a single JSON Schema tool definition (~150-220 tokens) to the step tool table plus concise selected-answer text in tool result turns.
@@ -103,7 +105,7 @@ The tool schema stays fixed per mounted scope (`legacy` or `timed`) across turns
 
 Tool behavior depends on active UI responders:
 
-- Requires an active answerer subscribed to `ctx.userQuestions` (`user-questions/request`); otherwise questions fail or remain unanswered until timeout.
+- Requires an active answerer subscribed to `ctx.userQuestions` (`user-questions/request`); otherwise questions fail, remain pending past the timed wait, or settle by the service's `onTimeout` rule when `ctx.userQuestions` has a `timeoutMs`.
 - Switching between `legacy` and `timed` requires re-mounting the plugin with updated `Config`.
 
 <a id="dev-note"></a>

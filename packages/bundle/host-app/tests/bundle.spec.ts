@@ -47,6 +47,33 @@ describe('game-agent host-app bundle', () => {
     expect(rows.find(row => row.id === 'host-runtime')).toMatchObject({ name: '@game-agent/host-app', config: { accessFileName: 'host', printUrl: true } })
   })
 
+  it('bounds approval and blocking question waits, restating the base approval policy the patch replaces', () => {
+    const approval = patches.find(patch => patch.id === 'approval')
+    const questions = patches.find(patch => patch.id === 'user-questions')
+    expect(new Set(Object.keys(approval?.config ?? {}))).toEqual(new Set(['policy', 'timeoutMs']))
+    expect(new Set(Object.keys(questions?.config ?? {}))).toEqual(new Set(['onTimeout', 'timeoutMs']))
+    const basePatch = readFileSync(resolve(root, '../base/game-agent.patch.yml'), 'utf8')
+    const baseApproval = (parseEntryYaml(basePatch) as Array<{ insert?: Row[] }>)
+      .flatMap(patch => patch.insert ?? []).find(row => row.id === 'approval')
+    expect(baseApproval?.config?.['policy']).toEqual({ __jsExpr: expect.stringContaining('GAME_AGENT_PERMISSION_MODE') })
+    expect(approval?.config?.['policy']).toEqual(baseApproval?.config?.['policy'])
+  })
+
+  it.each([
+    ['approval', 'GAME_AGENT_APPROVAL_TIMEOUT_MS', 300_000],
+    ['user-questions', 'GAME_AGENT_QUESTION_TIMEOUT_MS', 120_000],
+  ] as const)('reads the %s deadline from %s: exactly 0 disables it, and a malformed value is not mistaken for 0', (id, variable, fallback) => {
+    const expression = (patches.find(patch => patch.id === id)?.config?.['timeoutMs'] as { __jsExpr: string }).__jsExpr
+    const evaluate = (value: string | undefined): unknown => new Function('process', `return (${expression})`)({ env: value === undefined ? {} : { [variable]: value } })
+    expect(evaluate(undefined)).toBe(fallback)
+    expect(evaluate('45000')).toBe(45_000)
+    expect(evaluate('0')).toBeUndefined()
+    expect(evaluate(' 0 ')).toBeUndefined()
+    // NaN reaches the service's Config check, which rejects it instead of running without a deadline.
+    expect(evaluate('5m')).toBeNaN()
+    expect(evaluate('')).toBe(0)
+  })
+
   it('serves no browser front end and no remote shell', () => {
     const names = rows.map(row => row.name ?? '')
     expect(names.filter(name => name.includes('frontend') || name.includes('client-ui') || name.includes('client-modules'))).toEqual([])

@@ -110,6 +110,7 @@ describe('ApprovalService.request', () => {
 
     await expect(ctx.approval.request(request)).resolves.toBe('allowed-once')
     expect(carrier).toBe(agent)
+    // Without a configured deadline the answerers borrow the caller's exact request.
     expect(received).toBe(request)
     expect(appended).toHaveLength(2)
     expect(appended[0]?.data).toMatchObject({
@@ -349,6 +350,95 @@ describe('ApprovalService.request', () => {
 
     await fiber.dispose()
     await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('unavailable')
+  })
+})
+
+describe('approval deadline (Config.timeoutMs)', () => {
+  async function timed(config: { timeoutMs: number; policy?: 'ask' | 'never' }): Promise<Context> {
+    const ctx = await context()
+    await ctx.plugin(ApprovalService, config)
+    return ctx
+  }
+
+  it('withdraws an unanswered question at the deadline and settles unavailable, never a grant', async () => {
+    const ctx = await timed({ timeoutMs: 30 })
+    const { agent, appended } = fakeAgent(ctx)
+    let received: AbortSignal | undefined
+    let settleLate: ((outcome: ApprovalOutcome) => void) | undefined
+    ctx.on('approval/request', req => new Promise<ApprovalOutcome>((resolve) => {
+      received = req.signal
+      settleLate = resolve
+    }))
+
+    await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('unavailable')
+    expect(received?.aborted).toBe(true)
+    expect(String((received?.reason as Error | undefined)?.message)).toContain('not answered within 30 ms')
+    settleLate?.('allowed-once')
+    await Promise.resolve()
+    expect(appended.map(e => e.type)).toEqual(['approval/asked', 'approval/decided'])
+    expect(appended[1]?.data).toMatchObject({ outcome: 'unavailable' })
+  })
+
+  it('keeps an answer that arrives before the deadline and stops the timer', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
+    const ctx = await timed({ timeoutMs: 60_000 })
+    const { agent } = fakeAgent(ctx)
+    let received: AbortSignal | undefined
+    ctx.on('approval/request', (req) => {
+      received = req.signal
+      return Promise.resolve<ApprovalOutcome>('allowed-once')
+    })
+
+    await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('allowed-once')
+    expect(vi.getTimerCount()).toBe(0)
+    expect(received?.aborted).toBe(false)
+  })
+
+  it('keeps an answerer\'s own cancelled outcome inside the window', async () => {
+    const ctx = await timed({ timeoutMs: 60_000 })
+    const { agent, appended } = fakeAgent(ctx)
+    ctx.on('approval/request', () => Promise.resolve<ApprovalOutcome>('cancelled'))
+
+    await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('cancelled')
+    expect(appended[1]?.data).toMatchObject({ outcome: 'cancelled' })
+  })
+
+  it('reports a caller cancellation as cancelled even with a deadline configured', async () => {
+    const ctx = await timed({ timeoutMs: 60_000 })
+    const { agent } = fakeAgent(ctx)
+    let received: AbortSignal | undefined
+    ctx.on('approval/request', req => new Promise<ApprovalOutcome>(() => { received = req.signal }))
+    const controller = new AbortController()
+
+    const pending = ctx.approval.request(requestOf(agent, { signal: controller.signal }))
+    await vi.waitFor(() => { expect(received).toBeDefined() })
+    controller.abort()
+    await expect(pending).resolves.toBe('cancelled')
+    expect(received?.aborted).toBe(true)
+  })
+
+  it('applies no deadline to the never policy, which rejects before any answerer', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => { vi.useRealTimers() })
+    const ctx = await timed({ timeoutMs: 60_000, policy: 'never' })
+    const { agent } = fakeAgent(ctx)
+    const answerer = vi.fn(() => Promise.resolve<ApprovalOutcome>('allowed-once'))
+    ctx.on('approval/request', answerer)
+
+    await expect(ctx.approval.request(requestOf(agent))).resolves.toBe('rejected')
+    expect(answerer).not.toHaveBeenCalled()
+    expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('accepts only a positive platform-timer duration', () => {
+    expect(() => ApprovalService.Config({ timeoutMs: 0 })).toThrow()
+    expect(() => ApprovalService.Config({ timeoutMs: 1.5 })).toThrow()
+    expect(() => ApprovalService.Config({ timeoutMs: 2_147_483_648 })).toThrow()
+    // A malformed deployment value such as Number('5m') must fail, not silently remove the deadline.
+    expect(() => ApprovalService.Config({ timeoutMs: Number.NaN })).toThrow()
+    expect(ApprovalService.Config({ timeoutMs: 1 })).toMatchObject({ policy: 'ask', timeoutMs: 1 })
+    expect(ApprovalService.Config({})).toEqual({ policy: 'ask' })
   })
 })
 

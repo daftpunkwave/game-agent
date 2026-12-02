@@ -57,6 +57,8 @@ pnpm game-agent --profile host --tls-cert ./server-chain.pem --tls-key ./server-
 | 补丁目标 / 插件 | 职责 | 详情 |
 |---|---|---|
 | `system-prompt`（覆写） | 设置编码人格设定 | 将 `personaPrefix` 设为 `"You are a coding agent powered by the {{model}} model."` |
+| `approval`（覆写） | 审批等待有时限 | 保留 base 的 `policy`；`timeoutMs` 取自 `GAME_AGENT_APPROVAL_TIMEOUT_MS`，默认 `300000`。到点的审批被拒绝，绝不放行 |
+| `user-questions`（覆写） | 提问等待有时限 | `timeoutMs` 取自 `GAME_AGENT_QUESTION_TIMEOUT_MS`，默认 `120000`；`onTimeout` 取自 `GAME_AGENT_QUESTION_ON_TIMEOUT`，默认 `recommended` |
 | `host-startup`（`@game-agent/host-app/startup`） | 解析命令行 | 注入 `cmdlineArgs`；解析 `--host`、`--port`、`--public-url`、可重复的 `--trusted-host`、`--tls-cert`、`--tls-key` 与 `--help`；拒绝通配地址、非数字端口、不成对的 TLS 文件与格式错误的公开地址；提供 `ctx.hostStartup` |
 | `webserver` | 监听 | 注入 `hostStartup`；`host` 默认 `127.0.0.1`，`port` 默认 `3080`；gzip 压缩 |
 | `connection`、`authentication-token`、`file-upload` | API 传输与接入 | 信任边界使用调用参数中的 `trustedHosts`；启动令牌与 `/connect` 兑换；流式上传 |
@@ -66,6 +68,8 @@ pnpm game-agent --profile host --tls-cert ./server-chain.pem --tls-key ./server-
 | `host-runtime`（`@game-agent/host-app`） | 接入地址 | 注入 `hostStartup`；加载树稳定后打印入口地址，并把第一个写入接入文件 |
 
 `host-runtime` 还接受 `Config` 字段 `printUrl`（默认 `true`）、`accessFileHome`（缺省时不写文件）、`accessFileName`（默认 `host`）与 `publicUrl`。
+
+审批与提问会转发给客户端，转发出去的请求要等客户端回答，所以不设时限时，只要没人连着，agent 就会停住。把任一时限变量设为 `0` 表示无限等待；其他不是正整数的值会让该行在启动时配置校验失败。
 
 -----
 

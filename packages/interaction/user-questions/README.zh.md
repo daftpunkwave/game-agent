@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@game-agent/user-questions` 提供 `UserQuestionService`（`ctx.userQuestions`），将模型提问工具（`@game-agent/tool-ask-user`）与宿主界面展示和收集人工回答的方式解耦。它按作用域分发 `user-questions/request` 瀑布流、通过会话投影（`projection.ts`）追踪待答与已决问题、支持限时前台等待（`TimedQuestionWait`），并借助 `./typert` 与 `./remote` 暴露远程回答入口。
+`@game-agent/user-questions` 提供 `UserQuestionService`（`ctx.userQuestions`），将模型提问工具（`@game-agent/tool-ask-user`）与宿主界面展示和收集人工回答的方式解耦。它按作用域分发 `user-questions/request` 瀑布流、通过会话投影（`projection.ts`）追踪待答与已决问题、支持限时前台等待（`TimedQuestionWait`），可在 `Config.timeoutMs` 到点后自动回答无人应答的阻塞式提问，并借助 `./typert` 与 `./remote` 暴露远程回答入口。
 
 ## 目录
 
@@ -27,17 +27,26 @@ kind: "package-reference"
 
 ### 何时选择
 
-当启用 `ask_user_question`（`@game-agent/tool-ask-user`）等人工澄清工具或需要在 Web/终端向用户弹出结构化选择题时，挂载 `@game-agent/user-questions`。界面插件可通过订阅 `user-questions/request` 或经 Typert 远程调用 `ctx.userQuestions.answer(...)` 回传答案。
+当启用 `ask_user_question`（`@game-agent/tool-ask-user`）等人工澄清工具或需要在 Web/终端向用户弹出结构化选择题时，挂载 `@game-agent/user-questions`。界面插件可通过订阅 `user-questions/request` 或经 Typert 远程调用 `ctx.userQuestions.answer(...)` 回传答案。可能无人应答时（例如长期无人值守运行的 agent），设置 `timeoutMs`，让阻塞式提问到点结束而不是一直挂起。
 
 ### 最小配置
 
-`@game-agent/user-questions` 默认导出 `UserQuestionService` 并在 [`src/index.ts`](src/index.ts) 中声明空配置 schema `Config = z.object({})`：
+`@game-agent/user-questions` 默认导出 `UserQuestionService`；[`src/index.ts`](src/index.ts) 中 `Config` 的两个字段都可省略：
 
-```ts
-import UserQuestionService from '@game-agent/user-questions'
-
-ctx.plugin(UserQuestionService)
+```yaml
+- id: user-questions
+  name: '@game-agent/user-questions'
+  config:
+    timeoutMs: 120000
+    onTimeout: recommended
 ```
+
+| 字段 | 默认值 | 用途 |
+|---|---|---|
+| `timeoutMs` | 无 | 阻塞式 `ask()` 的等待毫秒数；到点时中止应答方的 signal。限时提问沿用自己的等待。省略表示不限时 |
+| `onTimeout` | `'skip'` | `'recommended'` 选标签以 `(Recommended)` 或 `（推荐）` 结尾的选项，`'first'` 选第一个，`'skip'` 空选择，`'fail'` 以 `ASK_TIMED_OUT` 失败。审批意图回答其拒绝标签；计划审查在去掉其批准标签后再按规则选择 |
+
+自动回答带 `auto: 'timeout'`。`isRecommendedLabel`（`./types`）是共用的后缀判断。
 
 `ask`、`askTimed` 与 `answer` 方法定义见 [`src/index.ts`](src/index.ts)，客户端安全的类型定义见 [`src/types.ts`](src/types.ts)。
 
@@ -59,10 +68,11 @@ ctx.plugin(UserQuestionService)
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `UserQuestionService`（`ctx.userQuestions`）、`ask`/`askTimed`/`answer` 与远程方法 |
+| [`src/index.ts`](src/index.ts) | `UserQuestionService`（`ctx.userQuestions`）、`ask`/`askTimed`/`answer`、阻塞式提问的时限与远程方法 |
+| [`src/auto-answer.ts`](src/auto-answer.ts) | `autoAnswer`：对到点的一批提问应用 `onTimeout` 规则 |
 | [`src/projection.ts`](src/projection.ts) | `foldUserQuestions` 与 `userQuestionProjectionDefinition` 会话投影折叠 |
 | [`src/timed-wait.ts`](src/timed-wait.ts) | `TimedQuestionWait` 界面接管前的前台等待状态管理 |
-| [`src/types.ts`](src/types.ts) | 客户端安全的选项、答案与 `user-questions/request` 类型（`./types`） |
+| [`src/types.ts`](src/types.ts) | 客户端安全的选项、答案、`isRecommendedLabel` 与 `user-questions/request` 类型（`./types`） |
 
 </details>
 
@@ -92,7 +102,7 @@ ctx.plugin(UserQuestionService)
 
 提问完成依赖于宿主监听器和会话投影组合：
 
-- 若无监听器处理 `user-questions/request` 且从不调用 `answer()`，阻塞式 `ask()` 调用会抛出 `UserQuestionError` 或持续挂起。
+- 不配 `timeoutMs` 时，无监听器处理 `user-questions/request` 会让阻塞式 `ask()` 抛出 `UserQuestionError`；转发方一直等不到客户端回答时则持续挂起。
 - 持久化状态恢复依赖于会话日志与 `@game-agent/session-projection` 正常记录工具事件。
 
 <a id="dev-note"></a>

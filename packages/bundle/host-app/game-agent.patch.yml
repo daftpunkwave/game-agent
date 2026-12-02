@@ -13,6 +13,24 @@
     personaPrefix: >-
       You are a coding agent powered by the {{model}} model.
 
+# A long-lived host forwards approvals and questions to remote clients, and a
+# forwarded request waits for one to connect. Bound both waits so an
+# unattended agent never stalls: an expired approval settles 'unavailable'
+# (denied, never granted) and an expired blocking question takes its
+# recommended option or is skipped. A patch replaces the whole config, so the
+# approval row restates the base policy. Set a variable to exactly 0 for no
+# deadline; any other value that is not a positive integer fails the config
+# check at startup instead of silently removing the deadline.
+- id: approval
+  config:
+    policy: !!js "(process.env.GAME_AGENT_PERMISSION_MODE ?? 'workspace-write') === 'danger-full-access' ? 'never' : 'ask'"
+    timeoutMs: !!js "process.env.GAME_AGENT_APPROVAL_TIMEOUT_MS?.trim() === '0' ? undefined : Number(process.env.GAME_AGENT_APPROVAL_TIMEOUT_MS ?? 300000)"
+
+- id: user-questions
+  config:
+    timeoutMs: !!js "process.env.GAME_AGENT_QUESTION_TIMEOUT_MS?.trim() === '0' ? undefined : Number(process.env.GAME_AGENT_QUESTION_TIMEOUT_MS ?? 120000)"
+    onTimeout: !!js "process.env.GAME_AGENT_QUESTION_ON_TIMEOUT ?? 'recommended'"
+
 - insert:
     # Ordinary provider for the parsed host flags.
     - id: host-startup

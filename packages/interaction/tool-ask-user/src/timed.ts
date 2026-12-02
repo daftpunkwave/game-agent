@@ -45,6 +45,24 @@ const pendingNotice = 'No answer batch arrived before the timeout. This is pendi
   + 'identified as answer_to_pending_question with this callId and the original questions. '
   + 'Do not treat this as permission.'
 
+/**
+ * Instruction an automatic answer carries in its `message` field, next to
+ * `auto: 'timeout'`: the deployment answered a blocking question nobody replied
+ * to in time, so the selections are its rule, not the user's choice.
+ */
+export const automaticAnswerNotice = 'Nobody answered within the configured wait, so the deployment chose these answers '
+  + 'by its rule: a recommended or first option, or a skip. They are not the user\'s own choice and never permission. '
+  + 'Continue with them, and report decisions that need the user later.'
+
+/** Output schema fields of an automatic answer, shared by the blocking and timed tools. */
+export const automaticAnswerFields = {
+  auto: {
+    type: 'string', enum: ['timeout'],
+    description: 'Present when nobody answered in time and the deployment chose the answers; absent for the user\'s own answers.',
+  },
+  message: { type: 'string', description: 'How to treat an automatic answer; present only with auto.' },
+} as const
+
 interface ToolQuestion {
   readonly id: string
   readonly question: string
@@ -54,6 +72,8 @@ interface ToolQuestion {
 }
 
 interface ToolAnswerResult {
+  readonly auto?: 'timeout'
+  readonly message?: string
   readonly answers: {
     readonly id: string
     readonly selected: string[]
@@ -89,8 +109,9 @@ function questionRequest(
  * @param result - Answer returned by the user-question service.
  * @returns A detached model-facing answer payload.
  */
-function answerResult(result: AskUserQuestionAnswer): ToolAnswerResult {
+export function answerResult(result: AskUserQuestionAnswer): ToolAnswerResult {
   return {
+    ...result.auto === undefined ? {} : { auto: result.auto, message: automaticAnswerNotice },
     answers: result.answers.map(answer => ({
       id: answer.id,
       selected: [...answer.selected],
@@ -171,6 +192,7 @@ export function registerTimedAskUser(ctx: Context, timeout = 120): void {
           {
             type: 'object', additionalProperties: false,
             properties: {
+              ...automaticAnswerFields,
               answers: {
                 type: 'array', required: true,
                 description: 'Submitted answer batch with one item per question. A skipped question has empty selected and no custom; unlike pending, the user has completed the batch.',

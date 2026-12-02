@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@game-agent/user-approval` 提供 `ApprovalService`（`ctx.approval`）服务，作为工具执行高风险或受控动作前的审批闸门。该包支持部署级默认策略（`Config.policy`：`ask` 或 `never`）、基于 `ctx.sessionProjections` 的会话级覆盖（`setApprovalPolicy` / `setPolicy`），以及按 `@game-agent/scope` 作用域过滤的 `approval/request` 瀑布流分发，无监听方认领时默认安全拒绝。
+`@game-agent/user-approval` 提供 `ApprovalService`（`ctx.approval`）服务，作为工具执行高风险或受控动作前的审批闸门。该包支持部署级默认策略（`Config.policy`：`ask` 或 `never`）、基于 `ctx.sessionProjections` 的会话级覆盖（`setApprovalPolicy` / `setPolicy`），按 `@game-agent/scope` 作用域过滤的 `approval/request` 瀑布流分发（无监听方认领时默认安全拒绝），以及可选的等待时限（`Config.timeoutMs`）：到点仍无人应答的请求会被撤回并拒绝。
 
 ## 目录
 
@@ -27,7 +27,7 @@ kind: "package-reference"
 
 ### 何时选择
 
-当 Shell、文件系统或外部副作用工具在执行前需要人工授权确认时，挂载 `@game-agent/user-approval`。在自动化 CI 或无人值守环境中可配置 `policy: never` 自动拒绝审批弹窗防止阻塞，交互式终端或 Web 界面则使用 `policy: ask` 接入 `approval/request`。
+当 Shell、文件系统或外部副作用工具在执行前需要人工授权确认时，挂载 `@game-agent/user-approval`。在自动化 CI 或无人值守环境中可配置 `policy: never` 自动拒绝审批弹窗防止阻塞，交互式终端或 Web 界面则使用 `policy: ask` 接入 `approval/request`。应答方可能长时间缺席时（例如客户端来来去去的长期宿主），再加上 `timeoutMs`，避免无人应答的请求让 agent 停住。
 
 ### 最小配置
 
@@ -38,11 +38,13 @@ kind: "package-reference"
   name: '@game-agent/user-approval'
   config:
     policy: ask
+    timeoutMs: 300000
 ```
 
 | 字段 | 默认值 | 用途 |
 |---|---|---|
 | `policy` | `'ask'` | 部署默认 `ApprovalPolicy`：`'ask'` 触发 `approval/request`；`'never'` 直接自动拒绝需审批动作 |
+| `timeoutMs` | 无 | `'ask'` 请求的等待毫秒数；到点时中止应答方的 signal，请求以 `'unavailable'` 结束，即被拒绝、绝不放行。省略表示不限时 |
 
 -----
 
@@ -62,7 +64,7 @@ kind: "package-reference"
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `ApprovalService`（`ctx.approval`）、`Config`（`policy`）、`setPolicy`、`request` 与投影注册 |
+| [`src/index.ts`](src/index.ts) | `ApprovalService`（`ctx.approval`）、`Config`（`policy`、`timeoutMs`）、`setPolicy`、`request` 及其时限、投影注册 |
 | [`src/types.ts`](src/types.ts) | `ApprovalRequestId`、`ApprovalOutcome` 与作用域事件 `approval/request`（`./types`） |
 
 </details>
@@ -94,6 +96,7 @@ kind: "package-reference"
 权限控制严格遵循默认拒绝与持久化投影要求：
 
 - 当处于 `ask` 模式且没有任何监听方响应 `approval/request` 时，请求会直接 fail-closed 拒绝而不会放行执行。
+- 转发到远程网关的请求会一直等到有客户端回答；不配 `timeoutMs` 时，它会等到本轮被取消为止。到点的结果记为 `unavailable`，与没有应答方时相同。
 - 依赖 `ctx.sessionProjections` 持久化和恢复每会话 `approval/policy` 覆盖状态。
 
 <a id="dev-note"></a>
