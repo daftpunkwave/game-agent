@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/deliverables/deliverable-file-references/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/deliverables/deliverable-file-references/README.md
+/:
+  en: 9e6f53364f40c456
+  zh: 13e411e21cfd7bdd
+/game-agent-deliverable-file-references:
+  en: 620f7c0111014d34
+  zh: 8f06b7c6342a0c0b
+/game-agent-deliverable-file-references/summary:
+  en: d412cd0cdab4100d
+  zh: edf59ca3848dfbcd
+/game-agent-deliverable-file-references/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-deliverable-file-references/use-this-package:
+  en: 17288c20e1c92af8
+  zh: 61fe002208de0cc2
+/game-agent-deliverable-file-references/use-this-package/when-to-choose-it:
+  en: 208a6df6103a3bf6
+  zh: 12439be05b1fd106
+/game-agent-deliverable-file-references/use-this-package/minimal-configuration:
+  en: fe2ce1b9b83fdcda
+  zh: 044ba94e53b2ae2f
+/game-agent-deliverable-file-references/understand-the-implementation:
+  en: 48bca296be2c6f82
+  zh: a1be9af9c681ebf2
+/game-agent-deliverable-file-references/understand-the-implementation/design-concept:
+  en: 522624dff1883092
+  zh: cb2bd06c971464bf
+/game-agent-deliverable-file-references/understand-the-implementation/source-map:
+  en: a8b5c2617586a9ef
+  zh: 54fe1acd9da174a2
+/game-agent-deliverable-file-references/further-exploration:
+  en: 51153d9658f44d6e
+  zh: 30f324079edf8d85
+/game-agent-deliverable-file-references/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-deliverable-file-references/model-experience/ui-deliverable-file-references:
+  en: a717e935e9df3421
+  zh: a717e935e9df3421
+/game-agent-deliverable-file-references/model-experience/ui-deliverable-file-references/what-the-model-sees:
+  en: c15f7082ffce8037
+  zh: 30d1fa49694a438a
+/game-agent-deliverable-file-references/model-experience/ui-deliverable-file-references/token-effect:
+  en: 020f3d5f8f2612ef
+  zh: 5202f215636acf0c
+/game-agent-deliverable-file-references/model-experience/ui-deliverable-file-references/kv-cache-effect:
+  en: a8ea91f0b02c68e3
+  zh: 3b33c84fed9192a3
+/game-agent-deliverable-file-references/known-limitations-and-deferred-work:
+  en: 9380d914a459043e
+  zh: f9c760c38c87f68a
+/game-agent-deliverable-file-references/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

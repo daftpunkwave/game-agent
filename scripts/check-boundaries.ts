@@ -80,7 +80,7 @@ const LAYERED_PACKAGES = new Set([
 
 /** Third-party packages confined to specific groups. */
 const CONFINED_IMPORTS: readonly { readonly prefix: string; readonly groups: readonly string[] }[] = [
-  { prefix: '@modelcontextprotocol/', groups: ['transport'] },
+  { prefix: '@modelcontextprotocol/', groups: ['transport', 'mcp'] },
 ]
 
 /**

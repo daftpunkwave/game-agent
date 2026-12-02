@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/workflow/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/workflow/README.md
+/:
+  en: 27282204ab92541e
+  zh: 0f149808a1974205
+/workflow-scripted-multi-agent-orchestration:
+  en: f3fa70c175033df0
+  zh: 746cadbe59465886
+/workflow-scripted-multi-agent-orchestration/summary:
+  en: c71a2ad0d10fbe60
+  zh: 0b4c7a77cc53d978
+/workflow-scripted-multi-agent-orchestration/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/workflow-scripted-multi-agent-orchestration/packages:
+  en: 80de512b3e070132
+  zh: 789fce3f0e081894
+/workflow-scripted-multi-agent-orchestration/related-documentation:
+  en: 015352b10ffa9cb8
+  zh: 7f92742806ae23d6
+/workflow-scripted-multi-agent-orchestration/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

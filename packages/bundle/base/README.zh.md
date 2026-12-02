@@ -1,5 +1,5 @@
 ---
-description: "共享的 game-agent 核心 profile bundle，通过 game-agent.patch.yml 在空 profile 根列表上插入 80 行基准插件配置。"
+description: "共享的 game-agent 核心 profile bundle，通过 game-agent.patch.yml 在空 profile 根列表上插入 86 行基准插件配置。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`@game-agent/base` 将共享的 80 行 **game-agent** 插件栈打包为供 `game-agent --profile` 启动器使用的声明式 profile bundle。`@game-agent/app-boot` 内置的 `web`、`headless` 与 `sdk` profile 模板均将 `@game-agent/base` 作为第一层 bundle，自定义 profile 也可在 `gameAgent.profile.bundles` 中先引用它再叠加模式层与用户 `game-agent.patch.yml`。其 TypeScript 入口不导出任何运行时 API（`export {}`），全部内容均位于 [`game-agent.patch.yml`](game-agent.patch.yml)。由于补丁按行整体替换 `config`，模式叠层覆写默认配置时必须完整写出该行配置。
+`@game-agent/base` 将共享的 86 行 **game-agent** 插件栈打包为供 `game-agent --profile` 启动器使用的声明式 profile bundle。`@game-agent/app-boot` 内置的 `web`、`headless` 与 `sdk` profile 模板均将 `@game-agent/base` 作为第一层 bundle，自定义 profile 也可在 `gameAgent.profile.bundles` 中先引用它再叠加模式层与用户 `game-agent.patch.yml`。其 TypeScript 入口不导出任何运行时 API（`export {}`），全部内容均位于 [`game-agent.patch.yml`](game-agent.patch.yml)。由于补丁按行整体替换 `config`，模式叠层覆写默认配置时必须完整写出该行配置。
 
 ## 目录
 
@@ -50,7 +50,7 @@ pnpm game-agent --profile custom --patch ./override.yml "run checks"
 
 ### 包含的基准配置行
 
-应用 [`game-agent.patch.yml`](game-agent.patch.yml) 后会插入 80 行基础条目，涵盖 kernel（插件内核）基础设施、LLM（大语言模型）路由、会话持久化、工具、沙箱、压缩（compaction）、目标、技能（skill）与 subagent，其中包含若干条件禁用或中性默认行：
+应用 [`game-agent.patch.yml`](game-agent.patch.yml) 后会插入 86 行基础条目，涵盖 kernel（插件内核）基础设施、LLM（大语言模型）路由、会话持久化、工具、沙箱、压缩（compaction）、目标、技能（skill）与 subagent，其中包含若干条件禁用或中性默认行：
 
 | 行 ID | 包名 | 默认状态 / 配置 |
 |---|---|---|
@@ -61,6 +61,7 @@ pnpm game-agent --profile custom --patch ./override.yml "run checks"
 | `subprocess`、`sandbox`、`sandbox-policy`、`bash-sandbox`、`pwsh-sandbox`、`approval`、`permission`、`shell-env`、`fs-sandbox` | `@game-agent/subprocess-local`、`@game-agent/sandbox*`、`@game-agent/*-sandbox`、`@game-agent/user-approval`、`@game-agent/permission-presets`、`@game-agent/shell-env`、`@game-agent/fs-sandbox` | `sandbox-policy` 默认 `GAME_AGENT_PERMISSION_MODE ?? 'workspace-write'`；`bash-sandbox` 在 `win32` 禁用，`pwsh-sandbox` 在非 `win32` 禁用 |
 | `tools`、`tool-executor-native`、`tool-executor-ptc`、`ptc-runtime`、`tool-bash`、`tool-pwsh`、`tool-fs`、`tool-fs-search`、`fs-observation-policy`、`tool-jobs`、`tool-skill`、`tool-subagent*`、`tool-todo`、`tool-goal` | `@game-agent/tools`、`@game-agent/tool-*`、`@game-agent/ptc-runtime-node`、`@game-agent/fs-observation-policy` | `tool-executor-ptc` 与 `fs-observation-policy` 默认 `disabled: true`；`tool-fs` 设 `applyPatch: false`；`tool-bash`/`tool-pwsh` 按 `process.platform` 对称门控 |
 | `agent`、`agent-loop`、`system-prompt`、`agent-instructions`、`compaction-basic`、`image-offload`、`tool-result-pruner`、`spill-local`、`spill-policy`、`repeat-tool-reminder`、`commands`、`command-*`、`goal`、`goal-round-driver`、`skill*`、`subagent*`、`user-questions`、`jobs`、`working-directory`、`timeout-policy`、`typert*`、`remote-access`、`otel`、`session-telemetry-otel` | `@game-agent/agent*`、`@game-agent/system-prompt`、`@game-agent/compaction-*`、`@game-agent/spill-*`、`@game-agent/command*`、`@game-agent/goal*`、`@game-agent/skill*`、`@game-agent/subagent*`、`@game-agent/typert-*`、`@game-agent/api-remote-*`、`@game-agent/otel`、`@game-agent/session-telemetry-otel` | `agent-loop` 初始 `agents: []`；`system-prompt` 初始 `personaPrefix: ''`；`session-telemetry-otel` 仅在设置 `GAME_AGENT_TELEMETRY_OTLP_URL` 时挂载 |
+| `workflow-ptc`、`tool-workflow`、`web`、`web-fetch-http`、`tool-web`、`mcp-resources` | `@game-agent/workflow-ptc`、`@game-agent/tool-workflow`、`@game-agent/web*`、`@game-agent/tool-web`、`@game-agent/mcp-resources` | `workflow-ptc` 使用 `provider: spawn`；`web` 选择 `fetchProvider: http` 且不组合任何搜索提供方，因此 `web_search` 以 `WEB_PROVIDER_UNAVAILABLE` 失败；`tool-web` 设置 `searchTimeoutMs: 60000`；`mcp-resources` 只在有 MCP 服务器登记后才增加工具 |
 
 -----
 
@@ -74,13 +75,13 @@ pnpm game-agent --profile custom --patch ./override.yml "run checks"
 
 ### 设计概念
 
-`package.json` 声明了 `"gameAgent": { "bundle": { "patch": "./game-agent.patch.yml" } }` 并将全部引用的 `@game-agent/*` 包列在 `dependencies` 中，使 `@game-agent/app-boot` 的 `resolveBundleDir` 与 `createRuntimeResolution` 能向 profile 提供全部 80 个插件而不会产生重复 kernel 实例。[`game-agent.patch.yml`](game-agent.patch.yml) 由作用在空根列表上的单个 `- insert:` 块组成；行顺序不决定加载顺序，因为 kernel 会在各插件 `inject` 依赖的服务就绪后自动激活对应 fiber。`system-prompt.personaPrefix` 或 `agent-loop.agents` 等模式相关值在此保持空默认，以便下游 bundle（如 `@game-agent/headless`）或用户补丁按 `id` 定向覆写。动态默认值（`!!js`）由 `@game-agent/kernel-loader` 与 `@game-agent/kernel-include` 在挂载时针对对应条目上下文求值，而非在 `--dump-config` 阶段求值。
+`package.json` 声明了 `"gameAgent": { "bundle": { "patch": "./game-agent.patch.yml" } }` 并将全部引用的 `@game-agent/*` 包列在 `dependencies` 中，使 `@game-agent/app-boot` 的 `resolveBundleDir` 与 `createRuntimeResolution` 能向 profile 提供全部 86 个插件而不会产生重复 kernel 实例。[`game-agent.patch.yml`](game-agent.patch.yml) 由作用在空根列表上的单个 `- insert:` 块组成；行顺序不决定加载顺序，因为 kernel 会在各插件 `inject` 依赖的服务就绪后自动激活对应 fiber。`system-prompt.personaPrefix` 或 `agent-loop.agents` 等模式相关值在此保持空默认，以便下游 bundle（如 `@game-agent/headless`）或用户补丁按 `id` 定向覆写。动态默认值（`!!js`）由 `@game-agent/kernel-loader` 与 `@game-agent/kernel-include` 在挂载时针对对应条目上下文求值，而非在 `--dump-config` 阶段求值。
 
 ### 源码映射
 
 | 文件 | 职责 |
 |---|---|
-| [`game-agent.patch.yml`](game-agent.patch.yml) | 定义全部 80 行核心基准条目与 `!!js` 环境默认值的单个 `- insert:` 补丁列表 |
+| [`game-agent.patch.yml`](game-agent.patch.yml) | 定义全部 86 行核心基准条目与 `!!js` 环境默认值的单个 `- insert:` 补丁列表 |
 | [`package.json`](package.json) | 声明 `gameAgent.bundle.patch` 并安装所有引用的工作区插件依赖 |
 | [`src/index.ts`](src/index.ts) | 空模块占位（`export {}`），不提供运行时 API |
 

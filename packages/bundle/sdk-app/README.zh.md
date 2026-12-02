@@ -60,6 +60,7 @@ pnpm game-agent --profile sdk --help
 | `connection`、`file-upload` | 宿主端服务 | 挂载连接与上传服务，但不启动 Web 服务 |
 | `workspace`、`schedule`、`tool-schedule` | 工作区与提醒 | `schedule` 注入 `sdkSessionActivation`，使到期项能送达 SDK 会话 |
 | `time-context`、`tool-ask-user`、`file-reference-local` | 模型上下文与工具 | 当前时间上下文、向用户提问工具与本地 `@file` 引用 |
+| `present`、`deliverable-file-references` | 交付物 | `present` 工具把选定的文件记为 `deliverables/presented` 事件，提示词指引告诉模型如何链接文件以及何时调用它 |
 
 -----
 
@@ -114,7 +115,6 @@ pnpm game-agent --profile sdk --help
 当前约束反映本仓库目前随附的各行。
 
 - **依赖 `@game-agent/base`**：启动插件需要 `cmdlineArgs` 与启动器退出接口，服务端需要 base 中的 agent 与会话各行。
-- **暂无演示与交付物行**：在对应包加入之前，本 profile 不包含演示工具与交付物文件引用。
 - **没有卡片类型**：`action-cards` 已挂载，但本仓库没有随附卡片类型，因此不列出任何技能。
 - **stdout 被占用**：任何写 stdout 的插件都会破坏 JSON-RPC 流。
 

@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/workflow/workflow/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/workflow/workflow/README.md
+/:
+  en: 3c21dd01a3d8e7af
+  zh: afdddad7bdd5908a
+/game-agent-workflow:
+  en: ff64536837aa2d36
+  zh: e4deaa9d76fe00cf
+/game-agent-workflow/summary:
+  en: 96ba5419bc27c8ce
+  zh: f237020fbb6c9349
+/game-agent-workflow/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-workflow/use-this-package:
+  en: e71cd0175ac3d4d3
+  zh: c4d7c105848bb392
+/game-agent-workflow/use-this-package/when-to-choose-it:
+  en: 4bf45d3001a86d89
+  zh: 26347b922bef4e4b
+/game-agent-workflow/use-this-package/minimal-configuration:
+  en: 336e53b9431a687b
+  zh: 42376d0745856bd0
+/game-agent-workflow/understand-the-implementation:
+  en: 060527123ea16049
+  zh: 43cd7480e4f586f6
+/game-agent-workflow/understand-the-implementation/design-concept:
+  en: 4d62c254ece4b747
+  zh: 1e6c8e8a53797d26
+/game-agent-workflow/understand-the-implementation/source-map:
+  en: 0ecc8f6058de7d7e
+  zh: 69e49d8bcec888ef
+/game-agent-workflow/further-exploration:
+  en: 015caba6bbe25565
+  zh: 0933bd2149c6c497
+/game-agent-workflow/model-experience:
+  en: b33cf7041bfce762
+  zh: eb8966135a10e130
+/game-agent-workflow/model-experience/kv-cache-effect:
+  en: cb2e700c4ef165a0
+  zh: d95ea85964129784
+/game-agent-workflow/known-limitations-and-deferred-work:
+  en: cbf35cd63ea14421
+  zh: 015e96268bc44075
+/game-agent-workflow/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

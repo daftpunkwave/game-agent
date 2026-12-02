@@ -162,6 +162,15 @@
       "path": "./packages/credentials/credentials-local"
     },
     {
+      "path": "./packages/deliverables/deliverable-file-references"
+    },
+    {
+      "path": "./packages/deliverables/tool-present"
+    },
+    {
+      "path": "./packages/deliverables/workspace-changes"
+    },
+    {
       "path": "./packages/feedback/command-feedback"
     },
     {
@@ -307,6 +316,15 @@
     },
     {
       "path": "./packages/llm/token-meter"
+    },
+    {
+      "path": "./packages/mcp/mcp-client"
+    },
+    {
+      "path": "./packages/mcp/mcp-manager"
+    },
+    {
+      "path": "./packages/mcp/mcp-resources"
     },
     {
       "path": "./packages/native/system"
@@ -640,6 +658,24 @@
     },
     {
       "path": "./packages/util/workspace-path"
+    },
+    {
+      "path": "./packages/web/tool-web"
+    },
+    {
+      "path": "./packages/web/web"
+    },
+    {
+      "path": "./packages/web/web-fetch-http"
+    },
+    {
+      "path": "./packages/workflow/tool-workflow"
+    },
+    {
+      "path": "./packages/workflow/workflow"
+    },
+    {
+      "path": "./packages/workflow/workflow-ptc"
     },
     {
       "path": "./packages/workspace/workspace"

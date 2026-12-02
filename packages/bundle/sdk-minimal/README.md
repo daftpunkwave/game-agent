@@ -60,6 +60,7 @@ MODEL_API_KEY=... MODEL_BASE_URL=https://models.example pnpm game-agent --profil
 | `sandbox-policy` | Sandbox | `mode: danger-full-access`, workspace root `process.cwd()` |
 | `sessions` | Persistence | JSONL under `$GAME_AGENT_HOME/sessions`, uncompressed |
 | `session`, `agent`, `agent-loop`, `tools`, `compaction-basic`, `image-offload`, `token-meter`, and other core rows | Agent kernel | Each service row is listed explicitly; no optional producers |
+| `mcp-resources` | MCP resources | Shared resource tools that appear only after an MCP server registers; no server is mounted |
 
 -----
 
@@ -113,7 +114,6 @@ Current constraints follow from the minimal tree and the rows this repository sh
 
 - **No sandbox**: `sandbox-policy` is `danger-full-access`, so shell commands run with the process's full permissions.
 - **No text file tools**: `tool-fs` exposes only image reads; the model reads and edits text through the shell.
-- **No MCP resources yet**: the MCP resource row is not part of this tree until its package is added.
 - **Environment-only credentials**: the key comes from `MODEL_API_KEY`; there is no credential store or interactive login.
 
 <a id="dev-note"></a>

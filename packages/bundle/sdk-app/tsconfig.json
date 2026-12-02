@@ -22,6 +22,9 @@
       "path": "../../boot/cmdline"
     },
     {
+      "path": "../../deliverables/deliverable-file-references"
+    },
+    {
       "path": "../../context/file-reference-local"
     },
     {
@@ -41,6 +44,9 @@
     },
     {
       "path": "../../interaction/tool-ask-user"
+    },
+    {
+      "path": "../../deliverables/tool-present"
     },
     {
       "path": "../../schedule/tool-schedule"

@@ -342,6 +342,14 @@
     - id: ptc-runtime
       name: '@game-agent/ptc-runtime-node'
 
+    - id: workflow-ptc
+      name: '@game-agent/workflow-ptc'
+      config:
+        provider: spawn
+
+    - id: tool-workflow
+      name: '@game-agent/tool-workflow'
+
     - id: timeout-policy
       name: '@game-agent/tool-call-timeout-policy'
 
@@ -387,6 +395,33 @@
       config:
         thresholds: [3, 5, 8]
         argumentsPreviewChars: 500
+
+    # The shared base enables the model-facing web_search and web_fetch tools;
+    # products with a stricter network policy override tool-web. Fetch defaults
+    # to the anonymous local fetcher (http), which accepts HTTP(S) URLs without
+    # embedded credentials and follows only same-origin redirects; it does not
+    # restrict destinations by address, so a deployment that must keep agents
+    # off internal hosts disables web_fetch or routes it through a proxy that
+    # does. No search provider is composed here: until a profile
+    # adds one, web_search stays registered and fails at execution time with
+    # WEB_PROVIDER_UNAVAILABLE. This composition gives web_search 60s whichever
+    # provider serves it; the provider-neutral tool default remains 30s.
+    - id: web
+      name: '@game-agent/web'
+      config:
+        fetchProvider: http
+
+    - id: web-fetch-http
+      name: '@game-agent/web-fetch-http'
+
+    - id: tool-web
+      name: '@game-agent/tool-web'
+      config:
+        fetch: true
+        searchTimeoutMs: 60000
+
+    - id: mcp-resources
+      name: '@game-agent/mcp-resources'
 
     # ── rows every mode mounts, whose values each overlay may state ──────────────
 

@@ -1,5 +1,5 @@
 ---
-description: "Index and layer dependency rules for all 45 workspace package groups under packages/."
+description: "Index and layer dependency rules for all 49 workspace package groups under packages/."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 212 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 45 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 224 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 49 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ Every cross-package import must target a declared `exports` entry in `package.js
 | Group | May depend on | Layer notes |
 |---|---|---|
 | `kernel`, `util` | Own group (`util` may use `kernel`) | Foundational runtime, injected ports, value/error helpers |
-| `protocol`, `telemetry`, `behavior`, `transport` | `kernel`, `util`, `protocol` (plus `telemetry` for `protocol`) | `@modelcontextprotocol/*` confined to `transport`; `behavior` forbids Node I/O |
+| `protocol`, `telemetry`, `behavior`, `transport` | `kernel`, `util`, `protocol` (plus `telemetry` for `protocol`) | `@modelcontextprotocol/*` confined to `transport` and the `mcp` capability group; `behavior` forbids Node I/O |
 | `core` | `kernel`, `util`, `protocol`, `telemetry`, `behavior`, `core` | `decision` and `agent-runtime` forbid direct network, fs, or process I/O |
 | `llm` | `kernel`, `util`, `protocol`, `core` | Confines vendor model SDKs behind `ModelAdapter` / `LlmRuntime` |
 | `fleet` | `kernel`, `util`, `protocol`, `behavior` | Operator fleet state, rollouts, atomic storage |
@@ -74,6 +74,10 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`spill/`](spill/README.md) | Spill storage seam, local store, and token retention policy | 3 |
 | [`jobs/`](jobs/README.md) | Background job tracking seam, local runner, and job tools | 3 |
 | [`subagent/`](subagent/README.md) | Subagent spawning/forking in-process engines and control tools | 5 |
+| [`mcp/`](mcp/README.md) | MCP client bridge, shared resource tools, and settings-driven server manager | 3 |
+| [`workflow/`](workflow/README.md) | Workflow engine interface, sandboxed Node.js engine, and workflow tool | 3 |
+| [`web/`](web/README.md) | Web provider registry, anonymous HTTP(S) fetch, and web search/fetch tools | 3 |
+| [`deliverables/`](deliverables/README.md) | File-reference guidance, the present tool, and per-turn workspace changes | 3 |
 | [`workspace/`](workspace/README.md) | Active workspace resolution and directory context service | 1 |
 | [`native/`](native/README.md) | Host operating system metadata helpers | 1 |
 | [`api/`](api/README.md) | Remote gateway, access control, and domain BFF controllers | 9 |

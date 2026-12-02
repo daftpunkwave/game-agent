@@ -46,6 +46,9 @@
       "path": "../../llm/llm-retry"
     },
     {
+      "path": "../../mcp/mcp-resources"
+    },
+    {
       "path": "../../llm/messages-auth"
     },
     {

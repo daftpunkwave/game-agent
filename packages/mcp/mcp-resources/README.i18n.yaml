@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/mcp/mcp-resources/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/mcp/mcp-resources/README.md
+/:
+  en: 34724e66a53aa676
+  zh: b588ea9854837f47
+/game-agent-mcp-resources:
+  en: 9a80a1f27edf0c17
+  zh: 36522c2de4527a69
+/game-agent-mcp-resources/summary:
+  en: cb457260f75a5651
+  zh: 071197612fa1d8cd
+/game-agent-mcp-resources/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-mcp-resources/use-this-package:
+  en: 87d59e5610824ffe
+  zh: 3bf37eb22807e071
+/game-agent-mcp-resources/use-this-package/when-to-choose-it:
+  en: f445f03a6fb9ea35
+  zh: ba6604ef347d42f8
+/game-agent-mcp-resources/use-this-package/minimal-configuration:
+  en: 973ef7fd689da075
+  zh: 741a9e5bd56d0513
+/game-agent-mcp-resources/understand-the-implementation:
+  en: 60b41c343d119fba
+  zh: 20ce06c3e2f1a207
+/game-agent-mcp-resources/understand-the-implementation/design-concept:
+  en: 5c9c75318640b170
+  zh: a489c35b4b8f412a
+/game-agent-mcp-resources/understand-the-implementation/source-map:
+  en: fca251cdee3dd0dc
+  zh: a71f52315d58b078
+/game-agent-mcp-resources/further-exploration:
+  en: de34acdf135e0265
+  zh: 747797431c17b0b1
+/game-agent-mcp-resources/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-mcp-resources/model-experience/listmcpresources-listmcpresourcetemplates-readmcp-resource-and-mcp-resource-servers:
+  en: d71ae678f807c264
+  zh: 71cd847bc73517bb
+/game-agent-mcp-resources/model-experience/listmcpresources-listmcpresourcetemplates-readmcp-resource-and-mcp-resource-servers/what-the-model-sees:
+  en: fee14731be9cfdf4
+  zh: dea1990214b03729
+/game-agent-mcp-resources/model-experience/listmcpresources-listmcpresourcetemplates-readmcp-resource-and-mcp-resource-servers/token-effect:
+  en: 297434cb0220bf1a
+  zh: 2b3da622252c9938
+/game-agent-mcp-resources/model-experience/listmcpresources-listmcpresourcetemplates-readmcp-resource-and-mcp-resource-servers/kv-cache-effect:
+  en: eaa4b1447ef3cbdd
+  zh: e282c5f378075586
+/game-agent-mcp-resources/known-limitations-and-deferred-work:
+  en: 1226422e9bd0d683
+  zh: 7530f80eaa10884c
+/game-agent-mcp-resources/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

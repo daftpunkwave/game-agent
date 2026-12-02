@@ -51,5 +51,11 @@
     - id: tool-ask-user
       name: '@game-agent/tool-ask-user'
 
+    - id: present
+      name: '@game-agent/tool-present'
+
     - id: file-reference-local
       name: '@game-agent/file-reference-local'
+
+    - id: deliverable-file-references
+      name: '@game-agent/deliverable-file-references'

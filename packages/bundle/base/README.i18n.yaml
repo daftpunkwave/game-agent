@@ -3,14 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/bundle/base/README.md
 /:
-  en: 1749ee19951f3eb1
-  zh: 0773f51a72e8e367
+  en: e7e591a4b15df8a1
+  zh: 10814b9f7f301bae
 /game-agent-base:
   en: fa65ed436b798e6a
   zh: fa65ed436b798e6a
 /game-agent-base/summary:
-  en: 54df4c82cb5ca8aa
-  zh: 8d087ce4ec626919
+  en: 0cbbb6c4670b8f2d
+  zh: 96e43501d845c723
 /game-agent-base/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -21,17 +21,17 @@
   en: 6339fcb125c9e409
   zh: e024f91c71f60b9f
 /game-agent-base/use-this-package/what-you-get:
-  en: be635190c39c852b
-  zh: ae9b24101714dfc9
+  en: 45773ae211f58324
+  zh: 312b05adab992e4f
 /game-agent-base/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: ef16c45879a68d62
 /game-agent-base/understand-the-implementation/design-concept:
-  en: 100e4080b37fe301
-  zh: 884774b1f7a77309
+  en: 6484885832e85885
+  zh: b01586daf82fcca3
 /game-agent-base/understand-the-implementation/source-map:
-  en: 65beeedd74166516
-  zh: 17d276a2c4094132
+  en: 14007b71b5f59f01
+  zh: 45d090f6b560f130
 /game-agent-base/further-exploration:
   en: 3d75d15df7a0c485
   zh: c3d67ee3940726d0

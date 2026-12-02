@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/workflow/tool-workflow/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/workflow/tool-workflow/README.md
+/:
+  en: a1ee9d993b8b11bc
+  zh: a6b8c959ba8fcc71
+/game-agent-tool-workflow:
+  en: 03290ed4d613fd78
+  zh: 4ad1bc7e2ad8ff3a
+/game-agent-tool-workflow/summary:
+  en: 6180007b06a6bc09
+  zh: 375f593b18a548e1
+/game-agent-tool-workflow/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-tool-workflow/use-this-package:
+  en: 8c1ddb63f0d8c935
+  zh: 8809a17a49e174b5
+/game-agent-tool-workflow/use-this-package/when-to-choose-it:
+  en: fdcf3275df3f16d8
+  zh: 540e29ea8167f31a
+/game-agent-tool-workflow/use-this-package/minimal-configuration:
+  en: 9846617be5cfe25d
+  zh: b9926eef17d61189
+/game-agent-tool-workflow/understand-the-implementation:
+  en: 25c7a5726d997895
+  zh: bbb7a99cc075fe4c
+/game-agent-tool-workflow/understand-the-implementation/design-concept:
+  en: ddcb22c86e0b8c45
+  zh: c14074aa4d06dad3
+/game-agent-tool-workflow/understand-the-implementation/source-map:
+  en: 0e6a52d00deb026f
+  zh: 57462436132edd4f
+/game-agent-tool-workflow/further-exploration:
+  en: 257dd5c6b8748e92
+  zh: 27257c370c0cb16e
+/game-agent-tool-workflow/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-tool-workflow/model-experience/workflow-and-tool-workflow:
+  en: 6c633207fa63dd3f
+  zh: 56d46e881d6612a7
+/game-agent-tool-workflow/model-experience/workflow-and-tool-workflow/what-the-model-sees:
+  en: f3a31d46e857a38f
+  zh: 9a400e1b5b3e85a0
+/game-agent-tool-workflow/model-experience/workflow-and-tool-workflow/token-effect:
+  en: c62f92ab6b1bb885
+  zh: 93f0eef108f2dc0c
+/game-agent-tool-workflow/model-experience/workflow-and-tool-workflow/kv-cache-effect:
+  en: ebe45b3480da45cc
+  zh: a09ead525f2fe366
+/game-agent-tool-workflow/known-limitations-and-deferred-work:
+  en: 4d9acb6f17a11c49
+  zh: cbaf3756d8514f59
+/game-agent-tool-workflow/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

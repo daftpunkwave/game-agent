@@ -11,6 +11,7 @@ import type { SessionId } from '@game-agent/session/types'
 import type {} from '@game-agent/permission-presets/types'
 import type {} from '@game-agent/schedule/client'
 import type { TypertForwardableEventEntry } from '@game-agent/typert-protocol'
+import type {} from '@game-agent/web/types'
 
 /**
  * Host events this application forwards without renaming. The explicit mode is
@@ -38,4 +39,5 @@ export const API_REMOTE_FORWARDED_EVENTS = [
   { event: 'settings/document-updated', mode: 'emit' },
   { event: 'schedule/changed', mode: 'emit' },
   { event: 'user-questions/request', mode: 'waterfall' },
+  { event: 'web/providers-changed', mode: 'emit' },
 ] as const satisfies readonly TypertForwardableEventEntry[]

@@ -27,6 +27,7 @@ import type {} from '@game-agent/permission-presets/types'
 import type {} from '@game-agent/settings/types'
 import type {} from '@game-agent/user-approval'
 import type {} from '@game-agent/user-questions'
+import type {} from '@game-agent/web/types'
 export type {} from '@game-agent/api-session-controller/types'
 
 export { API_REMOTE_FORWARDED_EVENTS } from './remote-events.ts'

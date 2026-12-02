@@ -1,5 +1,5 @@
 ---
-description: "packages/ 下 45 个工作区包分组的总索引与分层依赖规则。"
+description: "packages/ 下 49 个工作区包分组的总索引与分层依赖规则。"
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 212 个 `@game-agent/*` 工作区包按 45 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 224 个 `@game-agent/*` 工作区包按 49 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -27,7 +27,7 @@ kind: "package-group"
 | 分组 | 允许依赖的分组 | 分层说明 |
 |---|---|---|
 | `kernel`、`util` | 仅同组（`util` 可用 `kernel`） | 基础设施、显式端口、不可变值与错误基类 |
-| `protocol`、`telemetry`、`behavior`、`transport` | `kernel`、`util`、`protocol`（`protocol` 可用 `telemetry`） | `@modelcontextprotocol/*` 仅限于 `transport`；`behavior` 禁止 Node I/O |
+| `protocol`、`telemetry`、`behavior`、`transport` | `kernel`、`util`、`protocol`（`protocol` 可用 `telemetry`） | `@modelcontextprotocol/*` 仅限于 `transport` 与 `mcp` 能力分组；`behavior` 禁止 Node I/O |
 | `core` | `kernel`、`util`、`protocol`、`telemetry`、`behavior`、`core` | `decision` 与 `agent-runtime` 严禁直接网络、文件或进程 I/O |
 | `llm` | `kernel`、`util`、`protocol`、`core` | 将厂商模型 SDK 隔离在 `ModelAdapter` / `LlmRuntime` 背后 |
 | `fleet` | `kernel`、`util`、`protocol`、`behavior` | 运维集群状态、灰度发布与原子持久化 |
@@ -74,6 +74,10 @@ kind: "package-group"
 | [`spill/`](spill/README.zh.md) | Spill 存储 seam、本地落盘后端与 token 预算保留策略 | 3 |
 | [`jobs/`](jobs/README.zh.md) | 后台任务追踪 seam、本地运行器与任务工具 | 3 |
 | [`subagent/`](subagent/README.zh.md) | 进程内 subagent 派生/分叉引擎与控制工具 | 5 |
+| [`mcp/`](mcp/README.zh.md) | MCP 客户端桥接、共享资源工具与由设置驱动的服务器管理器 | 3 |
+| [`workflow/`](workflow/README.zh.md) | 工作流引擎接口、沙箱化 Node.js 引擎与 workflow 工具 | 3 |
+| [`web/`](web/README.zh.md) | 网页提供方注册表、匿名 HTTP(S) 抓取与网页搜索/抓取工具 | 3 |
+| [`deliverables/`](deliverables/README.zh.md) | 文件引用指引、present 工具与按轮工作区改动 | 3 |
 | [`workspace/`](workspace/README.zh.md) | 当前活跃工作区解析与目录上下文服务 | 1 |
 | [`native/`](native/README.zh.md) | 宿主机操作系统信息辅助原语 | 1 |
 | [`api/`](api/README.zh.md) | 远程网关、方法级权限控制与领域 BFF 控制器 | 9 |

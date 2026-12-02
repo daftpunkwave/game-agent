@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/web/web-fetch-http/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/web/web-fetch-http/README.md
+/:
+  en: feadd4e76dc6d821
+  zh: 695be0e8000b6085
+/game-agent-web-fetch-http:
+  en: eeb0ee6eda651265
+  zh: 8020f6051e7a4550
+/game-agent-web-fetch-http/summary:
+  en: e06e10c43487947e
+  zh: 7e6e2442fd4f0be9
+/game-agent-web-fetch-http/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-web-fetch-http/use-this-package:
+  en: ea4f17ab56b0b454
+  zh: 12960b3975bfbc1f
+/game-agent-web-fetch-http/use-this-package/when-to-choose-it:
+  en: 42c2bdba8d9d26de
+  zh: cc628357b66af84d
+/game-agent-web-fetch-http/use-this-package/minimal-configuration:
+  en: 2f4dd9fa38321853
+  zh: 63d1941fb3c41f50
+/game-agent-web-fetch-http/understand-the-implementation:
+  en: f8dbaeb03b74668f
+  zh: 832ab7c221be84fb
+/game-agent-web-fetch-http/understand-the-implementation/design-concept:
+  en: 4061d1ef1ac534d2
+  zh: 64c1df8e7d158c19
+/game-agent-web-fetch-http/understand-the-implementation/source-map:
+  en: 68e1507da684bee6
+  zh: 0d333bb222a1bd2f
+/game-agent-web-fetch-http/further-exploration:
+  en: 0a7ebb617d2d72c5
+  zh: 9f4c50792e999882
+/game-agent-web-fetch-http/model-experience:
+  en: 8148b07190f2fd51
+  zh: 3b4f9250bae55367
+/game-agent-web-fetch-http/model-experience/kv-cache-effect:
+  en: 7667012c537bf8b6
+  zh: 8c7a827c12770584
+/game-agent-web-fetch-http/known-limitations-and-deferred-work:
+  en: 6ddd9cc54e8b2f50
+  zh: 8703f5ccc99f8c6d
+/game-agent-web-fetch-http/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

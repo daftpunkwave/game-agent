@@ -1,0 +1,35 @@
+{
+  "name": "@game-agent/web-fetch-http",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Anonymous HTTP(S) fetch provider for the web capability seam (ctx.web)",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "dependencies": {
+    "@game-agent/schema": "workspace:*",
+    "undici": "8.12.4"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/timeout": "workspace:*",
+    "@game-agent/web": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/http-proxy": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/timeout": "workspace:*",
+    "@game-agent/web": "workspace:*"
+  }
+}

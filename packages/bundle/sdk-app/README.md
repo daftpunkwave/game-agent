@@ -60,6 +60,7 @@ pnpm game-agent --profile sdk --help
 | `connection`, `file-upload` | Host-side services | Mount the connection and upload services without starting a web server |
 | `workspace`, `schedule`, `tool-schedule` | Workspaces and reminders | `schedule` injects `sdkSessionActivation` so due items reach SDK sessions |
 | `time-context`, `tool-ask-user`, `file-reference-local` | Model context and tools | Wall-clock context, the ask-user tool, and local `@file` references |
+| `present`, `deliverable-file-references` | Deliverables | The `present` tool records chosen files as `deliverables/presented` events, and the prompt guidance tells the model how to link files and when to call it |
 
 -----
 
@@ -114,7 +115,6 @@ This bundle keeps a fixed single-line `personaPrefix` across turns; prefix cachi
 Current constraints reflect the rows this repository ships today.
 
 - **Requires `@game-agent/base`**: the startup plugin needs `cmdlineArgs` and the launcher exit, and the server needs the base agent and session rows.
-- **No presentation or deliverable rows yet**: the presentation tool and deliverable file references are not part of this profile until their packages are added.
 - **No card kinds**: `action-cards` is mounted but lists no skills because no card kinds ship in this repository.
 - **Stdout is reserved**: any plugin that writes to stdout corrupts the JSON-RPC stream.
 

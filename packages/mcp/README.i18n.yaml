@@ -1,0 +1,25 @@
+# Bilingual-pair consistency record for packages/mcp/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/mcp/README.md
+/:
+  en: 38c6cd0b08f634e9
+  zh: 169d672da144c575
+/mcp-mcp-servers-as-agent-tools:
+  en: a09e07991e262882
+  zh: c48ef857a300fc30
+/mcp-mcp-servers-as-agent-tools/summary:
+  en: bf19ff71a9dca756
+  zh: 178daf423fb6e80e
+/mcp-mcp-servers-as-agent-tools/table-of-contents:
+  en: 1eb35b015a6c423f
+  zh: 7444cbf9e13f828d
+/mcp-mcp-servers-as-agent-tools/packages:
+  en: d0c02ce679659a22
+  zh: 0661c0a1698335aa
+/mcp-mcp-servers-as-agent-tools/related-documentation:
+  en: b2486862f04a2fd2
+  zh: cfb0538664c1d201
+/mcp-mcp-servers-as-agent-tools/dev-note:
+  en: b75c8458928b72b9
+  zh: 003ba4e17b4b5269

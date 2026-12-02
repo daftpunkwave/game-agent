@@ -60,6 +60,7 @@ MODEL_API_KEY=... MODEL_BASE_URL=https://models.example pnpm game-agent --profil
 | `sandbox-policy` | 沙箱 | `mode: danger-full-access`，工作区根目录为 `process.cwd()` |
 | `sessions` | 持久化 | JSONL 存于 `$GAME_AGENT_HOME/sessions`，不压缩 |
 | `session`、`agent`、`agent-loop`、`tools`、`compaction-basic`、`image-offload`、`token-meter` 等核心行 | Agent 内核 | 每个服务行都显式列出；不含任何可选生产者 |
+| `mcp-resources` | MCP 资源 | 共享资源工具，只在有 MCP 服务器登记后出现；不挂载任何服务器 |
 
 -----
 
@@ -113,7 +114,6 @@ MODEL_API_KEY=... MODEL_BASE_URL=https://models.example pnpm game-agent --profil
 
 - **不做沙箱**：`sandbox-policy` 为 `danger-full-access`，shell 命令以进程的全部权限运行。
 - **没有文本文件工具**：`tool-fs` 只开放图片读取；模型通过 shell 读写文本。
-- **暂无 MCP 资源**：在对应包加入之前，本树不包含 MCP 资源行。
 - **凭据只来自环境变量**：密钥取自 `MODEL_API_KEY`；没有凭据库或交互式登录。
 
 <a id="dev-note"></a>

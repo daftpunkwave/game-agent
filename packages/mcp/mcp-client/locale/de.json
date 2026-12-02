@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "MCP-Client",
+    "description": "Stellt eine Verbindung zu MCP-Servern her und registriert deren Tools als game-agent-Tools."
+  }
+}
