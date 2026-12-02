@@ -1,0 +1,45 @@
+{
+  "name": "@game-agent/client-attach",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Terminal client that attaches to a running host: follows a session, sends messages, and answers approvals",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "game-agent-attach": "./lib/bin.js"
+  },
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "gameAgent": {
+    "client": {
+      "platform": "node"
+    }
+  },
+  "dependencies": {
+    "@game-agent/agent": "workspace:*",
+    "@game-agent/api-remote-gateway": "workspace:*",
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/home-paths": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-run-events": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/typert-registry": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@game-agent/user-questions": "workspace:*",
+    "ws": "^8.21.3"
+  },
+  "devDependencies": {
+    "@game-agent/cli": "workspace:*",
+    "@game-agent/llm-mock-server": "workspace:*",
+    "@types/ws": "^8.18.1"
+  }
+}

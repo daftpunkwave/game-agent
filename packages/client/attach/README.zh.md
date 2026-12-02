@@ -1,0 +1,114 @@
+---
+description: "接入正在运行的宿主的终端客户端：跟随一个会话、发送消息、回答宿主转来的审批与提问。"
+kind: "package-library"
+---
+
+# @game-agent/client-attach
+
+[English](README.md) | 中文
+
+## 概述
+
+`@game-agent/client-attach` 是 `game-agent attach` 背后的客户端。它连到一个已经在运行 `game-agent --profile host` 的宿主，逐行跟随一个会话，把用户输入的每一行作为消息发出，并让用户回答宿主转来的审批与提问。它是第一个 Node 客户端包（`gameAgent.client.platform: "node"`）：自带 `game-agent-attach` 命令，由 CLI 作为子进程运行；它不运行模型，也不启动宿主。断开后宿主与会话照常运行。
+
+## 目录
+
+- [使用本包](#use-this-package)
+- [理解实现](#understand-the-implementation)
+- [延伸阅读](#further-exploration)
+- [模型体验](#model-experience)
+- [已知限制与延期工作](#known-limitations-and-deferred-work)
+- [开发备注](#dev-note)
+
+-----
+
+<a id="use-this-package"></a>
+## 使用本包
+
+### 适用场景
+
+想查看或引导一个在宿主上长期运行的 agent（例如长期运行的游戏 agent），并在终端里回答它的审批时，使用 `game-agent attach`。用 `--json` 把同样的事件交给脚本：共有的事件类型与 `game-agent --profile headless --json` 一致。如果需要由程序自己启动并持有 agent 进程，请改用 SDK 客户端。
+
+### 入口点
+
+宿主接入地址依次取自第一个参数、`GAME_AGENT_ATTACH_URL`，以及宿主写出的接入文件（`$GAME_AGENT_HOME/attach/<profile>.url`，profile 默认为 `host`）：
+
+```sh
+game-agent attach --last                     # follow the most recently updated session
+game-agent attach --list --json              # list sessions for a script
+echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
+```
+
+输入的一行文字会作为消息发送，或执行命令：`/steer <text>`、`/cancel`、回答审批用 `y <ref>` 与 `n <ref>`、回答提问用 `a <ref> <answer>`、`/pending` 与 `/detach`。退出码：0 正常结束，2 用法错误，3 宿主不可达或令牌被拒，4 会话不存在，5 断线超过 `--reconnect-timeout`（默认 60 秒）。程序可以用自己的输入输出流调用 [`src/index.ts`](src/index.ts) 的 `runAttach(args, io)`。
+
+-----
+
+<a id="understand-the-implementation"></a>
+## 理解实现
+
+<details>
+<summary>实现细节 — 点击展开</summary>
+
+本节说明该包如何在内部实现上述行为；外部可用契约见[使用本包](#use-this-package)。
+
+### 设计理念
+
+客户端在 `/connect` 用启动令牌换取 API cookie，再把 `@game-agent/client-connection` 与 `@game-agent/api-remote-gateway/client` 组装起来。宿主会在 socket 关闭时作废这个 cookie，所以 Connection 的 `beforeConnect` 钩子在每次重连前重新换一次令牌；在钩子里得到 401 时，Connection 停在 `rejected` 状态，客户端以退出码 3 退出。跟随使用 `session/follow`，由可跨连接代重开的 `$stream` 管理：每一代以快照开头，事件按 `seq` 只交付一次，长时间断线留下的缺口用 `session/events` 往回补页（最多 1,000 条事件，超过则打印 `gap` 状态）。事件由 `@game-agent/session-run-events` 投影，与 headless 的 `--json` 事件流使用同一投影。
+
+审批与提问之所以能送达，是因为客户端只为所跟随的会话注册了客户端 `agent` Context 适配器；其他会话的请求解析不到 Context，交给别的客户端或宿主处理。客户端从不自行决定：请求一直待决，直到用户回答，或宿主撤回它（另一个客户端先回答了，或宿主的时限到点处理了）。断线不等于驳回请求；重连后宿主会重新下发，并沿用之前的 `ref`。
+
+### 源码映射
+
+| 文件 | 职责 |
+|---|---|
+| [`src/bin.ts`](src/bin.ts) | `game-agent-attach` 命令：参数、Ctrl+C 处理、进程退出码 |
+| [`src/index.ts`](src/index.ts) | `runAttach`：接入地址解析、会话选择、跟随循环、输入命令、空闲即退出 |
+| [`src/args.ts`](src/args.ts) | `parseAttachArgs` 与 `ATTACH_USAGE` |
+| [`src/connect.ts`](src/connect.ts) | `parseAccessUrl`、`redactToken`、令牌交换、带 `beforeConnect` 的 Connection 组装 |
+| [`src/follow.ts`](src/follow.ts) | `followSession`：受管跟随、按 `seq` 去重、补齐缺口 |
+| [`src/interactions.ts`](src/interactions.ts) | 客户端 `agent` 适配器、待决审批与提问、答案解析 |
+| [`src/render.ts`](src/render.ts) | 运行事件与 attach 专有事件的 JSON 与文本输出 |
+| [`src/errors.ts`](src/errors.ts) | `AttachError` 及其退出码 |
+
+</details>
+
+-----
+
+<a id="further-exploration"></a>
+## 延伸阅读
+
+- [`client/`](../README.zh.md) — 分组概览，含 Node 客户端包的规范。
+- [`@game-agent/host-app`](../../bundle/host-app/README.zh.md) — 本客户端接入的 `host` profile、它的接入文件，以及审批与提问的等待时限。
+- [`@game-agent/session-run-events`](../../session/session-run-events/README.zh.md) — 与 `--profile headless --json` 共用的运行事件投影。
+- [`@game-agent/client-connection`](../connection/README.zh.md) — Connection 循环及其 `beforeConnect` 钩子。
+
+-----
+
+<a id="model-experience"></a>
+## 模型体验
+
+无；因为 `@game-agent/client-attach` 运行在宿主之外，只发送用户输入的文字与给出的答案；模型看到什么由宿主的 profile 决定。
+
+#### KV Cache 影响
+
+除用户发送的消息外，本客户端不向模型上下文添加任何内容；这些消息以普通用户消息的形式到达模型。
+
+## 已知限制与延期工作
+
+<a id="known-limitations-and-deferred-work"></a>
+
+第一版在按行输入的终端里一次只处理一个会话：
+
+- 不单独跟随 subagent 会话；它们的工具调用与结果显示在父会话里。
+- 不流式显示助手的实时输出：文本在步骤提交时出现，因此被重试的尝试不会显示。
+- 宿主不在线上传递请求标识，重新下发的审批按工具名、调用 id 与原因匹配到之前的 `ref`；两个完全相同的待决请求会共用一次匹配。
+
+<a id="dev-note"></a>
+### 开发备注
+
+<details>
+<summary>维护者工作上下文 — 点击展开</summary>
+
+无。
+
+</details>

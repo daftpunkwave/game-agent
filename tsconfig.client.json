@@ -20,6 +20,9 @@
       "path": "./packages/api/remote-gateway/tsconfig.client.json"
     },
     {
+      "path": "./packages/client/attach"
+    },
+    {
       "path": "./packages/client/config"
     },
     {

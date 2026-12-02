@@ -55,6 +55,7 @@
     "@game-agent/kernel": "workspace:*"
   },
   "devDependencies": {
+    "@game-agent/agent": "workspace:*",
     "@game-agent/api-remote-access": "workspace:*",
     "@game-agent/brand": "workspace:*",
     "@game-agent/client-connection": "workspace:*",

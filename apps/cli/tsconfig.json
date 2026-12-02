@@ -25,6 +25,9 @@
       "path": "../../packages/behavior/behavior-tree"
     },
     {
+      "path": "../../packages/client/attach"
+    },
+    {
       "path": "../../packages/boot/cmdline"
     },
     {

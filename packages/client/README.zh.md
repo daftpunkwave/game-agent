@@ -22,16 +22,17 @@ kind: "package-group"
 <a id="packages"></a>
 ## 包列表
 
-`packages/client/` 下包含四个直属包；`store/` 是库包，其余为插件包：
+`packages/client/` 下包含五个直属包；`store/` 与 `attach/` 是库包，其余为插件包：
 
 | 包目录 | 服务键 | 职责 |
 |---|---|---|
+| [`attach/`](attach/README.zh.md) | 无（`game-agent-attach` 命令） | 运行中宿主的终端客户端：跟随会话、发送消息、回答审批与提问 |
 | [`config/`](config/README.zh.md) | `ctx.config`（仅声明） | 宿主同步给客户端的插件配置类型；两侧均不注册任何内容 |
 | [`connection/`](connection/README.zh.md) | `ctx.connection`、`ctx['connection.authentication']` | `/api` 鉴权 RPC 传输桥接、`Peer` 准入控制、受信任来源校验与浏览器重连策略；`./client` 入口安装客户端载体 |
 | [`file-upload/`](file-upload/README.zh.md) | `ctx.fileUploads` | 流式二进制/图片上传路由（`/api/session/uploadFileBinary`）与提示词附件绑定回执 |
 | [`store/`](store/README.zh.md) | 无 | 可观察快照与存储契约，以及基于 Zustand/Immer 的存储引擎 |
 
-这里的客户端代码运行在浏览器中（`gameAgent.client.platform: "web"`，经 `./client` 入口加载），或运行在 Node.js 中（`"node"`）。Node 客户端包（例如连接到运行中宿主的终端客户端）以 `bin` 入口提供命令；CLI 与其他宿主代码以子进程运行它们，从不导入。规则见 [`packages/AGENTS.md`](../AGENTS.md)，由 `pnpm check:boundaries` 强制执行。
+这里的客户端代码运行在浏览器中（`gameAgent.client.platform: "web"`，经 `./client` 入口加载），或运行在 Node.js 中（`"node"`）。Node 客户端包（例如终端客户端 [`attach/`](attach/README.zh.md)）以 `bin` 入口提供命令；CLI 与其他宿主代码以子进程运行它们，从不导入。规则见 [`packages/AGENTS.md`](../AGENTS.md)，由 `pnpm check:boundaries` 强制执行。
 
 <a id="related-documentation"></a>
 ## 相关文档

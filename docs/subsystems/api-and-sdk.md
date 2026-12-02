@@ -18,7 +18,7 @@ These groups handle configuration boot, profile composition bundles, generated T
 |---|---|---|
 | [`typert`](../../packages/typert/README.md) | `protocol`, `generator`, `registry`, `loader` | Build-time TypeScript reflection (`scripts/generate-typert.ts`), `./typert` / `./remote` artifacts, `@Remote` metadata, and automatic loader mounting |
 | [`api`](../../packages/api/README.md) | `remote-gateway`, `remote-access`, `remotes`, `job-controller`, `session-controller`, `settings-controller`, `terminal-controller`, `workspace-controller`, `workspace-files` | Method-level access control and typed Remote BFF owners across sessions, jobs, settings, terminals, and workspace files |
-| [`sdk`](../../packages/sdk/README.md) & [`client`](../../packages/client/README.md) | `sdk-protocol`, `sdk-jsonrpc-server`, `sdk-client`, `config`, `connection`, `file-upload`, `store` | Newline-delimited JSON-RPC over stdio (`shutdown` / EOF lifecycle) and the TypeScript client that spawns it, host and browser/Node client transport, synced config types, client stores, and upload bindings |
+| [`sdk`](../../packages/sdk/README.md) & [`client`](../../packages/client/README.md) | `sdk-protocol`, `sdk-jsonrpc-server`, `sdk-client`, `attach`, `config`, `connection`, `file-upload`, `store` | Newline-delimited JSON-RPC over stdio (`shutdown` / EOF lifecycle) and the TypeScript client that spawns it, host and browser/Node client transport, the `game-agent attach` terminal client of a running host, synced config types, client stores, and upload bindings |
 
 ## Storage, settings, identity, and test support
 

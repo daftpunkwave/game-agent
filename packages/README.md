@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 232 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 50 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 233 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 50 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 
@@ -85,7 +85,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`sdk/`](sdk/README.md) | Stdio JSON-RPC wire protocol, out-of-process server, and TypeScript client | 3 |
 | [`typert/`](typert/README.md) | Type reflection protocol, AST generator, registry, and loader | 4 |
 | [`host/`](host/README.md) | HTTP/HTTPS webserver, token auth, directory picker, static SPA, inventory | 5 |
-| [`client/`](client/README.md) | Host RPC connections, the browser/Node client carrier, synced config types, client stores, and file uploads | 4 |
+| [`client/`](client/README.md) | Host RPC connections, the browser/Node client carrier, the terminal attach client, synced config types, client stores, and file uploads | 5 |
 | [`settings/`](settings/README.md) | Layered runtime settings domain service | 1 |
 | [`storage/`](storage/README.md) | Key/domain storage seam with JSON and SQLite backends | 4 |
 | [`identity/`](identity/README.md) | Anonymous installation identity helper | 1 |

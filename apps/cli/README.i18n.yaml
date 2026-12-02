@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write apps/cli/README.md
 /game-agent-cli:
-  en: 051a136a837de72e
-  zh: 71f0bbb5e68b3cf1
+  en: 6289dcdadf668f99
+  zh: 213d2ed21d8df486
 /game-agent-cli/summary:
   en: 644a2d02d364e1e1
   zh: d0e1edaeeffd3698
@@ -12,8 +12,8 @@
   en: 0b53f25636156dec
   zh: 64d3b7b077200863
 /game-agent-cli/game-subcommands:
-  en: cc4b8a0580ea5d6e
-  zh: a805ef473c7cb54d
+  en: 4ad084ca23a9ca5a
+  zh: 28a26a5a228d7f9f
 /game-agent-cli/profile-launcher-mode:
   en: 3514f695d7f1865a
   zh: 1d850065baa594b6
@@ -21,5 +21,5 @@
   en: 0da263655d395e81
   zh: c637913c566b9139
 /game-agent-cli/source-layout:
-  en: 8b1865cd52355102
-  zh: ba21851adf77dd91
+  en: 6c94027640344d1d
+  zh: 2960c2d099f8056c
