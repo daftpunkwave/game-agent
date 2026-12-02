@@ -272,17 +272,22 @@ async function main(): Promise<number> {
           if (specifier.startsWith('node:') || kind === 'tests' && rootDevDependencies.has(name)) continue
           if (fixtureScopes.some((scope) => specifier.startsWith(scope))) continue
           if (name === item.name) {
-            // Tests may exercise the public entry of the package under test by name; sources import their own files relatively.
-            if (kind !== 'tests') violations.push(`${where}: import files of the same package relatively, not as ${specifier}`)
+            // Tests may exercise the public entry of the package under test by name; sources import their own files
+            // relatively, except the generated `./typert` and `./remote` entries, which exist only under `lib/`.
+            const generatedEntry = specifier === `${name}/typert` || specifier === `${name}/remote`
+            if (kind !== 'tests' && !(generatedEntry && item.publishesTypert)) violations.push(`${where}: import files of the same package relatively, not as ${specifier}`)
             continue
           }
           const typeOnly = /^\s*(?:import|export)\s+type\s/.test(match[0])
-          const declared = item.dependencies.has(name) || ((kind === 'tests' || typeOnly) && item.devDependencies.has(name))
+          // A type-only import of a package that ships no JavaScript (`mdast`) is declared through its `@types/` package.
+          const typesName = `@types/${name.startsWith('@') ? name.slice(1).replace('/', '__') : name}`
+          const declared = item.dependencies.has(name) || ((kind === 'tests' || typeOnly) && (item.devDependencies.has(name) || item.devDependencies.has(typesName)))
           if (!declared) violations.push(`${where}: ${name} is imported but not declared in ${kind === 'src' ? 'dependencies' : 'dependencies or devDependencies'}`)
           const target = workspace.get(name)
           const subpath = `.${specifier.slice(name.length)}`
-          // Tests may reach individual source modules (for example to mock them) when the package maps ./src/*.
-          const testSourceImport = kind === 'tests' && target?.exposesSource === true && subpath.startsWith('./src/')
+          // Tests, and the test-support packages whose sources only tests load, may reach individual source modules
+          // (for example to mock them, or to boot a browser client the way its shell does) when the package maps ./src/*.
+          const testSourceImport = (kind === 'tests' || item.group === 'test-support') && target?.exposesSource === true && subpath.startsWith('./src/')
           if (target !== undefined && specifier !== name && !target.entries.has(subpath) && !testSourceImport) {
             violations.push(`${where}: ${specifier} is not an entry declared in the exports of ${name}`)
           }

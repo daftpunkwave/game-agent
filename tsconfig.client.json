@@ -10,9 +10,13 @@
   },
   "include": [
     "packages/*/*/tests/**/*.client.*",
-    "apps/*/tests/**/*.client.*"
+    "apps/*/tests/**/*.client.*",
+    "packages/client/*/tests/**/*",
+    "packages/*/*/src/css-modules.d.ts",
+    "scripts/shipped-locales.ts"
   ],
   "exclude": [
+    "packages/client/*/tests/**/*.host.*",
     "packages/typert/generator/tests/fixtures/**"
   ],
   "references": [

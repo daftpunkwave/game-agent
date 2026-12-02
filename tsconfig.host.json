@@ -5,16 +5,32 @@
     "noEmit": true,
     "rewriteRelativeImportExtensions": false
   },
+  "files": [
+    "packages/client/connection/tests/api-request-trust.host.spec.ts",
+    "packages/client/connection/tests/authentication.host.spec.ts",
+    "packages/client/connection/tests/binary-rpc.host.spec.ts",
+    "packages/client/connection/tests/fetch-routes.host.spec.ts",
+    "packages/client/connection/tests/http-bridge.host.spec.ts",
+    "packages/client/connection/tests/node-half.host.spec.ts",
+    "packages/client/connection/tests/rpc-schema.host.spec.ts",
+    "packages/client/connection/tests/web-authorization.host.spec.ts",
+    "packages/client/file-upload/tests/file-upload-http.host.spec.ts"
+  ],
   "include": [
     "packages/*/*/tests/**/*",
     "apps/*/tests/**/*",
     "scripts/**/*",
     "vitest.config.ts",
-    "vitest.e2e.config.ts"
+    "vitest.e2e.config.ts",
+    "tsdown.config.ts",
+    "packages/client/tsdown.client.ts",
+    "packages/*/*/tsdown.config.ts",
+    "apps/*/vite.config.ts"
   ],
   "exclude": [
     "packages/*/*/tests/**/*.client.*",
     "apps/*/tests/**/*.client.*",
+    "packages/client/*/tests/**/*",
     "packages/typert/generator/tests/fixtures/**"
   ],
   "references": [
