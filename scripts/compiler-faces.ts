@@ -14,7 +14,21 @@
  * kernel and the protocol types are shared leaves that both programs compile, and their augmentations do not
  * conflict, so the walk stops there.
  * The face of a package is read from its project files: `tsconfig.host.json` plus `tsconfig.client.json` mark a Dual
- * package, and a `tsconfig.json` extending `tsconfig.base.client.json` marks a Client package.
+ * package, and a `tsconfig.json` extending `tsconfig.base.client.json` or `tsconfig.base.client-node.json` marks a
+ * Client package.
+ * `clientDeclarationViolations(root)` returns diagnostics for the `gameAgent.client` manifest declaration:
+ * - only the keys `platform`, `inject`, `external`, and `immediately`; `platform` is `"web"` (browser code) or
+ *   `"node"` (a Client package that runs under Node.js, such as a terminal client); `inject` and `external` are string
+ *   arrays and `immediately` a boolean;
+ * - a `"web"` package exports a `./client` entry, the bundle a browser loads;
+ * - a `"node"` package lives in the `client` group, has no `src/client/` directory, exports no `./client` entry, sets
+ *   none of `inject`, `external`, and `immediately` (they describe a browser bundle), and declares each `bin` command
+ *   as `./lib/<name>.js` with a matching `src/<name>.ts` that starts with `#!/usr/bin/env node` and is not exported;
+ * - a Host package or application may declare a Client package as a runtime dependency only when that package is
+ *   `"node"` and declares a `bin`: Host code then reaches it as a separate process (resolving its manifest), never by
+ *   importing it;
+ * - a test that is not a `*.client.*` file must not import the sources of a Client package by relative path: the
+ *   Host program compiles it.
  * Constraints: Static text analysis; run from the repository root after `pnpm sync:projects`. Type-only imports count:
  * a type pulls the declaring module's `Context` augmentation into the program just like a value import.
  */
@@ -25,6 +39,15 @@ import { compareCodeUnits } from '../packages/kernel/kit/src/order.ts'
 
 type Face = 'host' | 'client'
 type Shape = 'host' | 'client' | 'dual'
+
+/** Base project files whose extension marks a single-face Client package: browser code, and Node-hosted Client code. */
+const CLIENT_BASES = ['/tsconfig.base.client.json', '/tsconfig.base.client-node.json'] as const
+/** Values of `gameAgent.client.platform`. */
+const CLIENT_PLATFORMS = ['web', 'node'] as const
+/** Keys of `gameAgent.client`. `inject` and `immediately` describe a browser bundle row. */
+const CLIENT_DECLARATION_KEYS = ['platform', 'inject', 'immediately', 'external'] as const
+/** First line of a `bin` source file. */
+const NODE_SHEBANG = '#!/usr/bin/env node'
 
 interface FacePackage {
   readonly name: string
@@ -86,7 +109,10 @@ async function loadFacePackage(dir: string): Promise<FacePackage | undefined> {
   if (manifest?.name === undefined) return undefined
   let shape: Shape = 'host'
   if (await exists(join(dir, 'tsconfig.host.json')) && await exists(join(dir, 'tsconfig.client.json'))) shape = 'dual'
-  else if ((await readJson<{ extends?: string }>(join(dir, 'tsconfig.json')))?.extends?.endsWith('tsconfig.base.client.json') === true) shape = 'client'
+  else {
+    const extendsPath = (await readJson<{ extends?: string }>(join(dir, 'tsconfig.json')))?.extends ?? ''
+    if (CLIENT_BASES.some((base) => extendsPath.endsWith(base))) shape = 'client'
+  }
   const hostEntries = new Set<string>()
   const clientEntries = new Set<string>()
   for (const [subpath, value] of Object.entries(manifest.exports ?? {})) {
@@ -226,6 +252,139 @@ async function isNeutralModule(file: string, seen = new Set<string>()): Promise<
     if (source === undefined || !await isNeutralModule(join(target.dir, source), seen)) return false
   }
   return true
+}
+
+interface ClientManifest {
+  readonly name?: string
+  readonly bin?: unknown
+  readonly exports?: Record<string, unknown>
+  readonly dependencies?: Record<string, string>
+  readonly peerDependencies?: Record<string, string>
+  readonly gameAgent?: { readonly client?: unknown }
+}
+
+interface DeclaredPackage {
+  readonly item: FacePackage
+  readonly group: string | undefined
+  readonly manifest: ClientManifest
+  /** The parsed `gameAgent.client.platform`, when the declaration is well formed enough to read it. */
+  readonly platform: string | undefined
+}
+
+/** Every value an `exports` entry names under any condition, as package-relative paths. */
+function exportTargets(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (value === null || typeof value !== 'object') return []
+  return Object.values(value as Record<string, unknown>).flatMap(exportTargets)
+}
+
+function isStringArray(value: unknown): boolean {
+  return Array.isArray(value) && value.every((entry) => typeof entry === 'string')
+}
+
+/** Diagnostics for the shape of one `gameAgent.client` declaration, in manifest terms. */
+function declarationShapeViolations(where: string, declaration: unknown): string[] {
+  if (declaration === null || typeof declaration !== 'object' || Array.isArray(declaration)) return [`${where}: gameAgent.client must be an object`]
+  const fields = declaration as Record<string, unknown>
+  const violations: string[] = []
+  for (const key of Object.keys(fields)) {
+    if (!(CLIENT_DECLARATION_KEYS as readonly string[]).includes(key)) violations.push(`${where}: gameAgent.client.${key} is not a known key; use ${CLIENT_DECLARATION_KEYS.join(', ')}`)
+  }
+  if (!(CLIENT_PLATFORMS as readonly unknown[]).includes(fields['platform'])) violations.push(`${where}: gameAgent.client.platform must be "web" or "node"`)
+  for (const key of ['inject', 'external']) {
+    if (fields[key] !== undefined && !isStringArray(fields[key])) violations.push(`${where}: gameAgent.client.${key} must be an array of strings`)
+  }
+  if (fields['immediately'] !== undefined && typeof fields['immediately'] !== 'boolean') violations.push(`${where}: gameAgent.client.immediately must be a boolean`)
+  return violations
+}
+
+/** Diagnostics for the layout and `bin` of a package that declares `gameAgent.client.platform: "node"`. */
+async function nodeClientViolations(root: string, declared: DeclaredPackage): Promise<string[]> {
+  const { item, group, manifest } = declared
+  const where = toPosix(relative(root, join(item.dir, 'package.json')))
+  const fields = manifest.gameAgent?.client as Record<string, unknown>
+  const violations: string[] = []
+  if (group !== 'client') violations.push(`${where}: a Node-hosted Client package (gameAgent.client.platform "node") belongs in packages/client/`)
+  if ((await listTypeScript(join(item.dir, 'src', 'client'))).length > 0) violations.push(`${where}: a Node-hosted Client package has no src/client/ directory; all of src/ is Client code`)
+  if (manifest.exports?.['./client'] !== undefined) violations.push(`${where}: a Node-hosted Client package exports no ./client entry; its entries are Client code already`)
+  for (const key of ['inject', 'external', 'immediately']) {
+    if (fields[key] !== undefined) violations.push(`${where}: gameAgent.client.${key} describes a browser bundle; a Node-hosted Client package does not set it`)
+  }
+  if (manifest.bin === undefined) return violations
+  if (manifest.bin === null || typeof manifest.bin !== 'object' || Array.isArray(manifest.bin)) {
+    violations.push(`${where}: bin must be an object mapping each command name to ./lib/<name>.js`)
+    return violations
+  }
+  const exported = new Set(Object.values(manifest.exports ?? {}).flatMap(exportTargets))
+  for (const [command, target] of Object.entries(manifest.bin as Record<string, unknown>)) {
+    const match = typeof target === 'string' ? /^\.\/lib\/([a-z0-9][a-z0-9-]*)\.js$/.exec(target) : null
+    if (match === null) {
+      violations.push(`${where}: bin.${command} must be ./lib/<name>.js, compiled from src/<name>.ts`)
+      continue
+    }
+    const source = `./src/${match[1] as string}.ts`
+    const text = await readFile(join(item.dir, source), 'utf8').catch(() => undefined)
+    if (text === undefined) violations.push(`${where}: bin.${command} needs its source ${source}`)
+    else if (!text.startsWith(`${NODE_SHEBANG}\n`) && !text.startsWith(`${NODE_SHEBANG}\r\n`)) violations.push(`${where}: ${source} must start with "${NODE_SHEBANG}"`)
+    if (exported.has(source) || exported.has(target as string)) violations.push(`${where}: ${source} is a bin entry and must not also be exported; export a module it calls instead`)
+  }
+  return violations
+}
+
+/**
+ * Collect every violation of the `gameAgent.client` declaration rules in the workspace at `root`.
+ * @param root - repository root.
+ * @returns repository-relative diagnostics, sorted.
+ */
+export async function clientDeclarationViolations(root: string): Promise<string[]> {
+  const located: { dir: string; group: string | undefined }[] = []
+  for (const group of await listDirectories(join(root, 'packages'))) {
+    for (const name of await listDirectories(join(root, 'packages', group))) located.push({ dir: join(root, 'packages', group, name), group })
+  }
+  for (const name of await listDirectories(join(root, 'apps'))) located.push({ dir: join(root, 'apps', name), group: undefined })
+  const declared: DeclaredPackage[] = []
+  for (const { dir, group } of located) {
+    const item = await loadFacePackage(dir)
+    const manifest = await readJson<ClientManifest>(join(dir, 'package.json'))
+    if (item === undefined || manifest === undefined) continue
+    const client = manifest.gameAgent?.client
+    const platform = client !== null && typeof client === 'object' ? (client as Record<string, unknown>)['platform'] : undefined
+    declared.push({ item, group, manifest, platform: typeof platform === 'string' ? platform : undefined })
+  }
+  const byName = new Map(declared.map((entry) => [entry.item.name, entry]))
+  const violations: string[] = []
+  for (const entry of declared) {
+    const where = toPosix(relative(root, join(entry.item.dir, 'package.json')))
+    if (entry.manifest.gameAgent?.client !== undefined) {
+      const shape = declarationShapeViolations(where, entry.manifest.gameAgent.client)
+      violations.push(...shape)
+      if (shape.length === 0 && entry.platform === 'web' && entry.manifest.exports?.['./client'] === undefined) {
+        violations.push(`${where}: gameAgent.client.platform "web" names a browser bundle; export it as ./client`)
+      }
+      if (shape.length === 0 && entry.platform === 'node') violations.push(...await nodeClientViolations(root, entry))
+    }
+    if (entry.item.shape !== 'client') {
+      for (const section of ['dependencies', 'peerDependencies'] as const) {
+        for (const name of Object.keys(entry.manifest[section] ?? {})) {
+          const target = byName.get(name)
+          if (target?.item.shape !== 'client') continue
+          if (target.platform === 'node' && target.manifest.bin !== undefined) continue
+          violations.push(`${where}: ${section} declares the Client package ${name}; Host code may depend at run time only on a Node-hosted Client package with a bin, which it runs as a separate process`)
+        }
+      }
+    }
+    if (entry.item.shape === 'client') {
+      for (const file of await listTypeScript(join(entry.item.dir, 'tests'))) {
+        if (fileFace(entry.item, file) === 'client' || toPosix(file).includes('/tests/fixtures/')) continue
+        for (const specifier of importSpecifiers(await readFile(file, 'utf8'))) {
+          if (!specifier.startsWith('.')) continue
+          const local = toPosix(relative(entry.item.dir, resolve(dirname(file), specifier)))
+          if (local.startsWith('src/')) violations.push(`${toPosix(relative(root, file))}: ${specifier} is a source of the Client package ${entry.item.name}; import it from a *.client.* test`)
+        }
+      }
+    }
+  }
+  return violations.sort(compareCodeUnits)
 }
 
 interface ProjectFile {

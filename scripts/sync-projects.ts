@@ -10,7 +10,9 @@
  * - Host: everything outside the Client shapes; one `tsconfig.json` over `tsconfig.base.json`.
  * - Client: a package in the `client` group with no Host entry (`src/index.ts` absent, or every source file under
  *   `src/client/`), or one whose sources import the `./client` entry of a Dual package; one `tsconfig.json` over
- *   `tsconfig.base.client.json`.
+ *   `tsconfig.base.client.json`. A Client package whose manifest declares `gameAgent.client.platform: "node"` runs
+ *   under Node.js instead of a browser, and its `tsconfig.json` extends `tsconfig.base.client-node.json` (the Client
+ *   base plus Node.js types) instead; it is still a Client package, never Dual.
  * - Dual: a package with both `src/client/` and Host sources; `tsconfig.json` is a file-less solution that references
  *   `tsconfig.host.json` (all of `src` except `src/client/`) and `tsconfig.client.json` (`src/client/` plus the
  *   files outside it that `src/client/` reaches through relative imports). The Host face emits to `lib/`, the Client
@@ -35,6 +37,8 @@ interface Project {
   readonly name: string
   readonly dir: string
   readonly shape: Shape
+  /** Client packages that declare `gameAgent.client.platform: "node"`: compiled with Node.js types. */
+  readonly nodeHosted: boolean
   readonly workspaceDependencies: readonly string[]
   /** Dual packages: files outside `src/client/` that the Client face reaches, relative to the package. */
   readonly sharedClientFiles: readonly string[]
@@ -55,6 +59,7 @@ interface Manifest {
   dependencies?: Record<string, string>
   peerDependencies?: Record<string, string>
   devDependencies?: Record<string, string>
+  gameAgent?: { client?: { platform?: unknown } }
 }
 
 /** Compiler options this script owns in package projects; other options are kept as they are. */
@@ -167,6 +172,11 @@ async function declaresHostPlugin(entry: string): Promise<boolean> {
   return behavingApply || /^export\s+default\s+(?:class\b|[A-Z]\w*\s*$)/m.test(text) || /['"]node:[a-z_/]+['"]/.test(text)
 }
 
+/** Whether a manifest declares a Client package that runs under Node.js (`gameAgent.client.platform: "node"`). */
+function isNodeHostedClient(manifest: Manifest): boolean {
+  return manifest.gameAgent?.client?.platform === 'node'
+}
+
 async function collectProjects(): Promise<Project[]> {
   const located: { dir: string; group: string | undefined }[] = []
   for (const group of await listDirectories(join(root, 'packages'))) {
@@ -180,7 +190,11 @@ async function collectProjects(): Promise<Project[]> {
   }
   const names = new Set(manifests.map(({ manifest }) => manifest.name))
   const layouts = new Map<string, Shape>()
-  for (const { dir, group, manifest } of manifests) layouts.set(manifest.name as string, await layoutShape(dir, group))
+  // The declaration decides the shape of a Node-hosted Client package: its Node built-in imports would otherwise read
+  // as a Host plugin entry. `check:boundaries` verifies that the declaration fits the package's group and layout.
+  for (const { dir, group, manifest } of manifests) {
+    layouts.set(manifest.name as string, isNodeHostedClient(manifest) ? 'client' : await layoutShape(dir, group))
+  }
   const projects: Project[] = []
   for (const { dir, manifest } of manifests) {
     const sourceImports = await importedPackages(join(dir, 'src'))
@@ -191,6 +205,7 @@ async function collectProjects(): Promise<Project[]> {
       name: manifest.name as string,
       dir,
       shape,
+      nodeHosted: isNodeHostedClient(manifest),
       workspaceDependencies: [...new Set([...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {}), ...devFromSource])]
         .filter((dependency) => names.has(dependency) && dependency !== manifest.name)
         .sort(compareCodeUnits),
@@ -247,8 +262,9 @@ function packageConfigs(project: Project, byName: ReadonlyMap<string, Project>, 
   if (project.shape !== 'dual') {
     const face = project.shape === 'client' ? 'client' : 'host'
     const kept = wasDual ? sharedOptions(keptOptions(existing.get(hostPath)), keptOptions(existing.get(clientPath))) : keptOptions(existing.get(main))
+    const baseFile = face === 'host' ? 'tsconfig.base.json' : project.nodeHosted ? 'tsconfig.base.client-node.json' : 'tsconfig.base.client.json'
     configs.set(main, {
-      extends: base(face === 'client' ? 'tsconfig.base.client.json' : 'tsconfig.base.json'),
+      extends: base(baseFile),
       compilerOptions: { rootDir: 'src', outDir: 'lib', tsBuildInfoFile: 'lib/tsconfig.tsbuildinfo', ...kept },
       include: ['src'],
       references: references(project, byName, face),

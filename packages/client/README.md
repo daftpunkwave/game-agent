@@ -31,6 +31,8 @@ Four packages live directly under `packages/client/`; `store/` is a library and 
 | [`file-upload/`](file-upload/README.md) | `ctx.fileUploads` | Streaming binary/image upload route (`/api/session/uploadFileBinary`) and prompt binding receipts |
 | [`store/`](store/README.md) | None | Observable snapshot and store contracts and the Zustand/Immer store engine |
 
+Client code here runs in a browser (`gameAgent.client.platform: "web"`, loaded through a `./client` entry) or under Node.js (`"node"`). A Node-hosted Client package, such as a terminal client of a running host, ships its commands as `bin` entries; the CLI and other host code run them as child processes and never import them. [`packages/AGENTS.md`](../AGENTS.md) lists the rules, and `pnpm check:boundaries` enforces them.
+
 <a id="related-documentation"></a>
 ## Related documentation
 

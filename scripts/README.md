@@ -9,11 +9,11 @@ The `scripts/` directory contains the repository's build generators, TypeScript 
 | Script | Command | Responsibility |
 |---|---|---|
 | [`generate-typert.ts`](generate-typert.ts) | `pnpm generate:typert` | Generates Typert host reflection and Remote client modules before `tsc -b` |
-| [`sync-projects.ts`](sync-projects.ts) | `pnpm sync:projects` | Regenerates the root solution, the Host and Client aggregates, and each package's project files by compiler face (`--check` verifies freshness) |
-| [`check-boundaries.ts`](check-boundaries.ts) | `pnpm check:boundaries` | Checks declared dependencies, unused runtime deps, entry exports, acyclic graph, layer rules, cognition I/O restrictions, MCP SDK confinement, and Host/Client face separation through [`compiler-faces.ts`](compiler-faces.ts) |
+| [`sync-projects.ts`](sync-projects.ts) | `pnpm sync:projects` | Regenerates the root solution, the Host and Client aggregates, and each package's project files by compiler face; a Node-hosted Client package (`gameAgent.client.platform: "node"`) gets `tsconfig.base.client-node.json` (`--check` verifies freshness) |
+| [`check-boundaries.ts`](check-boundaries.ts) | `pnpm check:boundaries` | Checks declared dependencies, unused runtime deps, entry exports, acyclic graph, layer rules, cognition I/O restrictions, MCP SDK confinement, and, through [`compiler-faces.ts`](compiler-faces.ts), Host/Client face separation and the `gameAgent.client` declaration rules |
 | [`check-headers.ts`](check-headers.ts) | `pnpm check:headers` | Enforces source file headers (`Responsibilities`, `Contracts`, `Constraints` or package exceptions) and bans leftover markers and `console.log` |
 | [`check-notices.ts`](check-notices.ts) | `pnpm check:notices` | Verifies [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md) against runtime dependencies and allowed licenses (`--write` via `pnpm sync:notices`) |
-| [`check-smoke.ts`](check-smoke.ts) | `pnpm check:smoke` | Imports every compiled runtime package entry under Node.js and runs `apps/cli/lib/main.js help` |
+| [`check-smoke.ts`](check-smoke.ts) | `pnpm check:smoke` | Imports every compiled runtime package entry under Node.js, runs every package `bin` with `--help`, and runs `apps/cli/lib/main.js help` |
 | [`check-conventions.ts`](check-conventions.ts) | `pnpm check:conventions` | Verifies Conventional Commits and English-only rules on commit messages, PR titles, and PR descriptions |
 | [`test-setup.ts`](test-setup.ts) | Vitest `setupFiles` | Clears ambient proxy environment variables before test modules load |
 

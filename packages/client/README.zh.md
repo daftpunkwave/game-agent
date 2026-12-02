@@ -31,6 +31,8 @@ kind: "package-group"
 | [`file-upload/`](file-upload/README.zh.md) | `ctx.fileUploads` | 流式二进制/图片上传路由（`/api/session/uploadFileBinary`）与提示词附件绑定回执 |
 | [`store/`](store/README.zh.md) | 无 | 可观察快照与存储契约，以及基于 Zustand/Immer 的存储引擎 |
 
+这里的客户端代码运行在浏览器中（`gameAgent.client.platform: "web"`，经 `./client` 入口加载），或运行在 Node.js 中（`"node"`）。Node 客户端包（例如连接到运行中宿主的终端客户端）以 `bin` 入口提供命令；CLI 与其他宿主代码以子进程运行它们，从不导入。规则见 [`packages/AGENTS.md`](../AGENTS.md)，由 `pnpm check:boundaries` 强制执行。
+
 <a id="related-documentation"></a>
 ## 相关文档
 

@@ -3,8 +3,9 @@
  * the test runner resolves every workspace package to its TypeScript source.
  * Contracts: Requires `pnpm build` first. Imports every runtime entry declared in the `exports` of each
  * `packages/<group>/<name>/package.json` the way Node.js resolves it (the source condition and type entries are
- * ignored), then runs `apps/cli/lib/main.js help` in a child process. Prints every failure and exits with code 1
- * when any exists.
+ * ignored), runs every `bin` command a package declares with `--help` in a child process (each must exit with code
+ * 0), then runs `apps/cli/lib/main.js help` in a child process. Prints every failure and exits with code 1 when any
+ * exists.
  * Constraints: Loading an entry must not need network access; a failure in one entry does not stop the others
  * from being checked; an entry whose compiled file is missing is reported as not built.
  */
@@ -54,12 +55,32 @@ async function exists(path: string): Promise<boolean> {
   return access(path).then(() => true, () => false)
 }
 
+/** The `bin` commands a package declares, as absolute paths of their compiled files. */
+async function binsOf(dir: string): Promise<{ command: string; file: string }[]> {
+  const manifest = JSON.parse(await readFile(join(dir, 'package.json'), 'utf8')) as { bin?: unknown }
+  if (manifest.bin === null || typeof manifest.bin !== 'object') return []
+  return Object.entries(manifest.bin as Record<string, unknown>)
+    .filter((entry): entry is [string, string] => typeof entry[1] === 'string')
+    .map(([command, target]) => ({ command, file: join(dir, target) }))
+}
+
 async function main(): Promise<number> {
   const root = process.cwd()
   const failures: string[] = []
   let loaded = 0
+  let commands = 0
   for (const group of await listDirectories(join(root, 'packages'))) {
     for (const name of await listDirectories(join(root, 'packages', group))) {
+      for (const { command, file } of await binsOf(join(root, 'packages', group, name))) {
+        const where = relative(root, file).replaceAll('\\', '/')
+        if (!(await exists(file))) {
+          failures.push(`${where}: not built; run \`pnpm build\` first`)
+          continue
+        }
+        const run = spawnSync(process.execPath, [file, '--help'], { encoding: 'utf8', timeout: 60_000 })
+        if (run.status !== 0) failures.push(`${where} --help (${command}): exit code ${String(run.status)}: ${(run.stderr || run.stdout).split('\n')[0] ?? ''}`)
+        else commands += 1
+      }
       for (const entry of await entriesOf(join(root, 'packages', group, name))) {
         const where = relative(root, entry).replaceAll('\\', '/')
         if (!(await exists(entry))) {
@@ -82,7 +103,7 @@ async function main(): Promise<number> {
     if (cli.status !== 0) failures.push(`apps/cli/lib/main.js help: exit code ${String(cli.status)}: ${(cli.stderr || cli.stdout).split('\n')[0] ?? ''}`)
   }
   for (const failure of failures) process.stderr.write(`${failure}\n`)
-  process.stdout.write(`check:smoke loaded ${loaded} compiled package entries and ran the CLI, ${failures.length} failure(s)\n`)
+  process.stdout.write(`check:smoke loaded ${loaded} compiled package entries, ran ${commands} package command(s) with --help, and ran the CLI, ${failures.length} failure(s)\n`)
   return failures.length === 0 ? 0 : 1
 }
 

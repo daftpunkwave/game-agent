@@ -52,11 +52,11 @@ scripts/                  repository and documentation gates
 pnpm install
 pnpm build              # generate Typert artifacts, then tsc -b: type-check everything and compile each package and app from src/ to lib/
 pnpm test               # vitest
-pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement, Host/Client compiler-face separation; tsconfig references match package dependencies
+pnpm check:boundaries   # declared deps, runtime declarations used by source, imports through declared entries, acyclic graph, layer rules for protocol and runtime packages, no Node I/O in cognition packages, SDK confinement, Host/Client compiler-face separation, `gameAgent.client` declarations (browser or Node-hosted Client packages); tsconfig references match package dependencies
 pnpm check:headers      # file headers with Responsibilities, Contracts, and Constraints (other content allowed); no debugger, TODO, FIXME, XXX, or HACK in packages and apps, and no console.log in their source files
 pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; their licenses are on the allow list
 pnpm check:docs         # translation pairing, line wrapping, relative links/anchors, doc budgets, package README summaries and standards
-pnpm check:smoke        # every compiled package entry loads and the compiled CLI runs under Node.js
+pnpm check:smoke        # every compiled package entry loads, every package `bin` exits 0 on --help, and the compiled CLI runs under Node.js
 pnpm check:static       # boundaries, headers, notices, and docs: platform-independent, needs no build
 pnpm check:runtime      # build, test, and smoke: the platform-sensitive part
 pnpm check              # all of the above: check:static first, then check:runtime
