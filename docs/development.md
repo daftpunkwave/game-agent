@@ -48,8 +48,11 @@ pnpm sync:projects
 | `pnpm check:notices` | Verify `THIRD_PARTY_NOTICES.md` matches runtime third-party dependencies and `.github/dependency-review-config.yml` licenses (`pnpm sync:notices` updates the table) |
 | `pnpm check:docs` | Run all bilingual pairing, line-wrap, link/anchor, wordcount budget, summary, and doc-standard gates |
 | `pnpm check:smoke` | Import every compiled package entry under Node.js and run `apps/cli/lib/main.js help` |
-| `pnpm check:static` | Run `check:boundaries`, `check:headers`, `check:notices`, and `check:docs`: platform-independent, no build required |
-| `pnpm check:runtime` | Run `pnpm build`, `pnpm test`, and `check:smoke`: the platform-sensitive part |
+| `pnpm check:static` | Aggregate static gate families and checker regressions without building |
+| `pnpm check:runtime` | Run separated source, build, smoke, keyless integration and artifact lanes |
+| `pnpm check:plan --base origin/main` | Explain affected gates, suites, platforms and fingerprints |
+| `pnpm check:affected --base origin/main` | Run applicable static and fast-source checks; add `--certify` for current-platform heavy verification |
+| `pnpm check:final-smoke` | Run the bounded compiled-CLI simulation after a build |
 | `pnpm check` | Run `check:static`, then `check:runtime` |
 | `pnpm check:conventions` | Verify Conventional Commits and English-only rules across `origin/main..HEAD` |
 | `pnpm game-agent <args...>` | Run the compiled CLI (`node apps/cli/lib/main.js`) after `pnpm build` |
@@ -67,4 +70,4 @@ Use `pnpm run verify:translation-pairing --list` to inspect pairing status acros
 
 ## CI workflows
 
-Pull requests to `main` must pass the required checks of the workflows in [`.github/workflows/`](../.github/README.md): `hygiene`, `check (ubuntu-latest)`, `conventions`, and `dependency-review`. Pull requests run `check` on Linux only; Windows runs `pnpm check:runtime` after the merge, on every push to `main`. [Quality Gates](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates) owns the trigger rules, the documentation-only fast path, and what to do when `check` fails on `main`.
+Pull requests must pass `hygiene`, `check (ubuntu-latest)`, `conventions`, and `dependency-review`. The check aggregate covers selected fast checks and explicitly approved certification; applicable Windows verification happens before merging, not as a full main rerun. Main receives matching proof and runs a short final smoke. [GitHub configuration](../.github/README.md) owns native approval, result reuse, coverage and missing-proof handling; [Quality Gates](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates) owns enforcement.

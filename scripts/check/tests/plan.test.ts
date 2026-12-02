@@ -1,0 +1,184 @@
+/**
+ * Responsibilities: Verify conservative affected-gate selection, platform classification and proof invalidation.
+ * Contracts: Tests use scratch repositories and synthetic package graphs; no production files or remote APIs change.
+ * Constraints: Assertions cover deletions, renamed packages, stale/failing proof and mandatory skipped test cases.
+ */
+import { deepEqual, equal, throws } from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { test } from 'node:test'
+import { affectedPackages } from '../plan/impact.ts'
+import { changedFiles } from '../plan/changes.ts'
+import { createPlan, isDocumentation, planArguments, staticGates } from '../plan/plan.ts'
+import { needsWindows, platformExclusion, suiteLane } from '../source/suites.ts'
+import { approvalConfigured } from '../ci/approval.ts'
+import { reportProblems } from '../source/run.ts'
+import { trustedRun, type WorkflowRun } from '../ci/github.ts'
+import { combineReceipts, receiptMatches } from '../ci/receipt.ts'
+import { reusable } from '../ci/reuse.ts'
+import { mainReceiptMatches } from '../ci/intake.ts'
+import { safeMember } from '../artifacts/archive.ts'
+import type { VerificationReceipt } from '../plan/contracts.ts'
+
+function fixture() {
+  const root = mkdtempSync(join(tmpdir(), 'game-agent-plan-'))
+  const put = (path: string, text: string) => {
+    mkdirSync(dirname(join(root, path)), { recursive: true })
+    writeFileSync(join(root, path), text)
+  }
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim()
+  git('init', '--quiet')
+  git('config', 'user.email', 'fixture@example.invalid')
+  git('config', 'user.name', 'Check Fixture')
+  put('package.json', '{"private":true}')
+  put('pnpm-lock.yaml', 'lockfileVersion: 9')
+  put('README.md', '# Fixture\n')
+  for (const [name, dependency] of [['algorithm', undefined], ['consumer', 'algorithm']] as const) {
+    put(`packages/behavior/${name}/package.json`, JSON.stringify({ name: `@game-agent/${name}`, dependencies: dependency === undefined ? {} : { [`@game-agent/${dependency}`]: 'workspace:*' } }))
+    put(`packages/behavior/${name}/src/index.ts`, 'export const value = 1\n')
+    put(`packages/behavior/${name}/tests/value.spec.ts`, "import { test } from 'vitest'\ntest('value', () => {})\n")
+  }
+  git('add', '.')
+  git('commit', '--quiet', '-m', 'test: establish fixture')
+  return { root, put, git, base: git('rev-parse', 'HEAD') }
+}
+
+test('documentation allow list protects runtime Markdown fixtures', () => {
+  equal(isDocumentation('docs/testing.md'), true)
+  equal(isDocumentation('packages/behavior/algorithm/README.zh.md'), true)
+  equal(isDocumentation('packages/behavior/algorithm/tests/instructions.md'), false)
+  equal(isDocumentation('packages/behavior/algorithm/src/prompt.md'), false)
+})
+
+test('the base and current package graph preserve removed and renamed consumers', () => {
+  const graph = [
+    { name: 'a', dir: 'packages/core/old', dependencies: [] },
+    { name: 'a', dir: 'packages/core/new', dependencies: [] },
+    { name: 'b', dir: 'packages/core/b', dependencies: ['a'] },
+    { name: 'c', dir: 'packages/core/c', dependencies: ['b'] },
+  ]
+  deepEqual(affectedPackages(['packages/core/old/src/index.ts'], graph), ['packages/core/b', 'packages/core/c', 'packages/core/old'])
+})
+
+test('gate families skip unrelated dependencies but keep document link validation', () => {
+  const gates = staticGates(['packages/behavior/algorithm/src/index.ts'], false)
+  equal(gates.headers, true)
+  equal(gates.boundaries, true)
+  equal(gates.notices, false)
+  equal(gates.docs, true)
+  equal(gates.tooling, false)
+  equal(staticGates(['pnpm-lock.yaml'], false).notices, true)
+})
+
+test('full PR delta keeps earlier runtime changes after a documentation-only push', () => {
+  const f = fixture()
+  try {
+    f.put('packages/behavior/algorithm/src/index.ts', 'export const value = 2\n')
+    f.git('add', '.')
+    f.git('commit', '--quiet', '-m', 'fix: change algorithm')
+    const first = createPlan(f.root, { base: f.base })
+    deepEqual(first.platforms, ['linux'])
+    equal(first.source.length, 2)
+    f.put('README.md', '# Changed documentation\n')
+    const next = createPlan(f.root, { base: f.base })
+    equal(next.fingerprints.runtime, first.fingerprints.runtime)
+    equal(next.fingerprints.source, first.fingerprints.source)
+    equal(next.platforms.length, 1)
+    equal(next.changed.includes('packages/behavior/algorithm/src/index.ts'), true)
+    f.put('packages/behavior/algorithm/tests/value.spec.ts', "import { test } from 'vitest'\ntest('updated', () => {})\n")
+    const changed = createPlan(f.root, { base: f.base })
+    equal(changed.fingerprints.verification.linux === first.fingerprints.verification.linux, false)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('a pure documentation PR needs no runtime certification', () => {
+  const f = fixture()
+  try {
+    f.put('README.md', '# Updated\n')
+    const plan = createPlan(f.root, { base: f.base })
+    deepEqual(plan.platforms, [])
+    deepEqual(plan.source, [])
+    equal(plan.smoke, false)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('deleted paths and untracked fixture inputs remain part of the delta', () => {
+  const f = fixture()
+  try {
+    rmSync(join(f.root, 'packages/behavior/algorithm/src/index.ts'))
+    f.put('packages/behavior/algorithm/tests/new.json', '{}')
+    const changed = changedFiles(f.root, f.base)
+    equal(changed.includes('packages/behavior/algorithm/src/index.ts'), true)
+    equal(changed.includes('packages/behavior/algorithm/tests/new.json'), true)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('E2E lanes are exhaustive and platform exclusions are explicit', () => {
+  equal(suiteLane('packages/ptc-runtime/ptc-runtime-node/tests/built-lib.e2e.ts'), 'artifacts')
+  equal(suiteLane('packages/core/agent-loop/tests/request-cache.e2e.ts'), 'external')
+  equal(suiteLane('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts'), 'integration')
+  throws(() => suiteLane('packages/core/unknown/tests/unknown.e2e.ts'), /classify/)
+  equal(platformExclusion('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts', 'windows') !== undefined, true)
+})
+
+test('platform selection follows concrete I/O consumers without treating every composition root as Windows-dependent', () => {
+  equal(needsWindows(['packages/behavior/behavior-tree', 'packages/boot/app', 'apps/cli']), false)
+  equal(needsWindows(['packages/behavior/behavior-tree', 'packages/fs/fs-local']), true)
+  equal(needsWindows(['packages/util/deque']), false)
+  equal(needsWindows(['packages/kernel/loader']), true)
+})
+
+test('unprotected or missing approval reviewers cannot authorize heavy execution', () => {
+  equal(approvalConfigured({}), false)
+  equal(approvalConfigured({ protection_rules: [{ type: 'required_reviewers', reviewers: [] }] }), false)
+  equal(approvalConfigured({ protection_rules: [{ type: 'required_reviewers', reviewers: [{}] }] }), false)
+  equal(approvalConfigured({ protection_rules: [{ type: 'required_reviewers', reviewers: [{ type: 'User', reviewer: { id: 1 } }] }] }), true)
+})
+
+test('unknown CLI flags do not silently change verification scope', () => {
+  throws(() => planArguments(['--base']), /requires a value/)
+  throws(() => planArguments(['--fast']), /Unknown/)
+  equal(planArguments(['--coverage']).full, true)
+})
+
+test('cancelled, failed and manual workflow runs are not PR proof', () => {
+  const run: WorkflowRun = { id: 1, run_attempt: 1, head_sha: 'abc', head_branch: 'feature', event: 'pull_request', conclusion: 'success', path: '.github/workflows/check.yml', pull_requests: [{ number: 1 }] }
+  const jobs = ['check (ubuntu-latest)', 'certification', 'verify (linux)'].map((name) => ({ name, conclusion: 'success' }))
+  equal(trustedRun(run, jobs, ['linux']), true)
+  equal(trustedRun({ ...run, conclusion: 'cancelled' }, jobs, ['linux']), false)
+  equal(trustedRun({ ...run, event: 'workflow_dispatch' }, jobs, ['linux']), false)
+  equal(trustedRun(run, jobs.slice(0, 2), ['linux']), false)
+})
+
+test('receipt invalidation and main tree parity are enforced', () => {
+  const f = fixture()
+  try {
+    f.put('packages/behavior/algorithm/src/index.ts', 'export const value = 2\n')
+    const plan = createPlan(f.root, { base: f.base })
+    const proof: VerificationReceipt = { version: 1, platform: 'linux', fingerprint: plan.fingerprints.verification.linux, runtime: plan.fingerprints.runtime,
+      policy: plan.fingerprints.policy, commit: plan.commit, tree: plan.tree, runId: '1', attempt: '1', node: 'v24.22.3',
+      integration: plan.integration.linux, artifacts: plan.artifacts.linux, outputDigest: 'a'.repeat(64), coverageDigest: null }
+    equal(receiptMatches(plan, proof, 'linux'), true)
+    equal(receiptMatches(plan, { ...proof, fingerprint: 'stale' }, 'linux'), false)
+    throws(() => combineReceipts(plan, [], '1', '1'), /Missing/)
+    const combined = combineReceipts(plan, [proof], '1', '1')
+    equal(reusable(plan, plan, combined), true)
+    equal(mainReceiptMatches({ ...plan, tree: 'different' }, plan, combined), false)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('mandatory empty or skipped integration results fail rather than become green', () => {
+  equal(reportProblems({ numTotalTests: 0 }, ['packages/core/a/tests/a.e2e.ts'], true).length, 2)
+  const file = 'packages/core/a/tests/a.e2e.ts'
+  equal(reportProblems({ numTotalTests: 1, testResults: [{ name: file, assertionResults: [{ status: 'pending', fullName: 'required' }] }] }, [file], true).length, 1)
+})
+
+test('compiled archives cannot extract links or traversal targets by path', () => {
+  equal(safeMember('packages/core/a/lib/index.js'), true)
+  equal(safeMember('apps/cli/lib/'), true)
+  equal(safeMember('packages/core/a/lib/../../src/index.ts'), false)
+  equal(safeMember('/etc/passwd'), false)
+  equal(safeMember('node_modules/unsafe.js'), false)
+})

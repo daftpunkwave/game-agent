@@ -14,6 +14,14 @@ import { access, readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
+/** execArgv + ProcessEnv -> plain-Node export conditions | Error. */
+export function assertCompiledResolution(execArgv: readonly string[], environment: NodeJS.ProcessEnv): void {
+  const injectedEnvironment = Object.entries(environment).find(([name, value]) => /^(?:NODE_OPTIONS|TSX(?:_.*)?|TS_NODE(?:_.*)?)$/i.test(name) && value?.trim())
+  if (injectedEnvironment !== undefined) throw new Error(`check:smoke requires plain Node without ${injectedEnvironment[0]}`)
+  const injectedFlag = execArgv.find((arg) => /^(?:--(?:conditions|import|loader|experimental-loader|require|experimental-config-file|experimental-default-config-file)(?:=|$)|-(?:C|r))/.test(arg))
+  if (injectedFlag !== undefined) throw new Error(`check:smoke requires plain Node without resolution flag ${injectedFlag}`)
+}
+
 /** Conditions tried, in order, when an export entry is an object, matching how Node.js resolves for itself. */
 const RUNTIME_CONDITIONS = ['node', 'import', 'default'] as const
 
@@ -70,6 +78,12 @@ async function binsOf(dir: string): Promise<{ command: string; file: string | un
 }
 
 async function main(): Promise<number> {
+  try {
+    assertCompiledResolution(process.execArgv, process.env)
+  } catch (error) {
+    process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`)
+    return 1
+  }
   const root = process.cwd()
   const failures: string[] = []
   let loaded = 0
@@ -108,7 +122,7 @@ async function main(): Promise<number> {
   const cliEntry = join(root, 'apps/cli/lib/main.js')
   if (!(await exists(cliEntry))) failures.push('apps/cli/lib/main.js: not built; run `pnpm build` first')
   else {
-    const cli = spawnSync(process.execPath, [cliEntry, 'help'], { encoding: 'utf8' })
+    const cli = spawnSync(process.execPath, [cliEntry, 'help'], { encoding: 'utf8', timeout: 60_000, killSignal: 'SIGKILL' })
     if (cli.status !== 0) failures.push(`apps/cli/lib/main.js help: exit code ${String(cli.status)}: ${(cli.stderr || cli.stdout).split('\n')[0] ?? ''}`)
   }
   for (const failure of failures) process.stderr.write(`${failure}\n`)
@@ -116,4 +130,4 @@ async function main(): Promise<number> {
   return failures.length === 0 ? 0 : 1
 }
 
-process.exitCode = await main()
+if (import.meta.main) process.exitCode = await main()

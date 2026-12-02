@@ -58,8 +58,11 @@ pnpm check:notices      # THIRD_PARTY_NOTICES.md matches runtime dependencies; t
 pnpm check:docs         # translation pairing, line wrapping, relative links/anchors, doc budgets, package README summaries and standards
 pnpm check:smoke        # every compiled package entry loads, every package `bin` exits 0 on --help, and the compiled CLI runs under Node.js
 pnpm check:static       # boundaries, headers, notices, and docs: platform-independent, needs no build
-pnpm check:runtime      # build, test, and smoke: the platform-sensitive part
-pnpm check              # all of the above: check:static first, then check:runtime
+pnpm check:runtime      # separated source tests, build, compiled smoke, keyless integration, and artifact E2E
+pnpm check              # explicit full current-platform gate: check:static, then check:runtime
+pnpm check:plan         # explain the affected gates, suites, platforms, and reusable input fingerprints
+pnpm check:affected     # selected static/fast-source checks; --certify additionally runs current-platform heavy lanes
+pnpm check:final-smoke  # bounded deterministic compiled-CLI simulation, no model or network
 pnpm check:conventions  # Conventional Commits and English-only commit messages in origin/main..HEAD (CI also checks PR title and description)
 pnpm sync:projects      # regenerate the tsconfig files (root solution, Host and Client aggregates, per-package faces) after adding a package or changing workspace dependencies
 pnpm sync:notices       # regenerate the runtime dependency table of THIRD_PARTY_NOTICES.md after changing third-party dependencies

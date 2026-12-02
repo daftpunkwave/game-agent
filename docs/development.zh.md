@@ -48,8 +48,11 @@ pnpm sync:projects
 | `pnpm check:notices` | 校验 `THIRD_PARTY_NOTICES.md` 与实际运行时第三方依赖及 `.github/dependency-review-config.yml` 许可一致（`pnpm sync:notices` 可重写表格） |
 | `pnpm check:docs` | 执行全部双语配对、段落折行、相对链接／锚点、字数预算、摘要长度与文档规范门禁 |
 | `pnpm check:smoke` | 在 Node.js 下导入每个已编译包的运行时入口并执行 `apps/cli/lib/main.js help` |
-| `pnpm check:static` | 执行 `check:boundaries`、`check:headers`、`check:notices` 与 `check:docs`：与平台无关，无需先构建 |
-| `pnpm check:runtime` | 执行 `pnpm build`、`pnpm test` 与 `check:smoke`：对平台敏感的部分 |
+| `pnpm check:static` | 不构建，汇总静态门禁与检查器回归 |
+| `pnpm check:runtime` | 执行分开的源码、构建、冒烟、无密钥集成与产物车道 |
+| `pnpm check:plan --base origin/main` | 说明受影响门禁、套件、平台和指纹 |
+| `pnpm check:affected --base origin/main` | 执行适用静态与快速源码检查，添加 `--certify` 执行当前平台重型验证 |
+| `pnpm check:final-smoke` | 构建后运行有时限的编译 CLI 模拟 |
 | `pnpm check` | 先执行 `check:static`，再执行 `check:runtime` |
 | `pnpm check:conventions` | 校验 `origin/main..HEAD` 范围内提交信息的 Conventional Commits 与英文规范 |
 | `pnpm game-agent <args...>` | 在 `pnpm build` 后运行已编译的 CLI（`node apps/cli/lib/main.js`） |
@@ -67,4 +70,4 @@ pnpm check:docs
 
 ## CI 工作流
 
-合并入 `main` 的 PR（Pull Request）必须通过 [`.github/workflows/`](../.github/README.zh.md) 中各工作流的必需检查：`hygiene`、`check (ubuntu-latest)`、`conventions` 与 `dependency-review`。PR 只在 Linux 上运行 `check`；Windows 在合并后、每次推送到 `main` 时运行 `pnpm check:runtime`。触发规则、仅文档变更的快速通道，以及 `check` 在 `main` 上失败时的处理方式，以[质量门禁](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)为准。
+PR 必须通过 `hygiene`、`check (ubuntu-latest)`、`conventions` 和 `dependency-review`。check 汇总选定的快检和显式获批认证，适用的 Windows 验证在合并前完成，不在 main 重跑全量。main 接收匹配凭据并运行短最终冒烟。[GitHub 配置](../.github/README.zh.md) 负责原生审批、结果复用、覆盖率和缺失凭据处理；[质量门禁](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)负责执行约束。

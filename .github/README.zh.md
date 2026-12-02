@@ -2,29 +2,44 @@
 
 [English](README.md) | 中文
 
-本目录存放仓库的 CI（持续集成）工作流、Pull Request 与 Issue 模板，以及依赖许可评审配置。
+本目录负责 CI 触发规则、原生认证审批、结果复用及必需检查契约。检查命令与文件职责见 [scripts/README.md](../scripts/README.zh.md)。
 
 ## 工作流
 
-| 文件 | 必需检查项 | 触发时机 | 用途 |
-|---|---|---|---|
-| [`workflows/check.yml`](workflows/check.yml) | `check (ubuntu-latest)` | Pull Request 在 Linux 上运行；推送到 `main` 与手动 `workflow_dispatch` 在 Linux 与 Windows 上运行 | 在 Linux 上运行 `pnpm check`，在 Windows 上运行 `pnpm check:runtime`；`check (windows-latest)` 不是必需检查项 |
-| [`workflows/pull-request.yml`](workflows/pull-request.yml) | `conventions` | Pull Request 创建、编辑、重新打开与同步 | 通过 `scripts/check-conventions.ts` 校验标题、描述与非合并提交的 Conventional Commits 及英文规范 |
-| [`workflows/repo-hygiene.yml`](workflows/repo-hygiene.yml) | `hygiene` | Pull Request 与手动 `workflow_dispatch` | 使用 `git diff --check` 检查空白符与冲突标记，并拒绝提交追踪的 `.env` 文件 |
-| [`workflows/dependencies.yml`](workflows/dependencies.yml) | `dependency-review` | Pull Request | 依据 [`dependency-review-config.yml`](dependency-review-config.yml) 校验漏洞等级与许可白名单 |
+| 文件 | 检查项 | 触发时机与职责 |
+|---|---|---|
+| [`workflows/check.yml`](workflows/check.yml) | `plan`、`static`、`source (linux)`、`approve-certification`、`verify (linux)`、`verify (windows)`、`certification`、`check (ubuntu-latest)` | PR 创建、重新打开和新提交：按影响运行快检，再执行获批的平台认证；手动运行采用全量范围。 |
+| [`workflows/pull-request.yml`](workflows/pull-request.yml) | `conventions` | PR 创建、编辑、重新打开、同步：校验提交与 PR 的语言和格式规范。 |
+| [`workflows/repo-hygiene.yml`](workflows/repo-hygiene.yml) | `hygiene` | PR 更新与手动运行：检查空白、冲突标记和追踪的凭据文件。 |
+| [`workflows/dependencies.yml`](workflows/dependencies.yml) | `dependency-review` | PR 更新：检查新增依赖的漏洞与许可。 |
+| [`workflows/main-check.yml`](workflows/main-check.yml) | `receipt`、`final-smoke` | 推送到 main：接收匹配的成功 PR 凭据，在运行时输入变化时执行短编译模拟，不重复全量验证。 |
+
+### 必需门禁与执行顺序
+
+现有必需名称保持为 `hygiene`、`conventions`、`dependency-review` 和 `check (ubuntu-latest)`。后者只汇总结果，不再次执行检查：它等待 `plan`、`static`、`source (linux)` 和 `certification`。因此，即使仓库所有者尚未把 `certification` 添加为独立的必需上下文，认证仍然阻止未验证的合并。无需修改规则集即可保持保护。分支必须与 main 同步，并通过 squash 合并。
+
+静态失败会阻止源码测试，快检失败会阻止认证。编译矩阵、加载器／HMR、shell／终端、子进程和 PTC 运行时套件归入重型源码集成，而非每次 push 的快速反馈。每个选定平台只有一个 `verify` 作业，编译冒烟、源码集成、产物 E2E 共用一次安装和构建。矩阵只包含适用平台。纯文档变更无需运行时认证；必需用例被跳过不能算作凭据。新 push 取消过时的 PR 运行；main 按提交标识设置并发组，不取消已有运行。
+
+### 原生审批
+
+启用认证前，在仓库设置中创建 `ci-heavy` 环境，配置 Required reviewers，仅允许指定维护者批准。维护者需要批准自己 push 触发的运行时，不启用 Prevent self-review。此环境不要存放应用或模型密钥。计划作业检查审批者确实存在；由工作流自动创建但未受保护的环境无法通过该前置检查。
+
+`approve-certification` 作业引用 `ci-heavy`，但不创建部署记录。快检通过后打开工作流运行页，依次选择 Review deployments 和 Approve and deploy。批准仅放行当前不可变运行，不授权后续 push。获批作业仍必须通过测试；批准从不代表允许合并。私有仓库的环境审批能力取决于 GitHub 套餐。
+
+### 输入匹配复用与 main 验收
+
+计划使用整个 PR 的差异，包括删除、重命名输入，以及基线和当前包图。成功凭据绑定检查策略、运行时资源、套件范围、平台和编译归档摘要。复用仅限同一 PR 的完整成功运行，且 API 作业结论覆盖必需车道。失败、取消、缺失、过期或不匹配的凭据不可复用。源码和测试输入变化使复用失效；纯文档后续提交可以保留匹配的运行时凭据。
+
+main 验收要求成功 PR 运行的受检 Git 树与 squash 结果一致，且运行时与策略输入仍匹配。恢复经摘要校验的产物前，先检查真实作业结论。main 不重复全量构建或测试。`final-smoke` 启动编译后的 CLI，两次执行固定的一小时模拟，验证可见字段、接受意图、确定性输出和自然退出。凭据缺失或不匹配时 `receipt` 失败，要求显式补验，不静默启动昂贵的回退运行。
 
 ### Codacy 覆盖率
 
-推送到 `main` 时，Linux 作业通过 Vitest 生成 `coverage/lcov.info` 并上传到 Codacy。首次上传前，将 Codacy 仓库 API token 保存为 GitHub Actions 仓库密钥 `CODACY_PROJECT_TOKEN`。参见 [Codacy 的 token 配置说明](https://docs.codacy.com/codacy-api/api-tokens/#generating-and-revoking-repository-api-tokens)。
+覆盖率是可选检查，不在每次 PR push 时采集。更新 main 基线时，手动在 main 上运行 `check`，启用 `coverage`，再批准全量认证。该运行的 `authorized-coverage-upload` 作业上传完整 Linux 报告；普通 main push 不采集也不发布覆盖率。不把增量、过期或来自 PR 的报告当作当前完整覆盖率发布。上传前配置仓库密钥 `CODACY_PROJECT_TOKEN`，仅受保护 main 的上传作业接收该密钥。
 
-运行 `pnpm test --coverage` 可在本地生成报告。Codacy 仪表板反映 `main` 上的 Linux 测试覆盖率。
-
-在 Bash（Windows 上使用 Git Bash）中运行 `pnpm test:codacy-coverage`，可验证 Vitest 覆盖率开关、LCOV 源码路径和上传错误处理。测试使用临时报告目录和离线下载替身。
-
-Codacy 静态分析覆盖应用和包的 `src/` 目录中的手写源码。静态分析排除项在 [`.codacy.yml`](../.codacy.yml) 中维护。LCOV 报告包含哪些源码，由 [`vitest.config.ts`](../vitest.config.ts) 中的 Vitest 配置决定。
+本地运行 `pnpm test --coverage`，或通过 `pnpm test:codacy-coverage` 验证覆盖率开关和离线上传保护。[.codacy.yml](../.codacy.yml) 负责静态分析排除项；[vitest.config.ts](../vitest.config.ts) 负责 LCOV 源码范围。
 
 ## 模板与策略
 
-- [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md)：官方 Pull Request 检查清单与正文模板。
-- [`ISSUE_TEMPLATE/general-issue.md`](ISSUE_TEMPLATE/general-issue.md)：标准 Issue 报告模板。
-- [`dependency-review-config.yml`](dependency-review-config.yml)：运行时与 PR 依赖许可白名单真源，并与 `pnpm check:notices` 共用。
+- [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md)：官方 PR 正文结构和自查清单。
+- [`ISSUE_TEMPLATE/general-issue.md`](ISSUE_TEMPLATE/general-issue.md)：标准问题报告。
+- [`dependency-review-config.yml`](dependency-review-config.yml)：依赖审查和 notices 共用的许可白名单。

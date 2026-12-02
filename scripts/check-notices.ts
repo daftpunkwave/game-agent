@@ -36,11 +36,44 @@ async function allowedLicenses(root: string): Promise<Set<string>> {
   return allowed
 }
 
-/** Whether an SPDX expression is acceptable: every `AND` operand allowed, or any `OR` alternative allowed. */
-function licenseAllowed(expression: string, allowed: ReadonlySet<string>): boolean {
-  const plain = expression.replace(/[()]/g, ' ').trim()
-  if (plain.includes(' OR ')) return plain.split(' OR ').some((part) => licenseAllowed(part, allowed))
-  return plain.split(' AND ').every((part) => allowed.has(part.trim()))
+/** Whether a supported SPDX expression is allowed, with AND binding more tightly than OR and invalid syntax rejected. */
+export function licenseAllowed(expression: string, allowed: ReadonlySet<string>): boolean {
+  const tokens = expression.match(/[()]|[^\s()]+/g) ?? []
+  let position = 0
+  function primary(): boolean | undefined {
+    const token = tokens[position++]
+    if (token === '(') {
+      const result = alternatives()
+      if (tokens[position++] !== ')') return undefined
+      return result
+    }
+    if (token === undefined || token === 'AND' || token === 'OR' || token === 'WITH' || !/^[A-Za-z0-9][A-Za-z0-9.-]*\+?$/.test(token)) return undefined
+    return allowed.has(token)
+  }
+  function conjunction(): boolean | undefined {
+    let result = primary()
+    if (result === undefined) return undefined
+    while (tokens[position] === 'AND') {
+      position += 1
+      const operand = primary()
+      if (operand === undefined) return undefined
+      result = result && operand
+    }
+    return result
+  }
+  function alternatives(): boolean | undefined {
+    let result = conjunction()
+    if (result === undefined) return undefined
+    while (tokens[position] === 'OR') {
+      position += 1
+      const operand = conjunction()
+      if (operand === undefined) return undefined
+      result = result || operand
+    }
+    return result
+  }
+  const result = alternatives()
+  return result === true && position === tokens.length
 }
 
 async function readTable(root: string): Promise<Map<string, TableRow>> {
@@ -122,4 +155,4 @@ async function main(): Promise<number> {
   return problems.length === 0 ? 0 : 1
 }
 
-process.exitCode = await main()
+if (import.meta.main) process.exitCode = await main()
