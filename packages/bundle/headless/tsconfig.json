@@ -49,6 +49,9 @@
       "path": "../../session-query/session-query"
     },
     {
+      "path": "../../session/session-run-events"
+    },
+    {
       "path": "../../subagent/subagent"
     },
     {

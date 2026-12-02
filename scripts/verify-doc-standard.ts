@@ -57,6 +57,7 @@ export const PACKAGE_LIBRARIES = new Set<string>([
   'packages/session/session-format-v1-to-v2',
   'packages/session/session-format-v2-to-v3',
   'packages/session/session-format-v3-to-v4',
+  'packages/session/session-run-events',
   'packages/session/session-telemetry',
   'packages/subprocess/win32-process',
   'packages/telemetry/trace',

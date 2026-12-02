@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `session` group builds durability, schema evolution, incremental state projections, telemetry export, and workspace anchoring on top of [`@game-agent/session`](../core/session/README.md). It splits cleanly into versioned format/migration codecs (`session-format*`), durable storage seams and JSONL/SQLite providers (`session-persistence*`, `session-checkpoint-policy`), log-folded projections (`session-projection*`, `session-stats`, `session-title`, `session-turn-outline`), OTLP telemetry capture (`session-telemetry*`), and `working-directory`.
+The `session` group builds durability, schema evolution, incremental state projections, telemetry export, and workspace anchoring on top of [`@game-agent/session`](../core/session/README.md). It splits cleanly into versioned format/migration codecs (`session-format*`), durable storage seams and JSONL/SQLite providers (`session-persistence*`, `session-checkpoint-policy`), log-folded projections (`session-projection*`, `session-stats`, `session-title`, `session-turn-outline`), the run-event projection shared by output streams (`session-run-events`), OTLP telemetry capture (`session-telemetry*`), and `working-directory`.
 
 ## Table of Contents
 
@@ -41,6 +41,7 @@ Eighteen packages live directly under `packages/session/`:
 | [`session-stats/`](session-stats/README.md) | Plugin (`package-reference`) | Registers whole-log `sessionStats` counts and wall-time projection unit |
 | [`session-title/`](session-title/README.md) | `ctx.sessionTitle` (`package-reference`) | Durable log-backed session titles with deterministic fallback and provider registry |
 | [`session-turn-outline/`](session-turn-outline/README.md) | Plugin (`package-reference`) | Registers whole-log `turnOutline` projection unit for turn navigation |
+| [`session-run-events/`](session-run-events/README.md) | Library (`package-library`) | Pure projection of committed events into bounded run events, shared by headless `--json` and remote clients |
 | [`session-telemetry/`](session-telemetry/README.md) | `ctx.sessionTelemetry` (`package-library`) | Session event capture, redaction, and handoff seam to reporting backends |
 | [`session-telemetry-otel/`](session-telemetry-otel/README.md) | Plugin (`package-reference`) | Feedback-authorized OpenTelemetry HTTP log backend over `ctx.otel` |
 | [`working-directory/`](working-directory/README.md) | `ctx.workingDirectory` (`package-reference`) | Per-session working directory persistence, access policy, and model context |

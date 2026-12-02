@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 231 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 50 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 232 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 50 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 
@@ -54,7 +54,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`llm/`](llm/README.md) | LLM runtime, Messages & OpenAI-compatible adapters, auth, retry, metering | 8 |
 | [`credentials/`](credentials/README.md) | Credential storage seam, local store, and authorization | 3 |
 | [`guard/`](guard/README.md) | Loop guards for repeat tool failures and timeout ceilings | 2 |
-| [`session/`](session/README.md) | Format migrations, JSONL/SQLite persistence, projections, working dir | 18 |
+| [`session/`](session/README.md) | Format migrations, JSONL/SQLite persistence, projections, working dir | 19 |
 | [`session-query/`](session-query/README.md) | Unified session search contract, SQLite FTS5 backend, list tool | 3 |
 | [`compaction/`](compaction/README.md) | Summarization, image offloading, tool result pruning, `/compact` | 5 |
 | [`context/`](context/README.md) | Workspace instructions, `@file`/session refs, wall-clock context | 5 |

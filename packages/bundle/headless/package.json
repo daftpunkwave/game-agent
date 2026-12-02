@@ -32,6 +32,7 @@
     "@game-agent/brand": "workspace:*",
     "@game-agent/cmdline": "workspace:*",
     "@game-agent/schema": "workspace:*",
+    "@game-agent/session-run-events": "workspace:*",
     "@game-agent/util-values": "workspace:*",
     "commander": "^15.0.0"
   },
