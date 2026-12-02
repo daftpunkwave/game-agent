@@ -166,6 +166,7 @@ test('receipt invalidation and main tree parity are enforced', () => {
     equal(receiptMatches(plan, { ...proof, fingerprint: 'stale' }, 'linux'), false)
     throws(() => combineReceipts(plan, [], '1', '1'), /Missing/)
     const combined = combineReceipts(plan, [proof], '1', '1')
+    throws(() => combineReceipts(plan, [proof], '1', '2'), /Mixed attempts/)
     equal(reusable(plan, plan, combined), true)
     equal(mainReceiptMatches({ ...plan, tree: 'different' }, plan, combined), false)
   } finally { rmSync(f.root, { recursive: true, force: true }) }

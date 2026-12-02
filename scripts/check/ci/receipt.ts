@@ -87,6 +87,7 @@ export function combineReceipts(plan: CheckPlan, receipts: readonly Verification
   const combined: CombinedReceipt = { version: 1, runId, attempt, commit: plan.commit, tree: plan.tree,
     policy: plan.fingerprints.policy, runtime: plan.fingerprints.runtime, smoke: plan.smoke,
     platforms: plan.platforms, verification: [...receipts] }
+  if (receipts.some((receipt) => receipt.runId === runId && receipt.attempt !== attempt)) throw new Error('Mixed attempts in the current run; rerun all verification jobs')
   if (!combinedReceiptMatches(plan, combined)) throw new Error('Missing or stale verification receipt, or invalid plan identity')
   return combined
 }

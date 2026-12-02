@@ -47,6 +47,8 @@ jobs:
           name: main-outputs
           path: outputs.tar.gz
           if-no-files-found: error
+          overwrite: true
+          compression-level: 0
           retention-days: 7
 
   final-smoke:
