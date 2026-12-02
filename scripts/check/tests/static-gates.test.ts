@@ -453,6 +453,28 @@ test('source bootstrap tooling allowance requires both the exact file and root d
   assertBoundaryReport(root, 1, [`${otherFile}: tsx is imported but not declared in dependencies`])
 })
 
+test('a Host CLI resolves declared Node-client command metadata without importing Client code', (context) => {
+  const root = workspaceFixture(context)
+  writePackage(root, 'client', 'node-command', 'export {}', {
+    gameAgent: { client: { platform: 'node' } },
+    bin: { command: './lib/bin.js' },
+    exports: { '.': { '@game-agent/source': './src/index.ts', default: './lib/index.js' }, './package.json': './package.json' },
+  })
+  writeFixture(root, 'packages/client/node-command/tsconfig.json', '{"extends":"../../../tsconfig.base.client-node.json"}')
+  writeFixture(root, 'packages/client/node-command/src/bin.ts', '#!/usr/bin/env node\nexport {}\n')
+  writeFixture(root, 'apps/cli/package.json', JSON.stringify({ name: '@game-agent/cli', dependencies: { '@game-agent/node-command': 'workspace:*' } }))
+  const file = 'apps/cli/src/commands/attach.ts'
+  writeFixture(root, file, 'import.meta.resolve("@game-agent/node-command/package.json")\n')
+  assertBoundaryReport(root, 2, [])
+  writeFixture(root, file, 'import "@game-agent/node-command"\n')
+  const imported = runChecker(root, 'check-boundaries.ts')
+  equal(imported.status, 1)
+  match(imported.stderr, /apps packages must not depend on client package/)
+  writeFixture(root, 'package.json', '{"type":"module","devDependencies":{"tsx":"1.0.0"}}')
+  writeFixture(root, file, 'import.meta.resolve("@game-agent/node-command/package.json"); import.meta.resolve("tsx/esm")\n')
+  assertBoundaryReport(root, 2, [])
+})
+
 test('own-package runner resolution respects exports while genuine loads remain relative', (context) => {
   const root = workspaceFixture(context)
   writePackage(root, 'util', 'consumer', [

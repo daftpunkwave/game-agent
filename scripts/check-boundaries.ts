@@ -37,6 +37,8 @@ interface WorkspacePackage {
   readonly isBundle: boolean
   /** Packages named by the plugin rows of the bundle's patch files; a bundle uses them by loading them at boot. */
   readonly bundleUses: ReadonlySet<string>
+  /** Node-hosted Client commands are resolved as process metadata, never imported into Host code. */
+  readonly isNodeCommand: boolean
 }
 
 /**
@@ -143,6 +145,7 @@ const SOURCE_LAUNCH_TOOLING: ReadonlyMap<string, readonly string[]> = new Map([
   ['packages/sdk/client/src/launch.ts', ['tsx/esm']],
   ['packages/session/session-persistence-jsonl/src/migration-verifier.ts', ['tsx/esm/api', 'tsx/cjs/api']],
   ['packages/subprocess/subprocess-local/src/runner-launch.ts', ['tsx/esm']],
+  ['apps/cli/src/commands/attach.ts', ['tsx/esm']],
 ])
 
 const SOURCE_LAUNCH_ENTRIES: ReadonlyMap<string, readonly string[]> = new Map([
@@ -177,7 +180,8 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
     name: string
     devDependencies?: Record<string, string>
     exports?: unknown
-    gameAgent?: { bundle?: { patch?: string | string[] } }
+    bin?: Record<string, unknown>
+    gameAgent?: { bundle?: { patch?: string | string[] }; client?: { platform?: unknown } }
   } & Partial<Record<RuntimeSection, Record<string, string>>>
   const exportsField = manifest.exports
   const entries = typeof exportsField === 'object' && exportsField !== null && Object.keys(exportsField).every((key) => key.startsWith('.'))
@@ -202,6 +206,8 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
     publishesTypert: entries.includes('./typert') || entries.includes('./remote'),
     isBundle: bundlePatches !== undefined,
     bundleUses,
+    isNodeCommand: group === 'client' && manifest.gameAgent?.client?.platform === 'node'
+      && typeof manifest.bin === 'object' && manifest.bin !== null && Object.keys(manifest.bin).length > 0,
     name: manifest.name,
     group,
     dir,
@@ -302,7 +308,9 @@ async function main(): Promise<number> {
             violations.push(`${where}: ${specifier} is not an entry declared in the exports of ${name}`)
           }
           const targetGroup = target?.group
-          if (kind === 'src' && name !== item.name && LAYERED_PACKAGES.has(item.name) && targetGroup !== undefined && !(ALLOWED_GROUPS[item.group] ?? []).includes(targetGroup)) {
+          const nodeCommandMetadata = item.group === 'apps' && referenceKind === 'resolve'
+            && subpath === './package.json' && target?.isNodeCommand === true
+          if (kind === 'src' && !nodeCommandMetadata && name !== item.name && LAYERED_PACKAGES.has(item.name) && targetGroup !== undefined && !(ALLOWED_GROUPS[item.group] ?? []).includes(targetGroup)) {
             violations.push(`${where}: ${item.group} packages must not depend on ${targetGroup} package ${name}`)
           }
           for (const confined of CONFINED_IMPORTS) {
