@@ -8,6 +8,9 @@
 /github-configuration-github/workflows:
   en: 34a9244baabd2670
   zh: 27fb3727758dcdb8
+/github-configuration-github/workflows/codacy-coverage:
+  en: be9ef567b8ab3cad
+  zh: 09860ce405ba485f
 /github-configuration-github/templates-and-policies:
   en: 919e243c98491256
   zh: a39e6427992a7fbd

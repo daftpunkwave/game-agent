@@ -13,6 +13,12 @@
 | [`workflows/repo-hygiene.yml`](workflows/repo-hygiene.yml) | `hygiene` | Pull Request 与手动 `workflow_dispatch` | 使用 `git diff --check` 检查空白符与冲突标记，并拒绝提交追踪的 `.env` 文件 |
 | [`workflows/dependencies.yml`](workflows/dependencies.yml) | `dependency-review` | Pull Request | 依据 [`dependency-review-config.yml`](dependency-review-config.yml) 校验漏洞等级与许可白名单 |
 
+### Codacy 覆盖率
+
+推送到 `main` 时，Linux 作业通过 Vitest 生成 `coverage/lcov.info` 并上传到 Codacy。首次上传前，将 Codacy 仓库 API token 保存为 GitHub Actions 仓库密钥 `CODACY_PROJECT_TOKEN`。参见 [Codacy 的 token 配置说明](https://docs.codacy.com/codacy-api/api-tokens/#generating-and-revoking-repository-api-tokens)。
+
+运行 `pnpm test --coverage` 可在本地生成报告。Codacy 仪表板反映 `main` 上的 Linux 测试覆盖率。
+
 ## 模板与策略
 
 - [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md)：官方 Pull Request 检查清单与正文模板。

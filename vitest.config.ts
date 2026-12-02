@@ -3,7 +3,8 @@
  * Contracts: Discovers tests under each package and application `tests/` directory. Workspace packages resolve
  * through the `@game-agent/source` export condition, so tests run against `src` and never need a build. Standard
  * decorators are lowered with the TypeScript compiler before Vite parses a file. Suites that load modules through
- * the VM API run in a separate lane with `--experimental-vm-modules`.
+ * the VM API run in a separate lane with `--experimental-vm-modules`. Coverage writes `coverage/lcov.info`
+ * when enabled by `--coverage` or `GAME_AGENT_COVERAGE=true`.
  * Constraints: Tests must stay order-independent. Every suite runs in a forked worker, because Node.js 24 can
  * abort in its CommonJS lexer inside worker threads. Suites that need POSIX process semantics are excluded on
  * Windows and run on Linux, as does one resolution matrix that does not complete on Windows; one real-PowerShell
@@ -112,6 +113,18 @@ const shared = {
 export default defineConfig({
   ...shared,
   test: {
+    coverage: {
+      enabled: process.env.GAME_AGENT_COVERAGE === 'true',
+      provider: 'v8',
+      reporter: ['text-summary', 'lcovonly'],
+      reportsDirectory: 'coverage',
+      include: ['packages/*/*/src/**/*.{ts,tsx}', 'apps/*/src/**/*.{ts,tsx}'],
+      exclude: [
+        '**/*.d.ts',
+        'packages/test-support/**',
+        'packages/session/session-format-catalog/src/generated.ts',
+      ],
+    },
     projects: [
       {
         ...shared,
