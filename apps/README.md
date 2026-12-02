@@ -9,6 +9,7 @@ The `apps/` workspace contains user-facing executable applications built on top 
 | Directory | Package | Role |
 |---|---|---|
 | [`cli/`](cli/README.md) | `@game-agent/cli` | The `game-agent` command-line binary for behavior tree checks, simulated runs, fleet operations, MCP agent hosting, and `--profile` launcher boots |
+| [`web/`](web/README.md) | `@game-agent/web-frontend` | The browser page of the `web` profile: a Vite build of the `@game-agent/client-web` boot shell, served by `@game-agent/web-app` |
 
 ## Conventions
 

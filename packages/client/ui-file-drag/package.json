@@ -1,0 +1,51 @@
+{
+  "name": "@game-agent/client-ui-file-drag",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Application-owned file drag transfers and localized failure feedback",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-ui-layout"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-layout": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "react": "^18.2.0"
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/util-crypto": "workspace:*",
+    "@game-agent/util-file-drag": "workspace:*"
+  }
+}

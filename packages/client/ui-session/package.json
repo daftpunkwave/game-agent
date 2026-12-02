@@ -1,0 +1,53 @@
+{
+  "name": "@game-agent/client-ui-session",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Session Controller adapter for React and session-scoped slots",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "node": "./lib/client/index.js",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-remote-access",
+        "@game-agent/api-session-controller",
+        "@game-agent/client-ui-renderer"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remote-access": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "react": "^18.2.0"
+  },
+  "dependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/util-values": "workspace:*"
+  }
+}

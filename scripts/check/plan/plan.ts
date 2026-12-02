@@ -43,12 +43,12 @@ export function createPlan(root: string, options: { base: string; full?: boolean
   const global = executableChanges.filter((file) => packageRoot(file) === undefined)
   const full = options.full === true || options.coverage === true || global.length > 0
   const graphs = [...basePackageGraph(root, options.base), ...readPackageGraph(root, files)]
-  const runtimeChanges = executableChanges.filter((file) => !/\/tests\/.*\.(test|spec|e2e)\.ts$/.test(file))
+  const runtimeChanges = executableChanges.filter((file) => !/\/tests\/.*\.(test|spec|e2e)\.tsx?$/.test(file))
   const packages = [...new Set([
     ...affectedPackages(runtimeChanges, graphs, full),
     ...executableChanges.filter((file) => file.includes('/tests/')).map(packageRoot).filter((dir): dir is string => dir !== undefined),
   ])].sort(compareCodeUnits)
-  const tests = files.filter((file) => /\/(tests)\/.*\.(test|spec|e2e)\.ts$/.test(file) && /^(packages|apps)\//.test(file))
+  const tests = files.filter((file) => /\/(tests)\/.*\.(test|spec|e2e)\.tsx?$/.test(file) && /^(packages|apps)\//.test(file))
   for (const file of tests) suiteLane(file)
   const selected = tests.filter((file) => packages.includes(packageRoot(file) ?? ''))
   const source = selected.filter((file) => suiteLane(file) === 'source')
@@ -61,12 +61,12 @@ export function createPlan(root: string, options: { base: string; full?: boolean
     return platforms.flatMap((platform) => {
       const reason = platformExclusion(file, platform)
       if (reason !== undefined) return [{ file, reason: `${platform}: ${reason}` }]
-      if (lane === 'integration' && !(options.coverage === true && platform === 'linux' && /\.(test|spec)\.ts$/.test(file))) integration[platform].push(file)
+      if (lane === 'integration' && !(options.coverage === true && platform === 'linux' && /\.(test|spec)\.tsx?$/.test(file))) integration[platform].push(file)
       if (lane === 'artifacts') artifacts[platform].push(file)
       return []
     })
   })
-  const policyFiles = files.filter((file) => !isDocumentation(file) && (file.startsWith('scripts/') || file.startsWith('vitest') || file.startsWith('tsconfig') || file.startsWith('.github/workflows/') || ['package.json', 'pnpm-lock.yaml', 'pnpm-workspace.yaml'].includes(file)))
+  const policyFiles = files.filter((file) => !isDocumentation(file) && !/^(packages|apps|examples)\//.test(file))
   const policy = hashFiles(root, policyFiles, 'game-agent-check-policy-v1')
   // Every runtime asset and manifest counts, including dynamic plugin patches, locales and example inputs.
   const runtimeFiles = files.filter((file) => !isDocumentation(file) && /^(packages|apps|examples)\//.test(file) && !file.includes('/tests/'))

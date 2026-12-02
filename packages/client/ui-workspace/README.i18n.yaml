@@ -1,0 +1,76 @@
+# Bilingual-pair consistency record for packages/client/ui-workspace/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-workspace/README.md
+/:
+  en: 51dccfe267825ac1
+  zh: 49d604ae92107184
+/game-agent-client-ui-workspace:
+  en: f85715416a32c123
+  zh: b1d64a6ff0d790da
+/game-agent-client-ui-workspace/summary:
+  en: 1a76ace6a18e3ab5
+  zh: b274d1e98e133851
+/game-agent-client-ui-workspace/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-workspace/use-this-package:
+  en: 16d18fe236dfc065
+  zh: ab30cc5ba21bc0b1
+/game-agent-client-ui-workspace/use-this-package/reordering-and-view-options:
+  en: d19404e68dbe1fba
+  zh: caed1652876d16b8
+/game-agent-client-ui-workspace/use-this-package/workspace-hierarchy:
+  en: cd8635fa6516441d
+  zh: c06e251fe3dd895b
+/game-agent-client-ui-workspace/use-this-package/search:
+  en: cab4c8a05b00fc51
+  zh: 83d6093320842e33
+/game-agent-client-ui-workspace/use-this-package/managing-sessions:
+  en: 4b4694f28c6aefe0
+  zh: 710e5d5acc91f5e7
+/game-agent-client-ui-workspace/use-this-package/pending-interactions:
+  en: 27089341ac2cbcc4
+  zh: 63d818a53a7c20e9
+/game-agent-client-ui-workspace/use-this-package/active-schedule-markers:
+  en: 1b3d4eace950afe7
+  zh: 0faad72c70eaaa65
+/game-agent-client-ui-workspace/understand-the-implementation:
+  en: dc8c6aa483bed1da
+  zh: c8497e5b334f62ad
+/game-agent-client-ui-workspace/understand-the-implementation/the-directory-flow-hole:
+  en: b4c44f1b6d96966d
+  zh: 96e9c8c003e2341a
+/game-agent-client-ui-workspace/understand-the-implementation/the-reusable-workspace-picker:
+  en: 029ec1761656801e
+  zh: 524dfd341be0e62e
+/game-agent-client-ui-workspace/understand-the-implementation/session-row-actions:
+  en: 905565448aef9412
+  zh: 6b1fd8757c27bc7f
+/game-agent-client-ui-workspace/understand-the-implementation/session-row-actions/packaged-client-plugin:
+  en: b0141c3ef82adf7f
+  zh: 0a5f4fbfc3f0ead1
+/game-agent-client-ui-workspace/understand-the-implementation/session-row-actions/dynamic-client-package:
+  en: f1a0bbf701b2ac93
+  zh: cfacf72035c34f0a
+/game-agent-client-ui-workspace/understand-the-implementation/view-state:
+  en: 4c4ac65c5610e9de
+  zh: 774fb8de8c81c55d
+/game-agent-client-ui-workspace/understand-the-implementation/hover-cards:
+  en: 8bcb7bd90d7c5773
+  zh: 17663be926a099d2
+/game-agent-client-ui-workspace/further-exploration:
+  en: cf938a99a781e2d9
+  zh: ca1ad9cb5a331c7b
+/game-agent-client-ui-workspace/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-workspace/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-workspace/known-limitations-and-deferred-work:
+  en: 8211860a1b10ac61
+  zh: 4ef11b1fce30cacd
+/game-agent-client-ui-workspace/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

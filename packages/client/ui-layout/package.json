@@ -1,0 +1,58 @@
+{
+  "name": "@game-agent/client-ui-layout",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shell plugin: three-column AppFrame with drag handles, ctx.layout viewing-state service (navigation + panels)",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-session",
+        "@game-agent/client-ui-theme",
+        "@game-agent/client-shortcuts"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/api-workspace-controller": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-theme": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "react": "^18.2.0"
+  }
+}

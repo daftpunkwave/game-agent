@@ -2,7 +2,11 @@
 #
 # Responsibilities: Fail a pull request that adds a dependency with a known vulnerability of moderate or higher severity, or with a license outside the allow list.
 # Contracts: Read by actions/dependency-review-action in .github/workflows/dependencies.yml; scripts/check-notices.ts reads the same allow list to check the licenses of runtime dependencies.
-# Constraints: Add a license only after the project owner approves it; keep entries as SPDX identifiers.
+# Constraints: Add a license only after the project owner approves it; keep entries as SPDX identifiers. MPL-2.0 is
+# approved for build tools only (issue #47: lightningcss compiles the browser client's CSS Modules, and nothing it ships
+# runs in the product). This action reviews every dependency scope with one list, so scripts/check-notices.ts rejects
+# MPL-2.0 for runtime dependencies (BUILD_TIME_ONLY_LICENSES). MIT-0 is approved without restriction: it is MIT
+# without the attribution condition (first needed by the jsdom test DOM, through @csstools packages).
 fail-on-severity: moderate
 allow-licenses:
   - 0BSD
@@ -14,5 +18,7 @@ allow-licenses:
   - ISC
   - LGPL-3.0-or-later
   - MIT
+  - MIT-0
+  - MPL-2.0
   - Python-2.0
   - Unlicense

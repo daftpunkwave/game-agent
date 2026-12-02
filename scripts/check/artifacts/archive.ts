@@ -1,7 +1,7 @@
 /**
  * Responsibilities: Archive compiled workspace directories and restore only verified confined artifact members.
  * Contracts: Restoration verifies the receipt digest before extraction and refuses links, absolute paths and traversal.
- * Constraints: Archives contain only package/app lib directories. Dependencies are installed per runner, never restored.
+ * Constraints: Archives contain only package/app lib and app dist directories. Dependencies are installed per runner, never restored.
  */
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
@@ -10,20 +10,23 @@ import { fileDigest, projectFiles } from '../plan/changes.ts'
 
 /** Compiled paths are confined to known package/app output roots, including their directories. */
 export function safeMember(path: string): boolean {
-  return !path.includes('\\') && !path.split('/').includes('..') && !path.startsWith('/')
-    && /^(packages\/[^/]+\/[^/]+|apps\/[^/]+)\/lib(?:\/|$)/.test(path)
+  return !path.includes('\\') && !path.split('/').some((part) => part === '..' || part === 'node_modules') && !path.startsWith('/')
+    && /^(?:packages\/[^/]+\/[^/]+\/lib|apps\/[^/]+\/(?:lib|dist))(?:\/|$)/.test(path)
 }
 
 /** Package outputs are generated once, then reused without rebuilding under a matching runtime fingerprint. */
 export function packOutputs(root: string, archive: string): void {
   const directories = projectFiles(root)
     .filter((file) => /^(packages\/[^/]+\/[^/]+|apps\/[^/]+)\/package\.json$/.test(file))
-    .map((file) => file.slice(0, -'package.json'.length) + 'lib')
+    .flatMap((file) => {
+      const dir = file.slice(0, -'package.json'.length)
+      return file.startsWith('apps/') ? [dir + 'lib', dir + 'dist'] : [dir + 'lib']
+    })
     .filter((dir) => existsSync(resolve(root, dir)))
   if (directories.length === 0) throw new Error('No compiled workspace outputs exist')
   const archivePath = resolve(archive)
   // GNU tar treats a drive-letter archive path as a remote host; a basename also works with Windows bsdtar.
-  execFileSync('tar', ['-czf', basename(archivePath), '-C', root.replaceAll('\\', '/'), '--', ...directories], {
+  execFileSync('tar', ['--exclude=node_modules', '-czf', basename(archivePath), '-C', root.replaceAll('\\', '/'), '--', ...directories], {
     cwd: dirname(archivePath), stdio: 'inherit',
   })
 }

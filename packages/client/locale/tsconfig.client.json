@@ -1,0 +1,49 @@
+{
+  "extends": "../../../tsconfig.base.client.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "lib/client-face",
+    "tsBuildInfoFile": "lib/tsconfig.client.tsbuildinfo"
+  },
+  "include": [
+    "src/client",
+    "src/css-modules.d.ts",
+    "src/locale-settings.ts",
+    "src/locales/de.ts",
+    "src/locales/en.ts",
+    "src/locales/es.ts",
+    "src/locales/fr.ts",
+    "src/locales/index.ts",
+    "src/locales/ja.ts",
+    "src/locales/pt.ts",
+    "src/locales/ru.ts",
+    "src/locales/settings.ts",
+    "src/locales/zh.ts"
+  ],
+  "references": [
+    {
+      "path": "../store"
+    },
+    {
+      "path": "../ui-primitives"
+    },
+    {
+      "path": "../ui-renderer"
+    },
+    {
+      "path": "../ui-settings/tsconfig.client.json"
+    },
+    {
+      "path": "../ui-slots"
+    },
+    {
+      "path": "../../kernel/kernel"
+    },
+    {
+      "path": "../../util/package-manifest"
+    },
+    {
+      "path": "../../kernel/schema"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+# Bilingual-pair consistency record for packages/client/ui-chat/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-chat/README.md
+/:
+  en: 860cb6ab8ab58794
+  zh: 8999f6803be8b624
+/game-agent-client-ui-chat:
+  en: 8143adfe435ac782
+  zh: 243931ab8c759566
+/game-agent-client-ui-chat/summary:
+  en: 4f2d50107db6c4f8
+  zh: ea7ccfcce8f1849e
+/game-agent-client-ui-chat/table-of-contents:
+  en: 74e27baf5b7feeda
+  zh: 341499e052d29f93
+/game-agent-client-ui-chat/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-client-ui-chat/use-this-package/when-to-use-it:
+  en: 80912320b9bec901
+  zh: 08609579a52c8b9e
+/game-agent-client-ui-chat/use-this-package/entry-point:
+  en: 5ccadabfb81de485
+  zh: cae84a3917f47eb3
+/game-agent-client-ui-chat/understand-the-implementation:
+  en: 9cf2913bb348fd9a
+  zh: 294f67cde9a8ef53
+/game-agent-client-ui-chat/reference-previews:
+  en: 4b3143c7094b5204
+  zh: 269be33fef7c4dbb
+/game-agent-client-ui-chat/hidden-chat-rows:
+  en: 8ca277dc7fed699f
+  zh: 167478dba50f3904
+/game-agent-client-ui-chat/command-and-failure-rows:
+  en: a11e8d1c07c470a8
+  zh: e5006243bc20ddb1
+/game-agent-client-ui-chat/inherited-history-divider:
+  en: a191f90e9a64f6fe
+  zh: 8e91b8660f9baa18
+/game-agent-client-ui-chat/turn-token-usage:
+  en: 96c3de8225d58b77
+  zh: 257792d91fdbe5ce
+/game-agent-client-ui-chat/completed-turn-footer:
+  en: 382821ca3ffa60dd
+  zh: 9840ffa07c13082a
+/game-agent-client-ui-chat/turn-process-folding:
+  en: 26d1cd0a9b165f3f
+  zh: c3ef1bc63aaa27c3
+/game-agent-client-ui-chat/grouped-rendering:
+  en: 5aa7e2441262d85b
+  zh: f893397ba23f2fc1
+/game-agent-client-ui-chat/scroll-ownership:
+  en: 246659db322bd609
+  zh: 6f96733f288a5476
+/game-agent-client-ui-chat/model-experience:
+  en: c17b4dd43a61c569
+  zh: f7414309810c3a08
+/game-agent-client-ui-chat/model-experience/kv-cache-effect:
+  en: 15a7151ff9268f15
+  zh: 6eae68c718be579b
+/game-agent-client-ui-chat/known-limitations-and-deferred-work:
+  en: 9fcc31b2957acb2a
+  zh: 47b62831176bb804
+/game-agent-client-ui-chat/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

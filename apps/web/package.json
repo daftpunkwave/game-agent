@@ -1,0 +1,24 @@
+{
+  "name": "@game-agent/web-frontend",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser front end of the web profile: a Vite build over the @game-agent/client-web shell, served from dist/ by @game-agent/web-app",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    "./dist/*": "./dist/*",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-theme": "workspace:*",
+    "@game-agent/client-web": "workspace:*"
+  },
+  "devDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "vite": "^6.4.3"
+  }
+}

@@ -21,7 +21,7 @@ const vm = files.filter(requiresVmFlag)
 const settings = {
   environment: 'node' as const,
   pool: 'forks' as const,
-  setupFiles: ['./scripts/test-setup.ts'],
+  setupFiles: ['./scripts/test-setup.ts', './scripts/test-dom-environment.ts'],
   testTimeout: lane === 'source' ? (platform === 'windows' && process.env.GITHUB_ACTIONS === 'true' ? 30_000 : 5_000) : 120_000,
   hookTimeout: lane === 'source' ? 30_000 : 60_000,
   retry: 0,

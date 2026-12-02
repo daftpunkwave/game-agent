@@ -1,0 +1,30 @@
+{
+  "name": "@game-agent/client-ui-dockkit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Docking layout kit: split-tree engine with invertible operations, and the React components that render and drive it (zero kernel)",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "browser": "./lib/static/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "devDependencies": {
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@testing-library/react": "^16.3.3"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

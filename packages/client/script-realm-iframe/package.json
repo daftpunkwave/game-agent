@@ -1,0 +1,43 @@
+{
+  "name": "@game-agent/client-script-realm-iframe",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Optional iframe ScriptRealm provider",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "node": "./lib/client/index.js",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "platform": "web",
+      "external": [
+        "@game-agent/client-script-realm/client"
+      ]
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-script-realm": "workspace:*"
+  }
+}

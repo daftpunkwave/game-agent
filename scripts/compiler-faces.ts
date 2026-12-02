@@ -1,18 +1,19 @@
 /**
  * Responsibilities: Keep the Host and Client compiler faces apart. Both faces merge services into the kernel `Context`
- * under the same keys with different types, so a program that sees both faces fails with type conflicts far from
- * their cause. This module reports the cause at the import or project reference that introduces it.
+ * under some of the same keys with different types (`sessions`, `connection`, ...), so a program that sees both
+ * declarations of a key resolves it by file order, silently or with a type conflict far from its cause. This module
+ * reports the cause at the import or project reference that introduces it.
  * Contracts: `faceViolations(root)` returns repository-relative diagnostics for:
- * - a Client file (`src/client/**`, `src/**` of a Client package, or a `*.client.*` test) importing a Host entry, a
- *   Host source, or a relative Host module of a Dual package that reaches a kernel augmentation;
- * - a Host file (Host sources and every other test) importing a `./client` entry, a Client package, or a Client
- *   source of a Dual package that reaches a kernel augmentation;
+ * - an import, in a file of one face, that reaches a file of the other face declaring a kernel `Context` key that the
+ *   importing face also declares; the diagnostic names the key and the declaring file. The walk follows the importing
+ *   package's relative imports and its imports of other workspace packages, and within another package only the
+ *   imported entry and its relative imports: what that package imports in turn is its own edge, reported where it
+ *   is written when the package is itself checked;
  * - a project reference that enters a Dual package through the face file of the other face, or through its
  *   file-less `tsconfig.json`.
- * A module is neutral, and allowed from either face, when neither it nor anything it reaches declares a kernel
- * augmentation; the walk follows relative imports and imports of Dual Host entries. Single-face packages such as the
- * kernel and the protocol types are shared leaves that both programs compile, and their augmentations do not
- * conflict, so the walk stops there.
+ * A file's face: `src/client/**` of a Dual package and `src/**` of a Client package are Client; tests named
+ * `*.client.*`, and tests of a `client`-group package not named `*.host.*`, are Client; everything else is Host.
+ * Keys only one face declares, and augmentations of interfaces other than `Context` (`Events`), are shared.
  * The face of a package is read from its project files: `tsconfig.host.json` plus `tsconfig.client.json` mark a Dual
  * package, and a `tsconfig.json` extending `tsconfig.base.client.json` or `tsconfig.base.client-node.json` marks a
  * Client package.
@@ -26,7 +27,10 @@
  *   as `./lib/<name>.js` with a matching `src/<name>.ts` that starts with `#!/usr/bin/env node` and is not exported;
  * - a Host package or application may declare a Client package in a runtime section (`dependencies`,
  *   `optionalDependencies`, or `peerDependencies`) only when that package is `"node"` and declares at least one `bin`
- *   command: Host code then reaches it as a separate process (resolving its manifest), never by importing it;
+ *   command: Host code then reaches it as a separate process (resolving its manifest), never by importing it. Three
+ *   declarations import nothing and are accepted as well: a bundle's dependency on a package its patch rows name (the
+ *   Loader loads it by name), a Dual package's dependency on a package only its Client face imports, and a dependency
+ *   on a package that exports no module (a built front end located through its manifest);
  * - a test that is not a `*.client.*` file must not import the sources of a Client package by relative path: the
  *   Host program compiles it.
  * Constraints: Static text analysis; run from the repository root after `pnpm sync:projects`. Type-only imports count:
@@ -53,10 +57,6 @@ interface FacePackage {
   readonly name: string
   readonly dir: string
   readonly shape: Shape
-  /** Entries other than `./client` that resolve outside `src/client/`: only the Host face compiles them. */
-  readonly hostEntries: ReadonlySet<string>
-  /** Entries that resolve under `src/client/`. */
-  readonly clientEntries: ReadonlySet<string>
 }
 
 /** Module specifiers a file imports or re-exports, static and dynamic, as the TypeScript scanner reads them. */
@@ -66,8 +66,6 @@ function importSpecifiers(text: string): string[] {
 
 const toPosix = (path: string): string => path.replaceAll('\\', '/')
 
-/** Workspace packages by name, filled by {@link faceViolations} before any neutrality walk. */
-const workspaceByName = new Map<string, FacePackage>()
 
 async function readJson<T>(path: string): Promise<T | undefined> {
   try {
@@ -113,16 +111,7 @@ async function loadFacePackage(dir: string): Promise<FacePackage | undefined> {
     const extendsPath = (await readJson<{ extends?: string }>(join(dir, 'tsconfig.json')))?.extends ?? ''
     if (CLIENT_BASES.some((base) => extendsPath.endsWith(base))) shape = 'client'
   }
-  const hostEntries = new Set<string>()
-  const clientEntries = new Set<string>()
-  for (const [subpath, value] of Object.entries(manifest.exports ?? {})) {
-    if (subpath.includes('*') || subpath === './package.json') continue
-    const target = sourceTarget(value)
-    if (target === undefined || !/\.(ts|tsx)$/.test(target)) continue
-    if (target.startsWith('./src/client/')) clientEntries.add(subpath)
-    else hostEntries.add(subpath)
-  }
-  return { name: manifest.name, dir, shape, hostEntries, clientEntries }
+  return { name: manifest.name, dir, shape }
 }
 
 function packageNameOf(specifier: string): string {
@@ -133,18 +122,111 @@ function packageNameOf(specifier: string): string {
 /** Face that compiles a file: the Client face for Client sources and `*.client.*` tests, otherwise the Host face. */
 function fileFace(item: FacePackage, file: string): Face {
   const local = toPosix(relative(item.dir, file))
-  if (local.startsWith('tests/')) return /\.client\.(?:[a-z]+\.)?[cm]?tsx?$/.test(local) ? 'client' : 'host'
+  if (local.startsWith('tests/')) {
+    if (/\.client\.(?:[a-z]+\.)?[cm]?tsx?$/.test(local)) return 'client'
+    // Tests of a `client`-group package belong to the Client face unless they are named `*.host.*`.
+    return /\/packages\/client\/[^/]+$/.test(toPosix(item.dir)) && !/\.host\.(?:[a-z]+\.)?[cm]?tsx?$/.test(local) ? 'client' : 'host'
+  }
   if (local.startsWith('src/client/') || item.shape === 'client') return 'client'
   return 'host'
 }
 
-/**
- * Whether a Client module of a Dual package is neutral: it neither declares a kernel augmentation nor reaches one
- * through its relative imports, so Host code may use it (for example a request encoder shared by both ends of a
- * test, or a Client entry that installs the same service class the Host face installs).
- */
-async function isNeutralClientModule(file: string): Promise<boolean> {
-  return isNeutralModule(file)
+/** Kernel `Context` keys that a file declares in `declare module '@game-agent/kernel' { interface Context { ... } }`. */
+function contextKeys(file: string, text: string): string[] {
+  if (!/declare\s+module\s+['"]@game-agent\/kernel['"]/.test(text)) return []
+  const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false, file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS)
+  const keys: string[] = []
+  for (const statement of source.statements) {
+    if (!ts.isModuleDeclaration(statement) || !ts.isStringLiteral(statement.name) || statement.name.text !== '@game-agent/kernel') continue
+    if (statement.body === undefined || !ts.isModuleBlock(statement.body)) continue
+    for (const member of statement.body.statements) {
+      if (!ts.isInterfaceDeclaration(member) || member.name.text !== 'Context') continue
+      for (const property of member.members) {
+        if (property.name !== undefined && (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name))) keys.push(property.name.text)
+      }
+    }
+  }
+  return keys
+}
+
+/** A Context key declared across faces: the key, and the file of the other face that declares it. */
+interface Conflict {
+  readonly key: string
+  readonly declarer: string
+}
+
+/** Workspace state shared by one {@link faceViolations} run. */
+class FaceGraph {
+  readonly byName: ReadonlyMap<string, FacePackage>
+  readonly #byDir: ReadonlyMap<string, FacePackage>
+  /** Context keys each face declares in its sources. */
+  readonly declared: Record<Face, Set<string>> = { host: new Set(), client: new Set() }
+  readonly #texts = new Map<string, string | undefined>()
+  readonly #entries = new Map<string, Record<string, unknown> | undefined>()
+  readonly #memo = new Map<string, Conflict | undefined>()
+
+  constructor(packages: readonly FacePackage[]) {
+    this.byName = new Map(packages.map((item) => [item.name, item]))
+    this.#byDir = new Map(packages.map((item) => [resolve(item.dir), item]))
+  }
+
+  /** The package that owns a file, by its nearest package directory. */
+  ownerOf(file: string): FacePackage | undefined {
+    for (let dir = dirname(resolve(file)); ; dir = dirname(dir)) {
+      const item = this.#byDir.get(dir)
+      if (item !== undefined) return item
+      if (dirname(dir) === dir) return undefined
+    }
+  }
+
+  async text(file: string): Promise<string | undefined> {
+    if (!this.#texts.has(file)) this.#texts.set(file, await readFile(file, 'utf8').catch(() => undefined))
+    return this.#texts.get(file)
+  }
+
+  /** The source file an import resolves to through relative paths or workspace entries, if it is a workspace source. */
+  async resolve(from: string, specifier: string): Promise<string | undefined> {
+    if (specifier.startsWith('.')) return resolve(dirname(from), specifier)
+    const target = this.byName.get(packageNameOf(specifier))
+    if (target === undefined) return undefined
+    const subpath = `.${specifier.slice(target.name.length)}`
+    if (subpath.startsWith('./src/')) return join(target.dir, subpath)
+    if (!this.#entries.has(target.dir)) {
+      this.#entries.set(target.dir, (await readJson<{ exports?: Record<string, unknown> }>(join(target.dir, 'package.json')))?.exports)
+    }
+    const source = sourceTarget(this.#entries.get(target.dir)?.[subpath])
+    return source === undefined || !/\.(ts|tsx)$/.test(source) ? undefined : join(target.dir, source)
+  }
+
+  /**
+   * The first cross-face Context declaration a module reaches, for an importer of `face`: a file of the other face
+   * that declares a Context key the importer's face also declares. A module of the importing package (`local`) follows
+   * its relative and workspace imports; a module of another package follows only its relative imports. A module under
+   * evaluation counts as clean, which ends cycles.
+   */
+  async conflict(file: string, face: Face, local: boolean): Promise<Conflict | undefined> {
+    const key = `${face}\u0000${local ? 'l' : 'p'}\u0000${file}`
+    if (this.#memo.has(key)) return this.#memo.get(key)
+    this.#memo.set(key, undefined)
+    const text = await this.text(file)
+    if (text === undefined) return undefined
+    const owner = this.ownerOf(file)
+    let found: Conflict | undefined
+    if (owner !== undefined && fileFace(owner, file) !== face) {
+      const clash = contextKeys(file, text).find((name) => this.declared[face].has(name))
+      if (clash !== undefined) found = { key: clash, declarer: file }
+    }
+    for (const specifier of found === undefined ? importSpecifiers(text) : []) {
+      const relativeImport = specifier.startsWith('.')
+      if (!local && !relativeImport) continue
+      const target = await this.resolve(file, specifier)
+      if (target === undefined) continue
+      found = await this.conflict(target, face, local && relativeImport)
+      if (found !== undefined) break
+    }
+    this.#memo.set(key, found)
+    return found
+  }
 }
 
 /**
@@ -164,9 +246,13 @@ export async function faceViolations(root: string): Promise<string[]> {
     const item = await loadFacePackage(join(root, 'apps', name))
     if (item !== undefined) packages.push(item)
   }
-  const byName = new Map(packages.map((item) => [item.name, item]))
-  workspaceByName.clear()
-  for (const [name, item] of byName) workspaceByName.set(name, item)
+  const graph = new FaceGraph(packages)
+  for (const item of packages) {
+    for (const file of await listTypeScript(join(item.dir, 'src'))) {
+      const text = await graph.text(file)
+      for (const key of text === undefined ? [] : contextKeys(file, text)) graph.declared[fileFace(item, file)].add(key)
+    }
+  }
   const violations: string[] = []
   for (const item of packages) {
     for (const kind of ['src', 'tests']) {
@@ -174,84 +260,20 @@ export async function faceViolations(root: string): Promise<string[]> {
         const where = toPosix(relative(root, file))
         if (where.includes('/tests/fixtures/')) continue
         const face = fileFace(item, file)
-        const text = await readFile(file, 'utf8')
-        for (const specifier of importSpecifiers(text)) {
-          if (specifier.startsWith('.')) {
-            if (item.shape === 'dual') {
-              const resolved = resolve(dirname(file), specifier)
-              const local = toPosix(relative(item.dir, resolved))
-              if (face === 'host' && local.startsWith('src/client/') && !await isNeutralClientModule(resolved)) {
-                violations.push(`${where}: ${specifier} is a Client source of ${item.name} that reaches a kernel augmentation; a Host file must not import it (move the test to a *.client.* file)`)
-              } else if (face === 'client' && local.startsWith('src/') && !local.startsWith('src/client/') && !await isNeutralModule(resolved)) {
-                violations.push(`${where}: ${specifier} is a Host source of ${item.name} that reaches a kernel augmentation; a Client file must not import it`)
-              }
-            }
-            continue
-          }
-          const target = byName.get(packageNameOf(specifier))
-          if (target === undefined) continue
-          const subpath = `.${specifier.slice(target.name.length)}`
-          if (subpath.startsWith('./src/')) {
-            const clientModule = subpath.startsWith('./src/client/')
-            if (target.shape === 'dual' && face === 'client' && !clientModule && !await isNeutralModule(join(target.dir, subpath))) {
-              violations.push(`${where}: ${specifier} is a Host source of ${target.name} that reaches a kernel augmentation; a Client file may only import its ./client entry, modules under src/client/, or Host modules free of augmentations`)
-            } else if (target.shape === 'dual' && face === 'host' && clientModule && !await isNeutralClientModule(join(target.dir, subpath))) {
-              violations.push(`${where}: ${specifier} is a Client source of ${target.name} that reaches a kernel augmentation; a Host file must not import it (move the test to a *.client.* file)`)
-            }
-            continue
-          }
-          if (face === 'client' && target.shape === 'dual' && target.hostEntries.has(subpath) && !await isNeutralHostEntry(target, subpath)) {
-            violations.push(`${where}: ${specifier} is a Host entry of ${target.name} that reaches a kernel augmentation; a Client file may only import its ./client entry or a Host entry free of augmentations`)
-          } else if (face === 'host' && target.clientEntries.has(subpath)) {
-            violations.push(`${where}: ${specifier} is a Client entry of ${target.name}; a Host file must not import it (move the test to a *.client.* file or the code under src/client/)`)
-          } else if (face === 'host' && target.shape === 'client') {
-            violations.push(`${where}: ${target.name} is a Client package; a Host file must not import it`)
-          }
+        const other = face === 'host' ? 'Client' : 'Host'
+        for (const specifier of importSpecifiers(await graph.text(file) ?? '')) {
+          const target = await graph.resolve(file, specifier)
+          const found = target === undefined ? undefined : await graph.conflict(target, face, specifier.startsWith('.'))
+          if (found === undefined) continue
+          violations.push(`${where}: ${specifier} reaches ${toPosix(relative(root, found.declarer))}, which declares the kernel service `
+            + `"${found.key}" for the ${other} face; the ${face === 'host' ? 'Host' : 'Client'} face declares "${found.key}" with its own type`
+            + (face === 'host' ? ' (move the code under src/client/ or the test to a *.client.* file)' : ' (import a side-effect-free entry such as ./types instead)'))
         }
       }
     }
   }
   violations.push(...await referenceViolations(root, packages))
   return violations.sort(compareCodeUnits)
-}
-
-/**
- * Whether a Host entry of a Dual package is neutral: its source file neither declares a kernel augmentation nor
- * reaches one through relative imports (a type-only `./types` entry shared by both faces, for example).
- */
-async function isNeutralHostEntry(target: FacePackage, subpath: string): Promise<boolean> {
-  const manifest = await readJson<{ exports?: Record<string, unknown> }>(join(target.dir, 'package.json'))
-  const source = sourceTarget(manifest?.exports?.[subpath])
-  if (source === undefined) return false
-  return isNeutralModule(join(target.dir, source))
-}
-
-/**
- * Whether a module is safe for either face: neither it nor any module it reaches declares a kernel augmentation of
- * one face. The walk follows relative imports and imports of a Dual package's Host entries, whose augmentations
- * conflict with that package's Client face. Imports of single-face packages (the kernel, protocol and session
- * types) are shared leaves that both faces compile, so the walk stops there.
- */
-async function isNeutralModule(file: string, seen = new Set<string>()): Promise<boolean> {
-  if (seen.has(file)) return true
-  seen.add(file)
-  const text = await readFile(file, 'utf8').catch(() => undefined)
-  if (text === undefined) return false
-  if (/declare\s+module\s+['"]@game-agent\/kernel['"]/.test(text)) return false
-  for (const specifier of importSpecifiers(text)) {
-    if (specifier.startsWith('.')) {
-      if (!await isNeutralModule(resolve(dirname(file), specifier), seen)) return false
-      continue
-    }
-    const target = workspaceByName.get(packageNameOf(specifier))
-    if (target?.shape !== 'dual') continue
-    const subpath = `.${specifier.slice(target.name.length)}`
-    if (!target.hostEntries.has(subpath)) continue
-    const manifest = await readJson<{ exports?: Record<string, unknown> }>(join(target.dir, 'package.json'))
-    const source = sourceTarget(manifest?.exports?.[subpath])
-    if (source === undefined || !await isNeutralModule(join(target.dir, source), seen)) return false
-  }
-  return true
 }
 
 interface ClientManifest {
@@ -262,6 +284,50 @@ interface ClientManifest {
   readonly optionalDependencies?: Record<string, string>
   readonly peerDependencies?: Record<string, string>
   readonly gameAgent?: { readonly client?: unknown }
+}
+
+/**
+ * Packages named by the plugin rows (`name: '<package>[/subpath]'`) of a bundle's `gameAgent.bundle.patch` files: the
+ * Loader imports each by name when a profile boots, so the bundle itself never does.
+ * @param dir - package directory.
+ * @param manifest - its manifest.
+ * @returns the package names, empty for a package that is not a bundle.
+ */
+async function bundleRowPackages(dir: string, manifest: ClientManifest): Promise<ReadonlySet<string>> {
+  const declared = (manifest.gameAgent as { readonly bundle?: { readonly patch?: unknown } } | undefined)?.bundle?.patch
+  const patches = typeof declared === 'string' ? [declared] : Array.isArray(declared) ? declared.filter((patch): patch is string => typeof patch === 'string') : []
+  const names = new Set<string>()
+  for (const patch of patches) {
+    for (const line of (await readFile(join(dir, patch), 'utf8').catch(() => '')).split('\n')) {
+      const match = /^\s*(?:-\s+)?name:\s*['"]?([^'"\s#]+)/.exec(line)
+      if (match?.[1] !== undefined && !match[1].startsWith('.')) names.add(packageNameOf(match[1]))
+    }
+  }
+  return names
+}
+
+/**
+ * Workspace packages that the Host face of a Dual package imports: its sources outside `src/client/`.
+ * @param item - the Dual package.
+ * @returns imported package names.
+ */
+async function hostImportedPackages(item: FacePackage): Promise<ReadonlySet<string>> {
+  const names = new Set<string>()
+  for (const file of await listTypeScript(join(item.dir, 'src'))) {
+    if (fileFace(item, file) !== 'host') continue
+    for (const specifier of importSpecifiers(await readFile(file, 'utf8'))) {
+      if (!specifier.startsWith('.') && !specifier.startsWith('node:')) names.add(packageNameOf(specifier))
+    }
+  }
+  return names
+}
+
+/**
+ * Whether a manifest exports at least one importable module: an entry other than `./package.json` and wildcard file
+ * patterns such as `./dist/*`.
+ */
+function exportsModule(manifest: ClientManifest): boolean {
+  return Object.keys(manifest.exports ?? {}).some((subpath) => subpath !== './package.json' && !subpath.includes('*'))
 }
 
 /** Manifest sections that install a package at run time, the same set `check-boundaries.ts` treats as runtime. */
@@ -373,11 +439,19 @@ export async function clientDeclarationViolations(root: string): Promise<string[
       if (shape.length === 0 && entry.platform === 'node') violations.push(...await nodeClientViolations(root, entry))
     }
     if (entry.item.shape !== 'client') {
+      const loadedByName = await bundleRowPackages(entry.item.dir, entry.manifest)
+      const importedByHost = entry.item.shape === 'dual' ? await hostImportedPackages(entry.item) : undefined
       for (const section of RUNTIME_SECTIONS) {
         for (const name of Object.keys(entry.manifest[section] ?? {})) {
           const target = byName.get(name)
           if (target?.item.shape !== 'client') continue
           if (target.platform === 'node' && hasBinCommand(target.manifest)) continue
+          // A bundle loads the packages its patch rows name at boot; it never imports them.
+          if (loadedByName.has(name)) continue
+          // A package that exports no module, only files such as a built front end, cannot be imported.
+          if (!exportsModule(target.manifest)) continue
+          // A Dual package installs Client packages for its own Client face; only an import from its Host face crosses.
+          if (importedByHost !== undefined && !importedByHost.has(name)) continue
           violations.push(`${where}: ${section} declares the Client package ${name}; Host code may depend at run time only on a Node-hosted Client package with a bin, which it runs as a separate process`)
         }
       }

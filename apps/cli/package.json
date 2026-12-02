@@ -44,6 +44,7 @@
     "@game-agent/trace": "workspace:*",
     "@game-agent/transport-mcp": "workspace:*",
     "@game-agent/transport-simulated": "workspace:*",
+    "@game-agent/web-app": "workspace:*",
     "commander": "^15.0.0"
   },
   "devDependencies": {

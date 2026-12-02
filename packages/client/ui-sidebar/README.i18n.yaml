@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/client/ui-sidebar/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-sidebar/README.md
+/:
+  en: 5fb8347f7e94bb79
+  zh: fc716f099f2e5bda
+/game-agent-client-ui-sidebar:
+  en: a12bfb1393873aa0
+  zh: c6d20102d83e8e52
+/game-agent-client-ui-sidebar/summary:
+  en: 9ff32da7bd6259aa
+  zh: c157bf8e721614b3
+/game-agent-client-ui-sidebar/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-sidebar/use-this-package:
+  en: bbd3b8e6b9d87124
+  zh: 9d387d1925599c13
+/game-agent-client-ui-sidebar/use-this-package/brand-and-new-session:
+  en: 5549ab2c4b170383
+  zh: 70ed50087693577f
+/game-agent-client-ui-sidebar/use-this-package/global-panel-entries:
+  en: c0434112ae12b04a
+  zh: 20da5afa27de5177
+/game-agent-client-ui-sidebar/use-this-package/collapse-behavior:
+  en: 8d812edf83df3fbc
+  zh: 7631706e2be9748a
+/game-agent-client-ui-sidebar/use-this-package/macos-desktop:
+  en: dbae8252148b894a
+  zh: ceca556d5d837898
+/game-agent-client-ui-sidebar/use-this-package/scrollbars:
+  en: dd59917acefeab78
+  zh: 28d70c963795c0a0
+/game-agent-client-ui-sidebar/use-this-package/click-analytics:
+  en: 3e84ffdf6c7c1731
+  zh: 3f7b19cac6d6674f
+/game-agent-client-ui-sidebar/understand-the-implementation:
+  en: 9b8a1d0d9ee5a6be
+  zh: 0bc60cc6804a643b
+/game-agent-client-ui-sidebar/understand-the-implementation/slot-discipline:
+  en: 6eefc5c45abe8a8f
+  zh: 20b651e48a0ea903
+/game-agent-client-ui-sidebar/further-exploration:
+  en: 824373c54cdd2e3c
+  zh: 2c6ce133e07d5dd0
+/game-agent-client-ui-sidebar/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-sidebar/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-sidebar/known-limitations-and-deferred-work:
+  en: f31345fa08c77f91
+  zh: e2639d597353207f
+/game-agent-client-ui-sidebar/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

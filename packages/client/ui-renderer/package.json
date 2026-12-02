@@ -1,0 +1,55 @@
+{
+  "name": "@game-agent/client-ui-renderer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Browser UI renderer: React slot bindings, ctx.uiRenderer, and the assembled application root",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "node": "./lib/client/index.js",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-modules"
+      ],
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-modules": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/package-manifest": "workspace:*",
+    "@game-agent/remote-mock": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@types/use-sync-external-store": "^1.5.0"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-slots": "workspace:*",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "use-sync-external-store": "1.6.0"
+  }
+}

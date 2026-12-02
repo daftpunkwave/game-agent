@@ -292,16 +292,19 @@ async function main(): Promise<number> {
           if (kind === 'tests' && externalParent === true && EXTERNAL_RESOLUTION_FIXTURE_TESTS.has(where)) continue
           if (kind === 'src' && referenceKind === 'resolve' && rootDevDependencies.has(name) && SOURCE_LAUNCH_TOOLING.get(where)?.includes(specifier)) continue
           if (name === item.name && referenceKind !== 'resolve') {
-            // Tests may exercise the public entry of the package under test by name; sources import their own files relatively.
-            if (kind !== 'tests') violations.push(`${where}: import files of the same package relatively, not as ${specifier}`)
+            // Generated self entries only exist under lib; source imports of ordinary self entries remain relative.
+            const generatedEntry = specifier === `${name}/typert` || specifier === `${name}/remote`
+            if (kind !== 'tests' && !(generatedEntry && item.publishesTypert)) violations.push(`${where}: import files of the same package relatively, not as ${specifier}`)
             continue
           }
-          const declared = name === item.name || item.dependencies.has(name) || ((kind === 'tests' || typeOnly) && item.devDependencies.has(name))
+          const typesName = `@types/${name.startsWith('@') ? name.slice(1).replace('/', '__') : name}`
+          const declared = name === item.name || item.dependencies.has(name)
+            || ((kind === 'tests' || typeOnly) && (item.devDependencies.has(name) || item.devDependencies.has(typesName)))
+            || (kind === 'tests' && typeOnly && rootDevDependencies.has(typesName))
           if (!declared) violations.push(`${where}: ${name} is imported but not declared in ${kind === 'src' ? 'dependencies' : 'dependencies or devDependencies'}`)
           const target = workspace.get(name)
           const subpath = `.${specifier.slice(name.length)}`
-          // Tests may reach individual source modules (for example to mock them) when the package maps ./src/*.
-          const testSourceImport = kind === 'tests' && target?.exposesSource === true && subpath.startsWith('./src/')
+          const testSourceImport = (kind === 'tests' || item.group === 'test-support') && target?.exposesSource === true && subpath.startsWith('./src/')
           const sourceLaunchResolution = referenceKind === 'resolve' && target?.exposesSource === true
             && target.entries.has('./runner') && SOURCE_LAUNCH_ENTRIES.get(where)?.includes(specifier) === true
           if (target !== undefined && specifier !== name && !target.entries.has(subpath) && !testSourceImport && !sourceLaunchResolution) {

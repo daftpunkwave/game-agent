@@ -81,7 +81,7 @@ export function requiresVmFlag(file: string): boolean {
 /** Process-backed and compiler-matrix suites belong to the authorized source integration lane. */
 export function isHeavySource(file: string): boolean {
   return PROCESS_BOUND.includes(file)
-    || /^packages\/(typert\/generator|ptc-runtime\/ptc-runtime-node|subprocess\/subprocess-local|boot\/(app-boot|hmr)|client\/attach|deliverables\/workspace-changes|shell\/|terminal\/)/.test(file)
+    || /^packages\/(typert\/generator|ptc-runtime\/ptc-runtime-node|subprocess\/subprocess-local|boot\/(app-boot|hmr)|client\/|deliverables\/workspace-changes|shell\/|terminal\/)/.test(file)
     || file === 'packages/boot/app-boot/tests/linked-resolution-matrix.spec.ts'
 }
 
@@ -97,7 +97,7 @@ export function platformExclusion(file: string, platform: Platform, hosted = tru
 /** Return an exhaustive E2E classification, refusing unregistered prerequisites. */
 export function suiteLane(file: string): 'source' | 'integration' | 'artifacts' | 'external' {
   if ((ARTIFACT_SUITES as readonly string[]).includes(file)) return 'artifacts'
-  if (/\.(test|spec)\.ts$/.test(file)) return isHeavySource(file) ? 'integration' : 'source'
+  if (/\.(test|spec)\.tsx?$/.test(file)) return isHeavySource(file) ? 'integration' : 'source'
   if ((SOURCE_INTEGRATION as readonly string[]).includes(file)) return 'integration'
   if (Object.hasOwn(EXTERNAL_SUITES, file)) return 'external'
   throw new Error(`${file}: classify the E2E prerequisite in scripts/check/source/suites.ts`)

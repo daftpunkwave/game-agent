@@ -1,0 +1,52 @@
+# Bilingual-pair consistency record for packages/client/ui-renderer/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-renderer/README.md
+/:
+  en: 1976d0b8b1ede732
+  zh: f8ce1f67354e95cb
+/game-agent-client-ui-renderer:
+  en: 0e46e21a0fce5851
+  zh: 0e46e21a0fce5851
+/game-agent-client-ui-renderer/summary:
+  en: 0595b8ed81179fd7
+  zh: 66a2c2bb18a5f39a
+/game-agent-client-ui-renderer/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-renderer/use-this-package:
+  en: fba579e49a2e7a78
+  zh: de67f64934f9a517
+/game-agent-client-ui-renderer/use-this-package/what-mounting-does:
+  en: d6f0d5c795be936a
+  zh: dfbc8b6e1b7c646c
+/game-agent-client-ui-renderer/use-this-package/for-business-plugins:
+  en: 15a2bfee2c0bd051
+  zh: 0c5b336fc5afbbc6
+/game-agent-client-ui-renderer/understand-the-implementation:
+  en: 0de0a8ad857b93f6
+  zh: 98a0fae2d6606a7d
+/game-agent-client-ui-renderer/understand-the-implementation/activation-and-mount:
+  en: 52189263772ec1a4
+  zh: 0a186c33ea37d61e
+/game-agent-client-ui-renderer/understand-the-implementation/slot-bindings:
+  en: 6ab26cf5744a23d4
+  zh: 84a531322a724a84
+/game-agent-client-ui-renderer/understand-the-implementation/identity:
+  en: 418a19b4a89931fc
+  zh: 41567f8149711ffc
+/game-agent-client-ui-renderer/further-exploration:
+  en: f2c7d673cc9927ec
+  zh: 38e4804242a1db57
+/game-agent-client-ui-renderer/model-experience:
+  en: ca4e29db08d34e6d
+  zh: de6ec680414b1d54
+/game-agent-client-ui-renderer/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-renderer/known-limitations-and-deferred-work:
+  en: f91f62badb7857c6
+  zh: f99ca35f9cfa933c
+/game-agent-client-ui-renderer/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

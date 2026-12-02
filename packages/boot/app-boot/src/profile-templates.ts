@@ -9,7 +9,7 @@ export interface ProfileTemplate {
 /** Profile templates applied when a profile with the same name is first opened. */
 export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
   web: {
-    bundles: ['@game-agent/base', '@game-agent/web-app'],
+    bundles: ['@game-agent/base', '@game-agent/host-app', '@game-agent/web-app'],
   },
   headless: {
     bundles: ['@game-agent/base', '@game-agent/headless'],

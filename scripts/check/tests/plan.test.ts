@@ -120,6 +120,7 @@ test('E2E lanes are exhaustive and platform exclusions are explicit', () => {
   equal(suiteLane('packages/core/agent-loop/tests/request-cache.e2e.ts'), 'external')
   equal(suiteLane('packages/session/session-checkpoint-policy/tests/crash-recovery.e2e.ts'), 'integration')
   equal(suiteLane('packages/client/attach/tests/units.client.spec.ts'), 'integration')
+  equal(suiteLane('packages/client/ui-chat/tests/chat.client.spec.tsx'), 'integration')
   equal(suiteLane('packages/client/attach/tests/attach.client.spec.ts'), 'artifacts')
   equal(suiteLane('packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts'), 'artifacts')
   equal(suiteLane('packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts'), 'artifacts')
@@ -154,6 +155,17 @@ test('full coverage does not put generated-binding tests into the pre-build Wind
     equal(plan.source.includes('packages/client/attach/tests/units.client.spec.ts'), false)
     equal(plan.integration.linux.includes('packages/client/attach/tests/units.client.spec.ts'), false)
     equal(plan.integration.windows.includes('packages/client/attach/tests/units.client.spec.ts'), true)
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('TSX component suites are discovered and retain the generated-binding integration prerequisite', () => {
+  const f = fixture()
+  try {
+    f.put('packages/client/ui-chat/package.json', '{"name":"@game-agent/client-ui-chat"}')
+    f.put('packages/client/ui-chat/tests/chat.client.spec.tsx', 'export {}\n')
+    const plan = createPlan(f.root, { base: f.base, full: true })
+    equal(plan.integration.linux.includes('packages/client/ui-chat/tests/chat.client.spec.tsx'), true)
+    equal(plan.source.includes('packages/client/ui-chat/tests/chat.client.spec.tsx'), false)
   } finally { rmSync(f.root, { recursive: true, force: true }) }
 })
 
@@ -233,7 +245,11 @@ test('mandatory empty or skipped integration results fail rather than become gre
 test('compiled archives cannot extract links or traversal targets by path', () => {
   equal(safeMember('packages/core/a/lib/index.js'), true)
   equal(safeMember('apps/cli/lib/'), true)
+  equal(safeMember('apps/web/dist/index.html'), true)
+  equal(safeMember('apps/web/src/main.ts'), false)
   equal(safeMember('packages/core/a/lib/../../src/index.ts'), false)
   equal(safeMember('/etc/passwd'), false)
   equal(safeMember('node_modules/unsafe.js'), false)
+  equal(safeMember('apps/web/dist/node_modules/unsafe.js'), false)
+  equal(safeMember('packages/core/a/lib/node_modules/unsafe.js'), false)
 })

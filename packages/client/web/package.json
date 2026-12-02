@@ -1,0 +1,46 @@
+{
+  "name": "@game-agent/client-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web boot kernel: static module table, Kernel loader, framework-free boot page, and UI-renderer handoff",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "browser": "./lib/static/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./injections": {
+      "@game-agent/source": "./src/apply-injections.ts",
+      "types": "./lib/apply-injections.d.ts",
+      "browser": "./lib/static/apply-injections.js"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/host-webserver": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/package-manifest": "workspace:*",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@game-agent/client-modules": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-dockkit": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@tanstack/react-virtual": "3.14.10",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "zod": "4.6.6"
+  }
+}

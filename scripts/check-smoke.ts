@@ -5,7 +5,9 @@
  * `packages/<group>/<name>/package.json` the way Node.js resolves it (the source condition and type entries are
  * ignored), runs every `bin` command a package declares with `--help` in a child process (each must exit with code
  * 0), then runs `apps/cli/lib/main.js help` in a child process. Prints every failure and exits with code 1 when any
- * exists.
+ * exists. A browser plugin artifact (a `./client` entry whose file hands its factory to
+ * `window.__ModuleLoader__.load`) is evaluated against a stand-in loader instead, which proves it parses and registers
+ * exactly one factory under its package name; an entry with only a `browser` target is not a Node entry and is skipped.
  * Constraints: Loading an entry must not need network access; a failure in one entry does not stop the others
  * from being checked; an entry whose compiled file is missing is reported as not built.
  */
@@ -13,6 +15,7 @@ import { spawnSync } from 'node:child_process'
 import { access, readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { runInNewContext } from 'node:vm'
 
 /** execArgv + ProcessEnv -> plain-Node export conditions | Error. */
 export function assertCompiledResolution(execArgv: readonly string[], environment: NodeJS.ProcessEnv): void {
@@ -57,6 +60,25 @@ async function entriesOf(dir: string): Promise<string[]> {
     if (target !== undefined && /\.(js|mjs|cjs)$/.test(target)) result.push(join(dir, target))
   }
   return result
+}
+
+/** Opening call of every dynamic browser plugin bundle, after leading whitespace (see `packages/client/tsdown.client.ts`). */
+const BROWSER_PLUGIN_PREFIX = 'window.__ModuleLoader__.load('
+
+/**
+ * Evaluate a browser plugin bundle against a stand-in module loader, without running its factory: the factory needs
+ * the page's module table, which only a browser boot provides.
+ * @param file - absolute path of the bundle.
+ * @param packageName - the package the bundle must register as.
+ * @returns undefined when the bundle registered exactly one factory under `packageName`, otherwise the problem.
+ */
+async function browserPluginProblem(file: string, packageName: string): Promise<string | undefined> {
+  const registered: unknown[] = []
+  runInNewContext(await readFile(file, 'utf8'), { window: { __ModuleLoader__: { load: (row: unknown) => registered.push(row) } } }, { filename: file })
+  const [row] = registered as { id?: unknown; factory?: unknown }[]
+  if (registered.length !== 1 || row === undefined) return `registered ${String(registered.length)} factories, expected 1`
+  if (row.id !== packageName) return `registered as ${JSON.stringify(row.id)}, expected ${JSON.stringify(packageName)}`
+  return typeof row.factory === 'function' ? undefined : 'registered no factory function'
 }
 
 async function exists(path: string): Promise<boolean> {
@@ -111,7 +133,14 @@ async function main(): Promise<number> {
           continue
         }
         try {
-          await import(pathToFileURL(entry).href)
+          const packageName = (JSON.parse(await readFile(join(root, 'packages', group, name, 'package.json'), 'utf8')) as { name: string }).name
+          if ((await readFile(entry, 'utf8')).trimStart().startsWith(BROWSER_PLUGIN_PREFIX)) {
+            const problem = await browserPluginProblem(entry, packageName)
+            if (problem !== undefined) {
+              failures.push(`${where}: browser plugin bundle ${problem}`)
+              continue
+            }
+          } else await import(pathToFileURL(entry).href)
           loaded += 1
         } catch (error) {
           failures.push(`${where}: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`)

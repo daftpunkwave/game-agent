@@ -233,7 +233,9 @@ jobs:
           REQUIRED: ${{ needs.plan.outputs.certify }}
           VERIFY: ${{ needs.verify.result }}
         run: |
-          test "$PLAN" = success && test "$STATIC" = success && test "$SOURCE" = success
+          test "$PLAN" = success
+          test "$STATIC" = success
+          test "$SOURCE" = success
           if [ "$REQUIRED" = true ]; then test "$VERIFY" = success; fi
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:

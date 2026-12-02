@@ -1,0 +1,40 @@
+# Bilingual-pair consistency record for packages/client/ui-context-menu/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-context-menu/README.md
+/:
+  en: 21c2850a37bcd9a8
+  zh: 943cc5265a9aba2d
+/game-agent-client-ui-context-menu:
+  en: 570e877bf449cbe2
+  zh: 570e877bf449cbe2
+/game-agent-client-ui-context-menu/summary:
+  en: 7d22e21395a76909
+  zh: e9f98068a4c5fde7
+/game-agent-client-ui-context-menu/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 725b47765ee8f30b
+/game-agent-client-ui-context-menu/use-this-package:
+  en: 0f42d32d66738b83
+  zh: 279f29d76696491c
+/game-agent-client-ui-context-menu/use-this-package/register-actions:
+  en: 1f8402ff7cdeac1f
+  zh: 275192259b4b5207
+/game-agent-client-ui-context-menu/understand-the-implementation:
+  en: 5b7717fad8457145
+  zh: 19a06fca8060cf62
+/game-agent-client-ui-context-menu/further-exploration:
+  en: db218f1898658406
+  zh: a0db0c21190f4b9c
+/game-agent-client-ui-context-menu/model-experience:
+  en: bb3787b3201a6724
+  zh: e51cbb66f42a433d
+/game-agent-client-ui-context-menu/model-experience/kv-cache-effect:
+  en: e5fe67ca0631f67a
+  zh: 98defcbc1045ac80
+/game-agent-client-ui-context-menu/known-limitations-and-deferred-work:
+  en: ac1e5554e7f3109f
+  zh: 3a9bbe1192f822a0
+/game-agent-client-ui-context-menu/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 6c5f9788c6536776

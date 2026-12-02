@@ -9,6 +9,7 @@
     ".": {
       "@game-agent/source": "./src/index.ts",
       "types": "./lib/index.d.ts",
+      "browser": "./lib/static/index.js",
       "default": "./lib/index.js"
     },
     "./src/*": {

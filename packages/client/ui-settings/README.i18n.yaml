@@ -1,0 +1,58 @@
+# Bilingual-pair consistency record for packages/client/ui-settings/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-settings/README.md
+/:
+  en: c770aaee4d33df43
+  zh: 1b4317c416c94476
+/game-agent-client-ui-settings:
+  en: 35b2fe2285f26c47
+  zh: 35b2fe2285f26c47
+/game-agent-client-ui-settings/summary:
+  en: 1075b65d5fc8a89b
+  zh: 9da621629ee1db6f
+/game-agent-client-ui-settings/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-settings/use-this-package:
+  en: 2417d8409aad6ca7
+  zh: 449eee623a2f334b
+/game-agent-client-ui-settings/use-this-package/configuration-forms:
+  en: 18786417d563b21d
+  zh: c6d7f28e0fe5694a
+/game-agent-client-ui-settings/use-this-package/following-served-namespaces:
+  en: f9963d1af2293fdd
+  zh: dd221380e737c1d6
+/game-agent-client-ui-settings/use-this-package/filling-the-settings-slots:
+  en: 736f26e5d53a22d1
+  zh: 97fdcb70b82f244e
+/game-agent-client-ui-settings/use-this-package/observable-success-and-failures:
+  en: 9767f17ca0f02ae3
+  zh: 8e475d6d3d670702
+/game-agent-client-ui-settings/understand-the-implementation:
+  en: 6741f576de0585c2
+  zh: 5b621d137e52b63e
+/game-agent-client-ui-settings/understand-the-implementation/the-describe-mirror:
+  en: 0cd270ddcac46776
+  zh: 4e03bf1d153b3f04
+/game-agent-client-ui-settings/understand-the-implementation/shared-entry-writes:
+  en: 11a73ab8e9280b81
+  zh: f0e72a05959e3f32
+/game-agent-client-ui-settings/understand-the-implementation/schema-service:
+  en: 34872bda24dc50c6
+  zh: dcccef423906c408
+/game-agent-client-ui-settings/further-exploration:
+  en: 2ff69d2b68b121b1
+  zh: ec0d9b5d61f8f8f8
+/game-agent-client-ui-settings/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-settings/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-settings/known-limitations-and-deferred-work:
+  en: f74ad1a2cc849b42
+  zh: 1320e40dcdb0b208
+/game-agent-client-ui-settings/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98
