@@ -1,0 +1,24 @@
+---
+# Static analysis covers handwritten runtime source in apps and packages.
+exclude_paths:
+  # Root files (including pnpm-lock.yaml), tooling, documentation, and examples.
+  - "*.*"
+  - ".*"
+  - "LICENSE"
+  - "{.agents,.github,docs,examples,scripts}/**"
+  - "**/*.{md,json,yaml,yml}"
+
+  # Workspace assets, tests, and test-only packages.
+  - "{apps/*,packages/*/*}/{assets,locale,tests}/**"
+  - "packages/test-support/**"
+
+  # Dependency, build, and test artifacts.
+  - "{node_modules,.pnpm-store,build,dist,lib,coverage,.nyc_output,test-results,playwright-report}/**"
+  - "**/node_modules/**"
+  - "{apps/*,packages/*/*}/{build,dist,lib}/**"
+  - "**/*.tsbuildinfo"
+
+  # Generated TypeScript in the runtime source directories.
+  - "packages/core/session/src/known-event-types.ts"
+  - "packages/session/session-format-catalog/src/generated.ts"
+  - "packages/workflow/workflow-ptc/src/guest-source.ts"

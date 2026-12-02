@@ -13,6 +13,16 @@ This directory contains repository CI workflows, pull request and issue template
 | [`workflows/repo-hygiene.yml`](workflows/repo-hygiene.yml) | `hygiene` | Pull requests and manual `workflow_dispatch` | Checks whitespace/conflict markers with `git diff --check` and rejects tracked `.env` files |
 | [`workflows/dependencies.yml`](workflows/dependencies.yml) | `dependency-review` | Pull requests | Enforces vulnerability severity limits and allowed licenses from [`dependency-review-config.yml`](dependency-review-config.yml) |
 
+### Codacy coverage
+
+On pushes to `main`, the Linux job generates `coverage/lcov.info` from the Vitest run and uploads it to Codacy. Before the first upload, save a Codacy repository API token as the GitHub Actions repository secret `CODACY_PROJECT_TOKEN`. See [Codacy's token setup](https://docs.codacy.com/codacy-api/api-tokens/#generating-and-revoking-repository-api-tokens).
+
+Run `pnpm test --coverage` to generate the report locally. The Codacy dashboard reflects the Linux test run on `main`.
+
+Run `pnpm test:codacy-coverage` from Bash (Git Bash on Windows) to verify the Vitest coverage switch, LCOV source paths, and uploader error handling. The tests use a temporary report directory and an offline download stub.
+
+Codacy's static analysis covers handwritten code under the app and package `src/` directories. Maintain the static analysis exclusions in [`.codacy.yml`](../.codacy.yml). Vitest defines which sources appear in the LCOV report in [`vitest.config.ts`](../vitest.config.ts).
+
 ## Templates and policies
 
 - [`PULL_REQUEST_TEMPLATE/pull_request_template.md`](PULL_REQUEST_TEMPLATE/pull_request_template.md): official pull request checklist and structure.

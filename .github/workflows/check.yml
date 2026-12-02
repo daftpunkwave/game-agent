@@ -3,6 +3,8 @@
 # Responsibilities: Run the repository gate: on Linux for every pull request, and on Linux and Windows for every push to main and on demand.
 # Contracts: Uses the pnpm version pinned in package.json and Node.js 24. The required check `check (ubuntu-latest)` runs `pnpm check:static` (package boundaries and project references, file headers, third-party notices, documentation gates) and then `pnpm check:runtime` (build with type checking, tests, running the compiled output); together they are `pnpm check`. A pull request whose every changed path is documentation skips `pnpm check:runtime`: no documentation path is an input of the build, the tests, or the compiled output. `check (windows-latest)` runs `pnpm check:runtime` on main and on demand only: tests and the compiled output are platform-sensitive, and the static checks give the same result everywhere.
 # Constraints: Pull requests do not run Windows, so a Windows-only failure surfaces on main after the merge and is fixed by a follow-up pull request; `check (windows-latest)` must not be a required check, because pull requests never report it. Pushes to main and manual runs always take the full gate. Documentation is an allow list in the classification step; every other path, including either side of a rename, takes the full gate. Runs on pull request open, reopen, and new commits, not on title or description edits. A newer push cancels a superseded pull request run but never a main run, so every merged commit keeps a result of its own. Actions are pinned by commit SHA; jobs have read-only repository permissions; renaming `check (ubuntu-latest)` requires updating the required checks of the `main` ruleset.
+#
+# Coverage: Only the Linux job on pushes to main collects Vitest coverage and uploads it to Codacy.
 name: check
 
 on:
@@ -88,4 +90,12 @@ jobs:
 
       - name: Build, test, and run the compiled output
         if: steps.scope.outputs.runtime == 'true'
+        env:
+          GAME_AGENT_COVERAGE: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.os == 'ubuntu-latest' && 'true' || 'false' }}
         run: pnpm check:runtime
+
+      - name: Upload coverage to Codacy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.os == 'ubuntu-latest'
+        env:
+          CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+        run: bash scripts/upload-codacy-coverage.sh
