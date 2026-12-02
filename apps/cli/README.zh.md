@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-`apps/cli` 实现了 `game-agent` 命令行可执行程序（`apps/cli/lib/main.js`）。它通过单一入口（`src/main.ts`）同时支持两类调用模式：直接面向游戏运行时的子命令（`tree`、`simulate`、`fleet`、`run`、`sim-server`、`help`）以及 `--profile` 内核启动器（`src/launcher.ts`）。
+`apps/cli` 实现了 `game-agent` 命令行可执行程序（`apps/cli/lib/main.js`）。它通过单一入口（`src/main.ts`）同时支持两类调用模式：直接面向游戏运行时的子命令（`tree`、`simulate`、`fleet`、`run`、`sim-server`、`attach`、`help`）以及 `--profile` 内核启动器（`src/launcher.ts`）。
 
 ## 概述
 
@@ -27,6 +27,7 @@
 | `game-agent fleet <action> --file <fleet.json> [options]` | 原子执行 `list`、`create`、`release`、`pause`、`resume`、`takeover`、`handback`、`spending`、`publish` 或 `rollout` | [`src/commands/fleet.ts`](src/commands/fleet.ts) |
 | `game-agent run --config <agent.json>` | 使用 `GameAgentHost` 与 OpenAI 兼容模型通过 MCP 运行单个 agent | [`src/commands/run.ts`](src/commands/run.ts) |
 | `game-agent sim-server [options]` | 在回环端口上通过 MCP 提供多账号模拟游戏；凭据取自 `GAME_AGENT_SIM_SERVICE_KEY` 与可选的 `GAME_AGENT_SIM_CONTROL_KEY` | [`src/commands/sim-server.ts`](src/commands/sim-server.ts) |
+| `game-agent attach [<url>] [options]` | 接入运行中的 `--profile host`：跟随会话、发送消息、回答审批；以子进程运行 `@game-agent/client-attach` | [`src/commands/attach.ts`](src/commands/attach.ts) |
 | `game-agent help` | 打印 CLI（命令行界面）使用帮助 | [`src/main.ts`](src/main.ts) |
 
 `simulate` 的常用选项包括 `--hours`（默认 `8`）、`--step-minutes`（默认 `1`）、`--upgrade-minutes`（默认 `30`）、`--seed`（默认 `1`）、`--category`、`--tag`、`--trace <out.jsonl>` 与 `--json`。`sim-server` 的选项为 `--port`（默认 `18090`）、`--rate`（每真实毫秒对应的游戏毫秒数，默认 `1`）、`--accounts <file>`、`--data-dir <dir>` 与 `--hidden-view`；参见 [`examples/simulated-game-server`](../../examples/simulated-game-server/README.zh.md)。
@@ -72,4 +73,4 @@ pnpm game-agent --profile headless --dump-config-schema
 | [`src/process-shutdown.ts`](src/process-shutdown.ts) | 受超时约束的信号驱动上下文释放控制器 |
 | [`src/startup-diagnostics.ts`](src/startup-diagnostics.ts) | 在 `$GAME_AGENT_HOME/logs` 下持久化启动失败诊断报告 |
 | [`src/io.ts`](src/io.ts) | CLI 错误类型、参数读取辅助函数与 JSON／标准输出封装 |
-| [`src/commands/`](src/commands/tree.ts) | `tree`、`simulate`、`fleet`、`run` 与 `sim-server` 子命令的具体实现 |
+| [`src/commands/`](src/commands/tree.ts) | `tree`、`simulate`、`fleet`、`run`、`sim-server` 与 `attach` 子命令的具体实现 |

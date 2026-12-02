@@ -31,6 +31,7 @@ export const PACKAGE_LIBRARIES = new Set<string>([
   'packages/behavior/behavior-tree',
   'packages/boot/app-boot',
   'packages/boot/cmdline',
+  'packages/client/attach',
   'packages/client/store',
   'packages/core/agent-runtime',
   'packages/core/decision',
