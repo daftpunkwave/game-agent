@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
+import { createInterface } from 'node:readline'
 import { Context } from '@game-agent/kernel'
 import type { PtcBindingFunction, PtcRunRequest } from '@game-agent/ptc-runtime'
 import { describe, expect, it, onTestFinished, vi } from 'vitest'
@@ -251,7 +252,22 @@ describe.each([
     ['abort', 'synchronous loop', ''],
     ['abort', 'loop after await', 'await Promise.resolve();'],
   ] as const)('terminates after unacknowledged %s in a %s and recreates empty state', async (action, _name, prefix) => {
-    const { run, cwd } = await setup({ stopGraceMs: 50 })
+    const { ctx, run, cwd } = await setup({ stopGraceMs: 50 })
+    const captured = Promise.withResolvers<void>()
+    const spawn = ctx.subprocess.spawn.bind(ctx.subprocess)
+    const observed = vi.spyOn(ctx.subprocess, 'spawn').mockImplementation((spec) => {
+      const handle = spawn(spec)
+      if (handle.control !== undefined) {
+        const lines = createInterface({ input: handle.control, crlfDelay: Infinity })
+        onTestFinished(() => { lines.close() })
+        lines.on('line', (line) => {
+          const frame = JSON.parse(line) as { m?: string; a?: unknown[] }
+          if (frame.m === 'log' && frame.a?.[0] === 'before stop\n') captured.resolve()
+        })
+      }
+      return handle
+    })
+    onTestFinished(() => { observed.mockRestore() })
     await run('var kept = 42; var fs = await import("node:fs");')
     const controller = new AbortController()
     const pending = run(`${prefix} inspect("before stop"); fs.writeFileSync("entered-loop", "ready"); while (true) {}`, {
@@ -259,7 +275,9 @@ describe.each([
     })
     try {
       await expect.poll(async () => readFile(join(cwd, 'entered-loop'), 'utf8')).toBe('ready')
-      if (action === 'abort') controller.abort()
+      // File readiness and control delivery are independent I/O events. Wait for the captured
+      // frame before deliberately canceling; the program and all stop/output assertions stay unchanged.
+      if (action === 'abort') { await captured.promise; controller.abort() }
       const result = await pending
       expect(result.output.filter(block => block.type === 'text').map(block => block.text)).toEqual(['before stop\n'])
       expect(result.error?.kind).toBe(action)

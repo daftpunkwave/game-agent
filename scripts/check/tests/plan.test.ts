@@ -15,7 +15,7 @@ import { createPlan, isDocumentation, planArguments, staticGates } from '../plan
 import { needsWindows, platformExclusion, requiresVmFlag, suiteLane } from '../source/suites.ts'
 import { approvalConfigured } from '../ci/approval.ts'
 import { reportProblems, suiteEnvironment } from '../source/run.ts'
-import { trustedRun, type WorkflowRun } from '../ci/github.ts'
+import { mergedRunMatches, trustedRun, type MergedPullRequest, type WorkflowRun } from '../ci/github.ts'
 import { combineReceipts, receiptMatches } from '../ci/receipt.ts'
 import { reusable } from '../ci/reuse.ts'
 import { mainReceiptMatches } from '../ci/intake.ts'
@@ -197,6 +197,24 @@ test('cancelled, failed and manual workflow runs are not PR proof', () => {
   equal(trustedRun({ ...run, conclusion: 'cancelled' }, jobs, ['linux']), false)
   equal(trustedRun({ ...run, event: 'workflow_dispatch' }, jobs, ['linux']), false)
   equal(trustedRun(run, jobs.slice(0, 2), ['linux']), false)
+})
+
+test('merged PR proof survives omitted workflow associations but binds repository, head and squash commit', () => {
+  const repository = 'owner/repository'
+  const commit = 'd'.repeat(40)
+  const run: WorkflowRun = { id: 1, run_attempt: 1, head_sha: 'a'.repeat(40), head_branch: 'fix/example', event: 'pull_request', conclusion: 'success', path: '.github/workflows/check.yml', pull_requests: [] }
+  const pull: MergedPullRequest = { number: 119, merged_at: '2026-12-03T00:56:00Z', merge_commit_sha: commit,
+    head: { sha: run.head_sha, ref: run.head_branch }, base: { ref: 'main', repo: { full_name: repository } } }
+  equal(mergedRunMatches(repository, run, pull, 119, commit), true)
+  equal(mergedRunMatches(repository, { ...run, event: 'workflow_dispatch' }, pull, 119, commit), false)
+  equal(mergedRunMatches(repository, { ...run, head_sha: 'b'.repeat(40) }, pull, 119, commit), false)
+  equal(mergedRunMatches(repository, { ...run, head_branch: 'another' }, pull, 119, commit), false)
+  equal(mergedRunMatches(repository, run, { ...pull, merged_at: null }, 119, commit), false)
+  equal(mergedRunMatches(repository, run, { ...pull, merge_commit_sha: 'c'.repeat(40) }, 119, commit), false)
+  equal(mergedRunMatches(repository, run, { ...pull, number: 120 }, 119, commit), false)
+  equal(mergedRunMatches(repository, run, { ...pull, base: { ...pull.base, ref: 'release' } }, 119, commit), false)
+  equal(mergedRunMatches(repository, run, { ...pull, base: { ...pull.base, repo: { full_name: 'other/repository' } } }, 119, commit), false)
+  equal(mergedRunMatches(repository, { ...run, head_sha: 'b'.repeat(40), pull_requests: [{ number: 119 }] }, pull, 119, commit), false)
 })
 
 test('receipt invalidation and main tree parity are enforced', () => {
