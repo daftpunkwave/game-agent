@@ -8,7 +8,7 @@ game-agent is an open runtime for language-model agents that play real games thr
 
 It is built for the moment game AI stops being scripted NPC behavior and becomes a participant: an agent that holds an account, keeps its word, remembers who helped it, sleeps at night, and still reacts when its city is attacked at 3 a.m.
 
-> **Status: early development.** The runtime core, behavior tree engine, gateways, simulated game, MCP transport, fleet model, plugin kernel, capability stack, and CLI are implemented and covered by tests. Terminal attach, the web console, and the desktop app are on the roadmap. Interfaces will change.
+> **Status: early development.** The runtime core, behavior tree engine, gateways, simulated game, MCP transport, fleet model, plugin kernel, capability stack, CLI, terminal attach, and web UI are implemented and covered by tests. A fleet monitoring TUI and the desktop app are on the roadmap. Interfaces will change.
 
 ## Why a new runtime
 
@@ -28,7 +28,7 @@ Game (local mod | online game server)
   ⇅  Gateway             ingress: settle intents → crop to player-visible → tag player text → inbox
                          egress:  validate → quota → record in ledger → jitter → send
   ⇅  Agent runtime       behavior tree ticks on events and timers; AI nodes run bounded model decisions
-  ⇄  Control plane       CLI today · terminal attach, web console, desktop next
+  ⇄  Control plane       CLI, terminal attach, web UI today · desktop next
 ```
 
 - **MCP is one way in, not the architecture.** It is a good fit for local mods and game-server bridges that expose tools. Online games with their own client protocol get a transport adapter that speaks that protocol directly. Both sit behind the same `TransportAdapter` port.
@@ -109,17 +109,17 @@ Visible game state is mirrored into the blackboard as `<view>.<field>` after cro
 |---|---|---|
 | Documentation hub | [docs/README.md](docs/README.md) | Architecture, development setup, testing policy, subsystems, cookbooks, user guides, and bilingual i18n rules |
 | Packages | [packages/README.md](packages/README.md) | Layered runtime packages and kernel capability groups (`@game-agent/*`) |
-| Applications | [apps/README.md](apps/README.md) | User-facing binaries starting with [apps/cli](apps/cli/README.md) |
+| Applications | [apps/README.md](apps/README.md) | User-facing binaries and front ends ([apps/cli](apps/cli/README.md), [apps/web](apps/web/README.md)) |
 | Examples | [examples/README.md](examples/README.md) | Runnable behavior trees, visibility policies, and MCP configs |
 | Scripts | [scripts/README.md](scripts/README.md) | Build, boundary, header, notice, smoke, convention, and documentation gates |
 | GitHub automation | [.github/README.md](.github/README.md) | CI workflows, PR/issue templates, and license review configuration |
 | Agent engineering rules | [.agents/README.md](.agents/README.md) | Engineering charter specifications and reusable documentation skills |
 
-See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the full 50-group, 233-package index.
+See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the full 50-group, 270-package index.
 
 ## Roadmap
 
-- TUI for live fleet monitoring, then a web console and a desktop app.
+- TUI for live fleet monitoring and a desktop app.
 - Durable inbox and ledger stores with restart recovery.
 - A WebSocket/HTTP transport template for online games.
 - Recorded-decision replay for evaluating AI nodes offline.

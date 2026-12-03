@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 233 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 270 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -50,11 +50,11 @@ kind: "package-group"
 | [`kernel/`](kernel/README.zh.md) | 响应式 `Context`、加载器、YAML 包含、schema、HMR 与定时器 | 9 |
 | [`core/`](core/README.zh.md) | `AgentRuntime`、`DecisionEngine`、agent 循环、工具、系统提示词与作用域 | 11 |
 | [`boot/`](boot/README.zh.md) | Profile 启动器、应用宿主、命令行透传、配置编辑器与热重载 | 5 |
-| [`bundle/`](bundle/README.zh.md) | 声明式 `base`、`headless`、`host-app`、`sdk-app` 与 `sdk-minimal` 组合包 | 5 |
+| [`bundle/`](bundle/README.zh.md) | 声明式 `base`、`headless`、`host-app`、`sdk-app`、`sdk-minimal` 与 `web-app` 组合包 | 6 |
 | [`llm/`](llm/README.zh.md) | LLM 运行时、Messages 与 OpenAI 兼容适配器、认证、重试与计量 | 8 |
 | [`credentials/`](credentials/README.zh.md) | 凭证存储 seam、本地密钥库与宿主授权 | 3 |
 | [`guard/`](guard/README.zh.md) | 重复工具调用提醒与执行超时守卫 | 2 |
-| [`session/`](session/README.zh.md) | 格式迁移、JSONL/SQLite 持久化、投影缓存与工作目录 | 19 |
+| [`session/`](session/README.zh.md) | 格式迁移、JSONL/SQLite 持久化、投影缓存、消息引用与工作目录 | 20 |
 | [`session-query/`](session-query/README.zh.md) | 会话检索服务契约、SQLite FTS5 后端与列表工具 | 3 |
 | [`compaction/`](compaction/README.zh.md) | 上下文压缩摘要、图片卸载、结果裁剪与 `/compact` 命令 | 5 |
 | [`context/`](context/README.zh.md) | 工作区指令加载、`@file`/会话引用与当前时间上下文 | 5 |
@@ -85,12 +85,12 @@ kind: "package-group"
 | [`sdk/`](sdk/README.zh.md) | Stdio JSON-RPC 线协议、独立服务端插件与 TypeScript 客户端 | 3 |
 | [`typert/`](typert/README.zh.md) | 类型反射协议、AST 生成器、运行时注册表与自动挂载加载器 | 4 |
 | [`host/`](host/README.zh.md) | HTTP/HTTPS 服务、令牌鉴权、目录选择器、静态前端与插件盘点 | 5 |
-| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入客户端、同步配置类型、客户端存储与流式文件上传 | 5 |
+| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入、同步配置、存储、上传与浏览器 UI 插件 | 39 |
 | [`settings/`](settings/README.zh.md) | 分层运行时设置领域服务 | 1 |
 | [`storage/`](storage/README.zh.md) | 分域键值存储 seam 及 JSON/SQLite 后端 | 4 |
 | [`identity/`](identity/README.zh.md) | 匿名安装标识生成与持久辅助 | 1 |
 | [`skill/`](skill/README.zh.md) | 技能发现 seam、文件系统加载器与模型工具 | 3 |
-| [`test-support/`](test-support/README.zh.md) | 确定性测试套件、模拟/回放 LLM 服务、Remote 流量 mock 与 Loader 冒烟助手 | 7 |
+| [`test-support/`](test-support/README.zh.md) | 确定性测试套件、jsdom 客户端测试运行时、模拟/回放 LLM 服务、Remote 流量 mock 与 Loader 冒烟助手 | 8 |
 | [`util/`](util/README.zh.md) | 原子写入、错误基类、显式端口、时间、加密、ripgrep 与值辅助工具 | 22 |
 
 <a id="dev-note"></a>
