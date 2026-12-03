@@ -11,6 +11,11 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
     "./game-agent.patch.yml": "./game-agent.patch.yml",
     "./locale/*.json": "./locale/*.json",
     "./src/*": {
@@ -21,14 +26,32 @@
   "gameAgent": {
     "bundle": {
       "patch": "./game-agent.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@game-agent/client-connection",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-session",
+        "@game-agent/client-ui-settings",
+        "@game-agent/client-ui-sidebar-right",
+        "@game-agent/client-ui-tool",
+        "@game-agent/api-session-controller"
+      ]
     }
   },
   "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
     "@game-agent/kit": "workspace:*",
     "@game-agent/llm": "workspace:*",
     "@game-agent/schema": "workspace:*",
     "@game-agent/session-projection": "workspace:*",
     "@game-agent/util-crypto": "workspace:*",
+    "d3-time": "3.1.0",
+    "react": "^18.2.0",
     "zod": "4.6.6"
   },
   "peerDependencies": {
@@ -43,6 +66,16 @@
     "@game-agent/agent-loop-testkit": "workspace:*",
     "@game-agent/api-session-controller": "workspace:*",
     "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-commands": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/client-ui-sidebar-right": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/client-ui-tool": "workspace:*",
     "@game-agent/commands": "workspace:*",
     "@game-agent/error": "workspace:*",
     "@game-agent/fs": "workspace:*",
@@ -57,6 +90,9 @@
     "@game-agent/settings": "workspace:*",
     "@game-agent/system-prompt": "workspace:*",
     "@game-agent/tools": "workspace:*",
-    "@game-agent/typert-protocol": "workspace:*"
+    "@game-agent/typert-protocol": "workspace:*",
+    "@testing-library/react": "^16.1.0",
+    "@types/d3-time": "^3.0.4",
+    "react-dom": "^18.2.0"
   }
 }

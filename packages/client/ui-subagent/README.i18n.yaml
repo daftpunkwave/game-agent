@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for packages/client/ui-subagent/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-subagent/README.md
+/:
+  en: 65c4ebb204ab54fa
+  zh: b6209d0c4b469e27
+/game-agent-client-ui-subagent:
+  en: b8c75cbb58bf5033
+  zh: b8c75cbb58bf5033
+/game-agent-client-ui-subagent/summary:
+  en: bf25f4c1e4529221
+  zh: f47270149bb0466f
+/game-agent-client-ui-subagent/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-subagent/use-this-package:
+  en: d8ead42353ae01c9
+  zh: 75b25eedc421babf
+/game-agent-client-ui-subagent/use-this-package/browsing-the-tree:
+  en: da87d582146106c4
+  zh: f640b3a3fcc11209
+/game-agent-client-ui-subagent/use-this-package/continuing-a-conversation:
+  en: e4ec261d3b122eb5
+  zh: 320bb2efc93dccdc
+/game-agent-client-ui-subagent/use-this-package/the-reference-source:
+  en: 6a5f91b7dfcefafe
+  zh: 2d11441952cfea53
+/game-agent-client-ui-subagent/understand-the-implementation:
+  en: b8e2afd715dde8b5
+  zh: fe3e0323c6c4e0ae
+/game-agent-client-ui-subagent/understand-the-implementation/catalog-derivation:
+  en: 00965349c6aa0639
+  zh: 465e3585dc7c9131
+/game-agent-client-ui-subagent/understand-the-implementation/duration-completion-and-tokens:
+  en: 88ac879a43f1a8d7
+  zh: f62c7b02e3658507
+/game-agent-client-ui-subagent/understand-the-implementation/composer-election:
+  en: e1e10ed4cd9ece6f
+  zh: 945fd987250cd398
+/game-agent-client-ui-subagent/further-exploration:
+  en: 1d3dc9fe167a75c1
+  zh: c269981a5ae269ad
+/game-agent-client-ui-subagent/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-client-ui-subagent/model-experience/subagent-label-text-in-the-user-prompt:
+  en: 7207881f1c032278
+  zh: 911d6e8b319da21a
+/game-agent-client-ui-subagent/model-experience/subagent-label-text-in-the-user-prompt/what-the-model-sees:
+  en: 5688696ee061a0e1
+  zh: 7199ef8cb8697960
+/game-agent-client-ui-subagent/model-experience/subagent-label-text-in-the-user-prompt/token-effect:
+  en: bf3c483598710d54
+  zh: 32742fbb880db1b2
+/game-agent-client-ui-subagent/model-experience/subagent-label-text-in-the-user-prompt/kv-cache-effect:
+  en: de2762a99572475f
+  zh: 9b41107ad14ebf8a
+/game-agent-client-ui-subagent/known-limitations-and-deferred-work:
+  en: de28efa7934ae6aa
+  zh: 5f3f682c10c1ce4c
+/game-agent-client-ui-subagent/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

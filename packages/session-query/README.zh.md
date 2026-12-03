@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-`session-query/` 包分组为活跃会话与持久化会话提供活体优先（live-preferred）的读取、溯源、过滤与全文检索能力，而无需将冷会话激活加载到 `ctx.sessions` 中。`@game-agent/session-query` 定义 `ctx.sessionQuery` 服务契约与独立于后端的精确读取实现，`@game-agent/session-query-sqlite` 提供基于 SQLite FTS5 的可重建全文检索后端，`@game-agent/tool-session-list` 则为模型注册只读的工作区与会话元数据列表工具。
+`session-query/` 分组为活跃与持久化会话提供活体优先（live-preferred）的读取、溯源、过滤与全文检索，无需激活冷日志。`session-query` 拥有与后端无关的精确读取，`session-query-sqlite` 提供可销毁重建的 SQLite FTS5 检索后端。`tool-session-list` 为模型注册只读的工作区与会话列表工具。`session-log-export` 增加授权日志 ZIP 下载与浏览器 Markdown 复制操作。
 
 ## 目录
 
@@ -26,6 +26,7 @@ kind: "package-group"
 
 | 包目录 | 职责 | 核心导出 / 接口 |
 |---|---|---|
+| [`session-log-export/`](session-log-export/README.zh.md) | 授权会话日志 ZIP 下载与浏览器复制操作 | `apply`、`./client` |
 | [`session-query/`](session-query/README.zh.md) | `ctx.sessionQuery` 服务定义，自带精确读取、溯源、过滤与观测租约 | `SessionQueryEngine`、`SessionQueryError`、`SessionObservation` |
 | [`session-query-sqlite/`](session-query-sqlite/README.zh.md) | `ctx.sessionQuery` 具体实现，增加 SQLite FTS5 全文检索索引 | `SqliteSessionQueryEngine`、`Config`、`OpenAt` |
 | [`tool-session-list/`](tool-session-list/README.zh.md) | 可选模型工具插件，基于头部与缓存元数据列出工作区和会话 | `list_workspace`、`list_session`、`apply` |

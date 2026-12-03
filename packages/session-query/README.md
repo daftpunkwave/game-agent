@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `session-query/` package group exposes live-preferred read, trace, filter, and full-text search operations over both active and persisted sessions without activating cold logs into `ctx.sessions`. `@game-agent/session-query` defines the `ctx.sessionQuery` service contract and backend-independent reads, `@game-agent/session-query-sqlite` supplies a disposable SQLite FTS5 search backend, and `@game-agent/tool-session-list` registers read-only workspace and session listing tools for models.
+The `session-query/` group exposes live-preferred read, trace, filter, and full-text search over active and persisted sessions without activating cold logs. `session-query` owns backend-independent reads, while `session-query-sqlite` supplies a disposable SQLite FTS5 search backend. `tool-session-list` registers read-only workspace and session listing tools for models. `session-log-export` adds authorized log ZIP downloads and browser Markdown copy actions.
 
 ## Table of Contents
 
@@ -26,6 +26,7 @@ The `session-query/` package group exposes live-preferred read, trace, filter, a
 
 | Package | Role | Key Exports / Surface |
 |---|---|---|
+| [`session-log-export/`](session-log-export/README.md) | Authorized Session-log ZIP downloads and browser copy actions | `apply`, `./client` |
 | [`session-query/`](session-query/README.md) | Service Definition (`ctx.sessionQuery`) with concrete reads, traces, filters, and observation leases | `SessionQueryEngine`, `SessionQueryError`, `SessionObservation` |
 | [`session-query-sqlite/`](session-query-sqlite/README.md) | Concrete `ctx.sessionQuery` backend adding SQLite FTS5 full-text search | `SqliteSessionQueryEngine`, `Config`, `OpenAt` |
 | [`tool-session-list/`](tool-session-list/README.md) | Opt-in model tool plugin for header-only workspace and session metadata | `list_workspace`, `list_session`, `apply` |

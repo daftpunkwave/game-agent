@@ -22,7 +22,7 @@ The `client` group implements client connectivity and the browser UI of **game-a
 <a id="packages"></a>
 ## Packages
 
-Thirty-nine packages live directly under `packages/client/`. Browser code runs under `gameAgent.client.platform: "web"` (loaded lazily via `./client` or bundled statically into `apps/web`), while Node-hosted Client packages (`"node"`, such as [`attach/`](attach/README.md)) ship `bin` commands that Host code runs as child processes rather than importing ([`packages/AGENTS.md`](../AGENTS.md), `pnpm check:boundaries`).
+Fifty-nine packages live directly under `packages/client/`. Browser code runs under `gameAgent.client.platform: "web"` (loaded lazily via `./client` or bundled statically into `apps/web`), while Node-hosted Client packages (`"node"`, such as [`attach/`](attach/README.md)) ship `bin` commands that Host code runs as child processes rather than importing ([`packages/AGENTS.md`](../AGENTS.md), `pnpm check:boundaries`).
 
 ### Connections, runtime, and core client services
 
@@ -61,21 +61,41 @@ Thirty-nine packages live directly under `packages/client/`. Browser code runs u
 
 | Package | Role |
 |---|---|
+| [`ui-action-cards/`](ui-action-cards/README.md) | Completed-answer action-card frames, registered kind bodies, and user actions |
 | [`ui-approval/`](ui-approval/README.md) | Browser approval UI answering Host permission requests over the scoped interaction path |
+| [`ui-attachment/`](ui-attachment/README.md) | Attachment presentation in the composer, messages, and trajectory |
 | [`ui-chat/`](ui-chat/README.md) | Browser Chat target rendering conversation nodes, historical images, actions, and scroll state |
 | [`ui-commands/`](ui-commands/README.md) | Client `/` command source, per-session command directory, and popup/action registration |
 | [`ui-conversation/`](ui-conversation/README.md) | Target-neutral conversation assembly, event/view registries, per-session bindings, and composer slots |
+| [`ui-deliverables/`](ui-deliverables/README.md) | Changed-file comparisons, delivery cards, file references, and authenticated native opens |
+| [`ui-file-actions/`](ui-file-actions/README.md) | Original-file saving and image clipboard actions |
 | [`ui-goal/`](ui-goal/README.md) | Composer-context goal strip showing active goals with edit, pause, resume, and clear actions |
+| [`ui-jobs/`](ui-jobs/README.md) | Background-job list and on-demand streaming record panels |
+| [`ui-message-feedback/`](ui-message-feedback/README.md) | Assistant-message ratings and the shared feedback dialog |
+| [`ui-model-selection/`](ui-model-selection/README.md) | Composer and command model selection over the shared Host catalog |
+| [`ui-permission-presets/`](ui-permission-presets/README.md) | New-session permission defaults and the current-session permission picker |
 | [`ui-reference/`](ui-reference/README.md) | Web `@file` and `@session` composer reference source and inline reference chips |
+| [`ui-schedule/`](ui-schedule/README.md) | Host task-management page and Session reminder catalog |
 | [`ui-session/`](ui-session/README.md) | React and Slot adapters (`ctx.uiSession`) for Session Controller lists and per-session context |
+| [`ui-session-panel/`](ui-session-panel/README.md) | Session header and floating panel composed of registered sections |
 | [`ui-session-status/`](ui-session-status/README.md) | Client session status table and `useSessionStatus` hook for running and unread state |
 | [`ui-settings/`](ui-settings/README.md) | Settings domain plugin providing shared configuration forms, schema service, and slot contracts |
+| [`ui-settings-agent-loop/`](ui-settings-agent-loop/README.md) | Agent-loop parallel tool-call limit on the Plugins section |
+| [`ui-settings-general/`](ui-settings-general/README.md) | General and Plugins sections, settings chrome, and versioned welcome notice |
+| [`ui-settings-models/`](ui-settings-models/README.md) | Model-provider settings and onboarding over settings and credentials |
+| [`ui-settings-shell/`](ui-settings-shell/README.md) | Shell timeout and per-stream output limits on the Plugins section |
+| [`ui-settings-subagent/`](ui-settings-subagent/README.md) | Subagent depth, parallel capacity, and selectable models on the Plugins section |
+| [`ui-shortcuts/`](ui-shortcuts/README.md) | Shortcut reference, recording, and device-local preference editing |
 | [`ui-sidebar/`](ui-sidebar/README.md) | Left sidebar shell with brand row, New Session action, collapse control, and Settings seat |
+| [`ui-sidebar-files/`](ui-sidebar-files/README.md) | Lazily loaded workspace directory tree and file-tab routing |
 | [`ui-sidebar-right/`](ui-sidebar-right/README.md) | Right docking sidebar per session (`ctx.sidebarRight`, `ctx.sidebarRightTabs`) |
+| [`ui-sidebar-terminal/`](ui-sidebar-terminal/README.md) | Interactive host-shell tabs in the right sidebar |
 | [`ui-skill/`](ui-skill/README.md) | Web `/skill` reference source and skill tool call card |
+| [`ui-subagent/`](ui-subagent/README.md) | Subagent conversation catalog, continuation routing, and reference source |
 | [`ui-tool/`](ui-tool/README.md) | Tool call tree composition, keyed per-tool view slot, and built-in atomic tool cards |
 | [`ui-trajectory/`](ui-trajectory/README.md) | Turn-aware trajectory ledger and timing overview registered into the conversation view ring |
 | [`ui-user-questions/`](ui-user-questions/README.md) | Web `ask_user_question` and plan-review approval cards with timed wait and draft state |
+| [`ui-workflow-run/`](ui-workflow-run/README.md) | Durable workflow-run conversation nodes and nested member disclosure |
 | [`ui-workspace/`](ui-workspace/README.md) | Shared Workspace browser and directory picker with grouped or flat session rows |
 
 <a id="related-documentation"></a>

@@ -1,15 +1,15 @@
 ---
-description: "The experimental package group: opt-in Host plugins under packages/experimental/ for model review of tool calls, session inspection, earlier-session search, the timeline planner, and webhook-started sessions."
+description: "The experimental package group: opt-in Host plugins and browser views for tool-call review, Session inspection and measurements, history search, task timelines, and webhook-started sessions."
 kind: "package-group"
 ---
 
-# experimental/ — Opt-in Experimental Host Plugins
+# experimental/ — Opt-in Experimental Plugins
 
 English | [中文](README.zh.md)
 
 ## Summary
 
-The `experimental` package group holds opt-in Host plugins; no shipped bundle under `packages/bundle/` enables any of them by default. `auto-review`, `session-search`, and `timeline` each declare a bundle patch, so a profile can enable them as a bundle layer, and `session-search` is not listed by default. `tool-session-query` adds model tools for earlier sessions of the same workspace, `session-inspector` is an inert Host stub whose browser inspector is not in this repository, and `webhook` with `webhook-github` turns signed GitHub deliveries into workspace-backed sessions.
+The `experimental` group holds opt-in Host plugins and browser views; no shipped bundle under `packages/bundle/` enables them by default. `auto-review`, `session-search`, and `timeline` declare bundle patches, while Session Inspector and Client UI Stats can be selected by plugin rows. `tool-session-query` adds model tools for earlier sessions, and the browser plugins expose request inspection, task timelines, and run measurements without replacing the main conversation layout. `webhook` and `webhook-github` turn signed deliveries into workspace-backed sessions.
 
 ## Table of Contents
 
@@ -22,14 +22,15 @@ The `experimental` package group holds opt-in Host plugins; no shipped bundle un
 <a id="packages"></a>
 ## Packages
 
-The seven packages cover model review of tool calls, session history and planning, and webhook-started sessions. The Plugin column lists each package's `name` export; packages without one show their entry form instead.
+The eight packages cover model review of tool calls, session inspection and measurements, history and planning, and webhook-started sessions. The Plugin column lists each package's `name` export; packages without one show their entry form instead.
 
 | Package | Plugin | Role |
 |---|---|---|
 | [`auto-review/`](auto-review/README.md) | `experimental-auto-review` | Reviewer-model authorization of each tool call under the Auto permission preset; can be enabled as a profile bundle layer |
-| [`session-inspector/`](session-inspector/README.md) | none; empty `apply()` | Host stub of the Session Inspector; the browser inspector is not in this repository |
+| [`client-ui-stats/`](client-ui-stats/README.md) | empty Host `apply()`; browser `apply` | Optional Statistics conversation view for turn and step measurements |
+| [`session-inspector/`](session-inspector/README.md) | empty Host `apply()`; browser `apply` | Optional raw Session log and live Chat-node inspection in the right Sidebar |
 | [`session-search/`](session-search/README.md) | none; patch only | Profile layer adding an in-memory SQLite session index and `tool-session-query`; not listed by default |
-| [`timeline/`](timeline/README.md) | `timeline` | Task trees, interval reports, and reminders that replace the todo tool in long sessions; Host half only; can be enabled as a profile bundle layer |
+| [`timeline/`](timeline/README.md) | `timeline` | Task trees, interval reports, reminders, and browser inspection; replaces todo when enabled as a profile bundle layer |
 | [`tool-session-query/`](tool-session-query/README.md) | `tool-session-query` | Model-facing tools that search, trace, and read earlier sessions of the caller's workspace |
 | [`webhook/`](webhook/README.md) | `WebhookRuntime` (default `Service` export) | Fire-and-forget rule runtime (`ctx.webhookRuntime`) that creates workspace-backed sessions |
 | [`webhook-github/`](webhook-github/README.md) | `webhook-github` | Signed GitHub HTTP route that dispatches deliveries to `ctx.webhookRuntime` |

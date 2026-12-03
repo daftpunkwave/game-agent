@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/client/ui-workflow-run/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-workflow-run/README.md
+/:
+  en: 674fb9410c860c75
+  zh: 5d0d9db6c023eb6b
+/game-agent-client-ui-workflow-run:
+  en: aa60f6b99cdb5c17
+  zh: aa60f6b99cdb5c17
+/game-agent-client-ui-workflow-run/summary:
+  en: 8d6e0642b4cbef70
+  zh: cc4a85227a533435
+/game-agent-client-ui-workflow-run/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-workflow-run/use-this-package:
+  en: ddc8ad325f138876
+  zh: 749c1074d0f225ce
+/game-agent-client-ui-workflow-run/use-this-package/navigating-the-node:
+  en: 9f223e9f1e5f84d6
+  zh: f9416f079efc7c83
+/game-agent-client-ui-workflow-run/use-this-package/state-and-completion:
+  en: de2dbff7df2294ed
+  zh: 97a03787caf02e2b
+/game-agent-client-ui-workflow-run/understand-the-implementation:
+  en: c9eefa2ad7c96ebb
+  zh: 2992366d72f9659d
+/game-agent-client-ui-workflow-run/understand-the-implementation/disclosure-choices:
+  en: adf86d983c51865e
+  zh: 014a4644d55be111
+/game-agent-client-ui-workflow-run/understand-the-implementation/composition:
+  en: 882fe1bb657f2ca3
+  zh: 65d44930b5cd70a7
+/game-agent-client-ui-workflow-run/further-exploration:
+  en: a26eb9fe43568afc
+  zh: ec9203c763b52572
+/game-agent-client-ui-workflow-run/model-experience:
+  en: 62a75f801964a0bb
+  zh: a247663753a52ae9
+/game-agent-client-ui-workflow-run/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-workflow-run/known-limitations-and-deferred-work:
+  en: 5952421210e4e723
+  zh: f913e8d546de4e8d
+/game-agent-client-ui-workflow-run/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

@@ -1877,9 +1877,15 @@ importers:
 
   packages/bundle/web-app:
     dependencies:
+      '@game-agent/action-cards':
+        specifier: workspace:*
+        version: link:../../interaction/action-cards
       '@game-agent/api-settings-controller':
         specifier: workspace:*
         version: link:../../api/settings-controller
+      '@game-agent/api-terminal-controller':
+        specifier: workspace:*
+        version: link:../../api/terminal-controller
       '@game-agent/app-boot':
         specifier: workspace:*
         version: link:../../boot/app-boot
@@ -1901,9 +1907,15 @@ importers:
       '@game-agent/client-shortcuts':
         specifier: workspace:*
         version: link:../../client/shortcuts
+      '@game-agent/client-ui-action-cards':
+        specifier: workspace:*
+        version: link:../../client/ui-action-cards
       '@game-agent/client-ui-approval':
         specifier: workspace:*
         version: link:../../client/ui-approval
+      '@game-agent/client-ui-attachment':
+        specifier: workspace:*
+        version: link:../../client/ui-attachment
       '@game-agent/client-ui-chat':
         specifier: workspace:*
         version: link:../../client/ui-chat
@@ -1916,6 +1928,12 @@ importers:
       '@game-agent/client-ui-conversation':
         specifier: workspace:*
         version: link:../../client/ui-conversation
+      '@game-agent/client-ui-deliverables':
+        specifier: workspace:*
+        version: link:../../client/ui-deliverables
+      '@game-agent/client-ui-file-actions':
+        specifier: workspace:*
+        version: link:../../client/ui-file-actions
       '@game-agent/client-ui-file-drag':
         specifier: workspace:*
         version: link:../../client/ui-file-drag
@@ -1925,9 +1943,15 @@ importers:
       '@game-agent/client-ui-input-trigger':
         specifier: workspace:*
         version: link:../../client/ui-input-trigger
+      '@game-agent/client-ui-jobs':
+        specifier: workspace:*
+        version: link:../../client/ui-jobs
       '@game-agent/client-ui-layout':
         specifier: workspace:*
         version: link:../../client/ui-layout
+      '@game-agent/client-ui-message-feedback':
+        specifier: workspace:*
+        version: link:../../client/ui-message-feedback
       '@game-agent/client-ui-model-selection':
         specifier: workspace:*
         version: link:../../client/ui-model-selection
@@ -1940,12 +1964,18 @@ importers:
       '@game-agent/client-ui-renderer':
         specifier: workspace:*
         version: link:../../client/ui-renderer
+      '@game-agent/client-ui-schedule':
+        specifier: workspace:*
+        version: link:../../client/ui-schedule
       '@game-agent/client-ui-secret-mask':
         specifier: workspace:*
         version: link:../../client/ui-secret-mask
       '@game-agent/client-ui-session':
         specifier: workspace:*
         version: link:../../client/ui-session
+      '@game-agent/client-ui-session-panel':
+        specifier: workspace:*
+        version: link:../../client/ui-session-panel
       '@game-agent/client-ui-session-status':
         specifier: workspace:*
         version: link:../../client/ui-session-status
@@ -1973,12 +2003,21 @@ importers:
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
+      '@game-agent/client-ui-sidebar-files':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-files
       '@game-agent/client-ui-sidebar-right':
         specifier: workspace:*
         version: link:../../client/ui-sidebar-right
+      '@game-agent/client-ui-sidebar-terminal':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-terminal
       '@game-agent/client-ui-skill':
         specifier: workspace:*
         version: link:../../client/ui-skill
+      '@game-agent/client-ui-subagent':
+        specifier: workspace:*
+        version: link:../../client/ui-subagent
       '@game-agent/client-ui-theme':
         specifier: workspace:*
         version: link:../../client/ui-theme
@@ -1991,12 +2030,18 @@ importers:
       '@game-agent/client-ui-user-questions':
         specifier: workspace:*
         version: link:../../client/ui-user-questions
+      '@game-agent/client-ui-workflow-run':
+        specifier: workspace:*
+        version: link:../../client/ui-workflow-run
       '@game-agent/client-ui-workspace':
         specifier: workspace:*
         version: link:../../client/ui-workspace
       '@game-agent/cmdline':
         specifier: workspace:*
         version: link:../../boot/cmdline
+      '@game-agent/deliverable-file-references':
+        specifier: workspace:*
+        version: link:../../deliverables/deliverable-file-references
       '@game-agent/host-app':
         specifier: workspace:*
         version: link:../host-app
@@ -2009,21 +2054,36 @@ importers:
       '@game-agent/launch-environment':
         specifier: workspace:*
         version: link:../../util/launch-environment
+      '@game-agent/mcp-manager':
+        specifier: workspace:*
+        version: link:../../mcp/mcp-manager
+      '@game-agent/message-feedback':
+        specifier: workspace:*
+        version: link:../../feedback/message-feedback
       '@game-agent/message-quotes':
         specifier: workspace:*
         version: link:../../session/message-quotes
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
+      '@game-agent/session-log-export':
+        specifier: workspace:*
+        version: link:../../session-query/session-log-export
       '@game-agent/shell-env':
         specifier: workspace:*
         version: link:../../shell/shell-env
       '@game-agent/subprocess':
         specifier: workspace:*
         version: link:../../subprocess/subprocess
+      '@game-agent/tool-present':
+        specifier: workspace:*
+        version: link:../../deliverables/tool-present
       '@game-agent/web-frontend':
         specifier: workspace:*
         version: link:../../../apps/web
+      '@game-agent/workspace-changes':
+        specifier: workspace:*
+        version: link:../../deliverables/workspace-changes
       open:
         specifier: ^11.0.2
         version: 11.0.4
@@ -2387,6 +2447,58 @@ importers:
         specifier: workspace:*
         version: link:../../kernel/kernel
 
+  packages/client/ui-action-cards:
+    dependencies:
+      '@game-agent/action-cards':
+        specifier: workspace:*
+        version: link:../../interaction/action-cards
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+
   packages/client/ui-approval:
     dependencies:
       '@game-agent/client-ui-primitives':
@@ -2435,6 +2547,67 @@ importers:
       '@game-agent/typert-protocol':
         specifier: workspace:*
         version: link:../../typert/protocol
+
+  packages/client/ui-attachment:
+    dependencies:
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/util-file-drag':
+        specifier: workspace:*
+        version: link:../../util/file-drag
+      clsx:
+        specifier: ^2.0.0
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@game-agent/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../ui-context-menu
+      '@game-agent/client-ui-file-drag':
+        specifier: workspace:*
+        version: link:../ui-file-drag
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/client-ui-tool':
+        specifier: workspace:*
+        version: link:../ui-tool
+      '@game-agent/client-ui-trajectory':
+        specifier: workspace:*
+        version: link:../ui-trajectory
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
 
   packages/client/ui-chat:
     dependencies:
@@ -2845,6 +3018,109 @@ importers:
         specifier: ^0.49.0
         version: 0.49.0(typescript@6.0.3)
 
+  packages/client/ui-deliverables:
+    dependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../ui-sidebar-right
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+      '@game-agent/util-workspace-path':
+        specifier: workspace:*
+        version: link:../../util/workspace-path
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-workspace-files':
+        specifier: workspace:*
+        version: link:../../api/workspace-files
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../ui-context-menu
+      '@game-agent/client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../ui-dockkit
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/client-ui-tool':
+        specifier: workspace:*
+        version: link:../ui-tool
+      '@game-agent/fs':
+        specifier: workspace:*
+        version: link:../../fs/fs
+      '@game-agent/fs-local':
+        specifier: workspace:*
+        version: link:../../fs/fs-local
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/sandbox-policy':
+        specifier: workspace:*
+        version: link:../../sandbox/sandbox-policy
+      '@game-agent/session-query':
+        specifier: workspace:*
+        version: link:../../session-query/session-query
+      '@game-agent/system-prompt':
+        specifier: workspace:*
+        version: link:../../core/system-prompt
+      '@game-agent/tool-present':
+        specifier: workspace:*
+        version: link:../../deliverables/tool-present
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+      '@game-agent/workspace-changes':
+        specifier: workspace:*
+        version: link:../../deliverables/workspace-changes
+
   packages/client/ui-dockkit:
     dependencies:
       '@game-agent/client-ui-primitives':
@@ -2869,6 +3145,55 @@ importers:
       '@testing-library/react':
         specifier: ^16.3.3
         version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+
+  packages/client/ui-file-actions:
+    dependencies:
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/util-file-drag':
+        specifier: workspace:*
+        version: link:../../util/file-drag
+      '@game-agent/util-workspace-path':
+        specifier: workspace:*
+        version: link:../../util/workspace-path
+      mime:
+        specifier: ^4.1.0
+        version: 4.1.2
+    devDependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/api-workspace-files':
+        specifier: workspace:*
+        version: link:../../api/workspace-files
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../ui-context-menu
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
 
   packages/client/ui-file-drag:
     dependencies:
@@ -3020,6 +3345,55 @@ importers:
         specifier: workspace:*
         version: link:../../core/session
 
+  packages/client/ui-jobs:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-job-controller':
+        specifier: workspace:*
+        version: link:../../api/job-controller
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-session-panel':
+        specifier: workspace:*
+        version: link:../ui-session-panel
+      '@game-agent/jobs':
+        specifier: workspace:*
+        version: link:../../jobs/jobs
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
   packages/client/ui-layout:
     dependencies:
       '@game-agent/client-store':
@@ -3065,6 +3439,73 @@ importers:
       '@game-agent/session':
         specifier: workspace:*
         version: link:../../core/session
+
+  packages/client/ui-message-feedback:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/message-feedback':
+        specifier: workspace:*
+        version: link:../../feedback/message-feedback
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-commands':
+        specifier: workspace:*
+        version: link:../ui-commands
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/command-feedback':
+        specifier: workspace:*
+        version: link:../../feedback/command-feedback
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/remote-mock':
+        specifier: workspace:*
+        version: link:../../test-support/remote-mock
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
 
   packages/client/ui-model-selection:
     dependencies:
@@ -3401,6 +3842,100 @@ importers:
         specifier: ^1.5.0
         version: 1.7.0
 
+  packages/client/ui-schedule:
+    dependencies:
+      '@game-agent/api-workspace-controller':
+        specifier: workspace:*
+        version: link:../../api/workspace-controller
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../ui-sidebar-right
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/util-text-search':
+        specifier: workspace:*
+        version: link:../../util/text-search
+      '@game-agent/util-time':
+        specifier: workspace:*
+        version: link:../../util/time
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@game-agent/api-remote-access':
+        specifier: workspace:*
+        version: link:../../api/remote-access
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-layout':
+        specifier: workspace:*
+        version: link:../ui-layout
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-sidebar':
+        specifier: workspace:*
+        version: link:../ui-sidebar
+      '@game-agent/client-ui-tool':
+        specifier: workspace:*
+        version: link:../ui-tool
+      '@game-agent/client-ui-workspace':
+        specifier: workspace:*
+        version: link:../ui-workspace
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/schedule':
+        specifier: workspace:*
+        version: link:../../schedule/schedule
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+
   packages/client/ui-secret-mask:
     dependencies:
       '@game-agent/client-ui-conversation':
@@ -3459,6 +3994,76 @@ importers:
       react:
         specifier: ^18.2.0
         version: 18.3.1
+
+  packages/client/ui-session-panel:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/util-workspace-path':
+        specifier: workspace:*
+        version: link:../../util/workspace-path
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/api-workspace-controller':
+        specifier: workspace:*
+        version: link:../../api/workspace-controller
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../ui-context-menu
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/working-directory':
+        specifier: workspace:*
+        version: link:../../session/working-directory
+      '@game-agent/workspace':
+        specifier: workspace:*
+        version: link:../../workspace/workspace
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
 
   packages/client/ui-session-status:
     dependencies:
@@ -3874,6 +4479,76 @@ importers:
         specifier: workspace:*
         version: link:../../kernel/kernel
 
+  packages/client/ui-sidebar-files:
+    dependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+      '@game-agent/util-workspace-path':
+        specifier: workspace:*
+        version: link:../../util/workspace-path
+      clsx:
+        specifier: ^2.0.0
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-workspace-files':
+        specifier: workspace:*
+        version: link:../../api/workspace-files
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-shortcuts':
+        specifier: workspace:*
+        version: link:../shortcuts
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../ui-context-menu
+      '@game-agent/client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../ui-dockkit
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../ui-sidebar-right
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
   packages/client/ui-sidebar-right:
     dependencies:
       '@game-agent/api-session-controller':
@@ -3952,6 +4627,79 @@ importers:
       '@types/picomatch':
         specifier: ^4.0.3
         version: 4.0.3
+
+  packages/client/ui-sidebar-terminal:
+    dependencies:
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../ui-sidebar-right
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@xterm/addon-fit':
+        specifier: ^0.11.0
+        version: 0.11.0
+      '@xterm/xterm':
+        specifier: ^6.0.0
+        version: 6.0.0
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-terminal-controller':
+        specifier: workspace:*
+        version: link:../../api/terminal-controller
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-shortcuts':
+        specifier: workspace:*
+        version: link:../shortcuts
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../ui-dockkit
+      '@game-agent/client-ui-layout':
+        specifier: workspace:*
+        version: link:../ui-layout
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-theme':
+        specifier: workspace:*
+        version: link:../ui-theme
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      clsx:
+        specifier: ^2.0.0
+        version: 2.1.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
 
   packages/client/ui-skill:
     dependencies:
@@ -4032,6 +4780,82 @@ importers:
       react:
         specifier: ^18.2.0
         version: 18.3.1
+
+  packages/client/ui-subagent:
+    dependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-resources':
+        specifier: workspace:*
+        version: link:../resources
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-input-trigger':
+        specifier: workspace:*
+        version: link:../ui-input-trigger
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-session-panel':
+        specifier: workspace:*
+        version: link:../ui-session-panel
+      '@game-agent/client-ui-session-status':
+        specifier: workspace:*
+        version: link:../ui-session-status
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../ui-sidebar-right
+      '@game-agent/client-ui-workspace':
+        specifier: workspace:*
+        version: link:../ui-workspace
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/subagent':
+        specifier: workspace:*
+        version: link:../../subagent/subagent
+      '@game-agent/token-meter':
+        specifier: workspace:*
+        version: link:../../llm/token-meter
 
   packages/client/ui-theme:
     dependencies:
@@ -4399,6 +5223,61 @@ importers:
       '@game-agent/typert-protocol':
         specifier: workspace:*
         version: link:../../typert/protocol
+
+  packages/client/ui-workflow-run:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../ui-chat
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/tool-workflow':
+        specifier: workspace:*
+        version: link:../../workflow/tool-workflow
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-session-status':
+        specifier: workspace:*
+        version: link:../ui-session-status
+      '@game-agent/client-ui-workspace':
+        specifier: workspace:*
+        version: link:../ui-workspace
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/workflow':
+        specifier: workspace:*
+        version: link:../../workflow/workflow
 
   packages/client/ui-workspace:
     dependencies:
@@ -5755,11 +6634,139 @@ importers:
         specifier: workspace:*
         version: link:../../session/working-directory
 
-  packages/experimental/session-inspector:
+  packages/experimental/client-ui-stats:
+    dependencies:
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../../client/ui-primitives
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
     devDependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../../client/locale
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../../client/store
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../../client/ui-conversation
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../../client/ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../../client/ui-session
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../../client/ui-slots
+      '@game-agent/compaction':
+        specifier: workspace:*
+        version: link:../../compaction/compaction
       '@game-agent/kernel':
         specifier: workspace:*
         version: link:../../kernel/kernel
+      '@game-agent/llm-retry':
+        specifier: workspace:*
+        version: link:../../llm/llm-retry
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-stats':
+        specifier: workspace:*
+        version: link:../../session/session-stats
+      '@game-agent/token-meter':
+        specifier: workspace:*
+        version: link:../../llm/token-meter
+      '@game-agent/tool-executor-ptc':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-ptc
+      '@game-agent/tools':
+        specifier: workspace:*
+        version: link:../../core/tools
+      '@game-agent/user-approval':
+        specifier: workspace:*
+        version: link:../../interaction/user-approval
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+
+  packages/experimental/session-inspector:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../../client/store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../../client/ui-primitives
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@tanstack/react-virtual':
+        specifier: ^3.14.10
+        version: 3.14.10(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../../client/locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-chat':
+        specifier: workspace:*
+        version: link:../../client/ui-chat
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../../client/ui-conversation
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../../client/ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../../client/ui-session
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-right
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../../client/ui-slots
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
 
   packages/experimental/session-search:
     dependencies:
@@ -5776,6 +6783,12 @@ importers:
 
   packages/experimental/timeline:
     dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../../client/store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../../client/ui-primitives
       '@game-agent/kit':
         specifier: workspace:*
         version: link:../../kernel/kit
@@ -5791,6 +6804,12 @@ importers:
       '@game-agent/util-crypto':
         specifier: workspace:*
         version: link:../../util/crypto
+      d3-time:
+        specifier: 3.1.0
+        version: 3.1.0
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -5807,6 +6826,36 @@ importers:
       '@game-agent/client-connection':
         specifier: workspace:*
         version: link:../../client/connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../../client/locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-commands':
+        specifier: workspace:*
+        version: link:../../client/ui-commands
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../../client/ui-conversation
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../../client/ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../../client/ui-session
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../../client/ui-settings
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-right
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../../client/ui-slots
+      '@game-agent/client-ui-tool':
+        specifier: workspace:*
+        version: link:../../client/ui-tool
       '@game-agent/commands':
         specifier: workspace:*
         version: link:../../interaction/commands
@@ -5852,6 +6901,15 @@ importers:
       '@game-agent/typert-protocol':
         specifier: workspace:*
         version: link:../../typert/protocol
+      '@testing-library/react':
+        specifier: ^16.1.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      '@types/d3-time':
+        specifier: ^3.0.4
+        version: 3.0.4
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
 
   packages/experimental/tool-session-query:
     dependencies:
@@ -8555,6 +9613,94 @@ importers:
         specifier: workspace:*
         version: link:../../session/working-directory
 
+  packages/session-query/session-log-export:
+    dependencies:
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../../client/store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../../client/ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../../client/ui-slots
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/session-format':
+        specifier: workspace:*
+        version: link:../../session/session-format
+      fflate:
+        specifier: ^0.8.2
+        version: 0.8.3
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../../client/connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../../client/locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-commands':
+        specifier: workspace:*
+        version: link:../../client/ui-commands
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../../client/ui-context-menu
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../../client/ui-conversation
+      '@game-agent/client-ui-layout':
+        specifier: workspace:*
+        version: link:../../client/ui-layout
+      '@game-agent/client-ui-message-feedback':
+        specifier: workspace:*
+        version: link:../../client/ui-message-feedback
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../../client/ui-renderer
+      '@game-agent/commands':
+        specifier: workspace:*
+        version: link:../../interaction/commands
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-include':
+        specifier: workspace:*
+        version: link:../../kernel/include
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/session-persistence':
+        specifier: workspace:*
+        version: link:../../session/session-persistence
+      '@game-agent/session-query':
+        specifier: workspace:*
+        version: link:../session-query
+      '@game-agent/session-title':
+        specifier: workspace:*
+        version: link:../../session/session-title
+
   packages/session-query/session-query:
     dependencies:
       '@game-agent/kit':
@@ -10745,6 +11891,9 @@ importers:
       '@game-agent/api-session-controller':
         specifier: workspace:*
         version: link:../../api/session-controller
+      '@game-agent/api-terminal-controller':
+        specifier: workspace:*
+        version: link:../../api/terminal-controller
       '@game-agent/api-workspace-controller':
         specifier: workspace:*
         version: link:../../api/workspace-controller
@@ -10787,9 +11936,15 @@ importers:
       '@game-agent/client-store':
         specifier: workspace:*
         version: link:../../client/store
+      '@game-agent/client-ui-action-cards':
+        specifier: workspace:*
+        version: link:../../client/ui-action-cards
       '@game-agent/client-ui-approval':
         specifier: workspace:*
         version: link:../../client/ui-approval
+      '@game-agent/client-ui-attachment':
+        specifier: workspace:*
+        version: link:../../client/ui-attachment
       '@game-agent/client-ui-chat':
         specifier: workspace:*
         version: link:../../client/ui-chat
@@ -10802,6 +11957,12 @@ importers:
       '@game-agent/client-ui-conversation':
         specifier: workspace:*
         version: link:../../client/ui-conversation
+      '@game-agent/client-ui-deliverables':
+        specifier: workspace:*
+        version: link:../../client/ui-deliverables
+      '@game-agent/client-ui-file-actions':
+        specifier: workspace:*
+        version: link:../../client/ui-file-actions
       '@game-agent/client-ui-file-drag':
         specifier: workspace:*
         version: link:../../client/ui-file-drag
@@ -10811,9 +11972,15 @@ importers:
       '@game-agent/client-ui-input-trigger':
         specifier: workspace:*
         version: link:../../client/ui-input-trigger
+      '@game-agent/client-ui-jobs':
+        specifier: workspace:*
+        version: link:../../client/ui-jobs
       '@game-agent/client-ui-layout':
         specifier: workspace:*
         version: link:../../client/ui-layout
+      '@game-agent/client-ui-message-feedback':
+        specifier: workspace:*
+        version: link:../../client/ui-message-feedback
       '@game-agent/client-ui-model-selection':
         specifier: workspace:*
         version: link:../../client/ui-model-selection
@@ -10826,12 +11993,18 @@ importers:
       '@game-agent/client-ui-renderer':
         specifier: workspace:*
         version: link:../../client/ui-renderer
+      '@game-agent/client-ui-schedule':
+        specifier: workspace:*
+        version: link:../../client/ui-schedule
       '@game-agent/client-ui-secret-mask':
         specifier: workspace:*
         version: link:../../client/ui-secret-mask
       '@game-agent/client-ui-session':
         specifier: workspace:*
         version: link:../../client/ui-session
+      '@game-agent/client-ui-session-panel':
+        specifier: workspace:*
+        version: link:../../client/ui-session-panel
       '@game-agent/client-ui-session-status':
         specifier: workspace:*
         version: link:../../client/ui-session-status
@@ -10859,15 +12032,24 @@ importers:
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
+      '@game-agent/client-ui-sidebar-files':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-files
       '@game-agent/client-ui-sidebar-right':
         specifier: workspace:*
         version: link:../../client/ui-sidebar-right
+      '@game-agent/client-ui-sidebar-terminal':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-terminal
       '@game-agent/client-ui-skill':
         specifier: workspace:*
         version: link:../../client/ui-skill
       '@game-agent/client-ui-slots':
         specifier: workspace:*
         version: link:../../client/ui-slots
+      '@game-agent/client-ui-subagent':
+        specifier: workspace:*
+        version: link:../../client/ui-subagent
       '@game-agent/client-ui-theme':
         specifier: workspace:*
         version: link:../../client/ui-theme
@@ -10880,6 +12062,9 @@ importers:
       '@game-agent/client-ui-user-questions':
         specifier: workspace:*
         version: link:../../client/ui-user-questions
+      '@game-agent/client-ui-workflow-run':
+        specifier: workspace:*
+        version: link:../../client/ui-workflow-run
       '@game-agent/client-ui-workspace':
         specifier: workspace:*
         version: link:../../client/ui-workspace
@@ -10907,6 +12092,9 @@ importers:
       '@game-agent/session':
         specifier: workspace:*
         version: link:../../core/session
+      '@game-agent/session-log-export':
+        specifier: workspace:*
+        version: link:../../session-query/session-log-export
       '@game-agent/settings':
         specifier: workspace:*
         version: link:../../settings/settings
@@ -13041,6 +14229,9 @@ packages:
   '@types/connect@3.4.38':
     resolution: {integrity: sha512-K6uROf1LD88uDQqJCktA4yzL1YYAK6NgfsI0v/mTgyPKWsX1CnJ0XPSDhViejru1GcRkLWb8RlzFYJRqGUbaug==}
 
+  '@types/d3-time@3.0.4':
+    resolution: {integrity: sha512-yuzZug1nkAAaBlBBikKZTgzCeA+k1uy4ZFwWANOfKw5z5LRhV0gNA7gNkKm7HoK+HRN0wX3EkxGk0fpbWhmB7g==}
+
   '@types/debug@4.1.13':
     resolution: {integrity: sha512-KSVgmQmzMwPlmtljOomayoR89W4FynCAi3E8PPs7vmDVPe84hT+vGPKkJfThkmXs0x0jAaa9U8uW8bbfyS2fWw==}
 
@@ -13243,11 +14434,17 @@ packages:
   '@vscode/ripgrep@1.18.0':
     resolution: {integrity: sha512-ns5lWe44tSfbTMbVUsyB+I1819PVSw4AdpgK0RNkzfWfwy6+3IUNSxwSrfTno1/oWaS/hERNz+XLWVyga2aJBQ==}
 
+  '@xterm/addon-fit@0.11.0':
+    resolution: {integrity: sha512-jYcgT6xtVYhnhgxh3QgYDnnNMYTcf8ElbxxFzX0IZo+vabQqSPAjC3c1wJrKB5E19VwQei89QCiZZP86DCPF7g==}
+
   '@xterm/addon-serialize@0.14.0':
     resolution: {integrity: sha512-uteyTU1EkrQa2Ux6P/uFl2fzmXI46jy5uoQMKEOM0fKTyiW7cSn0WrFenHm5vO5uEXX/GpwW/FgILvv3r0WbkA==}
 
   '@xterm/headless@6.0.0':
     resolution: {integrity: sha512-5Yj1QINYCyzrZtf8OFIHi47iQtI+0qYFPHmouEfG8dHNxbZ9Tb9YGSuLcsEwj9Z+OL75GJqPyJbyoFer80a2Hw==}
+
+  '@xterm/xterm@6.0.0':
+    resolution: {integrity: sha512-TQwDdQGtwwDt+2cgKDLn0IRaSxYu1tSUjgKarSDkUM0ZNiSRXFpjxEsvc/Zgc5kq5omJ+V0a8/kIM2WD3sMOYg==}
 
   '@yuku-codegen/binding-android-arm64@0.8.7':
     resolution: {integrity: sha512-C/0zV5IhgVdYhGJTwrY0v8dknxlhiKwtVJkMUaexu9/QvRmzlV4vfU3hZlUSgqc2BxQHntL1mCVbDq8j0FRFDw==}
@@ -13543,6 +14740,14 @@ packages:
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
 
+  d3-array@3.2.5:
+    resolution: {integrity: sha512-Th8qGXoBalmWsstpkuhmBuTsBQIFqYOJtjlBvNVvBfJ8E3uYusBUwUR8HU20U0qKKQkgCvKyR1YjiozWadk5QA==}
+    engines: {node: '>=12'}
+
+  d3-time@3.1.0:
+    resolution: {integrity: sha512-VqKjzBLejbSMT4IgbmVgDjpkYrNWUYJnbCGo874u7MMKIWsILRX+OpX/gTk8MqjpT1A/c6HY2dCA77ZN0lkQ2Q==}
+    engines: {node: '>=12'}
+
   data-urls@7.0.0:
     resolution: {integrity: sha512-23XHcCF+coGYevirZceTVD7NdJOqVn+49IHyxgszm+JIiHLoB2TkmPtsYkNWT1pvRSGkc35L6NHs0yHkN2SumA==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=24.0.0}
@@ -13687,6 +14892,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.3:
+    resolution: {integrity: sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==}
+
   figures@6.1.0:
     resolution: {integrity: sha512-d+l3qxjSesT4V7v2fh+QnmFnUWv9lSpjarhShNTgBOfA0ttejbQUAlHLitbjkoRiDulW0OPoQPYIGhIC8ohejg==}
     engines: {node: '>=18'}
@@ -13763,6 +14971,10 @@ packages:
   import-without-cache@0.4.1:
     resolution: {integrity: sha512-vXoV9PjKHEednCUu01e98TkImxy67e3BJXbTIOmIq4Hyzw3IAwYRcuPkfeTzJzwyyts4kjuA73x+pWJLc4f86A==}
     engines: {node: ^22.18.0 || >=24.0.0}
+
+  internmap@2.0.3:
+    resolution: {integrity: sha512-5Hh7Y1wQbvY5ooGgPbDaL5iYLAPzMTUrjMulskHLH6wnv/A+1q5rgEaiuqEjB+oxGXIVZs1FF+R/KPN3ZSQYYg==}
+    engines: {node: '>=12'}
 
   ipaddr.js@2.5.0:
     resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
@@ -15745,6 +16957,8 @@ snapshots:
     dependencies:
       '@types/node': 22.20.7
 
+  '@types/d3-time@3.0.4': {}
+
   '@types/debug@4.1.13':
     dependencies:
       '@types/ms': 2.1.0
@@ -15951,9 +17165,13 @@ snapshots:
       '@vscode/ripgrep-win32-ia32': 1.18.0
       '@vscode/ripgrep-win32-x64': 1.18.0
 
+  '@xterm/addon-fit@0.11.0': {}
+
   '@xterm/addon-serialize@0.14.0': {}
 
   '@xterm/headless@6.0.0': {}
+
+  '@xterm/xterm@6.0.0': {}
 
   '@yuku-codegen/binding-android-arm64@0.8.7':
     optional: true
@@ -16154,6 +17372,14 @@ snapshots:
 
   csstype@3.2.4: {}
 
+  d3-array@3.2.5:
+    dependencies:
+      internmap: 2.0.3
+
+  d3-time@3.1.0:
+    dependencies:
+      d3-array: 3.2.5
+
   data-urls@7.0.0:
     dependencies:
       whatwg-mimetype: 5.0.0
@@ -16317,6 +17543,8 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
+  fflate@0.8.3: {}
+
   figures@6.1.0:
     dependencies:
       is-unicode-supported: 2.1.0
@@ -16411,6 +17639,8 @@ snapshots:
   immer@10.2.0: {}
 
   import-without-cache@0.4.1: {}
+
+  internmap@2.0.3: {}
 
   ipaddr.js@2.5.0: {}
 

@@ -1,0 +1,67 @@
+{
+  "name": "@game-agent/client-ui-sidebar-terminal",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Interactive shell tabs for the right Sidebar",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-terminal-controller",
+        "@game-agent/client-ui-sidebar-right",
+        "@game-agent/api-remotes",
+        "@game-agent/client-ui-theme",
+        "@game-agent/client-shortcuts"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-terminal-controller": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-dockkit": "workspace:*",
+    "@game-agent/client-ui-layout": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-theme": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "clsx": "^2.0.0",
+    "react-dom": "^18.2.0"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-sidebar-right": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "react": "^18.2.0"
+  }
+}

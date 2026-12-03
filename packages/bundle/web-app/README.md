@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/web-app` turns the long-lived host of `@game-agent/host-app` into a browser application. The shipped `web` profile composes `@game-agent/base`, `@game-agent/host-app`, and this bundle; `game-agent --profile web` binds `127.0.0.1:3080` by default, prints an access URL carrying a launch token, saves it to `$GAME_AGENT_HOME/attach/web.url`, and opens it in the default browser. The page lists sessions and workspaces, shows a conversation, sends prompts, and answers approvals and questions.
+`@game-agent/web-app` adds a browser application to the long-lived host of `@game-agent/host-app`. The shipped `web` profile composes `@game-agent/base`, `@game-agent/host-app`, and this bundle; it binds `127.0.0.1:3080`, prints a launch-token URL, saves it to `$GAME_AGENT_HOME/attach/web.url`, and opens the browser by default. The page manages sessions, settings, files, terminals, schedules, and background jobs, displays conversations and deliverables, and answers approvals and questions. Anyone holding the access token can open a shell as the host user.
 
 ## Table of Contents
 
@@ -61,6 +61,12 @@ The command line is the host one plus `--no-open`. Opening the printed URL excha
 | `web-startup` (`@game-agent/web-app/startup`) | Parses the command line | The host flags plus `--no-open`; provides `ctx.hostStartup` and `ctx.webStartup` |
 | `web-runtime` (`@game-agent/web-app`) | Front end and browser handoff | Serves `apps/web/dist` through the `frontend-static` fallback; provides `ctx.webApp`; registers `GAME_AGENT_WEB_URL`; opens the first openable entry URL once the tree settles, except over SSH |
 | `client-hmr` | Plugin events | Graph changes, synced configuration, and rebuilt bundles reach the page |
+| `settings-controller` | Settings and credentials | Serves plugin configuration and stored-credential mutations to Settings |
+| `mcp-manager` | Managed MCP servers | Owns configured server lifetimes; no servers are configured by default |
+| `session-log-download` | Session export | Serves authorized log ZIP downloads and adds browser Markdown copy actions |
+| `terminal-controller` | Host shells | Enables the browser terminal as the host user; not mounted by the `host` profile |
+| `message-feedback` and `action-cards` | Durable user interaction | Stores assistant ratings and action-card decisions |
+| `deliverable-file-references`, `present`, `workspace-changes`, and `ui-deliverables` | File delivery | Adds file-reference guidance, explicit declarations, change summaries, comparisons, and authenticated native opens |
 | `modules` and the `ui-*` rows | Browser plugin roster | Each row's package declares `gameAgent.client`; `modules` scans the tree, composes the page boot data, and serves `/plugins/<id>/client.js` |
 
 `web-runtime` accepts `Config` fields `openBrowser` (default `true`), `surfaceContext` (default `true`), and `publicUrl`.
@@ -103,18 +109,18 @@ The command line is the host one plus `--no-open`. Opening the printed URL excha
 <a id="model-experience"></a>
 ## Model Experience
 
-Indirectly, through the layers below it; this bundle adds no model-facing plugin. The `GAME_AGENT_WEB_URL` shell variable is visible to commands the agent runs.
+The Host rows add [`deliverable-file-references`](../../deliverables/deliverable-file-references/README.md) guidance, the [`present`](../../deliverables/tool-present/README.md) file-declaration tool, and [`action-cards`](../../interaction/action-cards/README.md) status notices for registered kinds. Browser rows add no model tools or prompts; the `GAME_AGENT_WEB_URL` shell variable is visible to commands the agent runs.
 
 #### KV Cache effect
 
-None; the browser rows do not change model requests.
+The file-reference guidance adds a stable system-prompt section; action-card notices extend request messages when decisions change. Browser rendering alone does not change model requests.
 
 <a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work
 
 - **Build required**: without `pnpm build`, the page is missing and plugin requests fail; the host still serves the API.
-- **First set of panels**: sessions, workspaces, conversation, approvals, questions, tools, and settings. Further panels arrive with later changes.
-- **Single-role access**: every exchanged cookie acts as the owner, as in `@game-agent/host-app`.
+- **No document-preview renderer**: file links can use authenticated native opens on the host; Office and general document previews are not included.
+- **Single-role access**: every exchanged cookie acts as the owner, as in `@game-agent/host-app`. The access token grants host-shell execution; do not share it with read-only observers.
 
 <a id="dev-note"></a>
 ### Dev Note

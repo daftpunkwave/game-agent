@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for packages/session-query/session-log-export/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/session-query/session-log-export/README.md
+/:
+  en: 0cdc832d68048788
+  zh: c1940a61b85115b1
+/game-agent-session-log-export:
+  en: 9af4e41e4bcc84f9
+  zh: 9af4e41e4bcc84f9
+/game-agent-session-log-export/summary:
+  en: b44b7a27e1aa08b5
+  zh: 18718185d47ba255
+/game-agent-session-log-export/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-session-log-export/use-this-package:
+  en: 228dbb398f190f7e
+  zh: ee4d150e4d99022e
+/game-agent-session-log-export/use-this-package/when-to-choose-it:
+  en: db7cc759b9fa63ef
+  zh: 40b290baf86598a3
+/game-agent-session-log-export/use-this-package/minimal-configuration:
+  en: 2e145fac199745a0
+  zh: 8503382cb7d6c75d
+/game-agent-session-log-export/use-this-package/zip-download:
+  en: 6ad93331026e9834
+  zh: 35d8c525de4fdb66
+/game-agent-session-log-export/use-this-package/markdown-copy:
+  en: faf43b4e70081cbb
+  zh: a888aed93da65e1e
+/game-agent-session-log-export/use-this-package/failures:
+  en: d15876c1f7fee397
+  zh: 3af06adbb89995d4
+/game-agent-session-log-export/understand-the-implementation:
+  en: bda47281d1125553
+  zh: dd6b24f160071c31
+/game-agent-session-log-export/understand-the-implementation/source-map:
+  en: 15316428d808e076
+  zh: 6da670de719479ca
+/game-agent-session-log-export/further-exploration:
+  en: 3538f1b3b2ced791
+  zh: bd1170ba4a92cd6e
+/game-agent-session-log-export/model-experience:
+  en: 215e7ba838619b7b
+  zh: a311da3843709f90
+/game-agent-session-log-export/model-experience/human-export-and-copy-controls:
+  en: fc738fb50c699115
+  zh: 8ef23dd33f6b3c37
+/game-agent-session-log-export/model-experience/human-export-and-copy-controls/what-the-model-sees:
+  en: 96bc164822b0289d
+  zh: b7bd6e703f9fc9a8
+/game-agent-session-log-export/model-experience/human-export-and-copy-controls/token-effect:
+  en: aef849246bdd4fbf
+  zh: 6e10b709d42d1a04
+/game-agent-session-log-export/model-experience/human-export-and-copy-controls/kv-cache-effect:
+  en: 00d5f4abd44ed39e
+  zh: 54703b465e202b17
+/game-agent-session-log-export/known-limitations-and-deferred-work:
+  en: bef716f689ccbbcf
+  zh: 2b16f106832e29e8
+/game-agent-session-log-export/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

@@ -1,0 +1,67 @@
+{
+  "name": "@game-agent/client-ui-sidebar-files",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The workspace files page and one workspace directory tree per pane beside docked and floating file previews, listed lazily over the workspaceFiles Remote namespace",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-workspace-files",
+        "@game-agent/client-ui-sidebar-right",
+        "@game-agent/client-ui-session",
+        "@game-agent/api-remotes",
+        "@game-agent/client-shortcuts",
+        "@game-agent/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-workspace-files": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-shortcuts": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-context-menu": "workspace:*",
+    "@game-agent/client-ui-dockkit": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-sidebar-right": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@testing-library/react": "^16.3.3",
+    "react-dom": "^18.2.0"
+  },
+  "dependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/typert-protocol": "workspace:*",
+    "@game-agent/util-workspace-path": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0"
+  }
+}

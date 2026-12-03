@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`@game-agent/web-app` 把 `@game-agent/host-app` 的常驻宿主变成浏览器应用。内置的 `web` 配置依次组合 `@game-agent/base`、`@game-agent/host-app` 和本套件；`game-agent --profile web` 默认绑定 `127.0.0.1:3080`，打印带启动令牌的访问地址，保存到 `$GAME_AGENT_HOME/attach/web.url`，并在默认浏览器中打开。页面可以查看会话与工作区、阅读对话、发送消息，以及回答审批和提问。
+`@game-agent/web-app` 为 `@game-agent/host-app` 的常驻宿主增加浏览器应用。内置的 `web` 配置依次组合 `@game-agent/base`、`@game-agent/host-app` 和本套件；默认绑定 `127.0.0.1:3080`，打印带启动令牌的地址，保存到 `$GAME_AGENT_HOME/attach/web.url`，并打开浏览器。页面管理会话、设置、文件、终端、日程和后台任务，显示对话与交付物，以及回答审批和提问。任何持有访问令牌的人都能以宿主用户身份打开 Shell。
 
 ## 目录
 
@@ -61,6 +61,12 @@ pnpm game-agent --profile web --no-open --port 0
 | `web-startup`（`@game-agent/web-app/startup`） | 解析命令行 | 宿主参数加 `--no-open`；提供 `ctx.hostStartup` 与 `ctx.webStartup` |
 | `web-runtime`（`@game-agent/web-app`） | 前端与浏览器交接 | 通过 `frontend-static` 兜底路由提供 `apps/web/dist`；提供 `ctx.webApp`；注册 `GAME_AGENT_WEB_URL`；配置树就绪后打开第一个可打开的入口地址，SSH 会话中不打开 |
 | `client-hmr` | 插件事件 | 插件图变化、同步的配置与重建的产物推送到页面 |
+| `settings-controller` | 设置与凭据 | 向设置页提供插件配置和已存凭据的修改接口 |
+| `mcp-manager` | 受管 MCP 服务 | 持有已配置服务的生命周期；默认没有配置服务 |
+| `session-log-download` | 会话导出 | 提供授权会话日志 ZIP 下载与浏览器 Markdown 复制操作 |
+| `terminal-controller` | 宿主 Shell | 浏览器终端以宿主用户身份运行；`host` 配置不挂载 |
+| `message-feedback` 与 `action-cards` | 持久化用户交互 | 保存助手评分与动作卡片的决策 |
+| `deliverable-file-references`、`present`、`workspace-changes` 与 `ui-deliverables` | 文件交付 | 提供文件引用指导、显式声明、变更摘要、比较和经过认证的原生打开操作 |
 | `modules` 与各 `ui-*` 行 | 浏览器插件清单 | 每行的包都声明了 `gameAgent.client`；`modules` 扫描配置树，组装页面启动数据，并提供 `/plugins/<id>/client.js` |
 
 `web-runtime` 的 `Config` 字段有 `openBrowser`（默认 `true`）、`surfaceContext`（默认 `true`）和 `publicUrl`。
@@ -103,18 +109,18 @@ pnpm game-agent --profile web --no-open --port 0
 <a id="model-experience"></a>
 ## 模型体验
 
-只通过下层间接体现；本套件不增加面向模型的插件。智能体运行的命令可以看到 `GAME_AGENT_WEB_URL` 环境变量。
+宿主各行增加 [`deliverable-file-references`](../../deliverables/deliverable-file-references/README.zh.md) 的指导、[`present`](../../deliverables/tool-present/README.zh.md) 文件声明工具，以及 [`action-cards`](../../interaction/action-cards/README.zh.md) 为已注册类型提供的状态通知。浏览器各行不增加模型工具或提示；智能体运行的命令可以看到 `GAME_AGENT_WEB_URL` 环境变量。
 
 #### KV Cache 影响
 
-无；浏览器各行不改变模型请求。
+文件引用指导增加一个稳定的系统提示分区；动作卡片的决策变化时，状态通知扩展请求消息。仅浏览器渲染不会改变模型请求。
 
 <a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与延期工作
 
 - **需要先构建**：没有 `pnpm build` 时页面缺失、插件请求失败；宿主仍然提供 API。
-- **第一批面板**：会话、工作区、对话、审批、提问、工具与设置。其余面板随后续改动加入。
-- **单一角色**：与 `@game-agent/host-app` 相同，每个换到的 Cookie 都以所有者身份操作。
+- **没有文档预览渲染器**：文件链接可以经过认证后在宿主上原生打开；不包含 Office 和通用文档预览。
+- **单一角色**：与 `@game-agent/host-app` 相同，每个换到的 Cookie 都以所有者身份操作。访问令牌授予宿主 Shell 执行能力，不要向只读观察者分享。
 
 <a id="dev-note"></a>
 ### 开发备注

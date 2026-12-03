@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/client/ui-sidebar-files/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-sidebar-files/README.md
+/:
+  en: aec7ead689d09889
+  zh: bbad1fb0f24d045b
+/game-agent-client-ui-sidebar-files:
+  en: 9048e37ee0c1832b
+  zh: 9048e37ee0c1832b
+/game-agent-client-ui-sidebar-files/summary:
+  en: 46067f0415ea2e76
+  zh: f0b48804ad460a05
+/game-agent-client-ui-sidebar-files/table-of-contents:
+  en: 2f92add44caefa72
+  zh: 7825c89a8fd49cde
+/game-agent-client-ui-sidebar-files/use-this-package:
+  en: 2e778fb02d2bc687
+  zh: a463c05d132ba95a
+/game-agent-client-ui-sidebar-files/use-this-package/what-it-registers:
+  en: 40e48b8da011a4c2
+  zh: 69c3a0d64008ab0f
+/game-agent-client-ui-sidebar-files/understand-the-implementation:
+  en: e0c88cfe3daddcde
+  zh: 58456254fc9796c5
+/game-agent-client-ui-sidebar-files/understand-the-implementation/the-navigator:
+  en: f468c13c34da9cbc
+  zh: 5a2926960531ab93
+/game-agent-client-ui-sidebar-files/understand-the-implementation/the-tree:
+  en: 9b259b31688a7a3d
+  zh: 4abfefc9ae20d755
+/game-agent-client-ui-sidebar-files/understand-the-implementation/search:
+  en: 33185a8a69903f90
+  zh: ee44da5f77e325a2
+/game-agent-client-ui-sidebar-files/understand-the-implementation/reusable-tree-factory:
+  en: c2313ae8ee687cc9
+  zh: 5aeb5c42f383c9f9
+/game-agent-client-ui-sidebar-files/model-experience:
+  en: a18a43f6842f1371
+  zh: 69f2a2b35f06dfc7
+/game-agent-client-ui-sidebar-files/model-experience/kv-cache-effect:
+  en: 39debadcc6cefd24
+  zh: cc212c8377851a91
+/game-agent-client-ui-sidebar-files/known-limitations-and-deferred-work:
+  en: 14bd8ccb7c54ed17
+  zh: fffa440ef47cd31c
+/game-agent-client-ui-sidebar-files/known-limitations-and-deferred-work/dev-note:
+  en: 753149828a165920
+  zh: a4daff5bb946b14e

@@ -25,6 +25,7 @@ export const ARTIFACT_SUITES = [
   'packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts',
   'packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts',
   'packages/api/job-controller/tests/built-lib.e2e.ts',
+  'packages/api/remotes/tests/built-lib.e2e.ts',
   'packages/core/tool-executor-ptc/tests/exports.built.e2e.ts',
   'packages/core/tools/tests/exports.built.e2e.ts',
   'packages/deliverables/tool-present/tests/built-errors.e2e.ts',

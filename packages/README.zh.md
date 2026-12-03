@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-全部 270 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
+全部 292 个 `@game-agent/*` 工作区包按 50 个职能分组存放在 `packages/<group>/<name>` 下。游戏协议与核心运行时组遵守由 `pnpm check:boundaries` 强制校验的单向分层规则，其余微内核能力插件组遵守显式导出、无环依赖与源码引用一致性检查。点击下表中的任意分组页面即可查看直属包清单、服务键与边界约定。
 
 ## 目录
 
@@ -55,7 +55,7 @@ kind: "package-group"
 | [`credentials/`](credentials/README.zh.md) | 凭证存储 seam、本地密钥库与宿主授权 | 3 |
 | [`guard/`](guard/README.zh.md) | 重复工具调用提醒与执行超时守卫 | 2 |
 | [`session/`](session/README.zh.md) | 格式迁移、JSONL/SQLite 持久化、投影缓存、消息引用与工作目录 | 20 |
-| [`session-query/`](session-query/README.zh.md) | 会话检索服务契约、SQLite FTS5 后端与列表工具 | 3 |
+| [`session-query/`](session-query/README.zh.md) | 会话读取与检索、SQLite FTS5 后端、列表工具与日志导出 | 4 |
 | [`compaction/`](compaction/README.zh.md) | 上下文压缩摘要、图片卸载、结果裁剪与 `/compact` 命令 | 5 |
 | [`context/`](context/README.zh.md) | 工作区指令加载、`@file`/会话引用与当前时间上下文 | 5 |
 | [`preset/`](preset/README.zh.md) | Agent 预设配置、注册表与人格设定插件 | 3 |
@@ -78,14 +78,14 @@ kind: "package-group"
 | [`workflow/`](workflow/README.zh.md) | 工作流引擎接口、沙箱化 Node.js 引擎与 workflow 工具 | 3 |
 | [`web/`](web/README.zh.md) | 网页提供方注册表、匿名 HTTP(S) 抓取与网页搜索/抓取工具 | 3 |
 | [`deliverables/`](deliverables/README.zh.md) | 文件引用指引、present 工具与按轮工作区改动 | 3 |
-| [`experimental/`](experimental/README.zh.md) | 按需启用的宿主插件：工具授权审查、历史会话检索、时间线规划与 webhook 发起的会话 | 7 |
+| [`experimental/`](experimental/README.zh.md) | 按需启用的宿主插件与浏览器视图：审查、检视、运行度量、历史、时间线与 webhook | 8 |
 | [`workspace/`](workspace/README.zh.md) | 当前活跃工作区解析与目录上下文服务 | 1 |
 | [`native/`](native/README.zh.md) | 宿主机操作系统信息辅助原语 | 1 |
 | [`api/`](api/README.zh.md) | 远程网关、方法级权限控制与领域 BFF 控制器 | 9 |
 | [`sdk/`](sdk/README.zh.md) | Stdio JSON-RPC 线协议、独立服务端插件与 TypeScript 客户端 | 3 |
 | [`typert/`](typert/README.zh.md) | 类型反射协议、AST 生成器、运行时注册表与自动挂载加载器 | 4 |
 | [`host/`](host/README.zh.md) | HTTP/HTTPS 服务、令牌鉴权、目录选择器、静态前端与插件盘点 | 5 |
-| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入、同步配置、存储、上传与浏览器 UI 插件 | 39 |
+| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入、同步配置、存储、上传与浏览器 UI 插件 | 59 |
 | [`settings/`](settings/README.zh.md) | 分层运行时设置领域服务 | 1 |
 | [`storage/`](storage/README.zh.md) | 分域键值存储 seam 及 JSON/SQLite 后端 | 4 |
 | [`identity/`](identity/README.zh.md) | 匿名安装标识生成与持久辅助 | 1 |

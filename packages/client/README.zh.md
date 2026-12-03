@@ -22,7 +22,7 @@ kind: "package-group"
 <a id="packages"></a>
 ## 包列表
 
-`packages/client/` 下包含三十九个直属包。浏览器代码运行在 `gameAgent.client.platform: "web"` 下（通过 `./client` 懒加载或静态打包进 `apps/web`）；Node 宿主客户端包（`"node"`，例如 [`attach/`](attach/README.zh.md)）通过 `bin` 提供命令，宿主代码仅以子进程运行而不直接导入（见 [`packages/AGENTS.md`](../AGENTS.md) 与 `pnpm check:boundaries`）。
+`packages/client/` 下包含五十九个直属包。浏览器代码运行在 `gameAgent.client.platform: "web"` 下（通过 `./client` 懒加载或静态打包进 `apps/web`）；Node 宿主客户端包（`"node"`，例如 [`attach/`](attach/README.zh.md)）通过 `bin` 提供命令，宿主代码仅以子进程运行而不直接导入（见 [`packages/AGENTS.md`](../AGENTS.md) 与 `pnpm check:boundaries`）。
 
 ### 连接、运行时与核心客户端服务
 
@@ -61,21 +61,41 @@ kind: "package-group"
 
 | 包目录 | 职责 |
 |---|---|
+| [`ui-action-cards/`](ui-action-cards/README.zh.md) | 完成回复下的动作卡片框架、已注册类型的内容与用户操作 |
 | [`ui-approval/`](ui-approval/README.zh.md) | 浏览器审批界面，通过作用域交互路径回答宿主权限请求 |
+| [`ui-attachment/`](ui-attachment/README.zh.md) | 输入栏、消息与轨迹中的附件展示 |
 | [`ui-chat/`](ui-chat/README.zh.md) | 浏览器 Chat 目标视图，渲染会话节点、历史图片、动作与滚动状态 |
 | [`ui-commands/`](ui-commands/README.zh.md) | 客户端 `/` 命令源、按会话命令目录及弹窗/动作注册接口 |
 | [`ui-conversation/`](ui-conversation/README.zh.md) | 目标无关的对话装配层、事件/视图注册表、按会话绑定与输入栏插槽 |
+| [`ui-deliverables/`](ui-deliverables/README.zh.md) | 文件变更比较、交付卡片、文件引用及经过认证的原生打开操作 |
+| [`ui-file-actions/`](ui-file-actions/README.zh.md) | 原始文件保存与图片剪贴板操作 |
 | [`ui-goal/`](ui-goal/README.zh.md) | 输入栏上方展示当前目标的条带，支持编辑、暂停、恢复与清除 |
+| [`ui-jobs/`](ui-jobs/README.zh.md) | 后台任务列表与按需加载的流式记录面板 |
+| [`ui-message-feedback/`](ui-message-feedback/README.zh.md) | 助手消息评分与共用反馈对话框 |
+| [`ui-model-selection/`](ui-model-selection/README.zh.md) | 输入栏和命令中基于共享宿主目录的模型选择 |
+| [`ui-permission-presets/`](ui-permission-presets/README.zh.md) | 新会话的默认权限与当前会话的权限选择器 |
 | [`ui-reference/`](ui-reference/README.zh.md) | Web 输入框 `@file` 与 `@session` 引用源及行内引用标签 |
+| [`ui-schedule/`](ui-schedule/README.zh.md) | 宿主任务管理页与会话提醒目录 |
 | [`ui-session/`](ui-session/README.zh.md) | 面向 Session 控制器列表与会话上下文的 React 及插槽适配器（`ctx.uiSession`） |
+| [`ui-session-panel/`](ui-session-panel/README.zh.md) | 会话标题栏与由已注册分区组成的浮动面板 |
 | [`ui-session-status/`](ui-session-status/README.zh.md) | 客户端会话状态表与 `useSessionStatus` Hook，追踪运行态与未读提醒 |
 | [`ui-settings/`](ui-settings/README.zh.md) | 设置领域基础插件，提供共享配置表单、模式服务与插槽契约 |
+| [`ui-settings-agent-loop/`](ui-settings-agent-loop/README.zh.md) | 插件分区中的智能体循环并行工具调用上限 |
+| [`ui-settings-general/`](ui-settings-general/README.zh.md) | 通用与插件分区、设置外壳和版本化欢迎须知 |
+| [`ui-settings-models/`](ui-settings-models/README.zh.md) | 基于设置与凭据的模型提供方配置和首次使用引导 |
+| [`ui-settings-shell/`](ui-settings-shell/README.zh.md) | 插件分区中的 Shell 超时与各输出流上限 |
+| [`ui-settings-subagent/`](ui-settings-subagent/README.zh.md) | 插件分区中的子智能体深度、并行容量和可选模型 |
+| [`ui-shortcuts/`](ui-shortcuts/README.zh.md) | 快捷键参考、录制与设备本地偏好编辑 |
 | [`ui-sidebar/`](ui-sidebar/README.zh.md) | 左侧边栏外壳，包含品牌栏、新建会话按钮、折叠控制与设置入口 |
+| [`ui-sidebar-files/`](ui-sidebar-files/README.zh.md) | 懒加载工作区目录树与文件标签页路由 |
 | [`ui-sidebar-right/`](ui-sidebar-right/README.zh.md) | 按会话隔离的右侧停靠栏（`ctx.sidebarRight`、`ctx.sidebarRightTabs`） |
+| [`ui-sidebar-terminal/`](ui-sidebar-terminal/README.zh.md) | 右侧边栏中的交互式宿主 Shell 标签页 |
 | [`ui-skill/`](ui-skill/README.zh.md) | Web `/skill` 引用源与 skill 工具调用卡片 |
+| [`ui-subagent/`](ui-subagent/README.zh.md) | 子智能体会话目录、继续执行路由与引用源 |
 | [`ui-tool/`](ui-tool/README.zh.md) | 工具调用树组合视图、按工具键控的视图插槽及内置原子工具卡片 |
 | [`ui-trajectory/`](ui-trajectory/README.zh.md) | 注册进对话视图环的按轮次轨迹账本与计时概览视图 |
 | [`ui-user-questions/`](ui-user-questions/README.zh.md) | Web `ask_user_question` 与计划审查审批卡片，支持限时等待与草稿状态 |
+| [`ui-workflow-run/`](ui-workflow-run/README.zh.md) | 持久化工作流执行会话节点与嵌套成员展开 |
 | [`ui-workspace/`](ui-workspace/README.zh.md) | 共享工作区浏览器与目录选择器，支持分组或平铺会话列表 |
 
 <a id="related-documentation"></a>
