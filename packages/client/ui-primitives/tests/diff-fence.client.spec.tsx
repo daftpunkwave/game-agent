@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { CodeBlock as LocalizedCodeBlock } from '../src/markdown/CodeBlock.tsx'
+import { parseDiffFence } from '../src/markdown/diff-fence.ts'
 import { diffBlockLabels, markdownLabels } from './labels.client.ts'
 
 function CodeBlock(props: Omit<ComponentProps<typeof LocalizedCodeBlock>, 'copyLabel' | 'copiedLabel'>) {
@@ -77,6 +78,14 @@ describe('diff fences', () => {
     const code = ['--- a/src/app.ts', '+++ /dev/null', '@@ -1 +0,0 @@', '-const removed = 1'].join('\n')
     const { container } = render(<CodeBlock code={code} lang="diff" showHeader={false} />)
     expect(container.querySelectorAll('pre code span[style*="--shiki-"]').length).toBeGreaterThan(0)
+  })
+
+  it('reads the header path before a timestamp tab, in linear time for a tab-heavy header', () => {
+    const dated = ['--- a/src/app.ts\t2026-01-01 00:00:00', '+++ b/src/app.ts\t2026-01-01 00:00:01', '@@ -1 +1 @@', '-old', '+new']
+    expect(parseDiffFence(dated.join('\n')).languages).toEqual(new Map([[0, 'typescript']]))
+    // A `\t.*$` match retried from each tab of this header takes tens of seconds.
+    const tabs = `--- a/src/app.ts${'\t'.repeat(100_000)}\r`
+    expect(parseDiffFence([tabs, '@@ -1 +1 @@', '-old'].join('\n')).languages).toEqual(new Map([[0, 'typescript']]))
   })
 
   it('skips /dev/null on the old side of a creation', () => {

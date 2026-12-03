@@ -25,12 +25,27 @@ export function mentionPath(mention: string): string {
   return mention.slice(1).replace(/^"|"$/gu, '')
 }
 
+/** Sentence punctuation that ends a prose sentence rather than an unquoted path; every member is one UTF-16 code unit. */
+const TRAILING_SENTENCE_PUNCTUATION = new Set('.,;:!?，。；：！？')
+
+/**
+ * Drop sentence punctuation that follows an unquoted mention. A backward scan stays linear for a
+ * mention ending in a long punctuation run; an anchored `[...]+$` pattern retries from every run start.
+ * @param token - unquoted `@path` token.
+ * @returns the token without its trailing sentence punctuation.
+ */
+function withoutTrailingPunctuation(token: string): string {
+  let end = token.length
+  while (end > 0 && TRAILING_SENTENCE_PUNCTUATION.has(token.charAt(end - 1))) end--
+  return token.slice(0, end)
+}
+
 function nextPath(text: string, from: number, folder: boolean) {
   const tokens = /(?<!\S)(@"[^"\n]+"|@[^\s]+)/gu
   tokens.lastIndex = from
   for (let match = tokens.exec(text); match !== null; match = tokens.exec(text)) {
     const token = match[0]
-    const raw = token.startsWith('@"') ? token : token.replace(/[.,;:!?，。；：！？]+$/u, '')
+    const raw = token.startsWith('@"') ? token : withoutTrailingPunctuation(token)
     if (raw.length <= 1) continue
     const path = mentionPath(raw)
     if (path.endsWith('/') !== folder) continue

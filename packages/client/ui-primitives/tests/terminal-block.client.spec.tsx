@@ -62,6 +62,12 @@ describe('TerminalBlock prompt label', () => {
     expect(screen.getByText('Documents')).toBeTruthy()
   })
 
+  it('labels a separator-heavy cwd in linear time', () => {
+    // An anchored separator `+$` retried from each separator of this path takes tens of seconds.
+    render(<TerminalBlock command="ls" cwd={`${'/'.repeat(100_000)}Documents`} />)
+    expect(screen.getByText('Documents')).toBeTruthy()
+  })
+
   it('takes the last segment when no home is known', () => {
     render(<TerminalBlock command="ls" cwd="C:\\Users\\me\\Projects" />)
     expect(screen.getByText('Projects')).toBeTruthy()

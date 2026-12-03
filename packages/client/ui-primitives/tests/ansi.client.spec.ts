@@ -176,6 +176,14 @@ describe('parseAnsiLines: carriage returns', () => {
     ])
   })
 
+  it('strips a long run of carriage returns in linear time', () => {
+    // An anchored `\r+$` retried from each `\r` of this run takes tens of seconds.
+    expect(parseAnsiLines(`${'\r'.repeat(100_000)}kept\r\r\nnext`)).toEqual([
+      [{ text: 'kept', style: undefined }],
+      [{ text: 'next', style: undefined }],
+    ])
+  })
+
   it('applies the redraw per line, not across the whole text', () => {
     expect(parseAnsiLines('one\rtwo\nthree')).toEqual([
       [{ text: 'two', style: undefined }],

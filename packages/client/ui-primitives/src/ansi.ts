@@ -363,6 +363,18 @@ interface Cell {
 }
 
 /**
+ * Drop the carriage returns that end one line. A backward scan keeps this linear
+ * for output with long runs of `\r`; an anchored `/\r+$/` retries from every run start.
+ * @param line - one line, already split on `\n`.
+ * @returns the line without its trailing `\r` characters.
+ */
+function withoutTrailingCarriageReturns(line: string): string {
+  let end = line.length
+  while (end > 0 && line.charCodeAt(end - 1) === 0x0d) end--
+  return line.slice(0, end)
+}
+
+/**
  * Replay every line's cursor movements. A `\r` that only terminates a CRLF line
  * is dropped first, so those lines keep their text instead of being redrawn onto
  * themselves. SGR state threads across lines: a newline does not reset it, so a
@@ -374,7 +386,7 @@ function applyCursorMovements(text: string): string {
   const replayed: string[] = []
   let sgr = SGR_NONE
   for (const raw of text.split('\n')) {
-    const line = raw.replace(/\r+$/, '')
+    const line = withoutTrailingCarriageReturns(raw)
     if (NEEDS_REPLAY.test(line)) {
       const result = replayLine(line, sgr)
       replayed.push(result.text)

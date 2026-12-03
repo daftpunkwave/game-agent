@@ -61,6 +61,16 @@ describe('fileReferenceRule and folderReferenceRule', () => {
     expect(nodes.filter(node => node.id === 'folder').map(node => text.slice(node.start, node.end))).toEqual(['@dir/'])
   })
 
+  it('strips a long trailing punctuation run in linear time', () => {
+    const evaluate = setup()
+    // An anchored punctuation `+$` retried from each mark of this run takes tens of seconds.
+    const text = `@a.ts${'.'.repeat(100_000)}`
+    const nodes = evaluate({ text, facts: {} })
+    expect(nodes.find(node => node.id === 'file')).toEqual({
+      id: 'file', start: 0, end: 5, data: { path: 'a.ts', label: 'a.ts' },
+    })
+  })
+
   it('keeps root-directory display fallback and requires a token boundary', () => {
     const evaluate = setup()
     const text = '@"/" @/ mail@host prefix@a.ts @。 @'
