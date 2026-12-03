@@ -450,6 +450,18 @@ describe('input validation and translation', () => {
     })
   })
 
+  it('normalizes a long zero-heavy fraction in linear time', async () => {
+    const mounted = await mount()
+    // An anchored `0+$` retried from each zero of this fraction takes tens of seconds.
+    const result = await mounted.call('session_search', {
+      query: 'q',
+      created_at_from: `2026-07-24T00:00:00.123${'0'.repeat(100_000)}1Z`,
+      created_at_to: `2026-07-24T00:00:00.123${'0'.repeat(100_000)}Z`,
+    })
+    expect(errorCode(result)).toBe('SESSION_QUERY_INVALID_FILTER')
+    expect(FakeQuery.sessionRequests).toEqual([])
+  })
+
   it('maps exact same-millisecond decimal bounds to adjacent numeric values without collapsing the interval', async () => {
     const mounted = await mount()
     const base = Date.parse('2026-07-24T00:00:00.000Z')

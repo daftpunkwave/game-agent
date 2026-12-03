@@ -247,6 +247,21 @@ describe('inspection detail adapters', () => {
     expect(details('ralph', `Ralph reached its 3 rounds limit; the worker reported work remaining.\nFinal report:\n${JSON.stringify({ summary: 'Limited', evidence: [], nextSteps: [], blocker: '' })}`)?.items[0]?.badge?.label).toBe('Round limit reached')
   })
 
+  it('reads search snippets and trace fields in linear time for whitespace-heavy recorded text', () => {
+    const search = '1. Session s1 — title\n   Created: 2026-01-01T00:00:00.000Z\n   Snippet: first\nsecond\n\nResult cap reached. Narrow the query.'
+    expect(details('session_search', search)?.items[0]).toMatchObject({
+      title: 'title', subtitle: 's1', description: 'first\nsecond',
+      fields: [{ label: 'Time', value: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date('2026-01-01T00:00:00.000Z')) }],
+    })
+    // Leading `\s*` scans retried from every whitespace position take tens of seconds on these inputs.
+    const blankRuns = `1. seq 1 | tool/call | current | 2026-01-01T00:00:00.000Z${'\n '.repeat(100_000)}`
+    expect(details('session_event_search', blankRuns)?.items[0]?.title).toBe('tool/call')
+    const indented = `Session s1 — title\n${' '.repeat(100_000)}Created: 2026-01-01T00:00:00.000Z`
+    expect(details('session_event_trace', indented)?.items[0]?.fields).toEqual([
+      { label: 'Time', value: new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date('2026-01-01T00:00:00.000Z')) },
+    ])
+  })
+
   it('retains generic output for malformed or spilled inspection results', () => {
     expect(details('workflow', 'bad')).toBeNull()
     expect(details('session_trace', 'Session s1 — title\nCreated: invalid\nAvailability: unavailable\n\nAncestors (nearest first):\n- none (target is a root session)\n\nDescendants:\n- none')?.items[0]?.fields).toContainEqual({ label: 'Time', value: 'invalid' })

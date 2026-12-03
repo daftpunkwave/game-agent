@@ -81,7 +81,10 @@ function isDiffMeta(raw: string): boolean {
  * @returns the language id, or `undefined` for `/dev/null` or an unknown path.
  */
 function headerLanguage(raw: string): string | undefined {
-  const path = raw.slice(4).replace(/\t.*$/u, '').trim()
+  // The path ends at the first tab (the timestamp separator). indexOf keeps a
+  // tab-heavy header linear, unlike a `\t.*$` match retried at every tab.
+  const tab = raw.indexOf('\t', 4)
+  const path = (tab < 0 ? raw.slice(4) : raw.slice(4, tab)).trim()
   const unquoted = path.startsWith('"') && path.endsWith('"')
     ? path.slice(1, -1).replace(/\\(["\\])/gu, '$1')
     : path

@@ -345,6 +345,49 @@ describe('workspace browser rows', () => {
     expect(screen.getByText(label)).toBeTruthy()
   })
 
+  it('opens a focused search result with Enter or Space without handling its restore button', () => {
+    const result: SearchResultNode = {
+      id: sid('keyboard-result'), title: 'Keyboard result', workspace: 'Project',
+      running: false, runningSubagentCount: 0, completed: false, failed: false, archived: true,
+    }
+    const onOpen = vi.fn()
+    const onUnarchive = vi.fn()
+    render(<SearchResultItem result={result} currentId={undefined} onOpen={onOpen}
+      onUnarchive={onUnarchive} useSessionAccess={allowAllAccess.useSessionAccess} t={t} />)
+    const row = screen.getByRole('treeitem')
+    expect(row.tabIndex).toBe(0)
+    fireEvent.keyDown(row, { key: 'ArrowDown' })
+    expect(fireEvent.keyDown(row, { key: 'Enter', ctrlKey: true })).toBe(true)
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(fireEvent.keyDown(row, { key: 'Enter' })).toBe(false)
+    expect(fireEvent.keyDown(row, { key: ' ' })).toBe(false)
+    expect(onOpen.mock.calls).toEqual([[result.id], [result.id]])
+    fireEvent.keyDown(screen.getByRole('button', { name: zh['menu.unarchiveSession'] }), { key: 'Enter' })
+    expect(onOpen).toHaveBeenCalledTimes(2)
+    expect(onUnarchive).not.toHaveBeenCalled()
+  })
+
+  it('toggles a focused Workspace with Enter or Space without handling its create action', () => {
+    const onToggle = vi.fn()
+    const onCreate = vi.fn()
+    const group: GroupNode = {
+      key: 'keyboard', workspaceId: wid('keyboard'), cwd: '/projects/keyboard', createdAt: 0, label: 'Keyboard',
+      sessionCount: 0, expanded: false, containsCurrent: false, sessions: [],
+    }
+    render(<ProjectRowItem group={group} onToggle={onToggle} onCreate={onCreate} t={t} />)
+    const row = screen.getByRole('treeitem')
+    expect(row.tabIndex).toBe(0)
+    fireEvent.keyDown(row, { key: 'ArrowRight' })
+    expect(fireEvent.keyDown(row, { key: ' ', shiftKey: true })).toBe(true)
+    expect(onToggle).not.toHaveBeenCalled()
+    expect(fireEvent.keyDown(row, { key: 'Enter' })).toBe(false)
+    expect(fireEvent.keyDown(row, { key: ' ' })).toBe(false)
+    expect(onToggle).toHaveBeenCalledTimes(2)
+    fireEvent.keyDown(screen.getByRole('button', { name: '在“Keyboard”中新建会话' }), { key: 'Enter' })
+    expect(onToggle).toHaveBeenCalledTimes(2)
+    expect(onCreate).not.toHaveBeenCalled()
+  })
+
   it('renders an active Workspace and keeps its create action separate from toggling', () => {
     const onToggle = vi.fn()
     const onCreate = vi.fn()
