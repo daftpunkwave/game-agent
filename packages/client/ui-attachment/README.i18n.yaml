@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for packages/client/ui-attachment/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-attachment/README.md
+/:
+  en: 86b27d918e3dc8c0
+  zh: 986b804df0a26f8a
+/game-agent-client-ui-attachment:
+  en: ec7a33e67fdac80f
+  zh: ec7a33e67fdac80f
+/game-agent-client-ui-attachment/summary:
+  en: 97ba5bec91fb5103
+  zh: b689b8e4dd7769fd
+/game-agent-client-ui-attachment/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-attachment/use-this-package:
+  en: 30933c0a5f21b565
+  zh: 9159a351c6a58aba
+/game-agent-client-ui-attachment/use-this-package/draft-attachments:
+  en: 49b49e9e24930394
+  zh: c167a15041445b4a
+/game-agent-client-ui-attachment/use-this-package/message-images-and-the-lightbox:
+  en: 606ba56a51122864
+  zh: 02cdd173459e42a0
+/game-agent-client-ui-attachment/use-this-package/drop-overlay:
+  en: 812c6e40aac254e9
+  zh: b454fa458a81a016
+/game-agent-client-ui-attachment/understand-the-implementation:
+  en: 327f52162d9c0e65
+  zh: 4883246ab1f2b13c
+/game-agent-client-ui-attachment/further-exploration:
+  en: 68c7d0ac5021ed6b
+  zh: 3a8f09efdd448ff2
+/game-agent-client-ui-attachment/model-experience:
+  en: 25566605d7b38667
+  zh: 927d3ea272893296
+/game-agent-client-ui-attachment/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-attachment/known-limitations-and-deferred-work:
+  en: 9a16cb4f174464cf
+  zh: 3de4b8288a74c594
+/game-agent-client-ui-attachment/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

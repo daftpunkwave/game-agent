@@ -2,8 +2,8 @@
 /**
  * Settings shell registration inside the assembled web client: the shell
  * occupies the `sidebar.settings` hole ui-sidebar declares, its ledger
- * projections read the product's real sections, its connection control is the
- * roster's Connection, and it survives a Loader rebuild of the declarer.
+ * projections read the product's real sections, transport recovery stays with
+ * the roster's Connection, and it survives a Loader rebuild of the declarer.
  */
 import { describe, expect, onTestFinished, vi } from 'vitest'
 import type {} from '@game-agent/client-ui-renderer/client'
@@ -117,12 +117,13 @@ describe('ui-settings-general shell', () => {
     off()
   })
 
-  it('projects the roster Connection control without copying its state; reconnect opens a new $events generation', async ({ start }) => {
+  it('keeps transport recovery in Connection without exposing a Settings reconnect action', async ({ start }) => {
     const c = await start()
     const injected = injectedOf(c)
+    expect(injected).not.toHaveProperty('reconnect')
     expect(injected.hooks.connectionState).toBe(c.connection.state)
     expect(injected.hooks.connectionState.getSnapshot()).toBe('connected')
-    injected.reconnect()
+    c.connection.reconnect()
     await c.mock.streams.opened('$events', 2)
     await vi.waitFor(() => { expect(c.connection.state.getSnapshot()).toBe('connected') })
   })

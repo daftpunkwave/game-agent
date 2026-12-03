@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for packages/client/ui-sidebar-terminal/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-sidebar-terminal/README.md
+/:
+  en: b4d1e92e47c51d1b
+  zh: 7a7a0e456c16c2cf
+/game-agent-client-ui-sidebar-terminal:
+  en: d9775723ef01062c
+  zh: d9775723ef01062c
+/game-agent-client-ui-sidebar-terminal/summary:
+  en: 4e43a4f3df6132ce
+  zh: 27306a0f12487a24
+/game-agent-client-ui-sidebar-terminal/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: be08589a8d2e121d
+/game-agent-client-ui-sidebar-terminal/use-this-package:
+  en: 250e1d468fdcd0c5
+  zh: c725cd83f91a04d0
+/game-agent-client-ui-sidebar-terminal/understand-the-implementation:
+  en: 217bbe34bcbfde79
+  zh: 9de1e9617cade955
+/game-agent-client-ui-sidebar-terminal/further-exploration:
+  en: 9db352eb6d8667f2
+  zh: d0aa3fcce42b6fa9
+/game-agent-client-ui-sidebar-terminal/model-experience:
+  en: 2c52eec781441d2a
+  zh: 35a7c88f180f74a1
+/game-agent-client-ui-sidebar-terminal/model-experience/kv-cache-effect:
+  en: 507d3b3b80596fdc
+  zh: 6971ab166654479c
+/game-agent-client-ui-sidebar-terminal/known-limitations-and-deferred-work:
+  en: 680cf4d409741aeb
+  zh: f350b002387436f1
+/game-agent-client-ui-sidebar-terminal/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 7aeea62eda52b83b

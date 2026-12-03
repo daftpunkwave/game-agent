@@ -1,0 +1,67 @@
+{
+  "name": "@game-agent/experimental-client-ui-stats",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Per-turn and per-step context, timing, cache, and tool-cost table contributed as an experimental conversation View",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@game-agent/api-session-controller",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer"
+      ]
+    }
+  },
+  "dependencies": {
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "react": "^18.2.0"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/compaction": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/llm-retry": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/session-stats": "workspace:*",
+    "@game-agent/token-meter": "workspace:*",
+    "@game-agent/tool-executor-ptc": "workspace:*",
+    "@game-agent/tools": "workspace:*",
+    "@game-agent/user-approval": "workspace:*",
+    "@testing-library/react": "^16.1.0",
+    "react-dom": "^18.2.0"
+  }
+}

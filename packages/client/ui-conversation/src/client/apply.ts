@@ -1,6 +1,6 @@
 /** Registers the target-neutral Conversation assembly, shell, input, and docks. */
 import type {} from '@game-agent/client-ui-context-menu/client'
-import type { Context } from '@game-agent/kernel'
+import type { Context, Fiber } from '@game-agent/kernel'
 import type { SyncedConfig } from '@game-agent/client-config/types'
 import type { ConversationConfig } from '../types.ts'
 import type { ISessions, SessionBinding } from '@game-agent/api-session-controller/client'
@@ -24,6 +24,7 @@ import { inputBarChildren } from './contract/slots.ts'
 import type {
   ComposerBarInjected, ConversationInjected, ConversationSessionHeaderInjected, ConversationShellInjected,
   ConversationSessionInjected, DraftFileUploads, UserTextInjected,
+  ConversationStartPage, ConversationStartPageInjected, HeroNavigationInjected,
 } from './contract/slots.ts'
 import type { InputNotice } from './contract/input.ts'
 import type { ReferenceInsert } from './contract/draft-editor.ts'
@@ -42,6 +43,7 @@ import { EnterBehaviorRow } from './settings/EnterBehaviorRow.tsx'
 import type { EnterBehaviorRowInjected } from './settings/EnterBehaviorRow.tsx'
 import { ConversationRoot } from './skeleton/ConversationRoot.tsx'
 import { ConversationContent } from './skeleton/ConversationContent.tsx'
+import { START_PAGES, ConversationStartPagePanel, HeroNavigation } from './skeleton/EmptyHero.tsx'
 import { ConversationPanel } from './skeleton/ConversationPanel.tsx'
 import { ConversationHeader } from './skeleton/ConversationHeader.tsx'
 import { ConversationSession, ConversationSessionHeader } from './skeleton/ConversationSession.tsx'
@@ -353,6 +355,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
       'conversation.hero.workspace': { kind: 'single', scope: 'root' },
       'conversation.hero.agentPreset': { kind: 'single', scope: 'session-maybe' },
       'conversation.hero.options': { kind: 'list', scope: 'session' },
+      'conversation.hero.navigation': { kind: 'single', scope: 'root' },
     },
     slots: {
       views: { scope: 'session' },
@@ -581,6 +584,57 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
     yield registerSessionHeader()
     yield registerComposerBar()
   })
+
+  ctx.effect(() => {
+    let pages: Fiber | undefined
+    const refresh = (): void => {
+      if (config.showStartPages.get() !== true) {
+        void pages?.dispose()
+        pages = undefined
+        return
+      }
+      pages ??= ctx.inject(['layout'], (scope) => {
+        const startPages = createSnapshotStore<readonly ConversationStartPage[]>([])
+        scope.slots.inject('main', function* () {
+          for (const page of START_PAGES) {
+            yield scope.slots.register({
+              name: 'main',
+              key: page.id,
+              locale: NS,
+              inject: (): ConversationStartPageInjected => ({
+                titleKey: page.label,
+                back: () => { scope.layout.selectPanel(null) },
+              }),
+            }, ConversationStartPagePanel)
+          }
+        })
+        scope.slots.inject('conversation.hero.navigation', () => scope.slots.register({
+          name: 'conversation.hero.navigation',
+          locale: NS,
+          inject: (): HeroNavigationInjected => ({
+            hooks: { startPages },
+            openPage: (id) => {
+              if (scope.slots.entries('main').some(entry => entry.options.key === id)) scope.layout.selectPanel(id)
+            },
+          }),
+        }, HeroNavigation))
+        scope.effect(() => {
+          const refreshPages = (): void => {
+            const keys = new Set(scope.slots.entries('main').map(entry => entry.options.key))
+            const next = START_PAGES.filter(page => keys.has(page.id))
+            const current = startPages.getSnapshot()
+            if (next.length !== current.length || next.some((page, index) => page !== current[index])) startPages.set(next)
+          }
+          const unsubscribe = scope.slots.subscribe('main', refreshPages)
+          refreshPages()
+          return unsubscribe
+        }, 'ui-conversation: start-page registry')
+      })
+    }
+    refresh()
+    const unsubscribe = config.showStartPages.subscribe(refresh)
+    return () => { unsubscribe(); void pages?.dispose() }
+  }, 'ui-conversation: start-page opt-in')
 
   ctx.plugin(ConversationController, {
     input: inputHub,

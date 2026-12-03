@@ -1,5 +1,5 @@
 ---
-description: "Host 插件与 bundle 层：在长时间运行的会话中以持久化任务树、进度数据、定时报告、维护提醒、委派支持、timeline 命令与客户端编辑通道取代 Todo。"
+description: "可选的 Host 与浏览器 Timeline 插件及 bundle 层，提供持久化任务树、进度、定时报告、规划指引和由 Host 支撑的浏览器设置。"
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`@game-agent/timeline` 是一个 Host 插件，在长时间运行的会话中取代 todo 工具。agent（智能体）通过五个 `timeline_*` 工具以带权重的任务树做规划，每次变更都是一条持久化的会话记录。插件提供规划指引与轮次开始时的计划预览，在计划长时间未更新时提醒 agent，并通过独立的、不带工具的模型查询撰写定时报告。其 manifest（元数据清单）声明了一个 bundle 补丁，插入一行 `timeline-experimental`。渲染 Timeline 的浏览器面板不在本仓库中。
+`@game-agent/timeline` 是一个 Host 插件，在长时间运行的会话中取代 todo 工具。agent（智能体）通过五个 `timeline_*` 工具以带权重的任务树做规划，每次变更都是一条持久化的会话记录。插件提供规划指引与轮次开始时的计划预览，在计划长时间未更新时提醒 agent，并通过独立的、不带工具的模型查询撰写定时报告。其 manifest（元数据清单）声明了一个 bundle 补丁，插入一行 `timeline-experimental`。可选的浏览器一半展示任务树、定时报告、进度条和由 Host 支撑的设置。
 
 ## 目录
 
@@ -41,6 +41,36 @@ kind: "package-bundle"
   }
 }
 ```
+
+### 启用可选浏览器 overlay
+
+默认 Web 组成不挂载 Timeline，因为启用其 Host 插件会改变可用规划工具，并默认屏蔽 Todo。使用包名补丁前，应将其安装为当前 profile 可解析的依赖；仅构建工作区不会把它加入发布的 CLI 依赖图。构建 Web 前端和浏览器插件产物后，将以下补丁列表保存为 `timeline.patch.yml`，再加到 `web` profile：
+
+```yaml
+- id: timeline-experimental
+  name: '@game-agent/timeline'
+```
+
+```sh
+pnpm game-agent --profile web --patch ./timeline.patch.yml --no-open
+```
+
+打开 Host 输出的访问地址并选择一个 Session。Timeline 提供右侧边栏任务树与报告页、输入区进度条及 `timeline_tasks` 回执视图。报告历史是具有可访问名称、可由键盘聚焦的滚动区域，保留原生滚动与键盘缩放。仅当 Host 提供 `timeline-experimental` 配置 namespace 时，Plugins 中才出现其设置卡片；卡片提供单行摘要和完整设置页面。移除 overlay 会移除这些界面和 Host 规划行为。
+
+### 浏览器服务与当前依赖
+
+浏览器需要 `slots`、`locale`、`sidebarRightTabs`、`sidebarRight`、`configForms`、`connection` 和 `sessions`。现有 Web 组成提供这些服务。存在 `commandUi` 时，成功的 `/timeline` 命令会打开任务树侧边栏。
+
+| 依赖 | 当前浏览器职责 |
+|---|---|
+| `@game-agent/client-store` | Session 视图状态、设置草稿和分钟时钟 |
+| `@game-agent/client-ui-primitives` | 原有控件、Markdown、对话框、进度帮助及工具回执 |
+| `react`（`^18.2.0`） | 浏览器渲染 |
+| `d3-time`（`3.1.0`，ISC） | 报告时间轴的日历刻度 |
+| `@types/d3-time`（`^3.0.4`）、`@testing-library/react`（`^16.1.0`）、`react-dom`（`^18.2.0`） | 仅开发使用的时间轴类型和 Client 源码测试 |
+| Locale、renderer、Conversation、Session、设置、侧边栏、工具、命令及连接工作区契约 | 通过已声明入口进行仅类型的服务和 slot 集成 |
+
+Host 依赖与行为保持不变。浏览器设置使用共享的 `@game-agent/client-ui-settings` 表单及当前 `plugins.item` slot，而非 plugin-manager 配置 slot。
 
 ### 包含的变更与能力
 
@@ -119,6 +149,7 @@ bundle 插入的这一行就是最小配置；如需修改下表中的默认值�
 - **定时报告**：对每个受管的非 worker agent，调度器只在 agent 运行期间设置一分钟定时器，因此空闲会话会在下一个轮次补做。调度器从不带 `purpose`、且携带该 agent 请求信号的 `llm/stream` 调用中捕获主模型请求。当距上一份基础报告已过 `intervalMs`、且此后会话记录了工具调用或轮次时间时，基础报告到期；没有新工具调用的区间直接保存 Timeline 语言（`language` 为 `chat` 时为应用语言）的固定「无活动」文本，不发起模型查询。第 `n` 级在其周期（`intervalMs` 依次乘以前 `n` 个汇总倍数并取整）到期后，汇总尚未被使用的第 `n-1` 级报告。最多 `maxConcurrent` 个会话同时执行报告操作，每次尝试受 `timeoutMs` 限制，失败的层级在 agent 运行期间于一分钟后重试。请求在发出前保存为 `plugin:timeline/request`，只存储共享会话前缀之后的消息；失败保存为 `plugin:timeline/failure`，其消息成为视图的 `error`，直到下一份报告保存。关闭 `reportsEnabled` 会中止进行中的报告，且不记录失败。
 - **客户端编辑与检查点**：`/timeline` RPC 通道只接受来自 `owner` 主体的 `edit` 与 `locale`；其他调用方得到 `timeline/forbidden`，失败的请求返回 `timeline/request-failed`。`edit` 接受六种动作之一：`annotate` 在任务树、任务或报告上保存一条讨论；`priority` 设置 `P0` 到 `P3` 或清除优先级；`control` 把暂停或继续请求保存为讨论，其结果由投影对照计划进行核对（`applied`、`completed`、`unavailable`、`answered`、`superseded`）；`delivery` 记录 agent 是否接受了控制请求；`import` 与 `remove` 在 `agent.runMaintenance()` 内执行。导入时，系统按相同的任务规则校验 `game-agent-timeline-tree` 第 1 版检查点，从检查点内容（带 `copy` 时从请求 ID）推导树 ID，使重复导入重新打开已有的树；原先处于进行中的叶子任务会被暂停；系统先写入准备记录、再写入就绪标记，因此不会发布不完整的导入；带 `continue` 时会排入一条用户消息，请 agent 继续执行。对话开始后移除任务树时，系统以一条用户消息告知 agent。`/timeline` 命令通过 agent 的 `fs` 服务读取检查点文件，并走同一条导入路径。
 - **Fork**：fork 出的会话以自身会话 ID 重放父会话截至 fork 点的 Timeline 记录（报告与报告失败除外），随后丢弃重试回执以及待处理或已回答的控制请求；活动计时从头开始。
+- **浏览器界面**：Client 入口通过现有服务注册侧边栏、输入区进度条和任务回执。其 `plugins.item` 设置贡献按请求呈现 `summary` 或 `page`，并通过 `configForms.whileServed` 跟随 Host namespace。设置写入保留已接受的 revision；请求失败时保留草稿。仅当已接受的 `autoOpenSidebar` 设置启用且视口宽于 768 px 时，第一棵新任务树才自动打开侧边栏；窄窗口仍可使用输入区进度条。浏览器使用 `Checkpoint.fromTree()` 导出检查点；导入、移除、优先级、讨论及暂停/继续请求均走现有仅所有者可用的 Host 通道。
 
 ### 源码映射
 
@@ -147,7 +178,14 @@ bundle 插入的这一行就是最小配置；如需修改下表中的默认值�
 | [`src/command.ts`](src/command.ts) | `/timeline` 检查点导入命令 |
 | [`src/error.ts`](src/error.ts) | `TimelineError` 与参数解析 |
 | [`game-agent.patch.yml`](game-agent.patch.yml) | 插入 `timeline-experimental` 的 bundle 补丁 |
-| [`package.json`](package.json) | 声明 `gameAgent.bundle.patch`，并导出入口、补丁与区域语言文件 |
+| [`package.json`](package.json) | 声明 `gameAgent.bundle.patch`、浏览器模块注入及 Host、Client、补丁和区域语言导出 |
+| [`src/client/index.ts`](src/client/index.ts) | 浏览器界面、语言同步、所有者操作和按 namespace 可用性注册的设置 |
+| [`src/client/Settings.tsx`](src/client/Settings.tsx) | Plugins 卡片摘要和完整设置编辑器 |
+| [`src/client/Panel.tsx`](src/client/Panel.tsx) | Session 所属的任务树、报告、历史和详情导航 |
+| [`src/client/TaskDock.tsx`](src/client/TaskDock.tsx) | 输入区进度条 |
+| [`src/client/TreeTransfer.tsx`](src/client/TreeTransfer.tsx) | 浏览器检查点导出和由 Host 支撑的导入/移除 |
+| [`src/client/timeline.css`](src/client/timeline.css) | 使用当前语义 token 的原有 Timeline 布局 |
+| [`tsdown.config.ts`](tsdown.config.ts) | 共享 Client 打包预设；`lib/client.js` 是浏览器模块加载器产物 |
 | [`locale/en.json`](locale/en.json) | 插件标题与描述；同目录下另有七种语言的译文 |
 
 `src/reports.ts` 中的报告调度器、`src/summary.ts` 中的辅助调用机制与 `src/prompt.ts` 中的报告角色改编自 kermanx 的 progress-check 插件（MIT）。
@@ -279,7 +317,10 @@ schema 文本中嵌入了 `maxTasks`，该值在插件实例内固定，因此 s
 
 以下为对照 `src/` 下源码与 `tests/` 下测试核实的当前行为：
 
-- **只含 Host 一半**：浏览器面板（任务树视图、进度条、设置、日程与历史）目前尚未纳入本仓库，因此 `/timeline` RPC 通道及其编辑协议（`edit` 的 `import`、`remove`、`control`、`delivery`、`annotate` 与 `priority` 动作，以及 `locale` 方法）在仓库内没有客户端。检查点导出（`Checkpoint.fromTree()`）在 Host 中没有调用方；`progressDecimals`、`segmentedProgress` 与 `autoOpenSidebar` 会被校验，但 Host 代码从不读取。
+- **浏览器产物须主动启用**：默认 Web 组成不挂载 Timeline。overlay 需要已构建的 Web 前端和本包 Client 产物；headless 组成没有浏览器面板。
+- **设置 namespace 固定**：浏览器读取 `timeline-experimental`。重命名 Host 行不会自动重映射 namespace；只有共享 describe 镜像包含该 namespace 时，Plugins 卡片才保持注册。
+- **旧元数据资源仍不可用**：区域语言元数据仍指向 `docs/DETAIL*.md`，但本仓库不随包提供这些详情文档和包图标资源；当前设置卡片和侧边栏不依赖它们。
+- **浏览器认证独立进行**：全部 11 个 Client spec 文件均已恢复，包括设置、请求、释放、失败、滚动和检查点用例；本包变更不提供已部署或录制会话 Web 的端到端运行。
 - **必须有持久化**：除非会话持久化后端确认刷新成功，否则 `timeline_tree`、`timeline_tasks` 与 `timeline_reply` 以 `TIMELINE_PERSISTENCE` 失败，客户端编辑也会失败；刷新未被确认的报告从不发出。
 - **容量上限**：每个会话最多 `maxTrees` 棵树（上限 100），每棵树及每次批量更新最多 `maxTasks` 个任务（上限 1000）；每个会话最多 512 条讨论；序列化后超过 2 MiB 的任务树记录会被拒绝；检查点文件限制为 2 MiB、1000 个任务与 10000 条讨论。
 - **报告保留**：实时视图只保留结束时间在最新报告结束时间前七天以内的报告，最多 50400 份；更早的报告只留在会话日志中。

@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/client/ui-jobs/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-jobs/README.md
+/:
+  en: f3c5998d03efa4c5
+  zh: 9c2432acf6834248
+/game-agent-client-ui-jobs:
+  en: 45f34d727c5836e0
+  zh: 45f34d727c5836e0
+/game-agent-client-ui-jobs/summary:
+  en: b2638ae0185cc673
+  zh: 8370c57ad2d88354
+/game-agent-client-ui-jobs/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-jobs/use-this-package:
+  en: 2eb2d5f91933a618
+  zh: 2170baa4869b3166
+/game-agent-client-ui-jobs/use-this-package/one-row-per-job:
+  en: 4b83d95c14d8988f
+  zh: 22890d99e1c9bba8
+/game-agent-client-ui-jobs/use-this-package/the-expanded-panel:
+  en: 6aed5886855c7f8e
+  zh: a74779308a3efdf2
+/game-agent-client-ui-jobs/understand-the-implementation:
+  en: 29f99728dac993db
+  zh: af94ed9663619b17
+/game-agent-client-ui-jobs/further-exploration:
+  en: e7138c96daa43969
+  zh: ee45f7dc6131e403
+/game-agent-client-ui-jobs/model-experience:
+  en: 9cc6258441998229
+  zh: b0db46ac95293e61
+/game-agent-client-ui-jobs/model-experience/kv-cache-effect:
+  en: 47f982e326fe77fd
+  zh: 825cce1a75e62682
+/game-agent-client-ui-jobs/known-limitations-and-deferred-work:
+  en: 8be824a877852373
+  zh: bf4ae00ee70273b5
+/game-agent-client-ui-jobs/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: b532016223ceceef

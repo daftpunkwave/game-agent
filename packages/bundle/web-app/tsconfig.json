@@ -10,7 +10,13 @@
   ],
   "references": [
     {
+      "path": "../../interaction/action-cards"
+    },
+    {
       "path": "../../api/settings-controller"
+    },
+    {
+      "path": "../../api/terminal-controller/tsconfig.host.json"
     },
     {
       "path": "../../boot/app-boot"
@@ -34,7 +40,13 @@
       "path": "../../client/shortcuts/tsconfig.host.json"
     },
     {
+      "path": "../../client/ui-action-cards"
+    },
+    {
       "path": "../../client/ui-approval"
+    },
+    {
+      "path": "../../client/ui-attachment"
     },
     {
       "path": "../../client/ui-chat/tsconfig.host.json"
@@ -49,6 +61,12 @@
       "path": "../../client/ui-conversation/tsconfig.host.json"
     },
     {
+      "path": "../../client/ui-deliverables/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-file-actions"
+    },
+    {
       "path": "../../client/ui-file-drag"
     },
     {
@@ -58,7 +76,13 @@
       "path": "../../client/ui-input-trigger"
     },
     {
+      "path": "../../client/ui-jobs"
+    },
+    {
       "path": "../../client/ui-layout"
+    },
+    {
+      "path": "../../client/ui-message-feedback"
     },
     {
       "path": "../../client/ui-model-selection"
@@ -73,10 +97,16 @@
       "path": "../../client/ui-renderer"
     },
     {
+      "path": "../../client/ui-schedule"
+    },
+    {
       "path": "../../client/ui-secret-mask"
     },
     {
       "path": "../../client/ui-session"
+    },
+    {
+      "path": "../../client/ui-session-panel"
     },
     {
       "path": "../../client/ui-session-status/tsconfig.host.json"
@@ -106,10 +136,19 @@
       "path": "../../client/ui-sidebar"
     },
     {
+      "path": "../../client/ui-sidebar-files"
+    },
+    {
       "path": "../../client/ui-sidebar-right"
     },
     {
+      "path": "../../client/ui-sidebar-terminal"
+    },
+    {
       "path": "../../client/ui-skill"
+    },
+    {
+      "path": "../../client/ui-subagent"
     },
     {
       "path": "../../client/ui-theme/tsconfig.host.json"
@@ -124,10 +163,16 @@
       "path": "../../client/ui-user-questions"
     },
     {
+      "path": "../../client/ui-workflow-run"
+    },
+    {
       "path": "../../client/ui-workspace"
     },
     {
       "path": "../../boot/cmdline"
+    },
+    {
+      "path": "../../deliverables/deliverable-file-references"
     },
     {
       "path": "../host-app"
@@ -148,10 +193,19 @@
       "path": "../../util/launch-environment"
     },
     {
+      "path": "../../mcp/mcp-manager"
+    },
+    {
+      "path": "../../feedback/message-feedback"
+    },
+    {
       "path": "../../session/message-quotes/tsconfig.host.json"
     },
     {
       "path": "../../kernel/schema"
+    },
+    {
+      "path": "../../session-query/session-log-export/tsconfig.host.json"
     },
     {
       "path": "../../shell/shell-env"
@@ -160,7 +214,13 @@
       "path": "../../subprocess/subprocess"
     },
     {
+      "path": "../../deliverables/tool-present"
+    },
+    {
       "path": "../../../apps/web"
+    },
+    {
+      "path": "../../deliverables/workspace-changes"
     }
   ]
 }

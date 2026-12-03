@@ -3,47 +3,41 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/experimental/session-inspector/README.md
 /:
-  en: 3a81b74160dbaaaf
-  zh: 7922dfaa770218c5
+  en: 24a3a637aceece1d
+  zh: 34d4b6b0aef9f51a
 /game-agent-experimental-session-inspector:
   en: e846ff7ed3f236ce
   zh: e846ff7ed3f236ce
 /game-agent-experimental-session-inspector/summary:
-  en: a686ae06bf5d8e5d
-  zh: 75e5548eb2f030e7
+  en: d62abeee027b8eca
+  zh: 64ac7772a98029ad
 /game-agent-experimental-session-inspector/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
 /game-agent-experimental-session-inspector/use-this-package:
-  en: da09de516f7ee980
-  zh: aef22cc8e763c417
-/game-agent-experimental-session-inspector/use-this-package/when-to-choose-it:
-  en: 1d26699f98b88178
-  zh: 5e8b3e033f31c2ed
-/game-agent-experimental-session-inspector/use-this-package/minimal-configuration:
-  en: ba093ca19a34547c
-  zh: c0fb1e2fcfdb4362
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-experimental-session-inspector/use-this-package/enable-the-optional-overlay:
+  en: 96c6d2d8d2cbf31b
+  zh: 4147ad12c245a90b
+/game-agent-experimental-session-inspector/use-this-package/required-services-and-current-dependencies:
+  en: ef14c4b230c53070
+  zh: 75804b2a34dd5e22
 /game-agent-experimental-session-inspector/understand-the-implementation:
-  en: ce7e776e9d516bdb
-  zh: ef16c45879a68d62
-/game-agent-experimental-session-inspector/understand-the-implementation/design-concept:
-  en: 4c0288908f65a1ab
-  zh: f2ffcf6bc678de91
-/game-agent-experimental-session-inspector/understand-the-implementation/source-map:
-  en: 64ceeb2b39382e87
-  zh: f78744b3808de5f6
+  en: 83039bbfa99a319b
+  zh: def0d9efcce7e56c
 /game-agent-experimental-session-inspector/further-exploration:
-  en: c37dde563601bdd5
-  zh: a1284e700faa166b
+  en: 357303a2e6c549e9
+  zh: 26726159908f393f
 /game-agent-experimental-session-inspector/model-experience:
-  en: e9714c87f7d0a1aa
-  zh: 720a081806a57cae
+  en: 8bf38d35ba11c150
+  zh: 11effd40184af268
 /game-agent-experimental-session-inspector/model-experience/kv-cache-effect:
-  en: 9b7e04b9f1de0d8c
-  zh: e07c57888569e7aa
+  en: 7e3d3125f3ce4aa0
+  zh: 1ef7ece5a02db4b6
 /game-agent-experimental-session-inspector/known-limitations-and-deferred-work:
-  en: 80196f1a271759fd
-  zh: 17e0a6a3289bb95b
+  en: 2bc59a7ff6bf850b
+  zh: 0373ab1b9e4602b2
 /game-agent-experimental-session-inspector/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

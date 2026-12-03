@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for packages/experimental/client-ui-stats/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/experimental/client-ui-stats/README.md
+/:
+  en: b230bc8aa78e3874
+  zh: 491ebb9b7172588d
+/game-agent-experimental-client-ui-stats:
+  en: 03dba96dee26578c
+  zh: 03dba96dee26578c
+/game-agent-experimental-client-ui-stats/summary:
+  en: f3b0d554ae85711c
+  zh: 77bec1772849c5b2
+/game-agent-experimental-client-ui-stats/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: f14f34fce35a8d90
+/game-agent-experimental-client-ui-stats/use-this-package:
+  en: bbff250eba0f1b89
+  zh: 0a618f05cc88ee2b
+/game-agent-experimental-client-ui-stats/use-this-package/enable-the-optional-overlay:
+  en: 698d8cc932fca949
+  zh: fc80a44a70dc3a3c
+/game-agent-experimental-client-ui-stats/use-this-package/current-dependencies:
+  en: f671f1718843c20b
+  zh: 22bfbce2c9683184
+/game-agent-experimental-client-ui-stats/understand-the-implementation:
+  en: 87425c02fc93f1c2
+  zh: 293b274975970679
+/game-agent-experimental-client-ui-stats/further-exploration:
+  en: 18d192f0dc8d13f6
+  zh: 69056fbd6a3613a8
+/game-agent-experimental-client-ui-stats/model-experience:
+  en: 1556fe8b83316c25
+  zh: fe738154bf626ffc
+/game-agent-experimental-client-ui-stats/model-experience/kv-cache-effect:
+  en: e1f34b56c3a81836
+  zh: c090d74397c52f0c
+/game-agent-experimental-client-ui-stats/known-limitations-and-deferred-work:
+  en: 139d214c19ca1180
+  zh: 2b20342cae7a4dd5
+/game-agent-experimental-client-ui-stats/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 19552bf86462c38f

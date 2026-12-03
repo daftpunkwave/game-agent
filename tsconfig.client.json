@@ -81,7 +81,13 @@
       "path": "./packages/client/store"
     },
     {
+      "path": "./packages/client/ui-action-cards"
+    },
+    {
       "path": "./packages/client/ui-approval"
+    },
+    {
+      "path": "./packages/client/ui-attachment"
     },
     {
       "path": "./packages/client/ui-chat/tsconfig.client.json"
@@ -96,7 +102,13 @@
       "path": "./packages/client/ui-conversation/tsconfig.client.json"
     },
     {
+      "path": "./packages/client/ui-deliverables/tsconfig.client.json"
+    },
+    {
       "path": "./packages/client/ui-dockkit"
+    },
+    {
+      "path": "./packages/client/ui-file-actions"
     },
     {
       "path": "./packages/client/ui-file-drag"
@@ -108,7 +120,13 @@
       "path": "./packages/client/ui-input-trigger"
     },
     {
+      "path": "./packages/client/ui-jobs"
+    },
+    {
       "path": "./packages/client/ui-layout"
+    },
+    {
+      "path": "./packages/client/ui-message-feedback"
     },
     {
       "path": "./packages/client/ui-model-selection"
@@ -126,10 +144,16 @@
       "path": "./packages/client/ui-renderer"
     },
     {
+      "path": "./packages/client/ui-schedule"
+    },
+    {
       "path": "./packages/client/ui-secret-mask"
     },
     {
       "path": "./packages/client/ui-session"
+    },
+    {
+      "path": "./packages/client/ui-session-panel"
     },
     {
       "path": "./packages/client/ui-session-status/tsconfig.client.json"
@@ -159,13 +183,22 @@
       "path": "./packages/client/ui-sidebar"
     },
     {
+      "path": "./packages/client/ui-sidebar-files"
+    },
+    {
       "path": "./packages/client/ui-sidebar-right"
+    },
+    {
+      "path": "./packages/client/ui-sidebar-terminal"
     },
     {
       "path": "./packages/client/ui-skill"
     },
     {
       "path": "./packages/client/ui-slots"
+    },
+    {
+      "path": "./packages/client/ui-subagent"
     },
     {
       "path": "./packages/client/ui-theme/tsconfig.client.json"
@@ -180,13 +213,28 @@
       "path": "./packages/client/ui-user-questions"
     },
     {
+      "path": "./packages/client/ui-workflow-run"
+    },
+    {
       "path": "./packages/client/ui-workspace"
     },
     {
       "path": "./packages/client/web"
     },
     {
+      "path": "./packages/experimental/client-ui-stats/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/experimental/session-inspector/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/experimental/timeline/tsconfig.client.json"
+    },
+    {
       "path": "./packages/session/message-quotes/tsconfig.client.json"
+    },
+    {
+      "path": "./packages/session-query/session-log-export/tsconfig.client.json"
     },
     {
       "path": "./packages/test-support/client-runtime"

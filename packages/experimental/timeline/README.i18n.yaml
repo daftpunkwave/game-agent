@@ -3,14 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/experimental/timeline/README.md
 /:
-  en: e6c194955fbaf79d
-  zh: aee27896c423a928
+  en: 84e26331745bf31b
+  zh: c02873ace1cda3bf
 /game-agent-timeline:
   en: 1a350afdcf4c08ce
   zh: 1a350afdcf4c08ce
 /game-agent-timeline/summary:
-  en: c282b6e70c02777a
-  zh: 4fe916bb1869e885
+  en: 29991e4f3af1d732
+  zh: 34c8f617b9821ca2
 /game-agent-timeline/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
@@ -20,6 +20,12 @@
 /game-agent-timeline/use-this-package/using-this-bundle-in-a-profile:
   en: 5fd8f826ab750fb6
   zh: 174cc4dced49a5b5
+/game-agent-timeline/use-this-package/enable-the-optional-browser-overlay:
+  en: fa227f046796f7ff
+  zh: f5756762f146c2b0
+/game-agent-timeline/use-this-package/browser-services-and-current-dependencies:
+  en: 792c1bb452c17a67
+  zh: 3e75adee497d303e
 /game-agent-timeline/use-this-package/what-you-get:
   en: 8dcadbc31b4210f1
   zh: 8c5b0a82fd136999
@@ -33,11 +39,11 @@
   en: ce7e776e9d516bdb
   zh: ef16c45879a68d62
 /game-agent-timeline/understand-the-implementation/design-concept:
-  en: b83923d1ee110b01
-  zh: e2bcf77f0d902e52
+  en: 49853224093e2a1c
+  zh: 00366223e8ac3058
 /game-agent-timeline/understand-the-implementation/source-map:
-  en: f0ceac633f116144
-  zh: f91e8896c918f0cf
+  en: f70c009cf26c28dc
+  zh: 589221a259976db8
 /game-agent-timeline/further-exploration:
   en: c79ca66222e6ffad
   zh: e600cd80e28d5818
@@ -129,8 +135,8 @@
   en: 7a4fff44cb80f1ad
   zh: afab2c7c009c0215
 /game-agent-timeline/known-limitations-and-deferred-work:
-  en: f5d765658bc4cb0e
-  zh: d3d606e63de243be
+  en: c7f9103f0bf2e1a1
+  zh: 6db8566dfd3d35f6
 /game-agent-timeline/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

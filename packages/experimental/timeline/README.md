@@ -1,5 +1,5 @@
 ---
-description: "Host plugin and bundle layer that replaces Todo in long-running sessions with persisted task trees, progress data, interval reports, maintenance reminders, delegation support, a timeline command, and a client edit channel."
+description: "Optional Host and browser Timeline plugin and bundle layer with persisted task trees, progress, interval reports, planning guidance, and Host-backed browser settings."
 kind: "package-bundle"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/timeline` is a Host plugin that replaces the todo tool in long-running sessions. The agent plans with weighted task trees through five `timeline_*` tools, and every change is a durable session record. The plugin adds planning guidance and a turn-start plan preview, reminds the agent when its plan goes stale, and writes interval reports through separate tool-free model queries. Its manifest declares a bundle patch that inserts one `timeline-experimental` row. The browser panel that renders Timeline is not part of this repository.
+`@game-agent/timeline` is a Host plugin that replaces the todo tool in long-running sessions. The agent plans with weighted task trees through five `timeline_*` tools, and every change is a durable session record. The plugin adds planning guidance and a turn-start plan preview, reminds the agent when its plan goes stale, and writes interval reports through separate tool-free model queries. Its manifest declares a bundle patch that inserts one `timeline-experimental` row. Its optional browser face shows task trees, interval reports, a progress strip, and Host-backed settings.
 
 ## Table of Contents
 
@@ -41,6 +41,36 @@ Select `"@game-agent/timeline"` in `gameAgent.profile.bundles` after a bundle th
   }
 }
 ```
+
+### Enable the optional browser overlay
+
+Timeline is not mounted by the default Web composition because enabling its Host plugin changes the available planning tools and masks Todo by default. Install it as a dependency resolvable from the selected profile before using a package-name overlay; building a workspace checkout alone does not add it to the shipped CLI's dependency graph. After building the Web frontend and browser plugin artifacts, save the following patch list as `timeline.patch.yml` and add it to the `web` profile:
+
+```yaml
+- id: timeline-experimental
+  name: '@game-agent/timeline'
+```
+
+```sh
+pnpm game-agent --profile web --patch ./timeline.patch.yml --no-open
+```
+
+Open the Host's printed access URL and select a Session. Timeline contributes a right-sidebar task-tree and report page, a composer progress strip, and a `timeline_tasks` receipt view. The report history is a named, keyboard-focusable scroll region that retains native scrolling and keyboard zoom. Its settings card appears in Plugins only while the Host serves the `timeline-experimental` configuration namespace; the card provides a one-line summary and a full settings page. Removing the overlay removes these surfaces and the Host planning behavior.
+
+### Browser services and current dependencies
+
+The browser requires `slots`, `locale`, `sidebarRightTabs`, `sidebarRight`, `configForms`, `connection`, and `sessions`. The existing Web composition provides them. When `commandUi` is available, a successful `/timeline` command opens the task-tree sidebar.
+
+| Dependency | Current browser role |
+|---|---|
+| `@game-agent/client-store` | Session view state, settings drafts, and minute clock |
+| `@game-agent/client-ui-primitives` | Existing controls, Markdown, dialogs, progress help, and tool receipts |
+| `react` (`^18.2.0`) | Browser rendering |
+| `d3-time` (`3.1.0`, ISC) | Calendar ticks on the report time axis |
+| `@types/d3-time` (`^3.0.4`), `@testing-library/react` (`^16.1.0`), `react-dom` (`^18.2.0`) | Development-only axis types and Client source tests |
+| Locale, renderer, Conversation, Session, settings, sidebar, tool, command, and connection workspace contracts | Type-only service and slot integration through declared entries |
+
+Host dependencies and behavior remain unchanged. Browser settings use the shared `@game-agent/client-ui-settings` forms and current `plugins.item` slot, not a plugin-manager configuration slot.
 
 ### What you get
 
@@ -119,6 +149,7 @@ This section explains how the package realizes the behavior above; the observabl
 - **Interval reports**: for each owned non-worker agent, the scheduler arms a one-minute timer only while the agent is running, so an idle session catches up at its next turn. It captures the main model request from the `llm/stream` call that has no `purpose` and carries the agent's request signal. A base report is due when `intervalMs` has elapsed since the previous base report and the session recorded tool calls or turn time since then; an interval without new tool calls saves fixed no-activity text in the Timeline language (the app language when `language` is `chat`) without a model query. Level `n` rolls up unconsumed level `n-1` reports once its period (`intervalMs` multiplied in turn by the first `n` rollup factors, rounded) has elapsed. At most `maxConcurrent` sessions run report operations at once, each attempt is bounded by `timeoutMs`, and a failed level retries one minute later while the agent is running. The request is saved as `plugin:timeline/request` before dispatch, storing only the messages after the shared session prefix; a failure is saved as `plugin:timeline/failure`, whose message becomes the view's `error` until the next report is saved. Turning `reportsEnabled` off aborts in-flight reports without recording a failure.
 - **Client edits and checkpoints**: the `/timeline` RPC channel accepts `edit` and `locale` only from an `owner` principal; other callers get `timeline/forbidden`, and failed requests return `timeline/request-failed`. `edit` takes one of six actions: `annotate` saves a discussion on a tree, task, or report; `priority` sets `P0` to `P3` or clears it; `control` saves a pause or continue request as a discussion whose outcome the projection reconciles against the plan (`applied`, `completed`, `unavailable`, `answered`, `superseded`); `delivery` records whether the agent accepted a control request; `import` and `remove` run inside `agent.runMaintenance()`. An import validates a `game-agent-timeline-tree` version 1 checkpoint through the same task rules, derives the tree ID from the checkpoint content (or from the request ID with `copy`) so a repeated import reopens the existing tree, pauses leaves that were active, and writes a prepared record followed by a ready marker so a partial import is never published; with `continue` it queues a user message asking the agent to resume. Removing a tree after the conversation has started tells the agent with a user message. The `/timeline` command reads a checkpoint file through the agent's `fs` service and calls the same import path.
 - **Forks**: a forked session replays the parent's Timeline records up to the fork point under its own session ID, except reports and report failures, then drops retry receipts and pending or answered control requests; activity timing starts fresh.
+- **Browser surfaces**: the Client entry registers the sidebar, composer dock, and task receipt through the existing services. Its `plugins.item` settings contribution renders `summary` or `page` and follows the Host namespace through `configForms.whileServed`. Settings writes preserve the accepted revision; request failures retain drafts. The first new tree auto-opens the sidebar only when `autoOpenSidebar` is accepted and the viewport is wider than 768 px; the dock remains available in narrow windows. Checkpoint export uses `Checkpoint.fromTree()` in the browser, while import, removal, priorities, discussions, and pause/continue requests use the existing owner-only Host channel.
 
 ### Source map
 
@@ -147,7 +178,14 @@ This section explains how the package realizes the behavior above; the observabl
 | [`src/command.ts`](src/command.ts) | `/timeline` checkpoint import command |
 | [`src/error.ts`](src/error.ts) | `TimelineError` and argument parsing |
 | [`game-agent.patch.yml`](game-agent.patch.yml) | Bundle patch inserting `timeline-experimental` |
-| [`package.json`](package.json) | Declares `gameAgent.bundle.patch` and exports the entry, the patch, and the locale files |
+| [`package.json`](package.json) | Declares `gameAgent.bundle.patch`, the browser module injection, and Host, Client, patch, and locale exports |
+| [`src/client/index.ts`](src/client/index.ts) | Browser surfaces, locale synchronization, owner actions, and served-namespace settings registration |
+| [`src/client/Settings.tsx`](src/client/Settings.tsx) | Plugins card summary and the full settings editor |
+| [`src/client/Panel.tsx`](src/client/Panel.tsx) | Session-owned task-tree, report, history, and detail navigation |
+| [`src/client/TaskDock.tsx`](src/client/TaskDock.tsx) | Composer progress strip |
+| [`src/client/TreeTransfer.tsx`](src/client/TreeTransfer.tsx) | Browser checkpoint export and Host-backed import/removal |
+| [`src/client/timeline.css`](src/client/timeline.css) | Original Timeline layout using the current semantic tokens |
+| [`tsdown.config.ts`](tsdown.config.ts) | Shared Client bundle preset; `lib/client.js` is the browser module-loader artifact |
 | [`locale/en.json`](locale/en.json) | Plugin title and description; seven translations sit beside it |
 
 The report scheduler in `src/reports.ts`, the auxiliary-call mechanism in `src/summary.ts`, and the report roles in `src/prompt.ts` are adapted from kermanx's progress-check plugin (MIT).
@@ -279,7 +317,10 @@ Report requests run outside the main conversation and never append to or rewrite
 
 Current behavior verified in the sources under `src/` and the tests under `tests/`:
 
-- **Host half only**: the browser panel (task tree view, progress bar, settings, schedule, and history) is not part of this repository yet, so the `/timeline` RPC channel and its edit protocol (the `edit` actions `import`, `remove`, `control`, `delivery`, `annotate`, and `priority`, plus the `locale` method) have no in-repository client. Checkpoint export (`Checkpoint.fromTree()`) has no Host caller, and `progressDecimals`, `segmentedProgress`, and `autoOpenSidebar` are validated but never read by Host code.
+- **Opt-in browser artifacts**: the default Web composition does not mount Timeline. The overlay needs the built Web frontend and this package's Client artifact; headless compositions have no browser panel.
+- **Settings namespace is fixed**: the browser reads `timeline-experimental`. Renaming the Host row does not remap that namespace; its Plugins card is registered only while the shared describe mirror contains that namespace.
+- **Legacy metadata assets remain unavailable**: locale metadata still names `docs/DETAIL*.md`, but those detail documents and the package icon asset are not shipped here; the current settings card and sidebar do not depend on them.
+- **Browser certification is separate**: all 11 Client spec files are present, including settings, requests, disposal, failure, scrolling, and checkpoint cases; this package change does not supply a deployed or recorded-session Web end-to-end run.
 - **Durable persistence required**: `timeline_tree`, `timeline_tasks`, and `timeline_reply` fail with `TIMELINE_PERSISTENCE`, and client edits fail, unless the session persistence backend acknowledges a flush; a report whose flush is not acknowledged is never dispatched.
 - **Size caps**: at most `maxTrees` trees (up to 100) per session and `maxTasks` tasks (up to 1000) per tree and per batch; at most 512 discussions per session; a tree record above 2 MiB serialized is rejected; checkpoint files are limited to 2 MiB, 1000 tasks, and 10000 discussions.
 - **Report retention**: the live view keeps reports that end within seven days of the newest report end, at most 50400 of them; older reports stay only in the session log.

@@ -1,0 +1,46 @@
+# Bilingual-pair consistency record for packages/client/ui-session-panel/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-session-panel/README.md
+/:
+  en: 4b26f591dc026bdb
+  zh: 1f5ead085f23dab7
+/game-agent-client-ui-session-panel:
+  en: f686e6a314ab0bcd
+  zh: f686e6a314ab0bcd
+/game-agent-client-ui-session-panel/summary:
+  en: bf826179e916333e
+  zh: eadc42d5338a267d
+/game-agent-client-ui-session-panel/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-session-panel/use-this-package:
+  en: 84b8a1df319e28e9
+  zh: 5ce035b790beb0a3
+/game-agent-client-ui-session-panel/use-this-package/docking-and-the-overlay:
+  en: 11752dde5a9e0385
+  zh: 306adcf8b541eceb
+/game-agent-client-ui-session-panel/use-this-package/section-order:
+  en: 6ee6e2ff298826ca
+  zh: d18d3e2d03c06a41
+/game-agent-client-ui-session-panel/use-this-package/contribute-a-section:
+  en: 6c2812a97a603c3e
+  zh: 9a0d57076d21ec03
+/game-agent-client-ui-session-panel/understand-the-implementation:
+  en: 331ae00884e8b574
+  zh: 35d541c9166a5f36
+/game-agent-client-ui-session-panel/further-exploration:
+  en: 7b3a228dacc910e0
+  zh: 369fc3bd1d8c3e2a
+/game-agent-client-ui-session-panel/model-experience:
+  en: 7e8bbe318a76fd54
+  zh: c60e87da2a37642a
+/game-agent-client-ui-session-panel/model-experience/kv-cache-effect:
+  en: 47f982e326fe77fd
+  zh: 369048ce5fbbcd26
+/game-agent-client-ui-session-panel/known-limitations-and-deferred-work:
+  en: 7a44a21b98efe3f6
+  zh: 8e25e6022b733fdc
+/game-agent-client-ui-session-panel/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: b532016223ceceef

@@ -432,6 +432,32 @@ function mount(
 }
 
 describe('Hero chrome', () => {
+  it('renders requested start navigation through its authorized child slot', () => {
+    const renderSlot = vi.fn<(key: string) => ReactNode>(key => key === 'conversation.hero.navigation'
+      ? <button type="button">NPC管理</button> : null)
+    const view = render(<HeroShell t={t} renderSlot={renderSlot as never} navigation />)
+    expect(view.getByRole('button', { name: 'NPC管理' }).getAttribute('type')).toBe('button')
+    expect(renderSlot.mock.calls.map(([key]) => key)).toEqual([
+      'conversation.hero.brand.mark', 'conversation.hero.navigation',
+    ])
+    expect(view.getByText('开始新会话')).toBeTruthy()
+    expect(view.getByText('预览版')).toBeTruthy()
+  })
+
+  it('does not request start navigation for a customized welcome headline', () => {
+    const renderSlot = vi.fn<(key: string) => ReactNode>(() => null)
+    const view = render(<HeroShell t={t} renderSlot={renderSlot as never} navigation headline="Custom welcome" />)
+    expect(renderSlot.mock.calls.map(([key]) => key)).toEqual(['conversation.hero.brand.mark'])
+    expect(view.queryByRole('button')).toBeNull()
+    expect(view.getByText('Custom welcome')).toBeTruthy()
+  })
+
+  it('has no fallback buttons while start navigation has no registrant', () => {
+    const view = render(<HeroShell t={t} renderSlot={(() => null) as never} navigation />)
+    expect(view.queryByRole('button')).toBeNull()
+    expect(view.getByText('开始新会话')).toBeTruthy()
+  })
+
   it('renders the English preview badge through the hero locale seat', () => {
     const renderSlot = vi.fn<(key: string, owner: object, opts?: { fallback?: ReactNode }) => ReactNode>(() => null)
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} />)

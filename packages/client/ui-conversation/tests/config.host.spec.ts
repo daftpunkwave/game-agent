@@ -11,6 +11,13 @@ import {
 
 
 describe('ui-conversation host', () => {
+  it('defaults start pages off and accepts only an explicit boolean opt-in', () => {
+    expect(plainConfig(HostPlugin.Config({}))).toMatchObject({ showStartPages: false })
+    expect(plainConfig(HostPlugin.Config({ showStartPages: true }))).toMatchObject({ showStartPages: true })
+    const invalid: unknown = { showStartPages: 'true' }
+    expect(() => HostPlugin.Config(invalid as Parameters<typeof HostPlugin.Config>[0])).toThrow()
+  })
+
   it('registers, validates, and disposes the durable busy-Enter preference', async () => {
     const ctx = new Context()
     onTestFinished(() => ctx.fiber.dispose())
@@ -19,10 +26,10 @@ describe('ui-conversation host', () => {
     const configuration = await liveConfig(ctx, HostPlugin)
     const { fiber } = configuration
     expect(plainConfig(configuration.fiber.effectiveConfig)).toEqual({
-      busyEnter: DEFAULT_BUSY_ENTER_BEHAVIOR, maxConcurrentFileUploads: 2,
+      busyEnter: DEFAULT_BUSY_ENTER_BEHAVIOR, maxConcurrentFileUploads: 2, showStartPages: false,
     })
     await configuration.update({ busyEnter: 'steer' })
-    expect(plainConfig(configuration.fiber.effectiveConfig)).toEqual({ busyEnter: 'steer', maxConcurrentFileUploads: 2 })
+    expect(plainConfig(configuration.fiber.effectiveConfig)).toEqual({ busyEnter: 'steer', maxConcurrentFileUploads: 2, showStartPages: false })
     await expect(configuration.update({ busyEnter: 'invalid' })).rejects.toThrow()
     await fiber.dispose()
   })

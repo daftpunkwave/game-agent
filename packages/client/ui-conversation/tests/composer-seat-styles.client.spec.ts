@@ -9,6 +9,7 @@ function readStyles(path: string): string {
 const conversationCss = readStyles('../src/client/skeleton/ConversationRoot.module.css')
 const inputBarCss = readStyles('../src/client/skeleton/InputBar.module.css')
 const contextMeterCss = readStyles('../src/client/skeleton/ContextMeter.module.css')
+const heroCss = readStyles('../src/client/skeleton/HeroShell.module.css')
 
 /** Return the body of the rule whose selector list starts with `selector`. */
 function rule(css: string, selector: string): string {
@@ -40,6 +41,22 @@ describe('docked composer seat styles', () => {
 
   it('keeps scroll anchoring off composer content', () => {
     expect(seat).toMatch(/overflow-anchor:\s*none;/)
+  })
+})
+
+describe('start navigation styles', () => {
+  it('wraps compact controls without adding a colored accent', () => {
+    const navigation = rule(heroCss, '.startNavigation')
+    expect(navigation).toMatch(/display:\s*flex;/)
+    expect(navigation).toMatch(/flex-wrap:\s*wrap;/)
+    expect(navigation).toMatch(/gap:\s*8px;/)
+    expect(navigation).not.toMatch(/gradient|box-shadow|background:/)
+  })
+
+  it('uses the shared focus ring and preserves pointer-suppression policy', () => {
+    expect(rule(heroCss, '.startButton:focus-visible'))
+      .toContain('outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));')
+    expect(rule(heroCss, '.startButton:focus-visible')).toMatch(/outline-offset:\s*2px;/)
   })
 })
 

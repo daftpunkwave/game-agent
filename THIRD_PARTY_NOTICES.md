@@ -298,25 +298,29 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `@opentelemetry/sdk-logs` | Apache-2.0 | `packages/telemetry/otel` |
 | `@shikijs/langs` | MIT | `packages/client/ui-primitives` |
 | `@standard-schema/spec` | MIT | `packages/kernel/kernel`, `packages/kernel/schema` |
-| `@tanstack/react-virtual` | MIT | `packages/client/ui-chat`, `packages/client/ui-trajectory`, `packages/client/web` |
+| `@tanstack/react-virtual` | MIT | `packages/client/ui-chat`, `packages/client/ui-trajectory`, `packages/client/web`, `packages/experimental/session-inspector` |
 | `@testing-library/dom` | MIT | `packages/test-support/client-runtime` |
 | `@testing-library/react` | MIT | `packages/test-support/client-runtime` |
 | `@vitest/spy` | MIT | `packages/test-support/remote-mock` |
 | `@vscode/ripgrep` | MIT | `packages/util/ripgrep` |
+| `@xterm/addon-fit` | MIT | `packages/client/ui-sidebar-terminal` |
 | `@xterm/addon-serialize` | MIT | `packages/api/terminal-controller` |
 | `@xterm/headless` | MIT | `packages/api/terminal-controller`, `packages/terminal/terminal-bash` |
+| `@xterm/xterm` | MIT | `packages/client/ui-sidebar-terminal` |
 | `acorn` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `acorn-walk` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `ajv` | MIT | `packages/boot/app-boot` |
 | `anser` | MIT | `packages/client/ui-primitives` |
 | `birpc` | MIT | `packages/ptc-runtime/ptc-runtime-node` |
 | `chokidar` | MIT | `packages/boot/hmr`, `packages/credentials/credentials-local`, `packages/fs/fs-local`, `packages/kernel/hmr`, `packages/skill/skill-filesystem` |
-| `clsx` | MIT | `packages/client/ui-commands`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-input-trigger`, `packages/client/ui-model-selection`, `packages/client/ui-permission-presets`, `packages/client/ui-primitives`, `packages/client/ui-settings-general`, `packages/client/ui-shortcuts`, `packages/client/ui-sidebar`, `packages/client/ui-sidebar-right`, `packages/client/ui-theme`, `packages/client/ui-tool`, `packages/client/ui-user-questions`, `packages/client/ui-workspace` |
+| `clsx` | MIT | `packages/client/ui-attachment`, `packages/client/ui-commands`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-input-trigger`, `packages/client/ui-model-selection`, `packages/client/ui-permission-presets`, `packages/client/ui-primitives`, `packages/client/ui-schedule`, `packages/client/ui-settings-general`, `packages/client/ui-shortcuts`, `packages/client/ui-sidebar`, `packages/client/ui-sidebar-files`, `packages/client/ui-sidebar-right`, `packages/client/ui-theme`, `packages/client/ui-tool`, `packages/client/ui-user-questions`, `packages/client/ui-workspace` |
 | `commander` | MIT | `apps/cli`, `packages/bundle/headless`, `packages/bundle/host-app`, `packages/bundle/sdk-app` |
 | `compression` | MIT | `packages/host/webserver` |
+| `d3-time` | ISC | `packages/experimental/timeline` |
 | `diff` | BSD-3-Clause | `packages/client/ui-primitives`, `packages/client/ui-trajectory`, `packages/deliverables/workspace-changes`, `packages/fs/tool-fs` |
 | `eventsource-parser` | MIT | `packages/llm/llm-messages` |
 | `execa` | MIT | `packages/test-support/loader-smoke` |
+| `fflate` | MIT | `packages/session-query/session-log-export` |
 | `fuzzysort` | MIT | `packages/util/text-search` |
 | `got` | MIT | `packages/telemetry/otel` |
 | `immer` | MIT | `packages/client/store` |
@@ -337,7 +341,7 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `micromark-util-decode-string` | MIT | `packages/client/ui-primitives` |
 | `micromark-util-sanitize-uri` | MIT | `packages/client/ui-primitives` |
 | `micromark-util-symbol` | MIT | `packages/client/ui-primitives` |
-| `mime` | MIT | `packages/util/file-drag` |
+| `mime` | MIT | `packages/client/ui-file-actions`, `packages/util/file-drag` |
 | `mime-types` | MIT | `packages/api/session-controller` |
 | `negotiator` | MIT | `packages/host/webserver` |
 | `node-addon-require-builtin` | MIT | `packages/boot/app-boot`, `packages/boot/hmr`, `packages/kernel/loader` |
@@ -345,8 +349,8 @@ Installed from npm and not copied into this repository; their licenses ship with
 | `open` | MIT | `packages/bundle/web-app` |
 | `p-limit` | MIT | `packages/session/session-persistence-jsonl`, `packages/session/session-persistence-sqlite` |
 | `picomatch` | MIT | `packages/boot/hmr`, `packages/client/ui-sidebar-right`, `packages/kernel/hmr` |
-| `react` | MIT | `packages/client/locale`, `packages/client/ui-approval`, `packages/client/ui-chat`, `packages/client/ui-commands`, `packages/client/ui-context-menu`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-goal`, `packages/client/ui-input-trigger`, `packages/client/ui-layout`, `packages/client/ui-model-selection`, `packages/client/ui-permission-presets`, `packages/client/ui-primitives`, `packages/client/ui-reference`, `packages/client/ui-renderer`, `packages/client/ui-secret-mask`, `packages/client/ui-settings-general`, `packages/client/ui-settings-models`, `packages/client/ui-settings-subagent`, `packages/client/ui-shortcuts`, `packages/client/ui-sidebar`, `packages/client/ui-sidebar-right`, `packages/client/ui-skill`, `packages/client/ui-theme`, `packages/client/ui-tool`, `packages/client/ui-trajectory`, `packages/client/ui-user-questions`, `packages/client/ui-workspace`, `packages/client/web`, `packages/session/message-quotes`, `packages/test-support/client-runtime` |
-| `react-dom` | MIT | `packages/client/ui-approval`, `packages/client/ui-chat`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-model-selection`, `packages/client/ui-primitives`, `packages/client/ui-renderer`, `packages/client/ui-settings-general`, `packages/client/ui-sidebar-right`, `packages/client/web` |
+| `react` | MIT | `packages/client/locale`, `packages/client/ui-action-cards`, `packages/client/ui-approval`, `packages/client/ui-attachment`, `packages/client/ui-chat`, `packages/client/ui-commands`, `packages/client/ui-context-menu`, `packages/client/ui-conversation`, `packages/client/ui-deliverables`, `packages/client/ui-dockkit`, `packages/client/ui-goal`, `packages/client/ui-input-trigger`, `packages/client/ui-jobs`, `packages/client/ui-layout`, `packages/client/ui-message-feedback`, `packages/client/ui-model-selection`, `packages/client/ui-permission-presets`, `packages/client/ui-primitives`, `packages/client/ui-reference`, `packages/client/ui-renderer`, `packages/client/ui-schedule`, `packages/client/ui-secret-mask`, `packages/client/ui-session-panel`, `packages/client/ui-settings-general`, `packages/client/ui-settings-models`, `packages/client/ui-settings-subagent`, `packages/client/ui-shortcuts`, `packages/client/ui-sidebar`, `packages/client/ui-sidebar-files`, `packages/client/ui-sidebar-right`, `packages/client/ui-sidebar-terminal`, `packages/client/ui-skill`, `packages/client/ui-subagent`, `packages/client/ui-theme`, `packages/client/ui-tool`, `packages/client/ui-trajectory`, `packages/client/ui-user-questions`, `packages/client/ui-workflow-run`, `packages/client/ui-workspace`, `packages/client/web`, `packages/experimental/client-ui-stats`, `packages/experimental/session-inspector`, `packages/experimental/timeline`, `packages/session-query/session-log-export`, `packages/session/message-quotes`, `packages/test-support/client-runtime` |
+| `react-dom` | MIT | `packages/client/ui-approval`, `packages/client/ui-attachment`, `packages/client/ui-chat`, `packages/client/ui-conversation`, `packages/client/ui-dockkit`, `packages/client/ui-model-selection`, `packages/client/ui-primitives`, `packages/client/ui-renderer`, `packages/client/ui-schedule`, `packages/client/ui-settings-general`, `packages/client/ui-sidebar-right`, `packages/client/ui-subagent`, `packages/client/web`, `packages/experimental/session-inspector` |
 | `resolve.exports` | MIT | `packages/boot/app-boot` |
 | `rrule` | BSD-3-Clause | `packages/util/time` |
 | `semver` | ISC | `packages/boot/app-boot`, `packages/llm/llm-messages` |

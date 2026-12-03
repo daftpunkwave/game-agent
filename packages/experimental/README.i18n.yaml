@@ -3,23 +3,23 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/experimental/README.md
 /:
-  en: 1a4c88c895fe8e79
-  zh: b75fe90b9e417762
-/experimental-opt-in-experimental-host-plugins:
-  en: 4d171a0acca377d4
-  zh: 8c7604775b44501b
-/experimental-opt-in-experimental-host-plugins/summary:
-  en: 57a66371e30ce840
-  zh: 2b417f27cd8b566e
-/experimental-opt-in-experimental-host-plugins/table-of-contents:
+  en: d68cfc65c6ff5f7b
+  zh: 4f9e55a8ccbf4b3a
+/experimental-opt-in-experimental-plugins:
+  en: 8b6cadfb3b819046
+  zh: 18b8aeb423dbf722
+/experimental-opt-in-experimental-plugins/summary:
+  en: 0c6828af3b889c80
+  zh: 913818cb5bb985ce
+/experimental-opt-in-experimental-plugins/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 7444cbf9e13f828d
-/experimental-opt-in-experimental-host-plugins/packages:
-  en: 267e8d6d7e716f87
-  zh: 9e6074ea1a8607f5
-/experimental-opt-in-experimental-host-plugins/related-documentation:
+/experimental-opt-in-experimental-plugins/packages:
+  en: 54dcde0f829aea58
+  zh: 5c692ec25acdf7e9
+/experimental-opt-in-experimental-plugins/related-documentation:
   en: f2b5bbb7cf83b75a
   zh: 3f77e0f5e0414f46
-/experimental-opt-in-experimental-host-plugins/dev-note:
+/experimental-opt-in-experimental-plugins/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

@@ -52,6 +52,34 @@
     - id: settings-controller
       name: '@game-agent/api-settings-controller'
 
+    # This Web profile owns managed MCP server lifetimes and starts with an empty server catalog.
+    - id: mcp-manager
+      name: '@game-agent/mcp-manager'
+      inject: [credentials]
+
+    # Ratings and notes for finalized assistant messages, persisted in the Session log.
+    - id: message-feedback
+      name: '@game-agent/message-feedback'
+      config:
+        maxNoteBytes: 8192
+
+    # Optional action-card state and user actions below answers; producers register into this service.
+    - id: action-cards
+      name: '@game-agent/action-cards'
+
+    # Shared model guidance for file links, plus per-turn workspace snapshots and comparisons behind deliverable cards.
+    - id: deliverable-file-references
+      name: '@game-agent/deliverable-file-references'
+    - id: present
+      name: '@game-agent/tool-present'
+    - id: workspace-changes
+      name: '@game-agent/workspace-changes'
+
+    # Browser terminals run as the host user. Anyone with this profile's access token can open a shell on the host;
+    # this row is intentionally web-only, while the host profile still has no terminal controller.
+    - id: terminal-controller
+      name: '@game-agent/api-terminal-controller'
+
     # ── browser plugin roster (gameAgent.client rows; node halves are host rows) ──
 
     # Dual-face: the node half scans this tree, composes the page boot data, and serves /plugins/<id>/client.js;
@@ -99,6 +127,12 @@
     - id: ui-sidebar-right
       name: '@game-agent/client-ui-sidebar-right'
 
+    # Right-sidebar tab types: host terminals and the session workspace file tree.
+    - id: ui-sidebar-terminal
+      name: '@game-agent/client-ui-sidebar-terminal'
+    - id: ui-sidebar-files
+      name: '@game-agent/client-ui-sidebar-files'
+
     - id: ui-settings
       name: '@game-agent/client-ui-settings'
 
@@ -112,6 +146,8 @@
 
     - id: ui-conversation
       name: '@game-agent/client-ui-conversation'
+      config:
+        showStartPages: true
 
     - id: ui-approval
       name: '@game-agent/client-ui-approval'
@@ -121,6 +157,10 @@
 
     - id: message-quotes
       name: '@game-agent/message-quotes'
+
+    # Authenticated Session-log downloads and browser Markdown copy actions.
+    - id: session-log-download
+      name: '@game-agent/session-log-export'
 
     - id: ui-chat
       name: '@game-agent/client-ui-chat'
@@ -177,3 +217,33 @@
 
     - id: ui-settings-subagent
       name: '@game-agent/client-ui-settings-subagent'
+
+    # File actions and the shared attachment rail in the composer and message surfaces.
+    - id: ui-file-actions
+      name: '@game-agent/client-ui-file-actions'
+    - id: ui-attachment
+      name: '@game-agent/client-ui-attachment'
+
+    # Changed-file comparisons, delivery cards, and clickable final-response file references.
+    - id: ui-deliverables
+      name: '@game-agent/client-ui-deliverables'
+
+    # Optional action cards below answers and the durable workflow-run card.
+    - id: client-ui-action-cards
+      name: '@game-agent/client-ui-action-cards'
+    - id: ui-workflow-run
+      name: '@game-agent/client-ui-workflow-run'
+
+    # Session header and floating environment panel; background-job panels attach to it.
+    - id: ui-session-panel
+      name: '@game-agent/client-ui-session-panel'
+    - id: ui-jobs
+      name: '@game-agent/client-ui-jobs'
+
+    # Schedule management, subagent runs, and assistant-message feedback.
+    - id: ui-schedule
+      name: '@game-agent/client-ui-schedule'
+    - id: ui-subagent
+      name: '@game-agent/client-ui-subagent'
+    - id: ui-message-feedback
+      name: '@game-agent/client-ui-message-feedback'

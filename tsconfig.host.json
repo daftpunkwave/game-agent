@@ -22,6 +22,8 @@
     "packages/client/shortcuts/tests/config.host.spec.ts",
     "packages/client/ui-chat/tests/config.host.spec.ts",
     "packages/client/ui-conversation/tests/config.host.spec.ts",
+    "packages/client/ui-deliverables/tests/changes-open.host.spec.ts",
+    "packages/client/ui-deliverables/tests/present-open.host.spec.ts",
     "packages/client/ui-session-status/tests/status.host.spec.ts",
     "packages/client/ui-settings-general/tests/config.host.spec.ts",
     "packages/client/ui-settings/tests/config.host.spec.ts",
@@ -143,6 +145,9 @@
       "path": "./packages/client/ui-conversation/tsconfig.host.json"
     },
     {
+      "path": "./packages/client/ui-deliverables/tsconfig.host.json"
+    },
+    {
       "path": "./packages/client/ui-session-status/tsconfig.host.json"
     },
     {
@@ -245,13 +250,16 @@
       "path": "./packages/experimental/auto-review"
     },
     {
-      "path": "./packages/experimental/session-inspector"
+      "path": "./packages/experimental/client-ui-stats/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/experimental/session-inspector/tsconfig.host.json"
     },
     {
       "path": "./packages/experimental/session-search"
     },
     {
-      "path": "./packages/experimental/timeline"
+      "path": "./packages/experimental/timeline/tsconfig.host.json"
     },
     {
       "path": "./packages/experimental/tool-session-query"
@@ -534,6 +542,9 @@
     },
     {
       "path": "./packages/session/working-directory"
+    },
+    {
+      "path": "./packages/session-query/session-log-export/tsconfig.host.json"
     },
     {
       "path": "./packages/session-query/session-query"

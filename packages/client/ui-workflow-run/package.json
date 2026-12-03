@@ -1,0 +1,64 @@
+{
+  "name": "@game-agent/client-ui-workflow-run",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Durable workflow-run Conversation Node and nested member disclosure for gameAgent web",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-session-controller",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-chat",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-session",
+        "@game-agent/client-ui-session-status",
+        "@game-agent/client-ui-workspace"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-session-status": "workspace:*",
+    "@game-agent/client-ui-workspace": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*",
+    "@game-agent/workflow": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-chat": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/tool-workflow": "workspace:*",
+    "react": "^18.2.0"
+  }
+}

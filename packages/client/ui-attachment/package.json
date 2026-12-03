@@ -1,0 +1,66 @@
+{
+  "name": "@game-agent/client-ui-attachment",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dynamic attachment presentation plugin for conversation input, message-image, and trajectory image slots",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-chat",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/client-ui-renderer",
+        "@game-agent/client-ui-trajectory",
+        "@game-agent/client-ui-tool",
+        "@game-agent/client-ui-file-drag",
+        "@game-agent/client-ui-context-menu"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-chat": "workspace:*",
+    "@game-agent/client-ui-context-menu": "workspace:*",
+    "@game-agent/client-ui-file-drag": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/client-ui-tool": "workspace:*",
+    "@game-agent/client-ui-trajectory": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/session": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/util-file-drag": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  }
+}

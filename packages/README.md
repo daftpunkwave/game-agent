@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-All 270 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 50 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
+All 292 `@game-agent/*` workspace packages live under `packages/<group>/<name>` across 50 functional groups. Game protocol and runtime core groups follow strict unidirectional dependency rules enforced by `pnpm check:boundaries`, while capability plugin groups are governed by declared `exports`, acyclic dependencies, and source-usage checks. Open a group page below to inspect direct packages, service keys, and boundaries.
 
 ## Table of Contents
 
@@ -55,7 +55,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`credentials/`](credentials/README.md) | Credential storage seam, local store, and authorization | 3 |
 | [`guard/`](guard/README.md) | Loop guards for repeat tool failures and timeout ceilings | 2 |
 | [`session/`](session/README.md) | Format migrations, JSONL/SQLite persistence, projections, message quotes, working dir | 20 |
-| [`session-query/`](session-query/README.md) | Unified session search contract, SQLite FTS5 backend, list tool | 3 |
+| [`session-query/`](session-query/README.md) | Session reads and search, SQLite FTS5 backend, list tool, and log export | 4 |
 | [`compaction/`](compaction/README.md) | Summarization, image offloading, tool result pruning, `/compact` | 5 |
 | [`context/`](context/README.md) | Workspace instructions, `@file`/session refs, wall-clock context | 5 |
 | [`preset/`](preset/README.md) | Agent preset schemas, registry, and persona plugins | 3 |
@@ -78,14 +78,14 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`workflow/`](workflow/README.md) | Workflow engine interface, sandboxed Node.js engine, and workflow tool | 3 |
 | [`web/`](web/README.md) | Web provider registry, anonymous HTTP(S) fetch, and web search/fetch tools | 3 |
 | [`deliverables/`](deliverables/README.md) | File-reference guidance, the present tool, and per-turn workspace changes | 3 |
-| [`experimental/`](experimental/README.md) | Opt-in Host plugins: tool authorization review, earlier-session search, the timeline planner, and webhook-started sessions | 7 |
+| [`experimental/`](experimental/README.md) | Opt-in Host plugins and browser views: review, inspection, run measurements, history, timeline, and webhooks | 8 |
 | [`workspace/`](workspace/README.md) | Active workspace resolution and directory context service | 1 |
 | [`native/`](native/README.md) | Host operating system metadata helpers | 1 |
 | [`api/`](api/README.md) | Remote gateway, access control, and domain BFF controllers | 9 |
 | [`sdk/`](sdk/README.md) | Stdio JSON-RPC wire protocol, out-of-process server, and TypeScript client | 3 |
 | [`typert/`](typert/README.md) | Type reflection protocol, AST generator, registry, and loader | 4 |
 | [`host/`](host/README.md) | HTTP/HTTPS webserver, token auth, directory picker, static SPA, inventory | 5 |
-| [`client/`](client/README.md) | Host RPC connections, browser/Node client carriers, terminal attach, synced config, stores, uploads, and browser UI plugins | 39 |
+| [`client/`](client/README.md) | Host RPC connections, browser/Node client carriers, terminal attach, synced config, stores, uploads, and browser UI plugins | 59 |
 | [`settings/`](settings/README.md) | Layered runtime settings domain service | 1 |
 | [`storage/`](storage/README.md) | Key/domain storage seam with JSON and SQLite backends | 4 |
 | [`identity/`](identity/README.md) | Anonymous installation identity helper | 1 |
