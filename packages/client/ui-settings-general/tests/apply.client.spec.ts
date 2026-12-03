@@ -137,13 +137,13 @@ describe('ui-settings-general apply', () => {
     settings.mutate.mockResolvedValueOnce(ok(english))
     const t = c.ctx.locale.bind(NS)
     expect(t('title')).toBe('设置')
-    expect(t('connection.error')).toBe('连接异常，刷新重试')
-    expect(t('connection.connecting')).toBe('重新连接中')
-    expect(t('connection.connected')).toBe('连接成功')
+    expect(t('plugins.nav')).toBe('插件')
+    expect(t('plugins.empty')).toBe('当前部署没有可在此配置的插件。')
+    expect(t('developerTools.description')).toBe('显示执行轨迹和本轮文件变更，便于检查工具行为与运行结果。')
     c.ctx.locale.setLocale('en')
     expect(t('close')).toBe('Close')
-    expect(t('connection.reconnect')).toBe('Disconnected, reconnect now')
-    expect(t('connection.connecting')).toBe('Reconnecting')
+    expect(t('plugins.nav')).toBe('Plugins')
+    expect(t('plugins.empty')).toBe('No plugin in this deployment has settings here.')
     await vi.waitFor(() => {
       expect(settings.mutate.mock.calls).toEqual([
         [LOCALE_SETTINGS_NAMESPACE, [{ op: 'set', path: ['preference'], value: 'en' }], 0],

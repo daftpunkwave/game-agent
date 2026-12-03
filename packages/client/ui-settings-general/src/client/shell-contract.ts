@@ -35,14 +35,12 @@ export interface SettingsOnboardingStep {
 
 /**
  * Registrant-private injected share of the settings shell (assembled in
- * apply): connection state and ledger projections arrive as hook-compartment
- * sources, while the reconnect command remains a plain callback.
+ * apply): desktop carrier state and ledger projections arrive as hook-compartment
+ * sources. Local transport recovery is owned by Connection, not the Settings UI.
  */
 export type SettingsRootInjected = {
   /** Request the current shell-owned update action. */
   openDesktopUpdate: () => void
-  /** Request a fresh logical generation and physical WebSocket immediately. */
-  reconnect: () => void
   hooks: {
     /** Effective command presentation, shared with the reference. */
     shortcuts: HostObservable<readonly ShortcutCatalogEntry[]>
