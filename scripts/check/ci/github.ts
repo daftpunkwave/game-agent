@@ -15,6 +15,7 @@ export function api<T>(path: string): T {
   return JSON.parse(execFileSync(repositoryTool('gh'), ['api', path], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })) as T
 }
 
+/** Subset of GitHub Actions workflow run fields checked by provenance verification. */
 export interface WorkflowRun {
   readonly id: number
   readonly run_attempt: number
@@ -26,6 +27,7 @@ export interface WorkflowRun {
   readonly pull_requests: readonly { readonly number: number }[]
 }
 
+/** Merged pull request metadata used to match a workflow run to the squash commit on `main`. */
 export interface MergedPullRequest {
   readonly number: number
   readonly merged_at: string | null
@@ -41,6 +43,7 @@ export function mergedRunMatches(repository: string, run: WorkflowRun, pull: Mer
     && pull.head.sha === run.head_sha && pull.head.ref === run.head_branch
 }
 
+/** Minimal GitHub Actions job conclusion record returned by the runs API. */
 export interface WorkflowJob {
   readonly name: string
   readonly conclusion: string | null

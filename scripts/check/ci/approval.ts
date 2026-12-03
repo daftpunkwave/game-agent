@@ -5,6 +5,7 @@
  */
 import { api } from './github.ts'
 
+/** Return whether `ci-heavy` protects certification with at least one valid user or team reviewer. */
 export function approvalConfigured(environment: { readonly protection_rules?: readonly { readonly type: string; readonly reviewers?: readonly unknown[] }[] }): boolean {
   return Array.isArray(environment?.protection_rules) && environment.protection_rules.some((rule) =>
     rule?.type === 'required_reviewers' && Array.isArray(rule.reviewers) && rule.reviewers.length > 0

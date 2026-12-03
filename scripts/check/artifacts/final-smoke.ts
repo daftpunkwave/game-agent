@@ -15,6 +15,7 @@ const SYSTEM_ENVIRONMENT = new Set(['PATH', 'PATHEXT', 'SYSTEMROOT', 'WINDIR', '
 const SMOKE_TIMEOUT_MS = 30_000
 const MAX_OUTPUT_BYTES = 1_048_576
 
+/** Structured JSON payload emitted by `game-agent simulate --json`. */
 export interface SimulationOutput {
   readonly summary: {
     readonly simulatedHours: number

@@ -5,6 +5,7 @@
  */
 import ts from 'typescript'
 
+/** One literal module specifier found in TypeScript syntax along with its reference mode. */
 export interface ModuleReference {
   readonly specifier: string
   readonly kind: 'load' | 'resolve' | 'augmentation'
@@ -19,6 +20,11 @@ function isImportMeta(node: ts.Node): boolean {
   return ts.isMetaProperty(node) && node.keywordToken === ts.SyntaxKind.ImportKeyword && node.name.text === 'meta'
 }
 
+/**
+ * Walk a TypeScript/TSX module AST and return literal module references in source order.
+ * @param text - source code to parse without resolving modules on disk.
+ * @param fileName - virtual filename controlling TS/TSX parsing mode.
+ */
 export function collectModuleReferences(text: string, fileName = 'source.ts'): ModuleReference[] {
   const source = ts.createSourceFile(fileName, text, ts.ScriptTarget.Latest, true)
   const references: ModuleReference[] = []

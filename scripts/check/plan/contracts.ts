@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 
 export type Platform = 'linux' | 'windows'
 
+/** Boolean toggles selecting which independent static gate families apply to a change. */
 export interface StaticGates {
   readonly headers: boolean
   readonly boundaries: boolean
@@ -16,11 +17,13 @@ export interface StaticGates {
   readonly tooling: boolean
 }
 
+/** Test suite excluded from the current run along with the explicit reason. */
 export interface OmittedSuite {
   readonly file: string
   readonly reason: string
 }
 
+/** Persisted change-scoped verification plan produced by `pnpm check:plan`. */
 export interface CheckPlan {
   readonly version: 1
   readonly base: string
@@ -46,6 +49,7 @@ export interface CheckPlan {
   }
 }
 
+/** Per-platform heavy verification receipt binding outputs to exact plan fingerprints. */
 export interface VerificationReceipt {
   readonly version: 1
   readonly platform: Platform
@@ -70,6 +74,7 @@ export function readPlan(file: string): CheckPlan {
   return plan
 }
 
+/** Combined multi-platform proof receipt consumed by `main` intake verification. */
 export interface CombinedReceipt {
   readonly version: 1
   readonly runId: string
