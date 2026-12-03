@@ -216,8 +216,15 @@ function parseIsoTimestamp(name: string, value: string): ExactTimestamp {
   }
   return {
     millisecond: timestamp,
-    remainder: fraction.slice(3).replace(/0+$/u, ''),
+    remainder: withoutTrailingZeroes(fraction.slice(3)),
   }
+}
+
+/** Drop trailing `0` digits with a backward scan, linear for a model-supplied fraction of any length. */
+function withoutTrailingZeroes(digits: string): string {
+  let end = digits.length
+  while (end > 0 && digits[end - 1] === '0') end--
+  return digits.slice(0, end)
 }
 
 function compareTimestamps(left: ExactTimestamp, right: ExactTimestamp): number {

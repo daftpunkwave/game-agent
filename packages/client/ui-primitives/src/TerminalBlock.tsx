@@ -92,6 +92,18 @@ export interface TerminalBlockProps {
 }
 
 /**
+ * Drop trailing `/` and `\` separators. A backward scan stays linear for a
+ * model-supplied path with long separator runs; an anchored `[/\\]+$` does not.
+ * @param path - working or home directory path.
+ * @returns the path without trailing separators.
+ */
+function withoutTrailingSeparators(path: string): string {
+  let end = path.length
+  while (end > 0 && (path[end - 1] === '/' || path[end - 1] === '\\')) end--
+  return path.slice(0, end)
+}
+
+/**
  * Prompt label for a working directory: `~` for the home directory itself,
  * otherwise the path's last segment (both separators accepted, trailing
  * separators ignored), falling back to the path itself when it has no
@@ -101,8 +113,8 @@ export interface TerminalBlockProps {
  * @returns the prompt label.
  */
 function promptLabel(cwd: string, home: string | undefined): string {
-  const trimmed = cwd.replace(/[/\\]+$/, '')
-  if (home !== undefined && trimmed === home.replace(/[/\\]+$/, '')) return '~'
+  const trimmed = withoutTrailingSeparators(cwd)
+  if (home !== undefined && trimmed === withoutTrailingSeparators(home)) return '~'
   const segment = trimmed.split(/[/\\]/).pop()
   return segment === undefined || segment === '' ? cwd : segment
 }

@@ -81,7 +81,8 @@ const TRACE_FIELDS = {
 
 function textFields(text: string, t: DetailTranslate, locale: string): DetailItem['fields'] {
   return text.split('\n').flatMap((line) => {
-    const match = /^\s*([^:]+): (.+)$/u.exec(line)
+    // Trimming instead of a leading `\s*`, which overlaps `[^:]`, keeps the match linear in the line length.
+    const match = /^([^:]+): (.+)$/u.exec(line.trimStart())
     if (match === null || match[1] === undefined || match[2] === undefined) return []
     const key = Object.hasOwn(TRACE_FIELDS, match[1]) ? TRACE_FIELDS[match[1] as keyof typeof TRACE_FIELDS] : undefined
     if (key === undefined) return []
@@ -95,7 +96,8 @@ function searchDetails(name: string, text: string, t: DetailTranslate, locale: s
   if (blocks.length === 0) return null
   const items: DetailItem[] = []
   for (const block of blocks) {
-    const snippet = /\n\s*Snippet: ([\s\S]*?)(?:\n\nResult cap reached\.|$)/u.exec(block)?.[1]
+    // The indent excludes `\n`, so blank-line runs cannot make every newline retry the scan.
+    const snippet = /\n[^\S\n]*Snippet: ([\s\S]*?)(?:\n\nResult cap reached\.|$)/u.exec(block)?.[1]
     if (name === 'session_search') {
       const match = /^\d+\. Session (\S+) — (.*)/u.exec(block)
       if (match === null || match[1] === undefined || match[2] === undefined) return null

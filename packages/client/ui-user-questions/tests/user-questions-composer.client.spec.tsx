@@ -718,6 +718,15 @@ describe('parseRecommendedLabel', () => {
     expect(parseRecommendedLabel('稳妥（推荐）')).toEqual({ label: '稳妥', recommended: true })
     expect(parseRecommendedLabel('稳妥 (推荐)')).toEqual({ label: '稳妥', recommended: true })
     expect(parseRecommendedLabel('Plain')).toEqual({ label: 'Plain', recommended: false })
+    expect(parseRecommendedLabel('Fast (recommended) ')).toEqual({ label: 'Fast', recommended: true })
+    expect(parseRecommendedLabel('Fast (Recommended) later')).toEqual({ label: 'Fast (Recommended) later', recommended: false })
+  })
+
+  it('classifies a whitespace-heavy label in linear time', () => {
+    // Surrounding `\s*` scans retried from every space of this label take tens of seconds.
+    const label = `Fast${' '.repeat(100_000)}x`
+    expect(parseRecommendedLabel(label)).toEqual({ label, recommended: false })
+    expect(parseRecommendedLabel(`Fast${' '.repeat(100_000)}(推荐)`)).toEqual({ label: 'Fast', recommended: true })
   })
 })
 

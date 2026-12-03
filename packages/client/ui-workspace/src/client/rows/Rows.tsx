@@ -9,7 +9,7 @@
  * `sidebar.workspaces.session.row.action` list. Session and Workspace
  * hover cards are suppressed while their menu is open.
  */
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type KeyboardEvent } from 'react'
 import clsx from 'clsx'
 import type { PropsRenderSlots } from '@game-agent/client-ui-slots'
 import {
@@ -38,6 +38,22 @@ const SESSION_DRAG_TYPE: SessionDragType = 'application/x-game-agent-session'
 
 /** The standard locale seat, prop-passed from the browser root. */
 type RowTranslate = WorkspaceBrowserProps['t']
+
+/**
+ * Keyboard twin of a tree row's click: unmodified Enter or Space on the row
+ * itself activates it, while keys from its nested buttons and modified chords
+ * (global shortcuts) pass through untouched.
+ * @param activate - the row's click action.
+ * @returns the row's keydown handler.
+ */
+function rowActivationKeyDown(activate: () => void): (event: KeyboardEvent<HTMLElement>) => void {
+  return (event) => {
+    if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    event.preventDefault()
+    activate()
+  }
+}
 
 /**
  * Child-seat renderer threaded from the browser root: the row's action lists,
@@ -212,8 +228,12 @@ function ProjectRow({
       data-row-key={`workspace:${group.key}`}
       role="treeitem"
       aria-expanded={row.expanded}
+      tabIndex={0}
       onClick={onToggle}
-      {...getTriggerProps(workspaceMenuTarget === undefined ? undefined : { kind: 'workspace', value: { ...workspaceMenuTarget, displayTitle: label } })}
+      {...getTriggerProps(
+        workspaceMenuTarget === undefined ? undefined : { kind: 'workspace', value: { ...workspaceMenuTarget, displayTitle: label } },
+        { onKeyDown: rowActivationKeyDown(onToggle) },
+      )}
       draggable={drag !== undefined}
       onDragStart={drag === undefined
         ? undefined
@@ -446,7 +466,9 @@ export function SearchResultItem({
       role="treeitem"
       aria-selected={selected}
       aria-description={result.archived ? t('toast.archivedNotOpenable') : undefined}
+      tabIndex={0}
       onClick={() => { onOpen(result.id) }}
+      onKeyDown={rowActivationKeyDown(() => { onOpen(result.id) })}
     >
       <span className={css.searchResultHeading}>
         {/* Like session rows, the leading slot owns every row marker; on
@@ -580,12 +602,10 @@ export function SessionNodeItem({
       tabIndex={0}
 
       onClick={() => { onOpen(node.id) }}
-      {...getTriggerProps(row.blank ? undefined : { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } }, { onKeyDown: (event) => {
-        if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-        event.preventDefault()
-        onOpen(node.id)
-      } })}
+      {...getTriggerProps(
+        row.blank ? undefined : { kind: 'session', value: { sessionId: node.id, displayTitle: row.title } },
+        { onKeyDown: rowActivationKeyDown(() => { onOpen(node.id) }) },
+      )}
       onPointerEnter={marquee.onPointerEnter}
       onPointerLeave={marquee.onPointerLeave}
       draggable={draggable}
