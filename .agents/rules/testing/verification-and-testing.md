@@ -15,7 +15,8 @@ Match local checks to the actual scope of your changes:
   - Run the build, which type-checks everything (`pnpm build`), and the boundary and header checks (`pnpm check:boundaries`, `pnpm check:headers`); after changing dependencies or package entries, also run `pnpm check:notices` and `pnpm check:smoke`.
   - Skip full runtime test suites.
 - **Runtime Code, Protocol, Bug Fix, or Refactor Changes**:
-  - Run targeted unit/integration tests during iteration, then run the full repository check suite (`pnpm check`) after your final edit before pushing or merging.
+  - Run `pnpm check:plan --base origin/main` and affected checks during iteration. After the final edit, run `pnpm check:affected --base origin/main --certify` on the current platform and complete every other platform selected by the plan through CI certification before merging. `pnpm check` remains the explicit full current-platform keyless gate; run it when changing global verification/toolchain inputs or when the plan cannot safely narrow scope.
+  - Keep fast source tests, heavy source integration and plain-Node compiled-artifact verification separate. Missing mandatory prerequisites or unclassified E2E suites fail verification rather than silently skipping.
 
 ### Delivery Evidence
 Report only directly observed command outputs, exact test counts, and verified file paths. Never leave `TODO` placeholders, commented-out blocks, or debug logs behind.

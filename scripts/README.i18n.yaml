@@ -3,11 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write scripts/README.md
 /repository-scripts-gates-scripts:
-  en: 06ff8ac6f4dc0487
-  zh: 364a1638aa0f3839
+  en: e3ebbcfe518cb8fe
+  zh: ac7a3b180020b5ac
 /repository-scripts-gates-scripts/build-and-workspace-gates:
-  en: 331cee63f785de21
-  zh: 2ed06613fce6aaa1
+  en: 4b7d1db67408e8a4
+  zh: 4b19b26293569be8
+/repository-scripts-gates-scripts/change-planning-and-execution:
+  en: bd753825b166116e
+  zh: 11a3615d4a428334
 /repository-scripts-gates-scripts/documentation-gates:
-  en: 968fbc6bae1126e8
-  zh: a8988e8c820d3ff7
+  en: 0c6568a2a560fd5a
+  zh: 7b19c8c5856c9eb1

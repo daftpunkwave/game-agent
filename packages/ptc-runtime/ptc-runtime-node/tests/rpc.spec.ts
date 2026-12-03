@@ -87,6 +87,21 @@ it('sends notifications without allocating response identifiers', async () => {
   expect(await received.promise).toEqual({ t: 'q', m: 'log', a: ['visible'] })
 })
 
+it.each(['log', 'image', 'outputLimit'] as const)('admits received %s output before same-turn cancellation', (method) => {
+  const stream = new Duplex({ read() {}, write(_chunk, _encoding, callback) { callback() } })
+  const received: string[] = []
+  let active = true
+  const endpoint = createProcessRpc(stream, 1024, { [method](text: string) {
+    if (active) received.push(text)
+  } }, [], () => {})
+  onTestFinished(() => { endpoint.$close() })
+  const frame = (text: string) => Buffer.from(`${JSON.stringify({ t: 'q', m: method, a: [text] })}\n`)
+  stream.emit('data', frame('before stop'))
+  active = false
+  stream.emit('data', frame('after stop'))
+  expect(received).toEqual(['before stop'])
+})
+
 it('ignores a response for another call and returns the matching result', async () => {
   const { local, remote } = endpoints()
   const endpoint = createProcessRpc<{ value(): string }, Record<string, never>>(local, 4096, {}, [], () => {})

@@ -12,6 +12,7 @@ on:
       - edited
       - reopened
       - synchronize
+      - ready_for_review
 
 concurrency:
   group: pull-request-${{ github.event.pull_request.number }}

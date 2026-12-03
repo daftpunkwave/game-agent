@@ -3,14 +3,23 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write .github/README.md
 /github-configuration-github:
-  en: 2d19d0d5c02c8ed1
-  zh: 78b5abbcf41db900
+  en: 267b8ec5b8d08af6
+  zh: 9b5784f198341f8e
 /github-configuration-github/workflows:
-  en: 34a9244baabd2670
-  zh: 27fb3727758dcdb8
+  en: c1210cfac4e92cba
+  zh: 1ac00f41e04261d3
+/github-configuration-github/workflows/required-gates-and-execution-order:
+  en: fa89ed8658ba4cb7
+  zh: bff4eabf77e1952a
+/github-configuration-github/workflows/native-approval:
+  en: 7406368baf4aae6f
+  zh: 430e8572a3367b81
+/github-configuration-github/workflows/input-matched-reuse-and-main-intake:
+  en: 5d350d1122f78230
+  zh: efb2f321f0858b39
 /github-configuration-github/workflows/codacy-coverage:
-  en: ba2991f27ba3baa0
-  zh: a9bbcb8b1a4a3a29
+  en: d0b9db0d29269c52
+  zh: 8393b13e4c6934b6
 /github-configuration-github/templates-and-policies:
-  en: 919e243c98491256
-  zh: a39e6427992a7fbd
+  en: a99b4b49de236a16
+  zh: e52ae99474f4d060

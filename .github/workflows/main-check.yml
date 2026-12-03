@@ -1,0 +1,76 @@
+# Responsibilities: Receive verified merged content and run a short final-runtime smoke.
+# Contracts: Reuses exact input-matched PR archives; never repeats full PR tests or silently accepts missing proof.
+# Constraints: Every main commit keeps its own result. Coverage is only published by approved manual main verification.
+name: main-check
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: main-check-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  receipt:
+    name: receipt
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    outputs:
+      smoke: ${{ steps.intake.outputs.smoke }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify merged tree and successful PR proof
+        id: intake
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check/ci/intake.ts
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: steps.intake.outputs.smoke == 'true'
+        with:
+          name: main-outputs
+          path: outputs.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+          retention-days: 7
+
+  final-smoke:
+    name: final-smoke
+    needs: receipt
+    if: needs.receipt.outputs.smoke == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: main-outputs
+      - name: Restore received compiled outputs
+        run: tar -xzf outputs.tar.gz
+      - name: Start, simulate, and exit through plain Node
+        run: pnpm check:final-smoke

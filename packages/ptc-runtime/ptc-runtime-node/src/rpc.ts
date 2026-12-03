@@ -6,6 +6,7 @@ import { createBirpc, type BirpcReturn } from 'birpc'
 const stringify = JSON.stringify
 const parse = JSON.parse
 const messageOf = (error: unknown): string => error instanceof Error ? error.message : String(error)
+const OUTPUT_NOTIFICATIONS = new Set(['log', 'image', 'outputLimit'])
 
 /**
  * Connect typed methods over one control endpoint; execution owns all deadlines.
@@ -29,7 +30,7 @@ export function createProcessRpc<Remote extends object, Local extends object>(
     // Streams, the JSON parser and the line checks fail only with Error objects.
     failure(error as Error, kind)
   }
-  let receive: ((line: string) => void) | undefined
+  let receive: ((message: unknown) => void) | undefined
   const rpc = createBirpc<Remote, Local>(functions, {
     timeout: -1,
     eventNames,
@@ -42,12 +43,6 @@ export function createProcessRpc<Remote extends object, Local extends object>(
       if (rpc.$closed) return
       if (stream.writableLength + Buffer.byteLength(line) > maxMessageBytes) fail(new Error(`control output exceeds ${maxMessageBytes} queued bytes`), 'protocol')
       else stream.write(line)
-    },
-    deserialize: (line: string) => {
-      // A line that parses after the leading-brace check is a JSON object.
-      const message = parse(line) as { e?: { message?: unknown } }
-      if (message.e) message.e = new Error(String(message.e.message))
-      return message
     },
     // Only own methods are callable, and none runs once the endpoint closes,
     // including calls that arrived in the same chunk as the closing message.
@@ -73,7 +68,18 @@ export function createProcessRpc<Remote extends object, Local extends object>(
         parts = []
         size = 0
         start = end + 1
-        void Promise.resolve(receive?.(line)).catch((error: unknown) => { fail(error, 'protocol') })
+        // Output admission must precede a same-turn deadline or abort.
+        // birpc awaits its resolver even for notifications, which would discard already received output.
+        const message = parse(line) as { t?: unknown; i?: unknown; m?: unknown; a?: unknown[]; e?: { message?: unknown } }
+        if (message.e) message.e = new Error(String(message.e.message))
+        if (rpc.$closed) continue
+        if (message.t === 'q' && !message.i && typeof message.m === 'string'
+          && OUTPUT_NOTIFICATIONS.has(message.m) && Object.hasOwn(functions, message.m)) {
+          const notify = (functions as Record<string, (...args: unknown[]) => unknown>)[message.m]!
+          void Promise.resolve(notify.apply(functions, message.a ?? [])).catch((error: unknown) => { fail(error, 'protocol') })
+        } else {
+          void Promise.resolve(receive?.(message)).catch((error: unknown) => { fail(error, 'protocol') })
+        }
       }
       buffer(chunk.subarray(start))
     } catch (error: unknown) { fail(error, 'protocol') }

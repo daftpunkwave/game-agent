@@ -6,8 +6,8 @@
   en: 98a9366ac920088d
   zh: c79cef00c58ab84c
 /testing-policy/test-resolution-and-vitest-lanes:
-  en: 2a3e14385bca1a86
-  zh: 66d985cdb56c6ed6
+  en: 9336a0997aa46b10
+  zh: 69a88a52bd9a0692
 /testing-policy/determinism-and-injected-ports:
   en: e2e026a8d0cc3e21
   zh: 1b9f96d9cf4f9a18
@@ -15,11 +15,11 @@
   en: 7d1a1378445e4285
   zh: a220879afbf134ea
 /testing-policy/verification-tiers:
-  en: 29301b8311c887f8
-  zh: 02a0bbbbcfbec0d3
+  en: 56066f9e3c4b184e
+  zh: 473898152b2a10e1
 /testing-policy/smoke-verification:
-  en: e30588bbe6e6d1a0
-  zh: 307662291a5fc621
+  en: cefc1e022a9c17cf
+  zh: e68677c88f1962ca
 /testing-policy/end-to-end-suites:
-  en: 891f529440db0b0c
-  zh: 00d0e3d98b20a7ee
+  en: 5bf0bef328f5d3ec
+  zh: b56b177a93157264

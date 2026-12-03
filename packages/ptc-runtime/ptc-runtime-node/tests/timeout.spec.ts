@@ -165,6 +165,25 @@ describe.each(['timeout', 'abort'] as const)('retained %s', (action) => {
     } finally { await h.runtime.release(h.request.stateOwner); vi.useRealTimers() }
   })
 
+  it.each([true, false])('retains a log frame received before same-turn revocation with settlement %s', async (cooperative) => {
+    const h = await retainedChild()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const pending = h.start()
+    try {
+      await h.booted.promise
+      h.control.emit('data', Buffer.from(`${JSON.stringify({ t: 'q', m: 'log', a: ['before stop\n'] })}\n`))
+      if (action === 'timeout') await vi.advanceTimersByTimeAsync(100)
+      else { h.controller.abort(); await vi.advanceTimersByTimeAsync(0) }
+      if (cooperative) h.complete({})
+      else await vi.advanceTimersByTimeAsync(50)
+      const result = await pending
+      expect(result.output.filter(block => block.type === 'text').map(block => block.text)).toEqual(['before stop\n'])
+      expect(result.error?.kind).toBe(action)
+      expect(result.error?.message).toContain(`retained variables were ${cooperative ? 'preserved' : 'cleared'}`)
+      expect(h.terminate).toHaveBeenCalledTimes(cooperative ? 0 : 1)
+    } finally { h.controller.abort(); h.complete({}); await pending; vi.useRealTimers() }
+  })
+
   it('rejects queued activity after revocation and waits for the original run without terminating the process', async () => {
     const h = await retainedChild()
     const binding = vi.fn(async () => 42)

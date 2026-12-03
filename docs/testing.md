@@ -6,7 +6,7 @@ This document describes **game-agent**'s testing architecture, Vitest execution 
 
 ## Test resolution and Vitest lanes
 
-[`vitest.config.ts`](../vitest.config.ts) discovers all tests matching `packages/*/*/tests/**/*.{test,spec}.ts` and `apps/*/tests/**/*.{test,spec}.ts`. Workspace packages resolve through the `@game-agent/source` export condition directly to `src/`, so unit and integration tests run without a prior build. Standard decorators are lowered via a pre-transform using TypeScript, and [`scripts/test-setup.ts`](../scripts/test-setup.ts) strips ambient proxy environment variables before modules load.
+[`vitest.config.ts`](../vitest.config.ts) discovers all tests matching `packages/*/*/tests/**/*.{test,spec}.ts` and `apps/*/tests/**/*.{test,spec}.ts`. Workspace packages resolve through the `@game-agent/source` export condition directly to `src/`, so fast source tests run without a prior build. Integration that consumes generated Remote bindings requires generation/compilation and runs in the approved lane. Standard decorators are lowered via a pre-transform using TypeScript, and [`scripts/test-setup.ts`](../scripts/test-setup.ts) strips ambient proxy environment variables before modules load.
 
 Vitest executes two forked-worker projects:
 
@@ -36,16 +36,18 @@ Match local commands to the changed surface:
 |---|---|
 | Documentation only (`*.md`, `*.i18n.yaml`) | `pnpm check:docs` and `git diff --check` |
 | Comments or file headers only | `pnpm build`, `pnpm check:boundaries`, `pnpm check:headers` |
-| Runtime code, dependencies, or scripts | Targeted `vitest` runs during iteration, followed by full `pnpm check` after final edits |
+| Runtime code, dependencies, or scripts | `pnpm check:affected --base origin/main` during iteration; `--certify` adds the current-platform build, integration and artifact lanes; verify every platform selected by the plan before merging |
 | Commit / PR metadata | `pnpm check:conventions` |
 
 ## Smoke verification
 
-`pnpm check:smoke` proves that compiled `lib/` artifacts actually load under Node.js (catching export mismatches or build omissions that source-resolved Vitest tests do not exercise) and runs `apps/cli/lib/main.js help`.
+`pnpm check:smoke` loads compiled `lib/` exports, package commands and CLI help under plain Node. `pnpm check:final-smoke` runs a fixed one-hour CLI simulation twice and asserts deterministic output, intent acceptance, the visibility whitelist and natural exit. Neither accepts source-resolution overrides; missing built outputs fail. Main receives certified outputs without rebuilding and uses the final smoke for runtime changes; [GitHub configuration](../.github/README.md) owns that workflow.
 
 ## End-to-end suites
 
-Files named `*.e2e.ts` are outside the default run. [`vitest.e2e.config.ts`](../vitest.e2e.config.ts) collects them with the same source resolution and setup file; continuous integration does not run it. Run it after `pnpm build`:
+The CI inventory in [scripts/check/source/suites.ts](../scripts/check/source/suites.ts) classifies every E2E as keyless source integration, compiled artifact or optional external certification; unclassified E2E files fail planning. `pnpm test:source` runs the fast source lane, `pnpm test:integration` the heavy keyless source lane, and `pnpm test:artifacts` the built-artifact lane. Selection is passed as config data rather than a long argument list. Mandatory integration/artifact cases cannot silently skip; optional MCP reference-server cases are identified separately. Source and artifact execution scrub model credentials. Fast source subprocesses and workers inherit only `--conditions=@game-agent/source`; approved integration and artifact lanes remove that global flag so their explicit source/built child launches retain their own contract, so a missing compiled entry cannot silently fall back to source.
+
+[`vitest.e2e.config.ts`](../vitest.e2e.config.ts) remains an explicit on-demand environment-dependent run, not the normal CI entry. Run it after `pnpm build`:
 
 ```bash
 pnpm exec vitest run --config vitest.e2e.config.ts [<file or directory> ...]

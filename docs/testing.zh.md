@@ -6,7 +6,7 @@
 
 ## 测试解析与 Vitest 车道
 
-[`vitest.config.ts`](../vitest.config.ts) 自动发现所有匹配 `packages/*/*/tests/**/*.{test,spec}.ts` 与 `apps/*/tests/**/*.{test,spec}.ts` 的测试文件。工作区包通过 `@game-agent/source` 导出条件直接解析到 `src/`，因此单元与集成测试无需预先构建即可运行。标准装饰器通过 TypeScript 预处理钩子降级转换，[`scripts/test-setup.ts`](../scripts/test-setup.ts) 则会在测试模块加载前清理宿主机代理环境变量。
+[`vitest.config.ts`](../vitest.config.ts) 自动发现所有匹配 `packages/*/*/tests/**/*.{test,spec}.ts` 与 `apps/*/tests/**/*.{test,spec}.ts` 的测试文件。工作区包通过 `@game-agent/source` 导出条件直接解析到 `src/`，因此快速源码测试无需预先构建即可运行。使用生成的 Remote 绑定的集成测试要求先生成和编译，并在获批车道中运行。标准装饰器通过 TypeScript 预处理钩子降级转换，[`scripts/test-setup.ts`](../scripts/test-setup.ts) 则会在测试模块加载前清理宿主机代理环境变量。
 
 Vitest 通过独立的 `forks` 工作进程池运行两条测试车道：
 
@@ -36,16 +36,18 @@ Vitest 通过独立的 `forks` 工作进程池运行两条测试车道：
 |---|---|
 | 仅文档变更（`*.md`、`*.i18n.yaml`） | `pnpm check:docs` 与 `git diff --check` |
 | 仅注释或文件头变更 | `pnpm build`、`pnpm check:boundaries`、`pnpm check:headers` |
-| 运行时代码、依赖或脚本变更 | 迭代期间运行定向 `vitest`，最终修改完成后运行完整 `pnpm check` |
+| 运行时代码、依赖或脚本变更 | 迭代时运行 `pnpm check:affected --base origin/main`；`--certify` 增加当前平台构建、集成和产物车道；合并前验证计划选定的全部平台 |
 | 提交信息与 PR 元数据 | `pnpm check:conventions` |
 
 ## 冒烟校验
 
-`pnpm check:smoke` 验证编译后的 `lib/` 产物能够在纯 Node.js 下正常加载（捕获源码解析模式下的 Vitest 无法暴露的导出缺失或构建遗漏问题），并执行 `apps/cli/lib/main.js help`。
+`pnpm check:smoke` 在纯 Node 中加载编译 `lib/` 导出、包命令及 CLI 帮助。`pnpm check:final-smoke` 两次运行固定的一小时 CLI 模拟，断言确定性输出、意图接受、可见字段白名单及自然退出。两者都不接受源码解析覆盖，缺少构建产物则失败。main 接收已认证产物而不重新构建，并针对运行时变更执行最终冒烟；该工作流由 [GitHub 配置](../.github/README.zh.md) 负责。
 
 ## 端到端套件
 
-命名为 `*.e2e.ts` 的文件不在默认运行范围内。[`vitest.e2e.config.ts`](../vitest.e2e.config.ts) 以相同的源码解析方式与 setup 文件收集它们；持续集成不运行这套配置。先执行 `pnpm build`，再运行：
+[scripts/check/source/suites.ts](../scripts/check/source/suites.ts) 中的 CI 清单将每个 E2E 分类为无密钥源码集成、编译产物或可选外部认证；未分类 E2E 会使计划失败。`pnpm test:source` 执行快速源码车道，`pnpm test:integration` 执行重型无密钥源码车道，`pnpm test:artifacts` 执行构建产物车道。选定范围作为配置数据传入，不拼接长参数列表。必需集成／产物用例不能静默跳过，可选 MCP 参考服务器用例单独标识。源码和产物执行会清理模型凭据。快速源码子进程和 worker 仅继承 `--conditions=@game-agent/source`；获批集成与产物车道移除该全局标志，使显式源码／编译子进程保持各自启动契约，缺少编译入口时不能静默回退到源码。
+
+[`vitest.e2e.config.ts`](../vitest.e2e.config.ts) 保留为显式按需的环境相关运行，不作为常规 CI 入口。先执行 `pnpm build`，再运行：
 
 ```bash
 pnpm exec vitest run --config vitest.e2e.config.ts [<file or directory> ...]

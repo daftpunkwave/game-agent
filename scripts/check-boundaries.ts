@@ -1,7 +1,7 @@
 /**
  * Responsibilities: Enforce package boundaries: declared dependencies, runtime declarations that source files use, imports only through declared package entries, an acyclic package graph, layer rules for the game protocol and agent runtime packages, no Node I/O modules in cognition packages, isolation of third-party SDKs, separation of the Host and Client compiler faces, and the `gameAgent.client` declaration rules for browser and Node-hosted Client packages (both in `scripts/compiler-faces.ts`).
  * Contracts: Scans `packages/<group>/<name>` and `apps/<name>`; prints every violation and exits with code 1 when any exists.
- * Constraints: Static text analysis of import specifiers; run with `node scripts/check-boundaries.ts` from the repository root.
+ * Constraints: TypeScript syntax analysis of literal module references; run with `node scripts/check-boundaries.ts` from the repository root.
  * A bundle package (`gameAgent.bundle` in its manifest) uses the packages its patch rows name, and a dependency on a
  * bundle counts as used: profiles load bundles and their plugins by name, not through imports.
  * Service use is matched by property and string names, so a name shared with an unrelated property can keep a peer that
@@ -11,6 +11,7 @@
 import { readFile, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { clientDeclarationViolations, faceViolations } from './compiler-faces.ts'
+import { collectModuleReferences } from './check/static/module-references.ts'
 
 /** Manifest sections whose entries ship with the package and must be used by its source files. */
 const RUNTIME_SECTIONS = ['dependencies', 'optionalDependencies', 'peerDependencies'] as const
@@ -36,6 +37,8 @@ interface WorkspacePackage {
   readonly isBundle: boolean
   /** Packages named by the plugin rows of the bundle's patch files; a bundle uses them by loading them at boot. */
   readonly bundleUses: ReadonlySet<string>
+  /** Node-hosted Client commands are resolved as process metadata, never imported into Host code. */
+  readonly isNodeCommand: boolean
 }
 
 /**
@@ -90,14 +93,6 @@ const CONFINED_IMPORTS: readonly { readonly prefix: string; readonly groups: rea
 const COGNITION_PACKAGES = new Set(['@game-agent/behavior-tree', '@game-agent/decision', '@game-agent/agent-runtime'])
 const COGNITION_FORBIDDEN = ['node:net', 'node:http', 'node:https', 'node:child_process', 'node:fs', 'node:fs/promises', 'ws']
 
-const IMPORT_PATTERN = /(?:^|\n)\s*(?:import|export)\s(?:(?!\b(?:import|export)\b)[^'"])*?from\s+['"]([^'"]+)['"]|(?<![.\w$])import\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*import\s+['"]([^'"]+)['"]/g
-
-/**
- * Uses of a dependency without an import statement: run-time module lookups, and module augmentations that add
- * fields to a dependency's declarations (for example session event types).
- */
-const NON_IMPORT_USE_PATTERN = /(?<![.\w$])(?:require|require\.resolve|import\.meta\.resolve)\(\s*['"]([^'"]+)['"]\s*\)|(?:^|\n)\s*declare\s+module\s+['"]([^'"]+)['"]/g
-
 /** Kernel `Context` augmentations, whose fields name the services a package provides. */
 const CONTEXT_AUGMENTATION_PATTERN = /declare\s+module\s+['"]@game-agent\/kernel['"]\s*\{\s*(?:export\s+)?interface\s+Context\s*\{([\s\S]*?)\n\s*\}/g
 const SERVICE_FIELD_PATTERN = /^\s*(?:readonly\s+)?([A-Za-z_$][\w$]*)\??\s*:/gm
@@ -137,6 +132,26 @@ const SELF_CONTAINED_FIXTURES: readonly { readonly dir: string; readonly scope: 
   { dir: 'packages/typert/generator/tests/fixtures', scope: '@fixture/' },
 ]
 
+const EXTERNAL_RESOLUTION_FIXTURE_TESTS = new Set([
+  'packages/boot/app-boot/tests/profile-resolution.spec.ts',
+  'packages/boot/app-boot/tests/profile-resolution-service.spec.ts',
+  'packages/boot/app-boot/tests/profile.spec.ts',
+  'packages/boot/hmr/tests/package-manifest.spec.ts',
+  'apps/cli/tests/resolved-profile-boot.spec.ts',
+])
+
+const SOURCE_LAUNCH_TOOLING: ReadonlyMap<string, readonly string[]> = new Map([
+  ['packages/sandbox/sandbox-local/src/index.ts', ['tsx/esm/api']],
+  ['packages/sdk/client/src/launch.ts', ['tsx/esm']],
+  ['packages/session/session-persistence-jsonl/src/migration-verifier.ts', ['tsx/esm/api', 'tsx/cjs/api']],
+  ['packages/subprocess/subprocess-local/src/runner-launch.ts', ['tsx/esm']],
+  ['apps/cli/src/commands/attach.ts', ['tsx/esm']],
+])
+
+const SOURCE_LAUNCH_ENTRIES: ReadonlyMap<string, readonly string[]> = new Map([
+  ['packages/sandbox/sandbox-local/src/index.ts', ['@game-agent/sandbox-windows-acl/src/runner.ts']],
+])
+
 /** Whether source text reaches a kernel service by property access or by name, as in an `inject` list. */
 function usesService(text: string, service: string): boolean {
   return new RegExp(`\\.${service}\\b|['"]${service}['"]`).test(text)
@@ -165,7 +180,8 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
     name: string
     devDependencies?: Record<string, string>
     exports?: unknown
-    gameAgent?: { bundle?: { patch?: string | string[] } }
+    bin?: Record<string, unknown>
+    gameAgent?: { bundle?: { patch?: string | string[] }; client?: { platform?: unknown } }
   } & Partial<Record<RuntimeSection, Record<string, string>>>
   const exportsField = manifest.exports
   const entries = typeof exportsField === 'object' && exportsField !== null && Object.keys(exportsField).every((key) => key.startsWith('.'))
@@ -190,12 +206,14 @@ async function loadPackage(dir: string, group: string): Promise<WorkspacePackage
     publishesTypert: entries.includes('./typert') || entries.includes('./remote'),
     isBundle: bundlePatches !== undefined,
     bundleUses,
+    isNodeCommand: group === 'client' && manifest.gameAgent?.client?.platform === 'node'
+      && typeof manifest.bin === 'object' && manifest.bin !== null && Object.keys(manifest.bin).length > 0,
     name: manifest.name,
     group,
     dir,
     runtimeDeclarations,
     services,
-    dependencies: new Set([...Object.keys(manifest.dependencies ?? {}), ...Object.keys(manifest.peerDependencies ?? {})]),
+    dependencies: new Set(runtimeDeclarations.keys()),
     devDependencies: new Set(Object.keys(manifest.devDependencies ?? {})),
   }
 }
@@ -254,15 +272,15 @@ async function main(): Promise<number> {
         const fixtureScopes = SELF_CONTAINED_FIXTURES
           .filter((fixture) => kind === 'tests' && where.startsWith(fixture.dir.slice(0, fixture.dir.lastIndexOf('/fixtures') + 1)))
           .map((fixture) => fixture.scope)
+        const references = collectModuleReferences(text, file)
         if (kind === 'src') {
           sourceText += `\n${text}`
-          for (const match of text.matchAll(IMPORT_PATTERN)) sourceUses.add(packageNameOf(match[1] ?? match[2] ?? match[3] ?? '.'))
-          for (const match of text.matchAll(NON_IMPORT_USE_PATTERN)) sourceUses.add(packageNameOf(match[1] ?? match[2] ?? '.'))
+          for (const reference of references) sourceUses.add(packageNameOf(reference.specifier))
         }
-        for (const match of text.matchAll(IMPORT_PATTERN)) {
-          const specifier = match[1] ?? match[2] ?? match[3]
-          // Relative paths, template-built names, and URL-scheme specifiers (for example virtual modules a test registers) are not packages.
-          if (specifier === undefined || specifier.startsWith('.') || specifier.includes('${') || /^[a-z][a-z0-9+.-]*:/.test(specifier) && !specifier.startsWith('node:') || specifier.startsWith('node:') && !COGNITION_FORBIDDEN.includes(specifier)) continue
+        for (const { specifier, typeOnly, kind: referenceKind, externalParent } of references) {
+          if (referenceKind === 'augmentation') continue
+          // Relative paths and URL-scheme specifiers (for example virtual modules a test registers) are not packages.
+          if (specifier.startsWith('.') || /^[a-z][a-z0-9+.-]*:/.test(specifier) && !specifier.startsWith('node:') || specifier.startsWith('node:') && !COGNITION_FORBIDDEN.includes(specifier)) continue
           const name = packageNameOf(specifier)
           if (kind === 'src' && COGNITION_PACKAGES.has(item.name) && COGNITION_FORBIDDEN.includes(specifier)) {
             violations.push(`${where}: ${item.name} is a cognition package and must not import ${specifier}`)
@@ -271,28 +289,31 @@ async function main(): Promise<number> {
           // Tests may use the repository-wide test tooling declared in the root devDependencies.
           if (specifier.startsWith('node:') || kind === 'tests' && rootDevDependencies.has(name)) continue
           if (fixtureScopes.some((scope) => specifier.startsWith(scope))) continue
-          if (name === item.name) {
-            // Tests may exercise the public entry of the package under test by name; sources import their own files
-            // relatively, except the generated `./typert` and `./remote` entries, which exist only under `lib/`.
+          if (kind === 'tests' && externalParent === true && EXTERNAL_RESOLUTION_FIXTURE_TESTS.has(where)) continue
+          if (kind === 'src' && referenceKind === 'resolve' && rootDevDependencies.has(name) && SOURCE_LAUNCH_TOOLING.get(where)?.includes(specifier)) continue
+          if (name === item.name && referenceKind !== 'resolve') {
+            // Generated self entries only exist under lib; source imports of ordinary self entries remain relative.
             const generatedEntry = specifier === `${name}/typert` || specifier === `${name}/remote`
             if (kind !== 'tests' && !(generatedEntry && item.publishesTypert)) violations.push(`${where}: import files of the same package relatively, not as ${specifier}`)
             continue
           }
-          const typeOnly = /^\s*(?:import|export)\s+type\s/.test(match[0])
-          // A type-only import of a package that ships no JavaScript (`mdast`) is declared through its `@types/` package.
           const typesName = `@types/${name.startsWith('@') ? name.slice(1).replace('/', '__') : name}`
-          const declared = item.dependencies.has(name) || ((kind === 'tests' || typeOnly) && (item.devDependencies.has(name) || item.devDependencies.has(typesName)))
+          const declared = name === item.name || item.dependencies.has(name)
+            || ((kind === 'tests' || typeOnly) && (item.devDependencies.has(name) || item.devDependencies.has(typesName)))
+            || (kind === 'tests' && typeOnly && rootDevDependencies.has(typesName))
           if (!declared) violations.push(`${where}: ${name} is imported but not declared in ${kind === 'src' ? 'dependencies' : 'dependencies or devDependencies'}`)
           const target = workspace.get(name)
           const subpath = `.${specifier.slice(name.length)}`
-          // Tests, and the test-support packages whose sources only tests load, may reach individual source modules
-          // (for example to mock them, or to boot a browser client the way its shell does) when the package maps ./src/*.
           const testSourceImport = (kind === 'tests' || item.group === 'test-support') && target?.exposesSource === true && subpath.startsWith('./src/')
-          if (target !== undefined && specifier !== name && !target.entries.has(subpath) && !testSourceImport) {
+          const sourceLaunchResolution = referenceKind === 'resolve' && target?.exposesSource === true
+            && target.entries.has('./runner') && SOURCE_LAUNCH_ENTRIES.get(where)?.includes(specifier) === true
+          if (target !== undefined && specifier !== name && !target.entries.has(subpath) && !testSourceImport && !sourceLaunchResolution) {
             violations.push(`${where}: ${specifier} is not an entry declared in the exports of ${name}`)
           }
           const targetGroup = target?.group
-          if (kind === 'src' && LAYERED_PACKAGES.has(item.name) && targetGroup !== undefined && !(ALLOWED_GROUPS[item.group] ?? []).includes(targetGroup)) {
+          const nodeCommandMetadata = item.group === 'apps' && referenceKind === 'resolve'
+            && subpath === './package.json' && target?.isNodeCommand === true
+          if (kind === 'src' && !nodeCommandMetadata && name !== item.name && LAYERED_PACKAGES.has(item.name) && targetGroup !== undefined && !(ALLOWED_GROUPS[item.group] ?? []).includes(targetGroup)) {
             violations.push(`${where}: ${item.group} packages must not depend on ${targetGroup} package ${name}`)
           }
           for (const confined of CONFINED_IMPORTS) {
@@ -324,4 +345,4 @@ async function main(): Promise<number> {
   return violations.length === 0 ? 0 : 1
 }
 
-process.exitCode = await main()
+if (import.meta.main) process.exitCode = await main()
