@@ -69,7 +69,7 @@ kind: "package-reference"
 
 ### 设计概念
 
-`NodePtcRuntime` 声明注入 `['fs', 'subprocess', 'sandbox', 'sandboxPolicy']` 并通过 `createExecution()` 选定执行模式，使用 Node 内置 `stripTypeScriptTypes` 进行语法擦除（并通过 `src/environment.ts` 抑制实验性特性告警）。每个 `ProgramWorker` 在私有控制信道（基于换行分隔 JSON 的 `birpc`，协议版本 `PROGRAM_PROTOCOL_VERSION = 5`）上拉起执行 `runNodeMain` 的受限子进程，先将 `process.env` 清空至最小启动变量集合（`STARTUP_ENVIRONMENT_NAMES`），再由 `OutputLedger` 按字节预算会计输出。保留型子进程以 `stateOwner` 为键缓存在 `WeakMap` 中，直至 `release(owner)` 或 `PolicyProcesses` 监听到会话 `sandbox/mode` 变更并排空旧进程后才允许下一轮准入。
+`NodePtcRuntime` 声明注入 `['fs', 'subprocess', 'sandbox', 'sandboxPolicy']` 并通过 `createExecution()` 选定执行模式，使用 Node 内置 `stripTypeScriptTypes` 进行语法擦除（并通过 `src/environment.ts` 抑制实验性特性告警）。每个 `ProgramWorker` 在私有控制信道（基于换行分隔 JSON 的 `birpc`，协议版本 `PROGRAM_PROTOCOL_VERSION = 5`）上拉起执行 `runNodeMain` 的受限子进程，先将 `process.env` 清空至最小启动变量集合（`STARTUP_ENVIRONMENT_NAMES`），再由 `OutputLedger` 按字节预算会计输出。保留型子进程以 `stateOwner` 为键缓存在 `WeakMap` 中，直至 `release(owner)` 或 `PolicyProcesses` 监听到会话 `sandbox/mode` 变更并排空旧进程后才允许下一轮准入。完整输出通知在接收当轮立即计入，避免同轮取消提前关闭输出准入；取消后才收到的通知仍会被丢弃。
 
 ### 源码映射
 
