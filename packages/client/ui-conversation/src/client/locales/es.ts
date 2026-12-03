@@ -70,7 +70,7 @@ export const es = {
   'settings.enter.description': 'Qué hacen los botones Intro y Enviar mientras el agente se está ejecutando; Cmd/Ctrl+Enter usa el otro comportamiento',
   'settings.enter.queue': 'cola',
   'settings.enter.steer': 'Redirigir',
-  'hero.headline': 'Hacia lo desconocido',
+  'hero.headline': 'Inicia una nueva sesión',
   'hero.preview': 'Vista previa',
   'hero.chooseWorkspace': 'Elige espacio de trabajo',
   'header.more': 'Más acciones',

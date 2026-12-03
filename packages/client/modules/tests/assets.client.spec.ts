@@ -56,7 +56,7 @@ describe('packageAssetRevision', () => {
 describe('packageAssetRevisionedPath', () => {
   it.each([
     ['photo.png', 'photo-a9993e364706.png'],
-    ['icons/whale@2x.png', 'icons/whale@2x-a9993e364706.png'],
+    ['icons/mark@2x.png', 'icons/mark@2x-a9993e364706.png'],
     ['icons/badge.zh.svg', 'icons/badge.zh-a9993e364706.svg'],
     ['icons.v2/photo', 'icons.v2/photo-a9993e364706'],
     ['icons/.png', 'icons/.png-a9993e364706'],
@@ -70,8 +70,8 @@ describe('packageAssetReference', () => {
     expect(packageAssetReference('@scope/pkg', 'icons/a b#?%-a9993e364706.svg'))
       .toBe('plugins/@scope/pkg/assets/icons/a%20b%23%3F%25-a9993e364706.svg')
     // Characters encodeURIComponent keeps would end an unquoted CSS url().
-    expect(packageAssetReference('plain', "whale(2x)!'*-a9993e364706.png"))
-      .toBe('plugins/plain/assets/whale%282x%29%21%27%2A-a9993e364706.png')
+    expect(packageAssetReference('plain', "mark(2x)!'*-a9993e364706.png"))
+      .toBe('plugins/plain/assets/mark%282x%29%21%27%2A-a9993e364706.png')
   })
 
   it('addresses the document-relative form of the plugin asset route without a query', () => {

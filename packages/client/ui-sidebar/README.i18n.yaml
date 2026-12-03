@@ -3,14 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-sidebar/README.md
 /:
-  en: 5fb8347f7e94bb79
-  zh: fc716f099f2e5bda
+  en: 0f0a524afa6e1460
+  zh: a9fd77c7a1dd279e
 /game-agent-client-ui-sidebar:
   en: a12bfb1393873aa0
   zh: c6d20102d83e8e52
 /game-agent-client-ui-sidebar/summary:
-  en: 9ff32da7bd6259aa
-  zh: c157bf8e721614b3
+  en: 79cd57d569abd8b9
+  zh: 0cda129cd9e9adbf
 /game-agent-client-ui-sidebar/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,8 +18,8 @@
   en: bbd3b8e6b9d87124
   zh: 9d387d1925599c13
 /game-agent-client-ui-sidebar/use-this-package/brand-and-new-session:
-  en: 5549ab2c4b170383
-  zh: 70ed50087693577f
+  en: 85a11ded4bd80402
+  zh: f391e700ab9110b7
 /game-agent-client-ui-sidebar/use-this-package/global-panel-entries:
   en: c0434112ae12b04a
   zh: 20da5afa27de5177

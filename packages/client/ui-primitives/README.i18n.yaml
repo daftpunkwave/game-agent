@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-primitives/README.md
 /:
-  en: 2271c6b68a3058b4
-  zh: 251e73efb132c1f4
+  en: 1c1564a73bb774d0
+  zh: 927405b560f3d725
 /game-agent-client-ui-primitives:
   en: 20e691d8ff6ba871
   zh: 20e691d8ff6ba871
@@ -18,11 +18,11 @@
   en: 3b87c2879de19612
   zh: 2131a86e8be7883f
 /game-agent-client-ui-primitives/use-this-package/component-catalog:
-  en: 3a3fff52a5f85117
-  zh: ac507f20c85bd266
+  en: 7d243873c521643e
+  zh: 4bc3a51ec5bf8f3d
 /game-agent-client-ui-primitives/use-this-package/controls-and-icons:
-  en: e9c55ae58b5fd3ce
-  zh: 9783f819433e7308
+  en: 89c9945474dbd8a7
+  zh: ac60baa4cc975e60
 /game-agent-client-ui-primitives/use-this-package/rendering-agent-output:
   en: a0338a16629721fa
   zh: b2a625fdaeafdbbc
@@ -54,8 +54,8 @@
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
 /game-agent-client-ui-primitives/known-limitations-and-deferred-work:
-  en: 01324e366224f9f7
-  zh: 69298debc7129ff1
+  en: 6d568508e513724b
+  zh: 7571344d83147f64
 /game-agent-client-ui-primitives/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

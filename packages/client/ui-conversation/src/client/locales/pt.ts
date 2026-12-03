@@ -70,7 +70,7 @@ export const pt = {
   'settings.enter.description': 'O que o botão Enter e o botão Enviar fazem enquanto o agente está em execução; Cmd/Ctrl+Enter usa o outro comportamento',
   'settings.enter.queue': 'Fila',
   'settings.enter.steer': 'Orientar',
-  'hero.headline': 'Para o desconhecido',
+  'hero.headline': 'Inicie uma nova sessão',
   'hero.preview': 'Visualização',
   'hero.chooseWorkspace': 'Escolha o espaço de trabalho',
   'header.more': 'Mais ações',

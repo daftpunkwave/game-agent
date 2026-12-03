@@ -70,7 +70,7 @@ export const de = {
   'settings.enter.description': 'Was die Eingabetaste und die Schaltfläche „Senden“ bewirken, während der Agent ausgeführt wird; Cmd/Strg+Enter verwendet das andere Verhalten',
   'settings.enter.queue': 'Warteschlange',
   'settings.enter.steer': 'Lenken',
-  'hero.headline': 'Ins Unbekannte',
+  'hero.headline': 'Neue Sitzung starten',
   'hero.preview': 'Vorschau',
   'hero.chooseWorkspace': 'Wählen Sie einen Arbeitsbereich',
   'header.more': 'Weitere Aktionen',

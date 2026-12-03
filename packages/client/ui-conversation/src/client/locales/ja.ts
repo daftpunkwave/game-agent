@@ -70,7 +70,7 @@ export const ja = {
   'settings.enter.description': 'エージェントの実行中にEnterキーと送信ボタンが行う動作。Cmd/Ctrl+Enterではもう一方の動作になります',
   'settings.enter.queue': 'キュー',
   'settings.enter.steer': '指示を変更',
-  'hero.headline': '未知への挑戦',
+  'hero.headline': '新しいセッションを始める',
   'hero.preview': 'プレビュー',
   'hero.chooseWorkspace': 'ワークスペースを選択',
   'header.more': 'その他の操作',

@@ -70,7 +70,7 @@ export const ru = {
   'settings.enter.description': 'Что делают кнопки «Ввод» и «Отправить» во время работы агента; Cmd/Ctrl+Enter использует другое поведение.',
   'settings.enter.queue': 'Очередь',
   'settings.enter.steer': 'Направить',
-  'hero.headline': 'В неизвестность',
+  'hero.headline': 'Начните новый сеанс',
   'hero.preview': 'Предварительный просмотр',
   'hero.chooseWorkspace': 'Выберите рабочее пространство',
   'header.more': 'Другие действия',

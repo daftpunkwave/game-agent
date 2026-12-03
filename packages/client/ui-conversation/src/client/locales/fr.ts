@@ -70,7 +70,7 @@ export const fr = {
   'settings.enter.description': "Ce que font Entrée et le bouton Envoyer pendant l'exécution de l'agent ; Cmd/Ctrl+Entrée utilise l'autre comportement",
   'settings.enter.queue': "File d'attente",
   'settings.enter.steer': 'Guider',
-  'hero.headline': "Dans l'inconnu",
+  'hero.headline': 'Démarrer une nouvelle session',
   'hero.preview': 'Aperçu',
   'hero.chooseWorkspace': 'Choisir un espace de travail',
   'header.more': 'Autres actions',
