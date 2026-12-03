@@ -16,7 +16,7 @@
 | [遥测与追踪](telemetry.zh.md) | `telemetry`（`trace`、`otel`）、`session/session-telemetry*` | 结构化 `TraceRecord` 接收器、过滤回放与隔离的 OTLP 导出通道 |
 | [微内核](kernel.zh.md) | `kernel`（`kernel`、`kit`、`schema`、`group`、`loader`、`include`、`hmr`、`timer`、`logger-console`） | 响应式 `Context`、插件 fiber、`effect` 清理、强类型事件与 YAML/schema 加载 |
 | [核心编排](core.zh.md) | `core`（`agent-runtime`、`agent`、`agent-loop`、`scope`、`system-prompt`、`tools`、`tool-executor-*`、`session`） | 游戏客户端运行循环与 kernel agent 宿主、工具注册/执行器、系统提示词组装与作用域隔离 |
-| [会话与上下文](session.zh.md) | `session`、`session-query`、`compaction`、`context`、`preset`、`goal`、`schedule`、`todo`、`interaction`、`feedback`、`attachment` | 事件溯源会话、分版本 JSONL/SQLite 格式、投影缓存、查询、压缩、目标与审批交互 |
+| [会话与上下文](session.zh.md) | `session`、`session-query`、`compaction`、`context`、`preset`、`skill`、`goal`、`schedule`、`todo`、`interaction`、`feedback`、`attachment` | 事件溯源会话、分版本 JSONL/SQLite 格式、投影缓存、查询、压缩、技能、目标与审批交互 |
 | [模型接入](llm.zh.md) | `llm`、`credentials`、`guard` | `ModelAdapter`、OpenAI 兼容与 Anthropic Messages 客户端、认证、重试与用量计量 |
-| [执行与沙箱](execution-and-sandbox.zh.md) | `fs`、`shell`、`subprocess`、`sandbox`、`terminal`、`ptc-runtime`、`spill`、`workspace`、`native`、`jobs`、`subagent`、`util` | 本地与操作系统级沙箱文件/shell 执行、PTC 运行时、spill 落盘、后台任务与子智能体 |
-| [API、SDK 与引导](api-and-sdk.zh.md) | `api`、`sdk`、`typert`、`host`、`client`、`boot`、`bundle`、`settings`、`storage`、`identity`、`test-support` | 控制器服务、Typert RPC 远程方法、JSON-RPC 服务端、Web 宿主、profile 启动与组合包 |
+| [执行与沙箱](execution-and-sandbox.zh.md) | `fs`、`shell`、`subprocess`、`sandbox`、`terminal`、`ptc-runtime`、`spill`、`workspace`、`native`、`jobs`、`subagent`、`mcp`、`workflow`、`web`、`deliverables`、`util` | 本地与操作系统级沙箱文件/shell 执行、PTC 运行时、spill 落盘、后台任务、子智能体与 MCP/网页/工作流/交付物工具 |
+| [API、SDK 与引导](api-and-sdk.zh.md) | `api`、`sdk`、`typert`、`host`、`client`、`boot`、`bundle`、`settings`、`storage`、`identity`、`experimental`、`test-support` | 控制器服务、Typert RPC 远程方法、JSON-RPC 服务端、Web 宿主、浏览器/终端客户端、profile 启动、组合包与实验性宿主插件 |

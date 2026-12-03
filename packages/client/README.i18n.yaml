@@ -3,23 +3,32 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/README.md
 /:
-  en: c973630e8e149420
-  zh: dcceda4461ad1519
-/client-client-connections-stores-and-uploads:
-  en: 1daa190c32428ee3
-  zh: 19c67d42cea8030c
-/client-client-connections-stores-and-uploads/summary:
-  en: 69f29c0567f3b9c3
-  zh: bea564e0287b458d
-/client-client-connections-stores-and-uploads/table-of-contents:
+  en: ac749956c8bcf6ff
+  zh: e9e17f4eed68db58
+/client-client-connections-stores-uploads-and-browser-ui:
+  en: fc004880c3159047
+  zh: cdc3ae01d0656f1a
+/client-client-connections-stores-uploads-and-browser-ui/summary:
+  en: ac91550866f76a50
+  zh: f7de0725dde9165c
+/client-client-connections-stores-uploads-and-browser-ui/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 1879a567e9a26d46
-/client-client-connections-stores-and-uploads/packages:
-  en: e1c582e51c236926
-  zh: ba8c5da67bac563d
-/client-client-connections-stores-and-uploads/related-documentation:
+/client-client-connections-stores-uploads-and-browser-ui/packages:
+  en: 4aba8e943aac27d3
+  zh: f97f4717c5da13e1
+/client-client-connections-stores-uploads-and-browser-ui/packages/connections-runtime-and-core-client-services:
+  en: 05c5fadfa281132c
+  zh: 8ea612bf92d8a855
+/client-client-connections-stores-uploads-and-browser-ui/packages/browser-ui-infrastructure-and-shell:
+  en: 44e6ec7dd90b23ec
+  zh: 2acb08656d8d3717
+/client-client-connections-stores-uploads-and-browser-ui/packages/browser-ui-domain-plugins:
+  en: 38e21479aca0dde8
+  zh: 40444c5d399408d7
+/client-client-connections-stores-uploads-and-browser-ui/related-documentation:
   en: 82cafbfe195e693d
   zh: 3f19153cb7813c0c
-/client-client-connections-stores-and-uploads/dev-note:
+/client-client-connections-stores-uploads-and-browser-ui/dev-note:
   en: b75c8458928b72b9
   zh: 003ba4e17b4b5269

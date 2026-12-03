@@ -10,7 +10,9 @@ import { FileAccountDataStore } from '@game-agent/simulated-game'
 import { loadAccountDirectory, startSimulatedGameServer } from '@game-agent/simulated-game-server'
 import { CliError, numberOption, type Output } from '../io.ts'
 
+/** Environment variable supplying the service credential for MCP endpoints and `/service/*` routes. */
 export const SERVICE_KEY_ENV = 'GAME_AGENT_SIM_SERVICE_KEY'
+/** Optional environment variable supplying the control credential for `/control/clock`. */
 export const CONTROL_KEY_ENV = 'GAME_AGENT_SIM_CONTROL_KEY'
 
 /** Run the `sim-server` command until interrupted. */

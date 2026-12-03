@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-`session` 分组在 [`@game-agent/session`](../core/session/README.zh.md) 事件日志之上构建持久化、版本演化、增量状态投影、遥测导出与工作目录绑定。内部清晰划分为：相邻版本格式与迁移编解码器（`session-format*`）、存储 seam 及 JSONL/SQLite 实现（`session-persistence*`、`session-checkpoint-policy`）、日志折叠投影（`session-projection*`、`session-stats`、`session-title`、`session-turn-outline`）、供输出流共用的运行事件投影（`session-run-events`）、OTLP 遥测（`session-telemetry*`）及 `working-directory`。
+`session` 分组在 [`@game-agent/session`](../core/session/README.zh.md) 事件日志之上构建持久化、版本演化、增量状态投影、遥测导出与工作目录绑定。内部划分为：相邻版本格式与迁移编解码器（`session-format*`）、存储 seam 及 JSONL/SQLite 实现（`session-persistence*`、`session-checkpoint-policy`）、日志折叠投影（`session-projection*`、`session-stats`、`session-title`、`session-turn-outline`）、共用的运行事件投影（`session-run-events`）、引用控件（`message-quotes`）、OTLP 遥测（`session-telemetry*`）及 `working-directory`。
 
 ## 目录
 
@@ -22,10 +22,11 @@ kind: "package-group"
 <a id="packages"></a>
 ## 包列表
 
-`packages/session/` 下包含十八个直属工作区包：
+`packages/session/` 下包含二十个直属工作区包：
 
 | 包目录 | 服务键 / 类型 | 职责 |
 |---|---|---|
+| [`message-quotes/`](message-quotes/README.zh.md) | 插件（`package-reference`） | 客户端选区引用控件与 Markdown 引用块渲染 |
 | [`session-format/`](session-format/README.zh.md) | 工具库（`package-library`） | 纯流式相邻会话格式迁移链与目录引擎 |
 | [`session-format-catalog/`](session-format-catalog/README.zh.md) | 工具库（`package-library`） | 构建期生成的官方格式编解码与全量迁移目录（`v0` → `v4`） |
 | [`session-format-v0-to-v1/`](session-format-v0-to-v1/README.zh.md) | 工具库（`package-library`） | 冻结的 `v0` 编解码器与到共享结构 `v1` 的迁移 |

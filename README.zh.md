@@ -8,7 +8,7 @@ game-agent 是一个面向语言模型 agent（智能体）的开源运行时，
 
 它的设计初衷，是让游戏 AI（人工智能）不再只是写死的脚本 NPC，而成为真正的参与者：持有独立账号、遵守承诺、记住谁曾提供过帮助、在夜间休眠，并在凌晨三点主城遇袭时及时做出反应。
 
-> **当前状态：早期开发中。** 运行时核心、行为树（behavior tree）引擎、网关、模拟游戏（simulated game）、MCP 传输层、集群（fleet）模型、kernel（插件内核）、能力插件栈与 CLI（命令行界面）均已实现并具备测试覆盖。终端接管视图、Web 控制台与桌面端应用仍在路线图上。接口后续可能发生变更。
+> **当前状态：早期开发中。** 运行时核心、行为树（behavior tree）引擎、网关、模拟游戏（simulated game）、MCP 传输层、集群（fleet）模型、kernel（插件内核）、能力插件栈、CLI（命令行界面）、终端接入客户端与 Web 界面均已实现并具备测试覆盖。集群实时监控 TUI（终端用户界面）与桌面端应用仍在路线图上。接口后续可能发生变更。
 
 ## 为什么需要新的运行时
 
@@ -28,7 +28,7 @@ Game (local mod | online game server)
   ⇅  Gateway             ingress: settle intents → crop to player-visible → tag player text → inbox
                          egress:  validate → quota → record in ledger → jitter → send
   ⇅  Agent runtime       behavior tree ticks on events and timers; AI nodes run bounded model decisions
-  ⇄  Control plane       CLI today · terminal attach, web console, desktop next
+  ⇄  Control plane       CLI, terminal attach, web UI today · desktop next
 ```
 
 - **MCP 只是一种接入方式，而非整体架构。** 它适合本地模组以及对外暴露工具的游戏服桥接器。拥有私有客户端协议的在线游戏则通过直连传输适配器对接。二者共同隐藏在统一的 `TransportAdapter` 端口之后。
@@ -109,17 +109,17 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 |---|---|---|
 | 文档中心 | [docs/README.zh.md](docs/README.zh.md) | 架构设计、开发配置、测试策略、子系统参考、实操手册（cookbook）、用户指南与双语规范 |
 | 工作区包 | [packages/README.zh.md](packages/README.zh.md) | 分层运行时包与 kernel 能力包分组索引（`@game-agent/*`） |
-| 应用程序 | [apps/README.zh.md](apps/README.zh.md) | 面向用户的可执行程序入口，当前包含 [apps/cli](apps/cli/README.zh.md) |
+| 应用程序 | [apps/README.zh.md](apps/README.zh.md) | 面向用户的可执行程序与前端入口（[apps/cli](apps/cli/README.zh.md)、[apps/web](apps/web/README.zh.md)） |
 | 运行示例 | [examples/README.zh.md](examples/README.zh.md) | 可直接运行的行为树、可见性策略与 MCP 配置示例 |
 | 仓库脚本 | [scripts/README.zh.md](scripts/README.zh.md) | 构建、边界、文件头、许可声明、冒烟、提交规范与文档质量门禁 |
 | GitHub 自动化 | [.github/README.zh.md](.github/README.zh.md) | CI 工作流、PR／Issue 模板与依赖许可检查配置 |
 | 智能体工程规范 | [.agents/README.zh.md](.agents/README.zh.md) | 工程宪章规范目录与可复用文档技能 |
 
-层间约定详见 [docs/architecture.zh.md](docs/architecture.zh.md)，全部 50 个分组、233 个工作区包索引详见 [packages/README.zh.md](packages/README.zh.md)。
+层间约定详见 [docs/architecture.zh.md](docs/architecture.zh.md)，全部 50 个分组、270 个工作区包索引详见 [packages/README.zh.md](packages/README.zh.md)。
 
 ## 路线图
 
-- 用于实时监控集群的 TUI（终端用户界面），随后提供 Web 控制台与桌面端应用。
+- 用于实时监控集群的 TUI 与桌面端应用。
 - 支持进程重启恢复的持久化收件箱与意图账本存储。
 - 面向在线游戏的 WebSocket/HTTP 传输适配器模板。
 - 用于离线评估 AI 决策节点的已录制决策回放能力。

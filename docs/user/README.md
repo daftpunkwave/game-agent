@@ -76,6 +76,24 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 
 Trace records stream to `stdout` (and to `trace` if configured). Press `Ctrl+C` (`SIGINT` or `SIGTERM`) for graceful shutdown and sink flushing. See [`examples/local-mcp-game`](../../examples/local-mcp-game/README.md) for ready-to-edit files.
 
+## Serving the simulated game over MCP
+
+Use `sim-server` to serve the multi-account [`@game-agent/simulated-game`](../../packages/transport/simulated-game/README.md) over MCP on a loopback port so external `game-agent run` processes can play it against an accelerated clock:
+
+```sh
+GAME_AGENT_SIM_SERVICE_KEY=0123456789abcdef pnpm game-agent sim-server --port 18090 --rate 60
+```
+
+| Flag | Default | Purpose |
+|---|---|---|
+| `--port <n>` | `18090` | Loopback port (`0` selects an ephemeral port) |
+| `--rate <n>` | `1` | Game milliseconds elapsed per real millisecond |
+| `--accounts <file>` | (built-in) | JSON account directory file |
+| `--data-dir <dir>` | (in-memory) | Directory for atomic per-account data files |
+| `--hidden-view` | `false` | Expose an unlisted `intel` view in snapshots to test visibility cropping |
+
+`GAME_AGENT_SIM_SERVICE_KEY` is required (at least 16 characters), and `GAME_AGENT_SIM_CONTROL_KEY` optionally protects `/control/clock`. See [`examples/simulated-game-server`](../../examples/simulated-game-server/README.md) for multi-agent configurations.
+
 ## Managing agent fleets
 
 Use `fleet <action> --file <fleet.json>` to manage agent pools, operator takeover leases, spending limits, versioned behavior tree templates, and rollouts atomically:
@@ -106,9 +124,24 @@ Pass launcher flags (`--profile`, `--from-default-profile`, `--patch`, `--dump-c
 ```sh
 pnpm game-agent --profile headless "inspect workspace"
 pnpm game-agent --profile custom --from-default-profile headless "run task"
+pnpm game-agent --profile host --port 3080
+pnpm game-agent --profile web
 pnpm game-agent --profile headless --dump-config
 pnpm game-agent --profile headless --dump-default-config
 pnpm game-agent --profile headless --dump-config-schema
 ```
 
-Any token after the launcher flags is forwarded untouched to `@game-agent/cmdline` (`ctx.cmdlineArgs`). When a profile fails to boot, the launcher persists a private (`0600`) startup report under `$GAME_AGENT_HOME/logs/startup-*.log` and prints its path to `stderr`.
+Shipped profile templates in `@game-agent/app-boot` cover `headless` (one-shot CLI tasks, `--json` for NDJSON run events), `host` ([`@game-agent/host-app`](../../packages/bundle/host-app/README.md) long-lived loopback host without a browser UI), `web` ([`@game-agent/web-app`](../../packages/bundle/web-app/README.md) browser UI served on `127.0.0.1:3080` and opened automatically unless `--no-open` is passed), `sdk`, and `sdk-minimal`. Any token after the launcher flags is forwarded untouched to `@game-agent/cmdline` (`ctx.cmdlineArgs`). When a profile fails to boot, the launcher persists a private (`0600`) startup report under `$GAME_AGENT_HOME/logs/startup-*.log` and prints its path to `stderr`.
+
+## Attaching to a running host
+
+Use `attach` ([`@game-agent/client-attach`](../../packages/client/attach/README.md)) to connect from a terminal to a running `--profile host` (or `--profile web`), follow a session, send prompts, and answer approvals or questions. Without a positional `<url>`, `attach` reads `GAME_AGENT_ATTACH_URL` or `$GAME_AGENT_HOME/attach/<profile>.url` (`--profile` defaults to `host`):
+
+```sh
+pnpm game-agent attach --list
+pnpm game-agent attach --new
+pnpm game-agent attach --last
+pnpm game-agent attach --session <id> --json --exit-on-idle
+```
+
+Pass `--session <id>`, `--last`, or `--new` to select a session, `--no-answer` to observe without claiming forwarded approvals or questions, and `--reconnect-timeout <s>` (default `60`) to bound reconnection retries. In interactive mode, type text to queue a message, or use `/steer <text>`, `/cancel`, `y <ref>` / `n <ref>`, `a <ref> <answer>`, `/pending`, and `/detach` (the host and session keep running).

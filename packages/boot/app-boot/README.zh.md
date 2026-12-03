@@ -75,7 +75,7 @@ import {
 | [index.ts](src/index.ts) | 实现 `boot()`、`auditStartupEntries()`、`installFailLoud()`、环境/补丁加载器及主导出 |
 | [profile.ts](src/profile.ts) | 管理 profile 初始化、补丁读取合并、条目组合与清理规范化 |
 | [profile-context.ts](src/profile-context.ts) | 通过 `ctx.profileContext` 暴露当前活跃 profile 元数据与路径 |
-| [profile-templates.ts](src/profile-templates.ts) | 定义 `web`、`headless`、`sdk` 与 `sdk-minimal` 四种 profile 启动模板 |
+| [profile-templates.ts](src/profile-templates.ts) | 定义 `web`、`headless`、`host`、`sdk` 与 `sdk-minimal` 五种 profile 启动模板 |
 | [service.ts](src/profile-resolution/service.ts) | 实现 `PluginPackages`（`ctx.pluginPackages`）、运行时 bundle 解析与版本兼容性状态 |
 | [config-schema/index.ts](src/config-schema/index.ts) | 借助 `@game-agent/schema` 生成统一的插件配置模式清单 |
 

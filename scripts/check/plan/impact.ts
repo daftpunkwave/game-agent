@@ -10,6 +10,7 @@ import ts from 'typescript'
 import { compareCodeUnits, git } from './changes.ts'
 import { repositoryTool } from '../../repository-tools.ts'
 
+/** Workspace package or app node with its normalized manifest dependencies. */
 export interface PackageNode {
   readonly name: string
   readonly dir: string
