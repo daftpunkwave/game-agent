@@ -23,6 +23,7 @@
     "packages/client/ui-chat/tests/config.host.spec.ts",
     "packages/client/ui-conversation/tests/config.host.spec.ts",
     "packages/client/ui-session-status/tests/status.host.spec.ts",
+    "packages/client/ui-settings-general/tests/config.host.spec.ts",
     "packages/client/ui-settings/tests/config.host.spec.ts",
     "packages/client/ui-theme/tests/config.host.spec.ts",
     "packages/client/ui-trajectory/tests/tool-results.host.spec.ts"
@@ -146,6 +147,12 @@
     },
     {
       "path": "./packages/client/ui-settings/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-settings-general/tsconfig.host.json"
+    },
+    {
+      "path": "./packages/client/ui-settings-models/tsconfig.host.json"
     },
     {
       "path": "./packages/client/ui-theme/tsconfig.host.json"

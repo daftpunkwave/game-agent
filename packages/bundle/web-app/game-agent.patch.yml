@@ -46,6 +46,12 @@
     - id: client-hmr
       name: '@game-agent/client-hmr'
 
+    # Plugin configuration and the credential store over Typert Remote, for the Settings pages: describe and mutate
+    # each plugin entry's configuration, and set or clear stored credentials. The host profile leaves it out: the
+    # Settings pages are its only client.
+    - id: settings-controller
+      name: '@game-agent/api-settings-controller'
+
     # ── browser plugin roster (gameAgent.client rows; node halves are host rows) ──
 
     # Dual-face: the node half scans this tree, composes the page boot data, and serves /plugins/<id>/client.js;
@@ -61,6 +67,10 @@
 
     - id: shortcuts
       name: '@game-agent/client-shortcuts'
+
+    # The shortcut reference overlay and its row on the General settings page.
+    - id: ui-shortcuts
+      name: '@game-agent/client-ui-shortcuts'
 
     - id: ui-layout
       name: '@game-agent/client-ui-layout'
@@ -91,6 +101,14 @@
 
     - id: ui-settings
       name: '@game-agent/client-ui-settings'
+
+    # The Settings panel: its chrome, the General and Plugins sections, and the welcome notice.
+    - id: ui-settings-general
+      name: '@game-agent/client-ui-settings-general'
+
+    # The Models section and the first-run provider prompt.
+    - id: ui-settings-models
+      name: '@game-agent/client-ui-settings-models'
 
     - id: ui-conversation
       name: '@game-agent/client-ui-conversation'
@@ -140,3 +158,22 @@
     # Goal surface: the goal bar in the input dock over the goal session projection.
     - id: ui-goal
       name: '@game-agent/client-ui-goal'
+
+    # Model selection: the /model command and the composer seat over the session model catalog.
+    - id: ui-model-selection
+      name: '@game-agent/client-ui-model-selection'
+
+    # Permission presets: the composer chip and the /permission picker, plus the default-preset settings row.
+    - id: ui-permission
+      name: '@game-agent/client-ui-permission-presets'
+
+    # Plugin pages on the Settings Plugins section, one per Host plugin entry; each registers its card while the
+    # Host serves that entry's configuration.
+    - id: ui-settings-shell
+      name: '@game-agent/client-ui-settings-shell'
+
+    - id: ui-settings-agent-loop
+      name: '@game-agent/client-ui-settings-agent-loop'
+
+    - id: ui-settings-subagent
+      name: '@game-agent/client-ui-settings-subagent'

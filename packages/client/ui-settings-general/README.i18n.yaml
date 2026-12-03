@@ -1,0 +1,64 @@
+# Bilingual-pair consistency record for packages/client/ui-settings-general/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-settings-general/README.md
+/:
+  en: 72b863a1b1715321
+  zh: 274c51b5a2487839
+/game-agent-client-ui-settings-general:
+  en: fad40a36fd7fc38f
+  zh: fad40a36fd7fc38f
+/game-agent-client-ui-settings-general/summary:
+  en: 7d2ef98619e94ceb
+  zh: 32a6ce23d9b36ac8
+/game-agent-client-ui-settings-general/table-of-contents:
+  en: c70d04baca0434f1
+  zh: e0361f83e76dd846
+/game-agent-client-ui-settings-general/use-this-package:
+  en: 1952dbd055ce5ae7
+  zh: 7407febe6f7a3baf
+/game-agent-client-ui-settings-general/use-this-package/the-general-section:
+  en: 4185527ef72fc47f
+  zh: 52587461166363a2
+/game-agent-client-ui-settings-general/use-this-package/the-plugins-section:
+  en: 21eb02fefb758ac5
+  zh: a1c2e3ba19c4ad02
+/game-agent-client-ui-settings-general/use-this-package/opening-the-configuration-file:
+  en: 597df68b5913e8d7
+  zh: bc9114f3e877679a
+/game-agent-client-ui-settings-general/use-this-package/onboarding-steps:
+  en: 2dbc413f9a478ad9
+  zh: 2595d5ca5ce55988
+/game-agent-client-ui-settings-general/understand-the-implementation:
+  en: 2ba62c7be5b79052
+  zh: 9220e867a0e88076
+/game-agent-client-ui-settings-general/understand-the-implementation/ledger-projections:
+  en: fd99444278ab8530
+  zh: 2efc5831c7e19be1
+/game-agent-client-ui-settings-general/understand-the-implementation/connection-recovery:
+  en: e37fb7df883ea356
+  zh: c972524e56c6d6c2
+/game-agent-client-ui-settings-general/understand-the-implementation/host-release-changes:
+  en: d69569a89c6f46a1
+  zh: bb94fa6e9c3ff7ff
+/game-agent-client-ui-settings-general/understand-the-implementation/document-availability:
+  en: ff1aec9eb1a87a79
+  zh: eb91ab8bef59742d
+/game-agent-client-ui-settings-general/understand-the-implementation/host-half:
+  en: 5d722d055516f905
+  zh: e7a236f0ff84f7ff
+/game-agent-client-ui-settings-general/further-exploration:
+  en: ad4af998d5dd3c09
+  zh: 5abc5ba43975a65b
+/game-agent-client-ui-settings-general/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-settings-general/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: de54f3467ef3b9be
+/game-agent-client-ui-settings-general/known-limitations-and-deferred-work:
+  en: 52de52a2e47f19be
+  zh: 6563420f00e9bb79
+/game-agent-client-ui-settings-general/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

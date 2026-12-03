@@ -1,0 +1,61 @@
+# Bilingual-pair consistency record for packages/client/ui-settings-models/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-settings-models/README.md
+/:
+  en: d71f9dc34d318b9a
+  zh: bfbcb073e90f131b
+/game-agent-client-ui-settings-models:
+  en: 38f4fc805d9d9bc7
+  zh: 38f4fc805d9d9bc7
+/game-agent-client-ui-settings-models/summary:
+  en: 1f3bc5cd8af1e06d
+  zh: 115626adaa91656e
+/game-agent-client-ui-settings-models/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-settings-models/use-this-package:
+  en: 765b1c43f60b89e1
+  zh: 5e722c7c9bebde8b
+/game-agent-client-ui-settings-models/use-this-package/api-keys:
+  en: fdacf38418d6f8ee
+  zh: de031dff1f129a3e
+/game-agent-client-ui-settings-models/use-this-package/editing-a-provider:
+  en: 79840abbb77e7567
+  zh: 1eda7e093780a17c
+/game-agent-client-ui-settings-models/use-this-package/adding-and-deleting-providers:
+  en: 59472e717c2f87be
+  zh: dc2a51a5a40138bc
+/game-agent-client-ui-settings-models/use-this-package/first-run-dialogs:
+  en: f950baeff2fc359e
+  zh: 23be2da7f70b4e5b
+/game-agent-client-ui-settings-models/use-this-package/extension-slots:
+  en: f189054d94011e95
+  zh: 4dd0cea464a30ed6
+/game-agent-client-ui-settings-models/understand-the-implementation:
+  en: b4adb51e0ceff8da
+  zh: 238873b13d0660cf
+/game-agent-client-ui-settings-models/understand-the-implementation/validation:
+  en: 979fef6a21cc13e6
+  zh: c49a6e1fe2dd4ae0
+/game-agent-client-ui-settings-models/understand-the-implementation/concurrency-and-credentials:
+  en: 4435fd05e73082e7
+  zh: 55e06f34b21f41ef
+/game-agent-client-ui-settings-models/understand-the-implementation/onboarding-coordinator:
+  en: 8c47718805a2a926
+  zh: 2a467f5d36acd296
+/game-agent-client-ui-settings-models/further-exploration:
+  en: d686ffbab7804069
+  zh: 227a88f2cb0cdc7d
+/game-agent-client-ui-settings-models/model-experience:
+  en: 3120df665299c634
+  zh: 1d9f365d091d0d2a
+/game-agent-client-ui-settings-models/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: 9779c98fff4c949a
+/game-agent-client-ui-settings-models/known-limitations-and-deferred-work:
+  en: 7699166c8ec35b95
+  zh: 33add35b6285a048
+/game-agent-client-ui-settings-models/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

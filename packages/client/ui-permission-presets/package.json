@@ -1,0 +1,66 @@
+{
+  "name": "@game-agent/client-ui-permission-presets",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Permission surfaces: a new-session default in General settings and a current-session /permission popup over the permissions projection",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/api-session-controller",
+        "@game-agent/client-connection",
+        "@game-agent/client-locale",
+        "@game-agent/client-ui-commands",
+        "@game-agent/client-ui-conversation",
+        "@game-agent/api-remotes",
+        "@game-agent/client-ui-settings"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/api-session-controller": "workspace:*",
+    "@game-agent/client-connection": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-commands": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-input-trigger": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
+    "@game-agent/remote-mock": "workspace:*",
+    "@game-agent/session": "workspace:*"
+  },
+  "dependencies": {
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "clsx": "^2.0.0",
+    "react": "^18.2.0"
+  }
+}

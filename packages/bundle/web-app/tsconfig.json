@@ -10,6 +10,9 @@
   ],
   "references": [
     {
+      "path": "../../api/settings-controller"
+    },
+    {
       "path": "../../boot/app-boot"
     },
     {
@@ -58,6 +61,12 @@
       "path": "../../client/ui-layout"
     },
     {
+      "path": "../../client/ui-model-selection"
+    },
+    {
+      "path": "../../client/ui-permission-presets"
+    },
+    {
       "path": "../../client/ui-reference"
     },
     {
@@ -74,6 +83,24 @@
     },
     {
       "path": "../../client/ui-settings/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-settings-agent-loop"
+    },
+    {
+      "path": "../../client/ui-settings-general/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-settings-models/tsconfig.host.json"
+    },
+    {
+      "path": "../../client/ui-settings-shell"
+    },
+    {
+      "path": "../../client/ui-settings-subagent"
+    },
+    {
+      "path": "../../client/ui-shortcuts"
     },
     {
       "path": "../../client/ui-sidebar"

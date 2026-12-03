@@ -1,0 +1,57 @@
+{
+  "name": "@game-agent/client-ui-settings-models",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Models settings and shared product-onboarding dialogs over existing settings and credential joins",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "@game-agent/source": "./src/client/index.ts",
+      "types": "./lib/client-face/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "gameAgent": {
+    "client": {
+      "inject": [
+        "@game-agent/client-ui-settings",
+        "@game-agent/client-locale",
+        "@game-agent/api-remotes"
+      ],
+      "platform": "web"
+    }
+  },
+  "dependencies": {
+    "@game-agent/api-remotes": "workspace:*",
+    "@game-agent/client-store": "workspace:*",
+    "@game-agent/client-ui-primitives": "workspace:*",
+    "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/client-ui-slots": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/util-text-search": "workspace:*",
+    "react": "^18.2.0"
+  },
+  "peerDependencies": {
+    "@game-agent/kernel": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/client-config": "workspace:*",
+    "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-test-runtime": "workspace:*",
+    "@game-agent/client-ui-renderer": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/remote-mock": "workspace:*",
+    "@game-agent/util-values": "workspace:*"
+  }
+}

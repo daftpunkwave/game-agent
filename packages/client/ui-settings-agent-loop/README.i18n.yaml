@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for packages/client/ui-settings-agent-loop/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-settings-agent-loop/README.md
+/:
+  en: f323f7a7ce5b8141
+  zh: 07e561c9ce52b4bb
+/game-agent-client-ui-settings-agent-loop:
+  en: dab347cb8996efd0
+  zh: dab347cb8996efd0
+/game-agent-client-ui-settings-agent-loop/summary:
+  en: 42fc4bae4890b0f7
+  zh: b11cbdc801aefb56
+/game-agent-client-ui-settings-agent-loop/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-settings-agent-loop/use-this-package:
+  en: 189a3f8d22570043
+  zh: 6bda29a5eff7d4bd
+/game-agent-client-ui-settings-agent-loop/understand-the-implementation:
+  en: 6412d65e7c17da6a
+  zh: 530d8b53c355efba
+/game-agent-client-ui-settings-agent-loop/further-exploration:
+  en: e813a4d0592b2856
+  zh: 8356775c414dfccd
+/game-agent-client-ui-settings-agent-loop/model-experience:
+  en: 6b7c6f82ab6c8435
+  zh: 4517689c899abcbe
+/game-agent-client-ui-settings-agent-loop/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/game-agent-client-ui-settings-agent-loop/known-limitations-and-deferred-work:
+  en: 4618f99cab06ba2d
+  zh: b77328e55203863d
+/game-agent-client-ui-settings-agent-loop/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

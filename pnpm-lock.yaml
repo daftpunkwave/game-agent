@@ -1876,6 +1876,9 @@ importers:
 
   packages/bundle/web-app:
     dependencies:
+      '@game-agent/api-settings-controller':
+        specifier: workspace:*
+        version: link:../../api/settings-controller
       '@game-agent/app-boot':
         specifier: workspace:*
         version: link:../../boot/app-boot
@@ -1924,6 +1927,12 @@ importers:
       '@game-agent/client-ui-layout':
         specifier: workspace:*
         version: link:../../client/ui-layout
+      '@game-agent/client-ui-model-selection':
+        specifier: workspace:*
+        version: link:../../client/ui-model-selection
+      '@game-agent/client-ui-permission-presets':
+        specifier: workspace:*
+        version: link:../../client/ui-permission-presets
       '@game-agent/client-ui-reference':
         specifier: workspace:*
         version: link:../../client/ui-reference
@@ -1942,6 +1951,24 @@ importers:
       '@game-agent/client-ui-settings':
         specifier: workspace:*
         version: link:../../client/ui-settings
+      '@game-agent/client-ui-settings-agent-loop':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-agent-loop
+      '@game-agent/client-ui-settings-general':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-general
+      '@game-agent/client-ui-settings-models':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-models
+      '@game-agent/client-ui-settings-shell':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-shell
+      '@game-agent/client-ui-settings-subagent':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-subagent
+      '@game-agent/client-ui-shortcuts':
+        specifier: workspace:*
+        version: link:../../client/ui-shortcuts
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
@@ -3038,6 +3065,143 @@ importers:
         specifier: workspace:*
         version: link:../../core/session
 
+  packages/client/ui-model-selection:
+    dependencies:
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/util-text-search':
+        specifier: workspace:*
+        version: link:../../util/text-search
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@game-agent/agent':
+        specifier: workspace:*
+        version: link:../../core/agent
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-commands':
+        specifier: workspace:*
+        version: link:../ui-commands
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-input-trigger':
+        specifier: workspace:*
+        version: link:../ui-input-trigger
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../../llm/llm
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/typert-protocol':
+        specifier: workspace:*
+        version: link:../../typert/protocol
+
+  packages/client/ui-permission-presets:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      clsx:
+        specifier: ^2.0.0
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-commands':
+        specifier: workspace:*
+        version: link:../ui-commands
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
+      '@game-agent/client-ui-input-trigger':
+        specifier: workspace:*
+        version: link:../ui-input-trigger
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/permission-presets':
+        specifier: workspace:*
+        version: link:../../interaction/permission-presets
+      '@game-agent/remote-mock':
+        specifier: workspace:*
+        version: link:../../test-support/remote-mock
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+
   packages/client/ui-primitives:
     dependencies:
       '@game-agent/client-store':
@@ -3386,6 +3550,282 @@ importers:
       react:
         specifier: ^18.2.0
         version: 18.3.1
+
+  packages/client/ui-settings-agent-loop:
+    dependencies:
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+
+  packages/client/ui-settings-general:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      clsx:
+        specifier: ^2.0.0
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
+    devDependencies:
+      '@game-agent/api-remote-access':
+        specifier: workspace:*
+        version: link:../../api/remote-access
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-session-controller':
+        specifier: workspace:*
+        version: link:../../api/session-controller
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-connection':
+        specifier: workspace:*
+        version: link:../connection
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-modules':
+        specifier: workspace:*
+        version: link:../modules
+      '@game-agent/client-shortcuts':
+        specifier: workspace:*
+        version: link:../shortcuts
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-layout':
+        specifier: workspace:*
+        version: link:../ui-layout
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/client-ui-sidebar':
+        specifier: workspace:*
+        version: link:../ui-sidebar
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/remote-mock':
+        specifier: workspace:*
+        version: link:../../test-support/remote-mock
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@game-agent/settings':
+        specifier: workspace:*
+        version: link:../../settings/settings
+
+  packages/client/ui-settings-models:
+    dependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/util-text-search':
+        specifier: workspace:*
+        version: link:../../util/text-search
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/client-config':
+        specifier: workspace:*
+        version: link:../config
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/remote-mock':
+        specifier: workspace:*
+        version: link:../../test-support/remote-mock
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+
+  packages/client/ui-settings-shell:
+    dependencies:
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+
+  packages/client/ui-settings-subagent:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+
+  packages/client/ui-shortcuts:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/util-text-search':
+        specifier: workspace:*
+        version: link:../../util/text-search
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-shortcuts':
+        specifier: workspace:*
+        version: link:../shortcuts
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-layout':
+        specifier: workspace:*
+        version: link:../ui-layout
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
 
   packages/client/ui-sidebar:
     dependencies:
@@ -10373,6 +10813,12 @@ importers:
       '@game-agent/client-ui-layout':
         specifier: workspace:*
         version: link:../../client/ui-layout
+      '@game-agent/client-ui-model-selection':
+        specifier: workspace:*
+        version: link:../../client/ui-model-selection
+      '@game-agent/client-ui-permission-presets':
+        specifier: workspace:*
+        version: link:../../client/ui-permission-presets
       '@game-agent/client-ui-reference':
         specifier: workspace:*
         version: link:../../client/ui-reference
@@ -10391,6 +10837,24 @@ importers:
       '@game-agent/client-ui-settings':
         specifier: workspace:*
         version: link:../../client/ui-settings
+      '@game-agent/client-ui-settings-agent-loop':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-agent-loop
+      '@game-agent/client-ui-settings-general':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-general
+      '@game-agent/client-ui-settings-models':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-models
+      '@game-agent/client-ui-settings-shell':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-shell
+      '@game-agent/client-ui-settings-subagent':
+        specifier: workspace:*
+        version: link:../../client/ui-settings-subagent
+      '@game-agent/client-ui-shortcuts':
+        specifier: workspace:*
+        version: link:../../client/ui-shortcuts
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
