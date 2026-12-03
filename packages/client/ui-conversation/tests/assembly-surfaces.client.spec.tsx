@@ -4,12 +4,16 @@ import { apply as applyMenus, inject as injectMenus } from '@game-agent/client-u
 /** Conversation assembly acceptance independent of Tool presentation. */
 import './control-row-dom.ts'
 import { createSnapshotStore } from '@game-agent/client-store'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { act, cleanup, fireEvent, waitFor, within } from '@testing-library/react'
 import { useState } from 'react'
 import { LocaleRuntime } from '@game-agent/client-locale/client'
 import type { ISession } from '@game-agent/api-session-controller/client'
-import type { PropsRenderSlots } from '@game-agent/client-ui-slots'
+import type { PropsRenderSlots, PropsRenderFactories } from '@game-agent/client-ui-slots'
+import { apply as applyLayout, inject as injectLayout } from '@game-agent/client-ui-layout/client'
+import ShortcutsService from '@game-agent/client-shortcuts/client'
+import type { ConversationContentInputProps } from '../src/client/contract/slots.ts'
+import type { ConversationConfig } from '../src/types.ts'
 import {
   RemoteError, SlotTestRuntime, usePinnedBrowserLanguages, stubConfigForm,
 } from '@game-agent/client-test-runtime'
@@ -30,6 +34,12 @@ usePinnedBrowserLanguages('zh-CN')
 
 const SID = 's1' as SessionId
 
+declare module '@game-agent/client-ui-slots' {
+  interface SlotMap {
+    'start-occurrence': { kind: 'single'; scope: 'session' }
+  }
+}
+
 /** jsdom has no ResizeObserver; the composer seat publishes its height through one. */
 class ResizeObserverStub {
   observe(): void {}
@@ -39,6 +49,7 @@ class ResizeObserverStub {
 
 afterEach(() => {
   cleanup()
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 beforeEach(() => {
@@ -104,6 +115,265 @@ async function bench(opts?: { blank?: boolean }) {
   await runtime.mount({ inject: [...inject], apply }, syncedConfig({ busyEnter: 'queue', maxConcurrentFileUploads: 2 }))
   return runtime
 }
+
+const START_PAGE_KEYS = ['npc-management', 'game-integration', 'behavior-tree', 'deployment'] as const
+const START_PAGE_LOCALES = [
+  ['zh', ['NPC管理', '游戏接入', '行为树', '部署', '返回']],
+  ['en', ['NPC management', 'Game integration', 'Behavior tree', 'Deployment', 'Back']],
+  ['ja', ['NPC管理', 'ゲーム接続', 'ビヘイビアツリー', 'デプロイ', '戻る']],
+  ['es', ['Gestión de NPC', 'Integración de juegos', 'Árbol de comportamiento', 'Despliegue', 'Volver']],
+  ['fr', ['Gestion des PNJ', 'Intégration de jeux', 'Arbre de comportement', 'Déploiement', 'Retour']],
+  ['de', ['NPC-Verwaltung', 'Spielanbindung', 'Verhaltensbaum', 'Bereitstellung', 'Zurück']],
+  ['ru', ['Управление NPC', 'Подключение игры', 'Дерево поведения', 'Развёртывание', 'Назад']],
+  ['pt', ['Gestão de NPCs', 'Integração de jogos', 'Árvore de comportamento', 'Implantação', 'Voltar']],
+] as const
+
+async function startPagesBench(
+  configuration: { showStartPages?: boolean } = { showStartPages: true },
+  options: { withoutLayout?: boolean; noSession?: boolean } = {},
+) {
+  const runtime = await SlotTestRuntime.create()
+  onTestFinished(() => runtime.dispose())
+  const errors = vi.fn()
+  onTestFinished(runtime.slots.onEntryError(errors))
+  const openSession = provideWorkspaceNavigation(runtime)
+  const openWorkspace = vi.spyOn(runtime.ctx.uiWorkspace, 'openWorkspace')
+  runtime.ctx.provide('configForms', {
+    developerTools: { enabled: createSnapshotStore(true) }, get: () => stubConfigForm().scope,
+  } as never)
+  const locale = new LocaleRuntime(runtime.ctx)
+  runtime.ctx.provide('locale', locale)
+  for (const [id] of START_PAGE_LOCALES.slice(2)) {
+    runtime.ctx.effect(() => locale.addLanguage({ id, label: id, fallback: 'en' }))
+  }
+  runtime.slots.installLocale(locale)
+  await runtime.mount(ShortcutsService, syncedConfig({}))
+  await runtime.mount({ inject: [...injectMenus], apply: applyMenus }, syncedConfig({ resolutionTimeoutMs: 1000 }))
+  if (options.withoutLayout === true) {
+    await runtime.root.declare(LAYOUT_CHILDREN, AppRoot)
+  } else {
+    runtime.releasePanelInfoSource()
+    runtime.ctx.provide('theme', {
+      getTheme: () => ({
+        preference: 'light', active: { id: 'light', colorScheme: 'light', tokens: {} },
+        fontSizes: { text: 14, code: 13, terminal: 13 },
+        fontFamilies: { text: '', code: '', terminal: '' },
+      }),
+    } as never)
+    await runtime.mount({ inject: [...injectLayout], apply: applyLayout })
+  }
+  if (options.noSession !== true) {
+    await runtime.sessions.add({
+      id: SID, summary: { title: 'S', displayTitle: 'S', cwd: '/proj', blank: true }, snapshot: { blank: true },
+    })
+    openSession(SID)
+    await runtime.workspaces.update((draft) => {
+      draft.items = [{ workspaceId: 'w1', title: 'Proj', path: '/proj', sessionIds: [SID] }] as never
+    })
+  }
+  const registrations = vi.spyOn(runtime.slots, 'register')
+  const fixedConfig = syncedConfig<ConversationConfig>({ busyEnter: 'queue', maxConcurrentFileUploads: 2 })
+  const showStartPages = createSnapshotStore(configuration.showStartPages)
+  const feature = await runtime.mount({ inject: [...inject], apply }, {
+    busyEnter: fixedConfig.busyEnter,
+    maxConcurrentFileUploads: fixedConfig.maxConcurrentFileUploads,
+    showStartPages: {
+      get: showStartPages.getSnapshot, getSnapshot: showStartPages.getSnapshot, subscribe: showStartPages.subscribe,
+    },
+  })
+  const view = runtime.renderRoot()
+  const registrationDisposer = (name: string, key?: string): (() => void) => {
+    const index = registrations.mock.calls.findIndex(([entry]) =>
+      entry.name === name && ('key' in entry ? entry.key : undefined) === key)
+    const result = index < 0 ? undefined : registrations.mock.results[index]
+    if (result?.type !== 'return' || typeof result.value !== 'function') {
+      throw new Error(`missing registration for ${name}:${key ?? ''}`)
+    }
+    return result.value as () => void
+  }
+  return { runtime, feature, view, errors, registrationDisposer, openWorkspace, showStartPages }
+}
+
+describe('start-page navigation through the assembled main slot', () => {
+  it.each(START_PAGE_KEYS)('opens %s and returns without changing the Session or its draft', async (key) => {
+    const b = await startPagesBench()
+    const index = START_PAGE_KEYS.indexOf(key)
+    const label = START_PAGE_LOCALES[0][1][index]!
+    const input = b.runtime.ctx.conversation.input.for(b.runtime.sessions.scope(SID)!)
+    const ids = b.runtime.sessions.list.getSnapshot().ids
+    act(() => { input.setDraft('Keep this draft') })
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ...START_PAGE_KEYS])
+    fireEvent.click(b.view.getByRole('button', { name: label }))
+    expect(b.runtime.ctx.layout.panelInfo.getSnapshot()).toEqual({ activePanelId: key })
+    const title = b.view.getByRole('heading', { name: label, level: 1 })
+    expect(title.parentElement?.textContent).toBe(`${label}返回`)
+    expect(b.view.getAllByRole('button')).toHaveLength(1)
+    expect(b.view.queryByRole('textbox')).toBeNull()
+    fireEvent.click(b.view.getByRole('button', { name: '返回' }))
+    expect(b.runtime.ctx.layout.panelInfo.getSnapshot()).toEqual({ activePanelId: null })
+    expect(b.view.container.querySelector('[data-conversation-session]')?.getAttribute('data-conversation-session')).toBe(SID)
+    expect(b.runtime.ctx.conversation.input.for(b.runtime.sessions.scope(SID)!)).toBe(input)
+    expect(input.state.getSnapshot().draft).toBe('Keep this draft')
+    expect(b.view.getByRole('textbox').textContent).toBe('Keep this draft')
+    expect(b.runtime.sessions.list.getSnapshot().ids).toBe(ids)
+    expect(b.runtime.sessions.list.getSnapshot().byId[SID]?.retainedBy.mainView).toBe(1)
+    expect(b.openWorkspace).not.toHaveBeenCalled()
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it.each(START_PAGE_LOCALES)('localizes all entry, title, and Back labels in %s', async (locale, labels) => {
+    const b = await startPagesBench()
+    act(() => { b.runtime.ctx.locale.setLocale(locale) })
+    for (const [index, key] of START_PAGE_KEYS.entries()) {
+      const label = labels[index]!
+      fireEvent.click(b.view.getByRole('button', { name: label }))
+      expect(b.runtime.ctx.layout.panelInfo.getSnapshot().activePanelId).toBe(key)
+      expect(b.view.getByRole('heading', { name: label, level: 1 }).parentElement?.textContent).toBe(`${label}${labels[4]}`)
+      fireEvent.click(b.view.getByRole('button', { name: labels[4] }))
+      expect(b.runtime.ctx.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+    }
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it.each([{}, { showStartPages: false }])('keeps the default and disabled configuration free of pages and buttons: %j', async (config) => {
+    const b = await startPagesBench(config)
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
+    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
+      expect(b.view.queryByRole('button', { name: label })).toBeNull()
+    }
+    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it('unregisters an active page when the synced opt-in is disabled and can enable it again', async () => {
+    const b = await startPagesBench({ showStartPages: false })
+    const input = b.runtime.ctx.conversation.input.for(b.runtime.sessions.scope(SID)!)
+    act(() => { input.setDraft('Keep the draft while toggling') })
+    act(() => { b.showStartPages.set(true) })
+    await b.runtime.flush()
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ...START_PAGE_KEYS])
+    fireEvent.click(b.view.getByRole('button', { name: '部署' }))
+    act(() => { b.showStartPages.set(false) })
+    await b.runtime.flush()
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
+    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.runtime.ctx.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+    expect(b.view.queryByRole('button', { name: '部署' })).toBeNull()
+    expect(b.view.getByRole('textbox').textContent).toBe('Keep the draft while toggling')
+    act(() => { b.showStartPages.set(true) })
+    await b.runtime.flush()
+    expect(b.runtime.slots.entries('main')).toHaveLength(5)
+    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(1)
+    expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
+    expect(input.state.getSnapshot().draft).toBe('Keep the draft while toggling')
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it('offers the same registered pages on the no-Session home without creating a Session', async () => {
+    const b = await startPagesBench(undefined, { noSession: true })
+    fireEvent.click(b.view.getByRole('button', { name: '游戏接入' }))
+    expect(b.view.getByRole('heading', { name: '游戏接入' })).toBeTruthy()
+    fireEvent.click(b.view.getByRole('button', { name: '返回' }))
+    expect(b.runtime.sessions.list.getSnapshot().ids).toEqual([])
+    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.openWorkspace).not.toHaveBeenCalled()
+  })
+
+  it('withholds an entry when its main-panel registration is removed', async () => {
+    const b = await startPagesBench()
+    const removePage = b.registrationDisposer('main', 'npc-management')
+    act(removePage)
+    await b.runtime.flush()
+    expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
+    expect(b.view.getByRole('button', { name: '游戏接入' })).toBeTruthy()
+    expect(b.runtime.ctx.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it('has no fallback buttons when the navigation slot loses its registrant', async () => {
+    const b = await startPagesBench()
+    act(b.registrationDisposer('conversation.hero.navigation'))
+    await b.runtime.flush()
+    for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
+      expect(b.view.queryByRole('button', { name: label })).toBeNull()
+    }
+    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it('waits for the layout service without installing unavailable navigation controls', async () => {
+    const b = await startPagesBench(undefined, { withoutLayout: true })
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
+    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it('unloads all registrations and lets the existing layout retention return an active page to safe main', async () => {
+    const b = await startPagesBench()
+    const layout = b.runtime.ctx.layout
+    fireEvent.click(b.view.getByRole('button', { name: '部署' }))
+    expect(layout.panelInfo.getSnapshot().activePanelId).toBe('deployment')
+    await b.feature.dispose()
+    await b.runtime.flush()
+    expect(b.runtime.slots.entries('main')).toHaveLength(0)
+    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.runtime.slots.spec('conversation.hero.navigation')).toBeUndefined()
+    expect(layout.panelInfo.getSnapshot()).toEqual({ activePanelId: null })
+    expect(b.runtime.ctx.layout).toBe(layout)
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+
+  it('removes the entries when the ordinary Session leaves the Hero and preserves its editor', async () => {
+    const b = await startPagesBench()
+    const editor = b.view.getByRole('textbox')
+    expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
+    await b.runtime.sessions.updateSessionSnapshot(SID, state => { state.blank = false })
+    expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
+    expect(b.view.getByRole('textbox')).toBe(editor)
+  })
+
+  it.each([
+    { variant: 'embedded', phase: 'hero', hero: true },
+    { variant: 'main', phase: 'hero', hero: true, headline: 'Custom welcome' },
+    { variant: 'main', phase: 'active', hero: false },
+    { variant: 'main', phase: 'settling', hero: true },
+    { variant: 'main', phase: 'hero', hero: true, subagent: true },
+  ] as const)('keeps navigation out of an excluded Factory occurrence: %j', async (occurrence) => {
+    const b = await startPagesBench()
+    const child = 'child-1' as SessionId
+    await b.runtime.sessions.add({ id: child, snapshot: {
+      blank: true,
+      ...('subagent' in occurrence ? { subagent: {
+        address: { parentSessionId: SID, childSessionId: child, mode: 'continuable' as const },
+      } } : {}),
+    } })
+    const reference = b.runtime.sessions.retain(child)
+    onTestFinished(() => { reference.release() })
+    const input: ConversationContentInputProps = {
+      variant: occurrence.variant, phase: occurrence.phase, hero: occurrence.hero,
+      ...('headline' in occurrence ? { headline: occurrence.headline } : {}),
+      onWorkspaceSelected: async () => {},
+    }
+    b.runtime.slots.register({
+      name: 'shell.bottom', children: { 'start-occurrence': { kind: 'single', scope: 'session' } },
+    }, ({ renderSlot, SessionProvider }: PropsRenderSlots<'start-occurrence'>) => (
+      <SessionProvider session={reference}>{renderSlot('start-occurrence', {})}</SessionProvider>
+    ))
+    b.runtime.slots.register({ name: 'start-occurrence' }, ({ renderFactorySlot }: PropsRenderFactories) => (
+      renderFactorySlot('conversation.content', input)
+    ))
+    await b.runtime.flush()
+    const bottom = b.view.container.querySelector<HTMLElement>('[data-shell-bottom]')!
+    for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
+      expect(within(bottom).queryByRole('button', { name: label })).toBeNull()
+    }
+    expect(bottom.querySelector('[data-conversation-content]')).not.toBeNull()
+    expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
+    expect(b.errors).not.toHaveBeenCalled()
+  })
+})
 
 describe('resident composer', () => {
   it('renders the locked view state while no session exists at all', async () => {

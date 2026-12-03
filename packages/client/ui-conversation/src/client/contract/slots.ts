@@ -13,7 +13,7 @@ import type {
   InjectFace, PropsLocale, PropsRenderFactories, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@game-agent/client-ui-slots'
 import type { SessionPendingInteraction } from '@game-agent/client-ui-session/client'
-import type {} from '@game-agent/client-ui-layout/client'
+import type { MainPanelId } from '@game-agent/client-ui-layout/client'
 import type { SessionId, SessionSeq } from '@game-agent/session/types'
 import type { WorkspaceId } from '@game-agent/workspace/types'
 import type { ComposerBlock } from './composer-blocks.ts'
@@ -298,6 +298,7 @@ declare module '@game-agent/client-ui-slots' {
     'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe'; owner: HeroAgentPresetOwnerProps }
     /** Compact options right-aligned in the New Session row after the workspace and preset controls; rendered only with a Session. */
     'conversation.hero.options': { kind: 'list'; scope: 'session' }
+    'conversation.hero.navigation': { kind: 'single'; scope: 'root' }
     /**
      * Full-width entries above the composer card; fixed overlays must portal to the document body
      * because the docked composer contains them.
@@ -387,6 +388,7 @@ declare module '@game-agent/client-ui-slots' {
         'conversation.hero.workspace': { kind: 'single'; scope: 'root' }
         'conversation.hero.agentPreset': { kind: 'single'; scope: 'session-maybe' }
         'conversation.hero.options': { kind: 'list'; scope: 'session' }
+        'conversation.hero.navigation': { kind: 'single'; scope: 'root' }
       }
       inject: ConversationInjected
       locale: 'conversation'
@@ -722,6 +724,30 @@ export interface HeroBrandMarkOwnerProps {
   /** Host class preserving the surrounding mark geometry. */
   className?: string | undefined
 }
+
+/** Navigation-only main-panel destination offered by the blank Conversation. */
+export interface ConversationStartPage {
+  readonly id: MainPanelId
+  readonly label: 'hero.navigation.npcs' | 'hero.navigation.game' | 'hero.navigation.tree' | 'hero.navigation.deploy'
+}
+
+/** Live page availability and navigation actions, owned by the layout registrant. */
+export interface HeroNavigationInjected {
+  readonly hooks: { readonly startPages: ObservableSnapshot<readonly ConversationStartPage[]> }
+  openPage: (id: MainPanelId) => void
+}
+
+export type HeroNavigationProps =
+  PropsRuntime<'conversation.hero.navigation'> & InjectFace<HeroNavigationInjected> & PropsLocale<'conversation'>
+
+/** Minimal title and return action supplied to a navigation destination. */
+export interface ConversationStartPageInjected {
+  readonly titleKey: ConversationStartPage['label']
+  back: () => void
+}
+
+export type ConversationStartPageProps =
+  PropsRuntime<'main'> & InjectFace<ConversationStartPageInjected> & PropsLocale<'conversation'>
 
 /** Full props of the resident optional-Session Conversation shell. */
 export type ConversationSlotProps =

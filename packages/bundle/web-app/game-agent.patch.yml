@@ -146,6 +146,8 @@
 
     - id: ui-conversation
       name: '@game-agent/client-ui-conversation'
+      config:
+        showStartPages: true
 
     - id: ui-approval
       name: '@game-agent/client-ui-approval'
