@@ -7,6 +7,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { basename, dirname, resolve } from 'node:path'
 import { fileDigest, projectFiles } from '../plan/changes.ts'
+import { repositoryTool } from '../../repository-tools.ts'
 
 /** Compiled paths are confined to known package/app output roots, including their directories. */
 export function safeMember(path: string): boolean {
@@ -25,8 +26,9 @@ export function packOutputs(root: string, archive: string): void {
     .filter((dir) => existsSync(resolve(root, dir)))
   if (directories.length === 0) throw new Error('No compiled workspace outputs exist')
   const archivePath = resolve(archive)
+  const tar = repositoryTool('tar', root)
   // GNU tar treats a drive-letter archive path as a remote host; a basename also works with Windows bsdtar.
-  execFileSync('tar', ['--exclude=node_modules', '-czf', basename(archivePath), '-C', root.replaceAll('\\', '/'), '--', ...directories], {
+  execFileSync(tar, ['--exclude=node_modules', '-czf', basename(archivePath), '-C', root.replaceAll('\\', '/'), '--', ...directories], {
     cwd: dirname(archivePath), stdio: 'inherit',
   })
 }
@@ -35,11 +37,12 @@ export function packOutputs(root: string, archive: string): void {
 export function restoreOutputs(root: string, archive: string, digest: string): void {
   if (!/^[a-f0-9]{64}$/.test(digest) || fileDigest(archive) !== digest) throw new Error('Compiled archive digest does not match the verification receipt')
   const archivePath = resolve(archive)
-  const members = execFileSync('tar', ['-tzf', basename(archivePath)], { cwd: dirname(archivePath), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/).filter(Boolean)
+  const tar = repositoryTool('tar', root)
+  const members = execFileSync(tar, ['-tzf', basename(archivePath)], { cwd: dirname(archivePath), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/).filter(Boolean)
   if (members.length === 0 || members.some((member) => !safeMember(member))) throw new Error('Compiled archive contains an unsafe path')
-  const descriptions = execFileSync('tar', ['-tvzf', basename(archivePath)], { cwd: dirname(archivePath), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/).filter(Boolean)
+  const descriptions = execFileSync(tar, ['-tvzf', basename(archivePath)], { cwd: dirname(archivePath), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split(/\r?\n/).filter(Boolean)
   if (descriptions.some((line) => !['-', 'd'].includes(line[0] ?? ''))) throw new Error('Compiled archive contains a link or special file')
-  execFileSync('tar', ['-xzf', basename(archivePath), '-C', root.replaceAll('\\', '/')], { cwd: dirname(archivePath), stdio: 'inherit' })
+  execFileSync(tar, ['-xzf', basename(archivePath), '-C', root.replaceAll('\\', '/')], { cwd: dirname(archivePath), stdio: 'inherit' })
 }
 
 if (import.meta.main) {

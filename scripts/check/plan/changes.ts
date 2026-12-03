@@ -8,12 +8,13 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { compareCodeUnits } from '../../../packages/kernel/kit/src/order.ts'
+import { repositoryTool } from '../../repository-tools.ts'
 
 export { compareCodeUnits } from '../../../packages/kernel/kit/src/order.ts'
 
 /** Execute a read-only Git command at a known repository root. */
 export function git(root: string, args: readonly string[]): string {
-  return execFileSync('git', [...args], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
+  return execFileSync(repositoryTool('git', root), [...args], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
 }
 
 /** Non-ignored project files, including files that have not been staged yet. */

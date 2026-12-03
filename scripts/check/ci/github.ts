@@ -8,10 +8,11 @@ import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { CheckPlan, CombinedReceipt, Platform, VerificationReceipt } from '../plan/contracts.ts'
 import { combinedReceiptMatches, fileDigest } from './receipt.ts'
+import { repositoryTool } from '../../repository-tools.ts'
 
 /** Read a JSON API result using the runner's read-only token or the developer's configured gh account. */
 export function api<T>(path: string): T {
-  return JSON.parse(execFileSync('gh', ['api', path], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })) as T
+  return JSON.parse(execFileSync(repositoryTool('gh'), ['api', path], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })) as T
 }
 
 export interface WorkflowRun {
@@ -53,7 +54,7 @@ export function downloadArtifact(repository: string, id: number, name: string, d
   const response = api<{ artifacts: { name: string; expired: boolean }[] }>(`repos/${repository}/actions/runs/${id}/artifacts?per_page=100`)
   if (!response.artifacts.some((artifact) => artifact.name === name && !artifact.expired)) return false
   mkdirSync(directory, { recursive: true })
-  execFileSync('gh', ['run', 'download', String(id), '--repo', repository, '--name', name, '--dir', directory], { stdio: 'inherit' })
+  execFileSync(repositoryTool('gh'), ['run', 'download', String(id), '--repo', repository, '--name', name, '--dir', directory], { stdio: 'inherit' })
   return true
 }
 

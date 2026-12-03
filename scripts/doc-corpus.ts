@@ -6,6 +6,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, lstatSync, readdirSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
+import { repositoryTool } from './repository-tools.ts'
 
 const SKIP_DIRS = new Set([
   '.git',
@@ -68,7 +69,7 @@ export function isPairingScopeCandidate(repoPath: string): boolean {
 export function discoverDocumentationFiles(root: string): DiscoveredFiles {
   const discovered: string[] = []
   if (hasGitCheckout(root)) {
-    const inventory = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '*.md', '*.i18n.yaml'], {
+    const inventory = execFileSync(repositoryTool('git', root), ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '*.md', '*.i18n.yaml'], {
       cwd: root,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe'],

@@ -5,9 +5,9 @@
  */
 import { deepEqual, equal, throws } from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { delimiter, dirname, isAbsolute, join, relative } from 'node:path'
 import { test } from 'node:test'
 import { affectedPackages, packageRoot } from '../plan/impact.ts'
 import { changedFiles } from '../plan/changes.ts'
@@ -21,6 +21,7 @@ import { reusable } from '../ci/reuse.ts'
 import { mainReceiptMatches } from '../ci/intake.ts'
 import { safeMember } from '../artifacts/archive.ts'
 import type { VerificationReceipt } from '../plan/contracts.ts'
+import { repositoryTool } from '../../repository-tools.ts'
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'game-agent-plan-'))
@@ -267,4 +268,167 @@ test('compiled archives cannot extract links or traversal targets by path', () =
   equal(safeMember('node_modules/unsafe.js'), false)
   equal(safeMember('apps/web/dist/node_modules/unsafe.js'), false)
   equal(safeMember('packages/core/a/lib/node_modules/unsafe.js'), false)
+})
+
+function toolCandidate(directory: string, tool: 'git' | 'tar' | 'gh' = 'git'): string {
+  mkdirSync(directory, { recursive: true })
+  const file = join(directory, process.platform === 'win32' ? `${tool}.exe` : tool)
+  writeFileSync(file, "#!/bin/sh\nprintf 'workspace-shadow\\n'\n")
+  chmodSync(file, 0o755)
+  return file
+}
+
+function toolFixture() {
+  const scratch = mkdtempSync(join(tmpdir(), 'game-agent-tool-path-'))
+  const root = join(scratch, 'checkout')
+  mkdirSync(join(root, '.git'), { recursive: true })
+  return { scratch, root, installed: join(scratch, 'checkout-installed') }
+}
+
+const toolModule = new URL('../../repository-tools.ts', import.meta.url).href
+
+test('repository tools ignore cwd, relative entries, nested projects and dependency directories', () => {
+  const f = toolFixture()
+  try {
+    const nested = join(f.root, 'packages/core/a/bin')
+    const dependency = join(f.scratch, 'dependencies/node_modules/.bin')
+    const projectDependency = join(f.root, 'node_modules/.bin')
+    const otherCheckout = join(f.scratch, 'other-checkout')
+    mkdirSync(join(otherCheckout, '.git'), { recursive: true })
+    for (const tool of ['git', 'tar', 'gh'] as const) {
+      for (const directory of [f.root, join(f.root, 'bin'), nested, dependency, projectDependency, otherCheckout, f.installed]) toolCandidate(directory, tool)
+    }
+    const excluded = ['', '.', 'bin', relative(f.root, f.installed), f.root, nested, projectDependency, dependency, otherCheckout]
+    if (process.platform === 'win32') excluded.push('C:bin', '\\bin', '/bin')
+    const searchPath = [...excluded, f.installed].join(delimiter)
+    const program = `import { repositoryTool } from ${JSON.stringify(toolModule)}; process.stdout.write(JSON.stringify(['git', 'tar', 'gh'].map(tool => repositoryTool(tool, ${JSON.stringify(f.root)}, ${JSON.stringify(searchPath)}))))`
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', program], { cwd: f.root, env: { ...process.env, PATH: searchPath }, encoding: 'utf8', timeout: 5_000 })
+    equal(result.status, 0, result.stderr)
+    const selected = JSON.parse(result.stdout) as string[]
+    deepEqual(selected, ['git', 'tar', 'gh'].map((tool) => realpathSync(join(f.installed, process.platform === 'win32' ? `${tool}.exe` : tool))))
+    equal(selected.every(isAbsolute), true)
+    throws(() => repositoryTool('git', f.root, excluded.join(delimiter)), /No installed git executable/)
+    mkdirSync(join(f.installed, 'node_modules'))
+    throws(() => repositoryTool('git', f.root, `${join(f.installed, 'node_modules')}/..`), /No installed git executable/)
+  } finally { rmSync(f.scratch, { recursive: true, force: true }) }
+})
+
+test('repository tools reject absent candidates and non-file candidates without implicit fallback', () => {
+  const f = toolFixture()
+  try {
+    mkdirSync(join(f.installed, process.platform === 'win32' ? 'git.exe' : 'git'), { recursive: true })
+    throws(() => repositoryTool('git', f.root, f.installed), /No installed git executable/)
+    throws(() => repositoryTool('git', f.root, join(f.scratch, 'missing')), /No installed git executable/)
+    throws(() => repositoryTool('git', f.root, ''), /No installed git executable/)
+  } finally { rmSync(f.scratch, { recursive: true, force: true }) }
+})
+
+test('repository tools reject non-executable POSIX candidates', { skip: process.platform === 'win32' ? 'Windows does not enforce POSIX executable mode bits' : false }, () => {
+  const f = toolFixture()
+  try {
+    const candidate = toolCandidate(f.installed)
+    chmodSync(candidate, 0o644)
+    throws(() => repositoryTool('git', f.root, f.installed), /No installed git executable/)
+  } finally { rmSync(f.scratch, { recursive: true, force: true }) }
+})
+
+test('repository tools reject project and dependency directory aliases and canonicalize installed aliases', (context) => {
+  const f = toolFixture()
+  try {
+    const project = dirname(toolCandidate(join(f.root, 'packages/core/a/bin')))
+    const dependency = dirname(toolCandidate(join(f.scratch, 'dependencies/node_modules/tool-bin')))
+    const installed = toolCandidate(f.installed)
+    const projectAlias = join(f.scratch, 'project-alias')
+    const dependencyAlias = join(f.scratch, 'dependency-alias')
+    const installedAlias = join(f.scratch, 'installed-alias')
+    const projectInstalledAlias = join(f.root, 'installed-alias')
+    const dependencyInstalledAlias = join(f.scratch, 'dependencies/node_modules/installed-alias')
+    try {
+      const type = process.platform === 'win32' ? 'junction' : 'dir'
+      symlinkSync(project, projectAlias, type)
+      symlinkSync(dependency, dependencyAlias, type)
+      symlinkSync(f.installed, installedAlias, type)
+      symlinkSync(f.installed, projectInstalledAlias, type)
+      symlinkSync(f.installed, dependencyInstalledAlias, type)
+    } catch (error) {
+      if (!['EPERM', 'EACCES', 'ENOSYS', 'ENOTSUP'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error
+      context.skip(`Directory symlinks are unavailable: ${(error as NodeJS.ErrnoException).code}`)
+      return
+    }
+    equal(repositoryTool('git', f.root, [projectAlias, dependencyAlias, installedAlias].join(delimiter)), realpathSync(installed))
+    throws(() => repositoryTool('git', f.root, [projectAlias, dependencyAlias].join(delimiter)), /No installed git executable/)
+    throws(() => repositoryTool('git', f.root, [projectInstalledAlias, dependencyInstalledAlias].join(delimiter)), /No installed git executable/)
+    throws(() => repositoryTool('git', project, project), /No installed git executable/)
+  } finally { rmSync(f.scratch, { recursive: true, force: true }) }
+})
+
+test('repository tools reject project and dependency executable symlinks and select a canonical installed target', (context) => {
+  const f = toolFixture()
+  try {
+    const project = toolCandidate(join(f.root, 'packages/core/a/bin'))
+    const dependency = toolCandidate(join(f.scratch, 'dependencies/node_modules/tool-bin'))
+    const installed = toolCandidate(f.installed)
+    const aliases = ['project-link', 'dependency-link', 'installed-link'].map((name) => join(f.scratch, name))
+    for (const directory of aliases) mkdirSync(directory)
+    try {
+      for (const [index, target] of [project, dependency, installed].entries()) {
+        symlinkSync(target, join(aliases[index]!, process.platform === 'win32' ? 'git.exe' : 'git'), 'file')
+      }
+    } catch (error) {
+      if (!['EPERM', 'EACCES', 'ENOSYS', 'ENOTSUP'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error
+      context.skip(`Executable symlinks are unavailable: ${(error as NodeJS.ErrnoException).code}`)
+      return
+    }
+    equal(repositoryTool('git', f.root, aliases.join(delimiter)), realpathSync(installed))
+    throws(() => repositoryTool('git', f.root, aliases.slice(0, 2).join(delimiter)), /No installed git executable/)
+  } finally { rmSync(f.scratch, { recursive: true, force: true }) }
+})
+
+test('Git delta, base graph and documentation subprocesses bypass workspace tools and retain read-only argument arrays', () => {
+  const installedGit = repositoryTool('git')
+  const f = fixture()
+  try {
+    toolCandidate(f.root)
+    const dependency = dirname(toolCandidate(join(f.root, 'node_modules/.bin')))
+    const searchPath = [f.root, '.', dependency, dirname(installedGit)].join(delimiter)
+    const changesModule = new URL('../plan/changes.ts', import.meta.url).href
+    const impactModule = new URL('../plan/impact.ts', import.meta.url).href
+    const documentationModule = new URL('../../doc-corpus.ts', import.meta.url).href
+    const program = `import { git, changedFiles } from ${JSON.stringify(changesModule)}; import { basePackageGraph } from ${JSON.stringify(impactModule)}; import { discoverDocumentationFiles } from ${JSON.stringify(documentationModule)}; const args = Object.freeze(['--version']); process.stdout.write(JSON.stringify({ version: git(${JSON.stringify(f.root)}, args).trim(), args, graph: basePackageGraph(${JSON.stringify(f.root)}, ${JSON.stringify(f.base)}), changed: changedFiles(${JSON.stringify(f.root)}, ${JSON.stringify(f.base)}), docs: discoverDocumentationFiles(${JSON.stringify(f.root)}) }))`
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', program], { cwd: f.root, env: { ...process.env, PATH: searchPath }, encoding: 'utf8', timeout: 10_000 })
+    equal(result.status, 0, result.stderr)
+    const output = JSON.parse(result.stdout) as { version: string; args: string[]; graph: { name: string }[]; changed: string[]; docs: { allMarkdown: string[] } }
+    equal(output.version.startsWith('git version '), true)
+    deepEqual(output.args, ['--version'])
+    deepEqual(output.graph.map((node) => node.name), ['@game-agent/algorithm', '@game-agent/consumer'])
+    equal(output.changed.includes(process.platform === 'win32' ? 'git.exe' : 'git'), true)
+    deepEqual(output.docs.allMarkdown, ['README.md'])
+  } finally { rmSync(f.root, { recursive: true, force: true }) }
+})
+
+test('archive subprocesses bypass archive-cwd and workspace tools while retaining confined round-trip output', () => {
+  const installedGit = repositoryTool('git')
+  const installedTar = repositoryTool('tar')
+  const f = fixture()
+  const archives = mkdtempSync(join(tmpdir(), 'game-agent-archive-path-'))
+  try {
+    toolCandidate(archives, 'tar')
+    toolCandidate(f.root, 'tar')
+    toolCandidate(f.root, 'git')
+    const dependency = dirname(toolCandidate(join(f.root, 'node_modules/.bin'), 'tar'))
+    toolCandidate(dependency, 'git')
+    f.put('packages/behavior/algorithm/lib/index.js', 'export const value = 42\n')
+    const searchPath = [f.root, dependency, dirname(installedTar), dirname(installedGit)].join(delimiter)
+    const archiveModule = new URL('../artifacts/archive.ts', import.meta.url).href
+    const changesModule = new URL('../plan/changes.ts', import.meta.url).href
+    const archive = join(archives, 'outputs.tar.gz')
+    const output = join(f.root, 'packages/behavior/algorithm/lib')
+    const program = `import { packOutputs, restoreOutputs } from ${JSON.stringify(archiveModule)}; import { fileDigest } from ${JSON.stringify(changesModule)}; import { readFileSync, rmSync } from 'node:fs'; packOutputs(${JSON.stringify(f.root)}, ${JSON.stringify(archive)}); const digest = fileDigest(${JSON.stringify(archive)}); rmSync(${JSON.stringify(output)}, { recursive: true }); restoreOutputs(${JSON.stringify(f.root)}, ${JSON.stringify(archive)}, digest); process.stdout.write(readFileSync(${JSON.stringify(join(output, 'index.js'))}, 'utf8'))`
+    const result = spawnSync(process.execPath, ['--input-type=module', '--eval', program], { cwd: f.root, env: { ...process.env, PATH: searchPath }, encoding: 'utf8', timeout: 10_000 })
+    equal(result.status, 0, result.stderr)
+    equal(result.stdout, 'export const value = 42\n')
+  } finally {
+    rmSync(f.root, { recursive: true, force: true })
+    rmSync(archives, { recursive: true, force: true })
+  }
 })

@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process'
 import { dirname, resolve } from 'node:path'
 import ts from 'typescript'
 import { compareCodeUnits, git } from './changes.ts'
+import { repositoryTool } from '../../repository-tools.ts'
 
 export interface PackageNode {
   readonly name: string
@@ -70,7 +71,7 @@ export function readPackageGraph(root: string, files: readonly string[]): Packag
 /** Base manifests preserve edges removed by the PR. */
 export function basePackageGraph(root: string, base: string): PackageNode[] {
   const files = git(root, ['ls-tree', '-r', '--name-only', '-z', base]).split('\0').filter((file) => /^(packages\/[^/]+\/[^/]+|apps\/[^/]+)\/package\.json$/.test(file))
-  const contents = execFileSync('git', ['cat-file', '--batch'], {
+  const contents = execFileSync(repositoryTool('git', root), ['cat-file', '--batch'], {
     cwd: root, input: files.map((file) => `${base}:${file}\n`).join(''), maxBuffer: 32 * 1024 * 1024,
   })
   let offset = 0
