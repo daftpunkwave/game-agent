@@ -147,11 +147,18 @@ it('opens cyclic raw nodes, contains formatter errors, and permits closing and r
   expect(reopened.getByText('$:').closest('ul')!.textContent).toContain('[Circular]')
 })
 
-it('shows the complete row identity in a tooltip outside the table clipping area', () => {
+it('shows the complete row identity on pointer or keyboard focus outside the table clipping area', () => {
+  const observed = new Map<ResizeObserver, Element>()
   vi.stubGlobal('ResizeObserver', class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
+    constructor(private readonly callback: ResizeObserverCallback) {}
+    observe(target: Element) {
+      observed.set(this, target)
+      const size = { inlineSize: 200, blockSize: 20 }
+      this.callback([{ target, borderBoxSize: [size], contentBoxSize: [size], devicePixelContentBoxSize: [size],
+        contentRect: new DOMRect(0, 0, 200, 20) }], this)
+    }
+    unobserve(target: Element) { if (observed.get(this) === target) observed.delete(this) }
+    disconnect() { observed.delete(this) }
   })
   onTestFinished(() => { cleanup(); vi.unstubAllGlobals() })
   const identity = 'assistant:long-node-identity-that-does-not-fit-the-id-column'
@@ -167,12 +174,30 @@ it('shows the complete row identity in a tooltip outside the table clipping area
   const ui = render(<InspectorTable {...props} />)
   const id = ui.getByText(identity)
   fireEvent.pointerEnter(id)
-  const tooltip = ui.getByRole('tooltip', { hidden: true })
+  const tooltip = ui.getByRole('tooltip')
   expect(tooltip.textContent).toBe(identity)
   expect(tooltip.parentElement).toBe(document.body)
   expect(ui.container.contains(tooltip)).toBe(false)
+  expect([...observed.values()]).toContain(tooltip)
   fireEvent.pointerLeave(id)
-  expect(ui.queryByRole('tooltip', { hidden: true })).toBeNull()
+  expect(ui.queryByRole('tooltip')).toBeNull()
+  expect([...observed.values()]).not.toContain(tooltip)
+  expect(id.tabIndex).toBe(0)
+  expect(ui.queryByRole('button', { name: identity })).toBeNull()
+  fireEvent.keyDown(document.body, { key: 'Tab' })
+  act(() => { id.focus() })
+  expect(document.activeElement).toBe(id)
+  const focusedTooltip = ui.getByRole('tooltip')
+  expect(focusedTooltip.textContent).toBe(identity)
+  expect([...observed.values()]).toContain(focusedTooltip)
+  act(() => { id.blur() })
+  expect(ui.queryByRole('tooltip')).toBeNull()
+  expect([...observed.values()]).not.toContain(focusedTooltip)
+  act(() => { id.focus() })
+  expect(ui.getByRole('tooltip').textContent).toBe(identity)
+  ui.unmount()
+  expect(ui.queryByRole('tooltip')).toBeNull()
+  expect(observed.size).toBe(0)
 })
 
 it('handles empty history, pagination retry, loading state, and removal of the selected record', async () => {

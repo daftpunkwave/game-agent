@@ -252,6 +252,13 @@ describe('formatScheduleAbsolute', () => {
     expect(formatScheduleAbsolute(INSTANT, 'zh-CN')).not.toContain('2026')
   })
 
+  it.each([
+    ['en-US', true], ['en-US-u-ca-gregory', true], ['ZH-Hans-CN', false],
+    ['zh-Hant-TW-u-nu-latn', false], ['de-DE', true],
+  ] as const)('classifies the primary language without changing the locale %s', (locale, namesYear) => {
+    expect(formatScheduleAbsolute(INSTANT, locale)).toBe(expected(locale, namesYear))
+  })
+
   it('keeps the year for a language its policy does not list', () => {
     // An unlisted language takes the stated default: a target that can sit
     // months or a year away must not silently lose its year. German is not in

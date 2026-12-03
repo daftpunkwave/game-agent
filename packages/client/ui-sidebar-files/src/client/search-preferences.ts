@@ -36,7 +36,9 @@ export const SEARCH_PREFERENCES_KEY = 'gameAgent.sidebar-files.workspace-search.
  * @returns the key its preferences are stored under.
  */
 export function workspaceKey(cwd: string): string {
-  const trimmed = cwd.replace(/[/\\]+$/, '')
+  let end = cwd.length
+  while (end > 0 && (cwd[end - 1] === '/' || cwd[end - 1] === '\\')) end -= 1
+  const trimmed = cwd.slice(0, end)
   if (trimmed === '') return cwd.slice(0, 1)
   if (/^[A-Za-z]:$/.test(trimmed) && cwd.length > trimmed.length) return cwd.slice(0, 3)
   return trimmed

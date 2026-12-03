@@ -26,6 +26,22 @@ it('keeps rows contiguous, anchors their parent, and fills trailing blank space 
   expect(appended.preservedCollapse).toBe(false)
 })
 
+it('only reads frozen viewport geometry and keeps default layouts independent', () => {
+  const viewport = Object.freeze({ offset: 90, height: 300 })
+  const before = new InspectorTableLayout(hierarchy(open))
+  const anchored = new InspectorTableLayout(hierarchy(closed), before, viewport)
+  expect(anchored.scrollOffset).toBe(0)
+  expect(anchored.bottomPadding).toBe(210)
+  expect(viewport).toEqual({ offset: 90, height: 300 })
+  for (let index = 0; index < 3; index++) {
+    const independent = new InspectorTableLayout(hierarchy(closed), before)
+    expect(independent.scrollOffset).toBe(0)
+    expect(independent.bottomPadding).toBe(0)
+  }
+  expect(anchored.bottomPadding).toBe(210)
+  expect(new InspectorTableLayout(hierarchy(open)).items.map(item => item.key)).toEqual(open.map(row => row.key))
+})
+
 it('keeps existing closed history compact and resets spacing for manual disclosure changes', () => {
   const compact = new InspectorTableLayout(hierarchy(closed))
   expect(compact.items).toHaveLength(2)

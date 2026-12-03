@@ -673,6 +673,48 @@ describe('formatSessionMarkdown', () => {
     expect(markdown).toContain('Final')
   })
 
+  it('preserves long interior newline runs and trims only trailing newlines', () => {
+    const gap = '\n'.repeat(4096)
+    const markdown = formatSessionMarkdown([
+      start(1, 1),
+      user(2, `First${gap}Last${gap}`),
+      toolCall(3, 'call-1', 'read', '{}'),
+      toolResult(4, 'call-1', [text(`Before${gap}After${gap}`)]),
+      assistant(5, [text(`\`\`\`text\nInside${gap}Last line`)]),
+      end(6, 1),
+    ])
+
+    expect(markdown).toContain(`> First\n${'>\n'.repeat(4095)}> Last`)
+    expect(markdown).toContain(`\`\`\`\nBefore${gap}After\n\`\`\``)
+    expect(markdown.endsWith(`\`\`\`text\nInside${gap}Last line\n\`\`\`\n`)).toBe(true)
+  })
+
+  it.each(['\u2028', '\u2029'])('keeps long fence-like lines containing %j as prose', (separator) => {
+    for (const character of ['`', '~']) {
+      const line = `${character.repeat(4096)}${separator}language`
+      const markdown = formatSessionMarkdown([
+        start(1, 1),
+        assistant(2, [text(line)]),
+        assistant(3, [text('Final reply')]),
+        end(4, 1),
+      ])
+      expect(markdown).toContain(`**Assistant**\n\n${line}\n\n</details>`)
+      expect(markdown.endsWith('Final reply\n')).toBe(true)
+    }
+  })
+
+  it('preserves long valid fence markers and closes them with the same length', () => {
+    const marker = '`'.repeat(4096)
+    const markdown = formatSessionMarkdown([
+      start(1, 1),
+      assistant(2, [text(`${marker}text\n</details>`)]),
+      assistant(3, [text('Final reply')]),
+      end(4, 1),
+    ])
+    expect(markdown).toContain(`${marker}text\n</details>\n${marker}\n\n</details>`)
+    expect(markdown.endsWith('Final reply\n')).toBe(true)
+  })
+
   it('renders an orphan tool result without inventing a call name', () => {
     const markdown = renderWithTitle({
       title: 'Orphan',

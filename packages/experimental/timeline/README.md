@@ -55,7 +55,7 @@ Timeline is not mounted by the default Web composition because enabling its Host
 pnpm game-agent --profile web --patch ./timeline.patch.yml --no-open
 ```
 
-Open the Host's printed access URL and select a Session. Timeline contributes a right-sidebar task-tree and report page, a composer progress strip, and a `timeline_tasks` receipt view. Its settings card appears in Plugins only while the Host serves the `timeline-experimental` configuration namespace; the card provides a one-line summary and a full settings page. Removing the overlay removes these surfaces and the Host planning behavior.
+Open the Host's printed access URL and select a Session. Timeline contributes a right-sidebar task-tree and report page, a composer progress strip, and a `timeline_tasks` receipt view. The report history is a named, keyboard-focusable scroll region that retains native scrolling and keyboard zoom. Its settings card appears in Plugins only while the Host serves the `timeline-experimental` configuration namespace; the card provides a one-line summary and a full settings page. Removing the overlay removes these surfaces and the Host planning behavior.
 
 ### Browser services and current dependencies
 

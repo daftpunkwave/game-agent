@@ -67,6 +67,39 @@ it.each([
   expect(view.queryByText(description)).toBeNull()
 })
 
+it.each([
+  ['  Report  (.pdf)\t\n', 'Report'],
+  ['Report (first) (.pdf)', 'Report (first)'],
+  ['Report ((.pdf))', 'Report ((.pdf))'],
+  ['Report (nested(.pdf)', 'Report (nested'],
+  ['Report （outer（PDF））', 'Report （outer（PDF））'],
+  ['Report （ASCII (.pdf)）', 'Report'],
+  ['Report (fullwidth（PDF）)', 'Report'],
+  ['Report（PDF） text', 'Report（PDF） text'],
+  ['Report (unclosed', 'Report (unclosed'],
+  ['Report (.pdf))', 'Report (.pdf))'],
+  ['Report （PDF)', 'Report （PDF)'],
+  ['Report (PDF）', 'Report (PDF）'],
+  ['Report ()', 'Report'],
+  ['Report （）', 'Report'],
+  ['  ', 'PDF'],
+  ['(.pdf)', 'PDF'],
+  ['（PDF）', 'PDF'],
+  ['Report\n(.pdf)', 'Report'],
+  ['Report(\ntext\n)', 'Report'],
+])('preserves suffix boundaries and fallback for %j', (description, expected) => {
+  const p = props()
+  const view = render(<PresentedFileCard {...p} file={{ ...p.file, description }} />)
+  expect(view.container.querySelector('[data-presented-description] > span')?.textContent).toBe(expected)
+})
+
+it.each([2_048, 4_096, 8_192])('keeps an unmatched suffix after %i spaces without truncating the description', (size) => {
+  const p = props()
+  const description = `Report${' '.repeat(size)}(unclosed`
+  const view = render(<PresentedFileCard {...p} file={{ ...p.file, description }} />)
+  expect(view.container.querySelector('[data-presented-description] > span')?.textContent).toBe(description)
+})
+
 
 it.each([en, zh])('distinguishes directory-only progress and errors in each locale', (dictionary) => {
   const p = { ...props(), t: makeTranslate(dictionary) }

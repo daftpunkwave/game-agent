@@ -59,6 +59,28 @@ async function listReady(node: DirectoryNode, script: ScriptedList, level: DirLe
 }
 
 describe('DirectoryNode', () => {
+  it.each([
+    ['/', '/src'],
+    ['////', '/src'],
+    ['C:\\', 'C:/src'],
+    ['C:/', 'C:/src'],
+    ['C:\\work\\/\\', 'C:\\work/src'],
+    ['\\\\host\\share\\', '\\\\host\\share/src'],
+    ['/work///app//', '/work///app/src'],
+    ['/work/\n', '/work/\n/src'],
+  ])('restores and retains the exact child key of root %j', async (root, path) => {
+    const { node, script } = mount(root, [path])
+    await listReady(node, script, ROOT_LEVEL)
+    expect([...node.children.keys()]).toEqual([path])
+    const child = node.find(path)!
+    await listReady(child, script, EMPTY)
+    const read = await watchedRead(node, script, 'change')
+    await script.settle({ ok: true, value: ROOT_LEVEL })
+    await read.finished
+    expect(node.find(path)).toBe(child)
+    expect(script.watches.opened.map(stream => stream.path)).toEqual([root, path])
+  })
+
   it('rereads an invalidation arriving between read completion and refresh cleanup', async () => {
     const pending = Promise.withResolvers<DirLevel>()
     const load = vi.fn().mockReturnValueOnce(pending.promise).mockResolvedValue(EMPTY)

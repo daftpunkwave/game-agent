@@ -1,5 +1,5 @@
 /** Watch and read ownership for the Files panel's expanded directory tree. */
-import type { DirLevel } from './store.ts'
+import { childPath, type DirLevel } from './store.ts'
 
 /** One open directory and its active child nodes; cached view preferences live in the store. */
 export class DirectoryNode {
@@ -140,7 +140,7 @@ export class DirectoryNode {
         if (this.signal.aborted || level === undefined) return
         this.initialized = true
         const directories = new Set(level.entries.filter(entry => entry.type === 'directory')
-          .map(entry => `${this.path.replace(/[/\\]+$/, '')}/${entry.name}`))
+          .map(entry => childPath(this.path, entry.name)))
         for (const path of this.children.keys()) {
           if (!directories.has(path)) await this.collapse(path)
         }

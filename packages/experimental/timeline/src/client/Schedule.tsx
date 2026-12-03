@@ -295,6 +295,7 @@ export function Schedule({ view, cadence, state, now, update, openReport, t, loc
             <div
               ref={scroll}
               className="timeline-scroll"
+              role="region"
               aria-label={t('history')}
               tabIndex={0}
               onKeyDown={(event) => {

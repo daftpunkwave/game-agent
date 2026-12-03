@@ -43,7 +43,9 @@ export function failureLine(t: TranslateNS<'sidebarFiles'>, failure: RemoteFailu
  * @returns the path without trailing separators.
  */
 export function treeRootOf(root: string): string {
-  return root.replace(/[/\\]+$/, '')
+  let end = root.length
+  while (end > 0 && (root[end - 1] === '/' || root[end - 1] === '\\')) end -= 1
+  return root.slice(0, end)
 }
 
 /**

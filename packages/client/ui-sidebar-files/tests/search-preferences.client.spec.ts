@@ -21,11 +21,19 @@ describe('workspaceKey', () => {
     ['/work/app', '/work/app'],
     ['/work/app/', '/work/app'],
     ['/work/app//', '/work/app'],
+    ['/work///app//\\', '/work///app'],
+    ['/work/\n', '/work/\n'],
     ['/', '/'],
+    ['////', '/'],
+    ['\\\\\\', '\\'],
+    ['', ''],
     ['C:\\work\\', 'C:\\work'],
     ['C:\\', 'C:\\'],
     ['C:/', 'C:/'],
+    ['c:/\\/', 'c:/'],
     ['C:', 'C:'],
+    ['\\\\host\\share\\/\\', '\\\\host\\share'],
+    [`/work/${'/'.repeat(2_048)}app//`, `/work/${'/'.repeat(2_048)}app`],
   ])('keys %s as %s', (cwd, key) => {
     expect(workspaceKey(cwd)).toBe(key)
   })

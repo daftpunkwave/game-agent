@@ -28,6 +28,38 @@ it('coalesces concurrent card and mention gestures, then allows another open', a
   await controller.dispose()
 })
 
+it.each(['https://outside.example/path', '//outside.example/path', '../other?x=y&action=reveal#fragment', 'a\\b\n?redirect=https://outside.example'])('keeps URL-shaped coordinates and application names inside fixed native-action routes: %s', async (value) => {
+  const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
+    .mockResolvedValue(new Response(null, { status: 204 }))
+  vi.stubGlobal('fetch', fetcher)
+  const sessionId = brandString<SessionId>(value)
+  const application = 'https://outside.example/open?x=y&action=reveal#fragment'
+  const controller = new PresentedOpenController()
+  await expect(controller.open(sessionId, 2, 1, 'open', application)).resolves.toEqual({ kind: 'opened' })
+  await expect(controller.openChanged(sessionId, 9, 1, 'reveal')).resolves.toEqual({ kind: 'revealed' })
+
+  expect(fetcher).toHaveBeenCalledTimes(2)
+  for (const [index, [route, init]] of fetcher.mock.calls.entries()) {
+    const target = new URL(route, 'https://host.example/')
+    expect(target.origin).toBe('https://host.example')
+    expect(target.pathname).toBe(index === 0 ? '/api/present.open' : '/api/changes.open')
+    expect(target.hash).toBe('')
+    expect(target.searchParams.get('sessionId')).toBe(value)
+    expect(target.searchParams.get('seq')).toBe(index === 0 ? '2' : '9')
+    expect(target.searchParams.get('index')).toBe('1')
+    expect([...target.searchParams.keys()]).toEqual(['sessionId', 'seq', 'index', index === 0 ? 'application' : 'action'])
+    if (index === 0) {
+      expect(target.searchParams.get('application')).toBe(application)
+      expect(target.searchParams.has('action')).toBe(false)
+    } else {
+      expect(target.searchParams.get('action')).toBe('reveal')
+      expect(target.searchParams.has('application')).toBe(false)
+    }
+    expect(init?.method).toBe('POST')
+  }
+  await controller.dispose()
+})
+
 it('opens changed files through their own coordinates', async () => {
   const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>().mockResolvedValue(new Response(null, { status: 204 }))
   vi.stubGlobal('fetch', fetcher)

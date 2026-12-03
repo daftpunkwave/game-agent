@@ -237,8 +237,14 @@ function toolResult(data: {
   }
 }
 
+function trimTrailingNewlines(text: string): string {
+  let end = text.length
+  while (end > 0 && text.charCodeAt(end - 1) === 10) end -= 1
+  return text.slice(0, end)
+}
+
 function quote(text: string): string {
-  const normalized = text.replace(/\r\n?/gu, '\n').replace(/\n+$/u, '')
+  const normalized = trimTrailingNewlines(text.replace(/\r\n?/gu, '\n'))
   return normalized.split('\n').map(line => line === '' ? '>' : `> ${line}`).join('\n')
 }
 
@@ -266,7 +272,7 @@ function jsonArguments(argumentsText: string): string {
 }
 
 function fenced(text: string, language = '', trimTrailing = true): string {
-  const content = trimTrailing ? text.replace(/\n+$/u, '') : text
+  const content = trimTrailing ? trimTrailingNewlines(text) : text
   let longest = 0
   for (const match of content.matchAll(/`+/gu)) longest = Math.max(longest, match[0].length)
   const fence = '`'.repeat(Math.max(3, longest + 1))
@@ -332,12 +338,21 @@ function scanMarkdown(markdown: string): MarkdownScan {
 }
 
 function openingFence(line: string): Fence | undefined {
-  const opening = /^ {0,3}(`{3,}|~{3,})(.*)$/u.exec(line)
-  if (opening === null) return undefined
-  const marker = String(opening[1])
-  const info = String(opening[2])
-  if (marker.startsWith('`') && info.includes('`')) return undefined
-  return { character: marker.slice(0, 1), length: marker.length }
+  let start = 0
+  while (start < 3 && line[start] === ' ') start += 1
+  const character = line[start]
+  if (character !== '`' && character !== '~') return undefined
+  let end = start
+  while (line[end] === character) end += 1
+  const length = end - start
+  if (length < 3) return undefined
+  // Match the old info-string grammar without backtracking over the marker.
+  for (let index = end; index < line.length; index += 1) {
+    const code = line.charCodeAt(index)
+    if (code === 10 || code === 13 || code === 0x2028 || code === 0x2029) return undefined
+    if (character === '`' && code === 96) return undefined
+  }
+  return { character, length }
 }
 
 function closesFence(line: string, fence: Fence): boolean {
@@ -350,7 +365,7 @@ function closesFence(line: string, fence: Fence): boolean {
 function closeUnfinishedFence(markdown: string): string {
   const scan = scanMarkdown(markdown)
   if (scan.openFence === undefined) return markdown
-  const content = markdown.replace(/\n+$/u, '')
+  const content = trimTrailingNewlines(markdown)
   return `${content}\n${scan.openFence.character.repeat(scan.openFence.length)}`
 }
 

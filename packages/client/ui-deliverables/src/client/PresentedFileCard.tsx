@@ -25,8 +25,15 @@ export function NativeFileActions({ available, pending, onAction, t }:
 }
 
 function cardDescription(description: string | undefined, fallback: string): string {
-  const trimmed = description?.replace(/\s*(?:\([^()]*\)|（[^（）]*）)\s*$/u, '').trim()
-  return trimmed === undefined || trimmed === '' ? fallback : trimmed
+  let trimmed = description?.trim()
+  if (trimmed === undefined || trimmed === '') return fallback
+  const closing = trimmed.at(-1)
+  if (closing === ')' || closing === '）') {
+    const opening = closing === ')' ? '(' : '（'
+    const start = trimmed.lastIndexOf(opening)
+    if (start >= 0 && trimmed.indexOf(closing, start + 1) === trimmed.length - 1) trimmed = trimmed.slice(0, start).trimEnd()
+  }
+  return trimmed === '' ? fallback : trimmed
 }
 
 /**

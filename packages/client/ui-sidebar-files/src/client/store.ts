@@ -176,7 +176,9 @@ export interface FilesState {
  * @returns the child's absolute path.
  */
 export function childPath(parent: string, name: string): string {
-  return `${parent.replace(/[/\\]+$/, '')}/${name}`
+  let end = parent.length
+  while (end > 0 && (parent[end - 1] === '/' || parent[end - 1] === '\\')) end -= 1
+  return `${parent.slice(0, end)}/${name}`
 }
 
 /** Where a file sits in the listed tree. */
@@ -253,7 +255,7 @@ export function relativeFileOf(address: string, sessionId: SessionId, root: stri
  * @returns the path under the root, or `undefined` outside it.
  */
 function underRoot(path: string, root: string): string | undefined {
-  const prefix = `${root.replace(/\\/g, '/').replace(/\/+$/, '')}/`
+  const prefix = childPath(root.replace(/\\/g, '/'), '')
   const head = path.slice(0, prefix.length)
   const caseless = windowsRoot(prefix)
   return (caseless ? head.toLowerCase() === prefix.toLowerCase() : head === prefix) ? path.slice(prefix.length) : undefined
@@ -370,7 +372,7 @@ export function createFilesStore(): EngineStoreHandle<FilesState, FilesActions> 
           ? { kind: 'ready', level: level.level, failure }
           : { kind: 'failed', failure }
         // A directory that failed to list lists none below it, so their kept listings are the latest known.
-        const below = `${path.replace(/[/\\]+$/, '')}/`
+        const below = childPath(path, '')
         for (const [key, kept] of Object.entries(state.levels)) {
           if (!key.startsWith(below) || kept.kind !== 'ready' || kept.refreshing !== true) continue
           state.levels[key] = kept.failure === undefined

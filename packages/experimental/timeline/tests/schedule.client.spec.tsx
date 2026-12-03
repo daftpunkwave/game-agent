@@ -100,6 +100,20 @@ function Fixture({
   )
 }
 describe('the column timeline', () => {
+  it('names the focusable history region without replacing keyboard zoom or report buttons', () => {
+    render(<Fixture />)
+    const history = screen.getByRole('region', { name: en.history })
+    expect(history.tabIndex).toBe(0)
+    history.focus()
+    expect(document.activeElement).toBe(history)
+    fireEvent.keyDown(history, { key: '+' })
+    expect(screen.getByLabelText('Zoom').textContent).toBe('6')
+    fireEvent.keyDown(history, { key: '-' })
+    expect(screen.getByLabelText('Zoom').textContent).toBe('5')
+    const reports = within(history).getAllByRole('button', { name: /(?:Open|Show) report:/ })
+    expect(reports).toHaveLength(2)
+    expect(reports.every(button => button.tagName === 'BUTTON')).toBe(true)
+  })
   it('jumps from an empty current window to the last retained report', () => {
     const end = now - 8 * 86400000
     render(<Fixture initial={{ level: 1 }} value={{ ...view, reports: [

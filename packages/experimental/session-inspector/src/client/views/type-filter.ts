@@ -16,7 +16,12 @@ export class InspectorTypeFilter {
 
   /** @param query - Type fragment; empty text or only stars clears filtering. */
   constructor(query: string) {
-    this.query = query.trim().replace(/^\*+|\*+$/g, '').trim()
+    const text = query.trim()
+    let start = 0
+    let end = text.length
+    while (text[start] === '*') start++
+    while (end > start && text[end - 1] === '*') end--
+    this.query = text.slice(start, end).trim()
     this.needle = this.query.toLowerCase()
   }
 

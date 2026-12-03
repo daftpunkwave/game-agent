@@ -384,7 +384,8 @@ const NO_YEAR_LANGUAGES: readonly string[] = ['zh']
  * @returns whether the year is stated; an unlisted language states it.
  */
 function statesYear(locale: string): boolean {
-  const language = locale.toLowerCase().replace(/-.*$/, '')
+  const delimiter = locale.indexOf('-')
+  const language = (delimiter === -1 ? locale : locale.slice(0, delimiter)).toLowerCase()
   if (YEAR_LANGUAGES.includes(language)) return true
   if (NO_YEAR_LANGUAGES.includes(language)) return false
   // Unlisted languages take the stated default, so no language silently loses

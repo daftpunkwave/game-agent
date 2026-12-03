@@ -25,6 +25,8 @@ export interface InspectorRowAnchor {
   readonly top: number
 }
 
+const DEFAULT_VIEWPORT: InspectorViewport = Object.freeze({ offset: 0, height: 0 })
+
 /** View-local spacing; constructing without a predecessor resets retained blank areas. */
 export class InspectorTableLayout {
   /** Visible data rows and their virtual sizes; excludes the table header and trailing space. */
@@ -45,7 +47,7 @@ export class InspectorTableLayout {
    * @param anchor - Clicked disclosure row to retain at its measured viewport position.
    */
   constructor(private readonly hierarchy: InspectorTableHierarchy, previous?: InspectorTableLayout,
-    viewport: InspectorViewport = { offset: 0, height: 0 }, anchor?: InspectorRowAnchor) {
+    viewport: InspectorViewport = DEFAULT_VIEWPORT, anchor?: InspectorRowAnchor) {
     for (const [rowIndex, row] of hierarchy.rows.entries()) {
       this.rowIndexes.set(row.key, rowIndex)
     }

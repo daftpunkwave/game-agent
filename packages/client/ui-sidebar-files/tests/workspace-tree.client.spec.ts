@@ -23,10 +23,15 @@ describe('workspace tree keys', () => {
   it.each([
     ['/work/app', '/work/app'],
     ['/work/app/', '/work/app'],
+    ['/work///app//\\', '/work///app'],
+    ['/work/\n', '/work/\n'],
     ['/', ''],
+    ['////', ''],
     ['C:\\', 'C:'],
+    ['C:/\\/', 'C:'],
     ['C:\\repo', 'C:\\repo'],
     ['\\\\server\\share\\', '\\\\server\\share'],
+    [`/work/${'/'.repeat(2_048)}app//`, `/work/${'/'.repeat(2_048)}app`],
   ])('keys root %j as %j, its entries one slash below it, and their parents back to the root as stored', (root, key) => {
     const tree = listed(root)
     expect(workspaceEntries(tree.levels, false)).toEqual([

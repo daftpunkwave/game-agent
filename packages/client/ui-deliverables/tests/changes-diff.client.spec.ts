@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SessionId } from '@game-agent/session/types'
 import { changesDiffUrl, type ChangesDiff } from '../src/changes.ts'
 import { ChangesDiffStore } from '../src/client/changes-diff.ts'
+import { ChangesSummaryStore } from '../src/client/changes-summary.ts'
 import { brandString } from '@game-agent/brand'
 
 afterEach(() => { vi.unstubAllGlobals() })
@@ -16,6 +17,30 @@ const text: ChangesDiff = {
 }
 
 describe('ChangesDiffStore', () => {
+  it.each(['https://outside.example/path', '//outside.example/path', '../other?x=y&sessionId=another#fragment', 'a\\b\n?redirect=https://outside.example'])('keeps URL-shaped coordinates inside the fixed Host routes: %s', async (value) => {
+    const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
+      .mockResolvedValue(new Response('gone', { status: 404 }))
+    vi.stubGlobal('fetch', fetcher)
+    const sessionId = brandString<SessionId>(value)
+    const comparison = new ChangesDiffStore()
+    const summary = new ChangesSummaryStore()
+    await comparison.load(sessionId, 5, 1)
+    await summary.load(sessionId, 5)
+
+    expect(fetcher).toHaveBeenCalledTimes(2)
+    for (const [index, [route]] of fetcher.mock.calls.entries()) {
+      const target = new URL(route, 'https://host.example/')
+      expect(target.origin).toBe('https://host.example')
+      expect(target.pathname).toBe(index === 0 ? '/api/changes.diff' : '/api/changes.summary')
+      expect(target.hash).toBe('')
+      expect([...target.searchParams.keys()]).toEqual(index === 0 ? ['sessionId', 'seq', 'index'] : ['sessionId', 'seq'])
+      expect(target.searchParams.get('sessionId')).toBe(value)
+      expect(target.searchParams.get('seq')).toBe('5')
+      if (index === 0) expect(target.searchParams.get('index')).toBe('1')
+    }
+    await Promise.all([comparison.dispose(), summary.dispose()])
+  })
+
   it('keeps served and missing comparisons, retries failures, and forgets on reset and disposal', async () => {
     const fetcher = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>()
     vi.stubGlobal('fetch', fetcher)

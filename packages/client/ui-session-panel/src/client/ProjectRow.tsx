@@ -30,7 +30,9 @@ export function ProjectRow({
   if (path === undefined) return null
   const shown = abbreviateHomePath(path, home)
   const { directory, name } = pathPartsOf(shown)
-  const parent = ROOT.test(directory) ? directory : directory.replace(/[/\\]+$/, '')
+  let parentEnd = directory.length
+  while (parentEnd > 0 && (directory[parentEnd - 1] === '/' || directory[parentEnd - 1] === '\\')) parentEnd -= 1
+  const parent = ROOT.test(directory) ? directory : directory.slice(0, parentEnd)
   const target = { kind: 'directory', value: { sessionId, path } } as const
   return (
     <div {...getTriggerProps(target)} data-session-panel-row="" data-session-panel-project="">

@@ -705,6 +705,43 @@ describe('ProjectRow', () => {
     expect(screen.getByRole('button', { name: '工作目录操作' })).toBeTruthy()
   })
 
+  it.each([
+    ['/work/app/', 'app', '/work'],
+    ['/srv', 'srv', '/'],
+    ['/', '/', null],
+    ['C:\\repo', 'repo', 'C:\\'],
+    ['C:\\work\\repo\\', 'repo', 'C:\\work'],
+    ['C:\\work/repo', 'repo', 'C:\\work'],
+    ['\\\\host\\share\\app', 'app', '\\\\host\\share'],
+    ['/work///dir/app', 'app', '/work///dir'],
+    [`/work/${'/'.repeat(2_048)}dir/app`, 'app', `/work/${'/'.repeat(2_048)}dir`],
+  ] as const)('keeps the displayed name and parent of %j', (cwd, name, parent) => {
+    const view = render(<ProjectRow {...rowProps({ cwd }).props} />)
+    expect(folderOf(view.container)).toEqual({ name, parent })
+  })
+
+  it.each([
+    { key: 'ContextMenu' },
+    { key: 'F10', shiftKey: true },
+  ])('opens the directory menu from its tooltip focus anchor with $key', (key) => {
+    const { props, open } = rowProps({ cwd: '/srv/app' })
+    const view = render(<ProjectRow {...props} />)
+    const row = view.container.querySelector<HTMLElement>('[data-session-panel-project]')!
+    const folder = row.querySelector<HTMLElement>('span[tabindex="0"]')!
+    fireEvent.keyDown(document.body, { key: 'Tab' })
+    act(() => { folder.focus() })
+    expect(document.activeElement).toBe(folder)
+    expect(screen.getByRole('tooltip', { hidden: true }).textContent).toBe(`${zh['project.label']}\n/srv/app`)
+    expect(folder.getAttribute('role')).toBeNull()
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([zh['project.actions']])
+    fireEvent.keyDown(folder, { key: 'Enter' })
+    fireEvent.keyDown(folder, { key: ' ' })
+    expect(open).not.toHaveBeenCalled()
+    fireEvent.keyDown(folder, key)
+    expect(open).toHaveBeenCalledExactlyOnceWith({ kind: 'directory', value: { sessionId: SID, path: '/srv/app' } }, expect.anything())
+    expect(document.activeElement).toBe(row)
+  })
+
   it('marks its parts for the panel\'s row rules: icon and folder in the body, then the More button as the row menu', () => {
     const view = render(<ProjectRow {...rowProps({ cwd: '/srv/app' }).props} />)
     const row = view.container.querySelector('[data-session-panel-row]') as HTMLElement

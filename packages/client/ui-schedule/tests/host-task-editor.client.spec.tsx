@@ -1443,6 +1443,17 @@ describe('rule editing', () => {
     expectSavedRule(h, 'DTSTART;TZID=UTC:20990101T090000\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=TU,WE')
   })
 
+  it('keeps added weekdays in ascending ISO order while preserving the clock and zone', async () => {
+    const h = mount()
+    const detail = openEdit()
+    for (const day of [7, 6, 2, 1, 1] as const) fireEvent.click(weekday(en[`frequency.weekday.${day}`]))
+    expect(([1, 2, 3, 4, 5, 6, 7] as const).map(day => weekday(en[`frequency.weekday.${day}`]).getAttribute('aria-pressed')))
+      .toEqual(['true', 'true', 'true', 'false', 'false', 'true', 'true'])
+    await save(detail)
+    expectSavedRule(h, 'DTSTART;TZID=UTC:20990101T090000\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,TU,WE,SA,SU')
+    expect(task.rrule).toBe('DTSTART;TZID=UTC:20990101T090000\nRRULE:FREQ=WEEKLY;INTERVAL=1;BYDAY=MO,WE')
+  })
+
   it('saves Monday to Friday as a weekly rule', async () => {
     const h = mount()
     const detail = openEdit()

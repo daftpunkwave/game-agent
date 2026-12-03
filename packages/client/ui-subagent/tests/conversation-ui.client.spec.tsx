@@ -1354,6 +1354,32 @@ describe('SubagentsSection', () => {
     }
   })
 
+  it('delegates tree keys from focusable children without adding a container focus stop', () => {
+    const input = props(catalog({ entries: [
+      { id: CHILD, mode: 'continuable', label: 'worker', activity: 'running' },
+      { id: 'external' as SessionId, mode: 'external', label: 'outside', activity: 'inactive' },
+      { id: 'child-2' as SessionId, mode: 'one-shot', label: 'reviewer', activity: 'inactive' },
+    ] }))
+    render(<HeaderCatalog {...input} />)
+    const tree = screen.getByRole('tree')
+    const worker = screen.getByRole('treeitem', { name: /worker/ })
+    const reviewer = screen.getByRole('treeitem', { name: /reviewer/ })
+    const outside = screen.getByRole('treeitem', { name: /outside/ })
+    expect(tree.hasAttribute('tabindex')).toBe(false)
+    expect([worker.tabIndex, reviewer.tabIndex, outside.tabIndex]).toEqual([0, 0, -1])
+    expect(outside.getAttribute('aria-disabled')).toBe('true')
+    worker.focus()
+    expect(document.activeElement).toBe(worker)
+    fireEvent.keyDown(worker, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(reviewer)
+    fireEvent.keyDown(reviewer, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(worker)
+    fireEvent.keyDown(worker, { key: 'End' })
+    expect(document.activeElement).toBe(reviewer)
+    fireEvent.keyDown(reviewer, { key: 'Home' })
+    expect(document.activeElement).toBe(worker)
+  })
+
   it('moves focus through the tree with Home, End, and the arrow keys', () => {
     const input = props(catalog())
     render(<HeaderCatalog {...input} />)

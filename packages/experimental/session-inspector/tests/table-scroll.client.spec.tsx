@@ -76,6 +76,29 @@ it('starts at the tail, retains nested sticky headers, and follows automatic blo
   expect(ui.container.querySelector('[data-inspector-fold-space] td')?.getAttribute('style')).toContain('height: 60px')
 })
 
+it('keeps head and tail spacer rows out of the accessibility tree and keyboard focus order', () => {
+  const { ui, scroller } = renderTable(Array.from({ length: 200 }, (_, index) => ({ key: `row-${index}`, depth: 0 })))
+  scroller.scrollTop = 3000
+  fireEvent.scroll(scroller)
+  const spacers = [...ui.container.querySelectorAll<HTMLTableRowElement>('tbody tr[aria-hidden="true"]')]
+  expect(spacers).toHaveLength(2)
+  const anchor = ui.getByRole('button', { name: 'row-100' })
+  act(() => { anchor.focus() })
+  expect(document.activeElement).toBe(anchor)
+  const offset = scroller.scrollTop
+  for (const spacer of spacers) {
+    expect(ui.getAllByRole('row')).not.toContain(spacer)
+    expect(spacer.textContent).toBe('')
+    expect(Number.parseFloat(spacer.querySelector('td')!.style.height)).toBeGreaterThan(0)
+    for (const element of [spacer, ...spacer.querySelectorAll<HTMLElement>('*')]) {
+      expect(element.tabIndex).toBe(-1)
+      act(() => { element.focus() })
+      expect(document.activeElement).toBe(anchor)
+      expect(scroller.scrollTop).toBe(offset)
+    }
+  }
+})
+
 it.each(['turn-start', 'step-start'])('keeps the clicked %s below the correct sticky ancestors after folding', (key) => {
   const { ui, scroller, rows } = renderTable([
     { key: 'previous-turn', depth: 0 },

@@ -204,7 +204,7 @@ export function TaskEditorFields({ draft, onChange, projects, disabled, held, or
       </div>}
       {draft.frequency === 'weekly' && <RuleWeekdayRow weekdays={draft.weekdays} disabled={disabled} t={t} rowId={rowId}
         onToggle={(day) => { change({ weekdays: draft.weekdays.includes(day)
-          ? draft.weekdays.filter(value => value !== day) : [...draft.weekdays, day].sort() }) }} />}
+          ? draft.weekdays.filter(value => value !== day) : [...draft.weekdays, day].sort((left, right) => left - right) }) }} />}
       {draft.frequency === 'monthly' && <div className={css.ruleRow}>
         <label className={css.ruleLabel} htmlFor={rowId('monthDay')}>{t('host.monthDay')}</label>
         <RuleStepper id={rowId('monthDay')} min={1} max={31} value={draft.monthDay} disabled={disabled}

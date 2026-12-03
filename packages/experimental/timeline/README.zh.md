@@ -55,7 +55,7 @@ kind: "package-bundle"
 pnpm game-agent --profile web --patch ./timeline.patch.yml --no-open
 ```
 
-打开 Host 输出的访问地址并选择一个 Session。Timeline 提供右侧边栏任务树与报告页、输入区进度条及 `timeline_tasks` 回执视图。仅当 Host 提供 `timeline-experimental` 配置 namespace 时，Plugins 中才出现其设置卡片；卡片提供单行摘要和完整设置页面。移除 overlay 会移除这些界面和 Host 规划行为。
+打开 Host 输出的访问地址并选择一个 Session。Timeline 提供右侧边栏任务树与报告页、输入区进度条及 `timeline_tasks` 回执视图。报告历史是具有可访问名称、可由键盘聚焦的滚动区域，保留原生滚动与键盘缩放。仅当 Host 提供 `timeline-experimental` 配置 namespace 时，Plugins 中才出现其设置卡片；卡片提供单行摘要和完整设置页面。移除 overlay 会移除这些界面和 Host 规划行为。
 
 ### 浏览器服务与当前依赖
 

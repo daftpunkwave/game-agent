@@ -1,10 +1,12 @@
 /** Pane-local directory caches, expansion preferences, refresh settings, and navigator choices. */
 import { describe, expect, it } from 'vitest'
 import { RemoteError } from '@game-agent/client-test-runtime'
-import { createFilesStore } from '../src/client/store.ts'
+import { childPath, createFilesStore, relativeFileOf } from '../src/client/store.ts'
 import { DEFAULT_NAVIGATOR_WIDTH } from '../src/client/store.ts'
 import type { DirLevel, FilesSearchResult } from '../src/client/store.ts'
 import type { PaneId } from '@game-agent/client-ui-dockkit'
+import type { SessionId } from '@game-agent/session/types'
+import { sessionFileAddress } from '@game-agent/util-workspace-path'
 
 const ROOT = '/work/app'
 const PANE = 'pane-1' as PaneId
@@ -13,6 +15,46 @@ const LEVEL: DirLevel = {
   entries: [{ name: 'src', type: 'directory' }, { name: 'README.md', type: 'file', size: 12 }],
   truncated: false,
 }
+
+describe('file path keys', () => {
+  it.each([
+    ['/work/app', 'src', '/work/app/src'],
+    ['/work/app//\\', 'src', '/work/app/src'],
+    ['/work///app//', 'src', '/work///app/src'],
+    ['/work/\n', 'src', '/work/\n/src'],
+    ['/', 'src', '/src'],
+    ['////', 'src', '/src'],
+    ['C:\\', 'src', 'C:/src'],
+    ['c:/\\/', 'src', 'c:/src'],
+    ['C:\\work\\', 'src', 'C:\\work/src'],
+    ['\\\\host\\share\\', 'src', '\\\\host\\share/src'],
+    ['/work/app/', '', '/work/app/'],
+    ['/work/app/', '[draft]*?.txt', '/work/app/[draft]*?.txt'],
+    [`/work/${'/'.repeat(2_048)}app//`, 'src', `/work/${'/'.repeat(2_048)}app/src`],
+  ])('joins %j and %j without changing interior spelling', (parent, name, expected) => {
+    expect(childPath(parent, name)).toBe(expected)
+  })
+
+  it.each([
+    ['/', '/src/a.ts', 'src/a.ts'],
+    ['////', '/src/a.ts', 'src/a.ts'],
+    ['C:\\', 'c:/src/a.ts', 'src/a.ts'],
+    ['c:/\\/', 'C:/src/a.ts', 'src/a.ts'],
+    ['\\\\Host\\Share\\/\\', '//host/share/src/a.ts', 'src/a.ts'],
+    ['/work///app//', '/work///app/src/a.ts', 'src/a.ts'],
+    ['/work/\n', '/work/\n/a.ts', 'a.ts'],
+    ['/work/app', '/work/application/a.ts', undefined],
+    ['/work/app', '/work/app/../a.ts', undefined],
+    ['/work/app', '/work/app//a.ts', undefined],
+    ['/work/app', '/work/app/.', undefined],
+    ['/work/app', '/Work/app/a.ts', undefined],
+    ['/work/app', '/work/app/[draft]*?.txt', '[draft]*?.txt'],
+  ] as const)('keeps containment and relative-path boundaries for root %j and path %j', (root, path, expected) => {
+    const session = 'paths-session' as SessionId
+    expect(relativeFileOf(sessionFileAddress(session, path), session, root)).toBe(expected)
+    expect(relativeFileOf(sessionFileAddress('other-session', path), session, root)).toBeUndefined()
+  })
+})
 
 describe('createFilesStore', () => {
   it('mints an independent instance per call', () => {
@@ -107,6 +149,33 @@ describe('createFilesStore', () => {
     expect(levels()[`${src}/new`]).toEqual({ kind: 'loading' })
     expect(levels()[ROOT]).toEqual({ kind: 'ready', level: LEVEL, refreshing: true })
     expect(levels()[sibling]).toEqual({ kind: 'ready', level: LEVEL, refreshing: true })
+  })
+
+  it.each([
+    ['/', '/src'],
+    ['C:\\', 'C:/src'],
+    ['\\\\host\\share\\', '\\\\host\\share/src'],
+    ['/work/app//\\', '/work/app/src'],
+    ['/work/\n', '/work/\n/src'],
+    [`/work/${'/'.repeat(2_048)}app//`, `/work/${'/'.repeat(2_048)}app/src`],
+  ])('ends descendant refresh under the exact root spelling %j', (root, child) => {
+    const store = createFilesStore().create()
+    const { actions } = store
+    const nested = `${child}/nested`
+    const failure = new RemoteError('workspace-file/not-found', 'gone', { path: root })
+    actions.start(PANE, root)
+    for (const path of [root, child, nested]) {
+      actions.loaded(PANE, path, LEVEL)
+      actions.loading(PANE, path)
+    }
+    actions.failed(PANE, nested, failure)
+    actions.loading(PANE, nested)
+    actions.failed(PANE, root, failure)
+    expect(store.getSnapshot().byPane[PANE]!.tree!.levels).toEqual({
+      [root]: { kind: 'ready', level: LEVEL, failure },
+      [child]: { kind: 'ready', level: LEVEL },
+      [nested]: { kind: 'ready', level: LEVEL, failure },
+    })
   })
 
   it('toggles a directory in and out of the expanded set without touching its level', () => {
