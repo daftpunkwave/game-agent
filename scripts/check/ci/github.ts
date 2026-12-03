@@ -26,6 +26,21 @@ export interface WorkflowRun {
   readonly pull_requests: readonly { readonly number: number }[]
 }
 
+export interface MergedPullRequest {
+  readonly number: number
+  readonly merged_at: string | null
+  readonly merge_commit_sha: string | null
+  readonly head: { readonly sha: string; readonly ref: string }
+  readonly base: { readonly ref: string; readonly repo: { readonly full_name: string } }
+}
+
+/** Bind a merged PR to its exact tested head when the workflow API omits closed PR associations. */
+export function mergedRunMatches(repository: string, run: WorkflowRun, pull: MergedPullRequest, prNumber: number, commit: string): boolean {
+  return run.event === 'pull_request' && pull.number === prNumber && pull.merged_at !== null
+    && pull.merge_commit_sha === commit && pull.base.ref === 'main' && pull.base.repo.full_name === repository
+    && pull.head.sha === run.head_sha && pull.head.ref === run.head_branch
+}
+
 export interface WorkflowJob {
   readonly name: string
   readonly conclusion: string | null
@@ -59,10 +74,11 @@ export function downloadArtifact(repository: string, id: number, name: string, d
 }
 
 /** Verify saved bytes and the current producing attempt, whether verification ran or reused matched prior results. */
-export function verifyRunProof(repository: string, run: WorkflowRun, plan: CheckPlan, receipt: CombinedReceipt, directory: string, prNumber: number, platforms: readonly Platform[] = plan.platforms): boolean {
+export function verifyRunProof(repository: string, run: WorkflowRun, plan: CheckPlan, receipt: CombinedReceipt, directory: string, prNumber: number, platforms: readonly Platform[] = plan.platforms, mergedCommit?: string): boolean {
+  const associated = mergedCommit === undefined ? run.pull_requests.some((pr) => pr.number === prNumber)
+    : mergedRunMatches(repository, run, api<MergedPullRequest>(`repos/${repository}/pulls/${prNumber}`), prNumber, mergedCommit)
   if (!combinedReceiptMatches(plan, receipt) || receipt.runId !== String(run.id) || receipt.attempt !== String(run.run_attempt)
-    || !run.pull_requests.some((pr) => pr.number === prNumber)
-    || !trustedRun(run, runJobs(repository, run.id, run.run_attempt), plan.platforms)) return false
+    || !associated || !trustedRun(run, runJobs(repository, run.id, run.run_attempt), plan.platforms)) return false
   for (const platform of platforms) {
     const expected = receipt.verification.find((item) => item.platform === platform)
     if (expected === undefined) return false

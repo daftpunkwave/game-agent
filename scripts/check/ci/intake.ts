@@ -6,7 +6,7 @@
 import { appendFileSync, copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { api, downloadArtifact, verifyRunProof, type WorkflowRun } from './github.ts'
+import { api, downloadArtifact, mergedRunMatches, verifyRunProof, type MergedPullRequest, type WorkflowRun } from './github.ts'
 import { createPlan } from '../plan/plan.ts'
 import { readPlan } from '../plan/contracts.ts'
 import { combinedReceiptMatches, receiptMatches, validPlan } from './receipt.ts'
@@ -29,15 +29,16 @@ export function mainReceiptMatches(current: CheckPlan, original: CheckPlan, rece
 
 /** Consume one exact successful PR run associated with this merged commit. */
 export function intake(root: string, repository: string, commit: string): void {
-  const pulls = api<{ number: number; merged_at: string | null; merge_commit_sha: string | null }[]>(`repos/${repository}/commits/${commit}/pulls?per_page=100`)
+  const pulls = api<MergedPullRequest[]>(`repos/${repository}/commits/${commit}/pulls?per_page=100`)
     .filter((pr) => pr.merged_at !== null && pr.merge_commit_sha === commit)
   if (pulls.length !== 1) throw new Error('main intake requires exactly one merged PR for this commit')
-  const prNumber = pulls[0]?.number
-  if (prNumber === undefined) throw new Error('Merged PR identity is missing')
+  const pull = pulls[0]
+  if (pull === undefined) throw new Error('Merged PR identity is missing')
+  const prNumber = pull.number
   const tree = treeOf(root)
   const runs = api<{ workflow_runs: WorkflowRun[] }>(`repos/${repository}/actions/workflows/check.yml/runs?event=pull_request&status=success&per_page=50`).workflow_runs
   for (const run of runs) {
-    if (!run.pull_requests.some((pr) => pr.number === prNumber)) continue
+    if (!mergedRunMatches(repository, run, pull, prNumber, commit)) continue
     const directory = mkdtempSync(join(tmpdir(), 'game-agent-intake-'))
     try {
       if (!downloadArtifact(repository, run.id, 'receipt', directory)) continue
@@ -45,7 +46,7 @@ export function intake(root: string, repository: string, commit: string): void {
       const receipt = JSON.parse(readFileSync(join(directory, 'combined.json'), 'utf8')) as CombinedReceipt
       if (!validPlan(original) || original.tree !== tree || original.coverage) continue
       const current = createPlan(root, { base: original.base, full: original.mode === 'full', coverage: false })
-      if (!mainReceiptMatches(current, original, receipt) || !verifyRunProof(repository, run, original, receipt, directory, prNumber)) continue
+      if (!mainReceiptMatches(current, original, receipt) || !verifyRunProof(repository, run, original, receipt, directory, prNumber, original.platforms, commit)) continue
       const linux = receipt.verification.find((item) => item.platform === 'linux')
       if (linux !== undefined) {
         const archive = join(directory, 'verification-linux', 'outputs.tar.gz')
