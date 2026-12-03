@@ -63,6 +63,8 @@
     # The launch token and its exchange at /connect for an API cookie.
     - id: authentication-token
       name: '@game-agent/host-authentication-token'
+      config:
+        label: game-agent host
 
     - id: file-upload
       name: '@game-agent/client-file-upload'

@@ -380,7 +380,7 @@ export const pt = {
   'queue.remove': 'Remover mensagem na fila',
   'queue.steer': 'Orientar com mensagem da fila',
   'queue.steer.unavailable': 'A direção está disponível apenas enquanto o agente está em execução',
-  'error.sessionInUse': 'Esta sessão já está em uso, possivelmente por outra instância game-agent em execução (como gameAgent web ou aplicativo de desktop). Saia de outras instâncias game-agent em execução e tente novamente.',
+  'error.sessionInUse': 'Esta sessão já está em uso, possivelmente por outra instância game-agent em execução (como game-agent web ou aplicativo de desktop). Saia de outras instâncias game-agent em execução e tente novamente.',
   'queue.editFailed': 'Falha na edição: esta mensagem pode já ter começado a ser enviada.',
   'queue.removeFailed': 'Falha na remoção: esta mensagem pode já ter começado a ser enviada.',
   'queue.steerFailed': 'A direção falhou. Tente novamente.',

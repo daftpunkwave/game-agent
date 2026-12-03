@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-skill/README.md
 /:
-  en: 4a33a49b3fbd1c27
-  zh: cc775a6b08144977
+  en: 0d0d753af279ffce
+  zh: a82cb7979707223c
 /game-agent-client-ui-skill:
   en: 76c6be2f6d3b7891
   zh: 76c6be2f6d3b7891

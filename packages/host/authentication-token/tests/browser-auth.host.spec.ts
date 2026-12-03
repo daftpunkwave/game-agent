@@ -61,7 +61,7 @@ function createAuth(
   maxAgeDays = 30,
   processOwner: object = {},
 ): Promise<BrowserAuth> {
-  return BrowserAuth.create(processOwner, credentials(store), maxAgeDays)
+  return BrowserAuth.create(processOwner, credentials(store), maxAgeDays, 'game-agent web')
 }
 
 function request(url: string, authority = '127.0.0.1:3080', init?: {
@@ -125,7 +125,7 @@ describe('API credentials', () => {
     expect(res.state).toEqual({
       status: 401,
       headers: { 'cache-control': 'no-store', 'content-type': 'text/plain; charset=utf-8' },
-      body: 'gameAgent web authentication required; reopen the URL printed by gameAgent web.\n',
+      body: 'Authentication required: reopen the access URL that game-agent web printed.\n',
     })
     expect(publish).not.toHaveBeenCalled()
   })
@@ -305,7 +305,7 @@ describe('BrowserAuth', () => {
       })
       expect(denied.state.body).toBe(candidate.method === 'HEAD'
         ? undefined
-        : 'gameAgent web authentication required; reopen the URL printed by gameAgent web.\n')
+        : 'Authentication required: reopen the access URL that game-agent web printed.\n')
     }
   })
 

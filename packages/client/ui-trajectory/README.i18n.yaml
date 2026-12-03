@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-trajectory/README.md
 /:
-  en: a064f9719c25985a
-  zh: f2b5be2672d5f6dd
+  en: d5ad174304fa7875
+  zh: bae14c1fa4b7679a
 /game-agent-client-ui-trajectory:
   en: 967ed138272e4c5e
   zh: 967ed138272e4c5e

@@ -41,7 +41,7 @@ export interface Config {
    * with owner-only permissions, and remove it on unload. Absent disables the file.
    */
   accessFileHome?: string
-  /** Profile name naming the access file (default `host`). */
+  /** Profile name naming the access file and prefixing the runtime's messages (default `host`). */
   accessFileName?: string
   /**
    * Canonical HTTP(S) root to advertise instead of the listener origin, for
@@ -80,6 +80,8 @@ export function apply(ctx: Context, config: Config): void {
   // The schema validates a present string; an explicit YAML `null` bypasses
   // the string transform and reaches here, meaning unset.
   const publicUrl = config.publicUrl ?? undefined
+  // Messages name the profile that printed them, like the access URL line the token provider labels.
+  const prefix = `game-agent ${config.accessFileName ?? 'host'}`
   const boundHost = ctx.webServer.host
   if (publicUrl === undefined && bindUrlHost(boundHost) === undefined) {
     throw new Error(
@@ -88,7 +90,7 @@ export function apply(ctx: Context, config: Config): void {
     )
   }
   if (ctx.webServer.protocol === 'http:' && !isLoopbackHost(boundHost)) {
-    internals.stderr.write(`game-agent host: listening on ${boundHost} over plain HTTP; restrict this port to a trusted proxy or network\n`)
+    internals.stderr.write(`${prefix}: listening on ${boundHost} over plain HTTP; restrict this port to a trusted proxy or network\n`)
   }
   const appRootUrl = (): string => publicUrl ?? `${ctx.webServer.getOrigin()}/`
   const accessFile = config.accessFileHome === undefined
@@ -113,15 +115,15 @@ export function apply(ctx: Context, config: Config): void {
     const first = entries[0]
     if (accessFile === undefined) return
     if (first === undefined) {
-      internals.stderr.write('game-agent host: no authentication provider contributed an access URL; no access file was written\n')
+      internals.stderr.write(`${prefix}: no authentication provider contributed an access URL; no access file was written\n`)
       return
     }
     writing = writeFileAtomic(accessFile, `${first.url}\n`, { mode: 0o600, dirMode: 0o700 })
       .then(() => {
-        if (config.printUrl ?? true) internals.stdout.write(`game-agent host: access URL saved to ${accessFile}\n`)
+        if (config.printUrl ?? true) internals.stdout.write(`${prefix}: access URL saved to ${accessFile}\n`)
       })
       .catch((error: unknown) => {
-        internals.stderr.write(`game-agent host: could not write the access file ${accessFile}: ${error instanceof Error ? error.message : String(error)}\n`)
+        internals.stderr.write(`${prefix}: could not write the access file ${accessFile}: ${error instanceof Error ? error.message : String(error)}\n`)
       })
   }
 
@@ -130,7 +132,7 @@ export function apply(ctx: Context, config: Config): void {
   else {
     void settled.then(async () => {
       if (lifetime.signal.aborted) return
-      await auditStartupEntries(ctx[Context.root], 'game-agent host', () => {})
+      await auditStartupEntries(ctx[Context.root], prefix, () => {})
       announce()
     }).catch(() => {
       // The Loader and startup audit own failure diagnostics; a failed startup stays unpublished.

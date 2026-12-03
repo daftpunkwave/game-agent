@@ -56,7 +56,7 @@ async function mounted(secure = false, before?: (ctx: Context) => void) {
         providers.push(provider)
         return () => { providers.splice(providers.indexOf(provider), 1) }
       })
-      await Token.apply(scope, { cookieMaxAgeDays: 30 })
+      await Token.apply(scope, { cookieMaxAgeDays: 30, label: 'game-agent web' })
     },
   })
   await fiber.await()
@@ -222,7 +222,7 @@ it('contributes its complete login URL only while the provider is mounted', asyn
   const { ctx, fiber, auth } = await mounted()
   const entries: WebEntryUrl[] = []
   ctx.emit('webserver/entry-url', 'https://public.test/ui/', entries)
-  expect(entries).toEqual([{ label: 'gameAgent web', url: auth.authenticatedUrl('https://public.test/ui/'), open: true }])
+  expect(entries).toEqual([{ label: 'game-agent web', url: auth.authenticatedUrl('https://public.test/ui/'), open: true }])
   await fiber.dispose()
   const after: WebEntryUrl[] = []
   ctx.emit('webserver/entry-url', 'https://public.test/ui/', after)

@@ -52,8 +52,9 @@ function waitForAccessUrl(child: ChildProcess, output: { out: string; err: strin
   return new Promise((resolve, reject) => {
     const deadline = setTimeout(() => { done(new Error(`host printed no access URL\n${output.out}\n${output.err}`)) }, READY_TIMEOUT_MS)
     const check = (): void => {
-      const match = /^[^\n]*: (http:\/\/127\.0\.0\.1:\d+\/\?token=\S+)$/m.exec(output.out)
-      if (match !== null && output.out.includes('access URL saved to')) done(undefined, new URL(match[1]!))
+      // Both lines name the profile that printed them.
+      const match = /^game-agent host: (http:\/\/127\.0\.0\.1:\d+\/\?token=\S+)$/m.exec(output.out)
+      if (match !== null && output.out.includes('game-agent host: access URL saved to')) done(undefined, new URL(match[1]!))
     }
     const exited = (code: number | null): void => { done(new Error(`host exited (${String(code)}) before printing its access URL\n${output.out}\n${output.err}`)) }
     function done(error?: Error, url?: URL): void {

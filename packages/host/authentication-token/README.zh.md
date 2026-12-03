@@ -38,11 +38,13 @@ kind: "package-reference"
   name: '@game-agent/host-authentication-token'
   config:
     cookieMaxAgeDays: 30
+    label: game-agent web
 ```
 
 | 字段 | 默认值 | 用途 |
 |---|---|---|
 | `cookieMaxAgeDays` | `30` | 浏览器会话 Cookie 的绝对有效期天数（正整数） |
+| `label` | `game-agent` | 贡献给 `webserver/entry-url` 的访问地址的输出前缀；401 拒绝信息会把它说成打印该地址的程序。套件设为 `game-agent <配置名>` |
 
 -----
 

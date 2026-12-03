@@ -48,7 +48,7 @@ pnpm game-agent --profile host --port 0
 pnpm game-agent --profile host --tls-cert ./server-chain.pem --tls-key ./server-key.pem
 ```
 
-宿主会打印一行形如 `gameAgent web: http://127.0.0.1:3080/?token=…` 的地址，随后打印 `game-agent host: access URL saved to …/attach/host.url`。客户端以 `GET /connect?token=…&interactions=answer`（或 `none`）兑换令牌，保留第一个 `Set-Cookie` 键值对，并在 `/api/<namespace>/<method>` 请求与 `/api/remote.mux` WebSocket 上携带它。
+宿主会打印一行形如 `game-agent host: http://127.0.0.1:3080/?token=…` 的地址，随后打印 `game-agent host: access URL saved to …/attach/host.url`。客户端以 `GET /connect?token=…&interactions=answer`（或 `none`）兑换令牌，保留第一个 `Set-Cookie` 键值对，并在 `/api/<namespace>/<method>` 请求与 `/api/remote.mux` WebSocket 上携带它。
 
 ### 包含的变更与能力
 

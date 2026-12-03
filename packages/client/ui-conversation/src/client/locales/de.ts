@@ -380,7 +380,7 @@ export const de = {
   'queue.remove': 'Entfernen Sie die Nachricht in der Warteschlange',
   'queue.steer': 'Mit vorgemerkter Nachricht lenken',
   'queue.steer.unavailable': 'Die Steuerung ist nur verfügbar, während der Agent ausgeführt wird',
-  'error.sessionInUse': 'Diese Sitzung wird bereits verwendet, möglicherweise von einer anderen laufenden game-agent-Instanz (z. B. gameAgent Web oder der Desktop-App). Beenden Sie andere laufende game-agent-Instanzen und versuchen Sie es erneut.',
+  'error.sessionInUse': 'Diese Sitzung wird bereits verwendet, möglicherweise von einer anderen laufenden game-agent-Instanz (z. B. game-agent Web oder der Desktop-App). Beenden Sie andere laufende game-agent-Instanzen und versuchen Sie es erneut.',
   'queue.editFailed': 'Bearbeitung fehlgeschlagen: Der Versand dieser Nachricht wurde möglicherweise bereits gestartet.',
   'queue.removeFailed': 'Fehler beim Entfernen: Der Versand dieser Nachricht wurde möglicherweise bereits gestartet.',
   'queue.steerFailed': 'Lenkung versagt. Versuchen Sie es erneut.',

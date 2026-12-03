@@ -1,5 +1,5 @@
 ---
-description: "Theme, font-size, and font-family settings for the gameAgent web client: --ui-* token stylesheets, ThemeRuntime state, General settings rows, and the pre-plugin bootstrap."
+description: "Theme, font-size, and font-family settings for the game-agent web client: --ui-* token stylesheets, ThemeRuntime state, General settings rows, and the pre-plugin bootstrap."
 kind: "package-reference"
 ---
 

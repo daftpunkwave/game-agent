@@ -53,6 +53,7 @@ describe('game-agent web-app bundle', () => {
     const runtime = patches.find(patch => patch.id === 'host-runtime')
     expect(runtime?.inject).toEqual(['hostStartup'])
     expect(runtime?.config).toMatchObject({ accessFileName: 'web', printUrl: true })
+    expect(patches.find(patch => patch.id === 'authentication-token')).toEqual({ id: 'authentication-token', config: { label: 'game-agent web' } })
     expect(rows.find(row => row.id === 'web-startup')).toMatchObject({ name: '@game-agent/web-app/startup', config: { profile: 'web' } })
     expect(rows.find(row => row.id === 'web-runtime')).toMatchObject({ name: '@game-agent/web-app', inject: ['webStartup'] })
   })

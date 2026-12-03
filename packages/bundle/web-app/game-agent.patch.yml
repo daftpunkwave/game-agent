@@ -12,6 +12,11 @@
 - id: host-startup
   disabled: true
 
+# The printed access URL and the sign-in refusal name the profile that printed them.
+- id: authentication-token
+  config:
+    label: game-agent web
+
 # The access file is named after the profile, so a host profile and a web profile on one machine do not collide.
 - id: host-runtime
   inject: [hostStartup]

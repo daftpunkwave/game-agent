@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-theme/README.md
 /:
-  en: 488b56ca14819cfd
-  zh: 1faac615dcb16345
+  en: 8de793a1868d2a80
+  zh: f30bd18e75973ec0
 /game-agent-client-ui-theme:
   en: ca087c1206621014
   zh: ca087c1206621014

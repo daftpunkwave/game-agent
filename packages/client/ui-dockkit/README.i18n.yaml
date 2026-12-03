@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-dockkit/README.md
 /:
-  en: 9df25228a0fac735
-  zh: 86bf7fb1dd900955
+  en: fffef03966bc62ff
+  zh: 4b7e39afc468a4eb
 /game-agent-client-ui-dockkit:
   en: 0e604ecf850844b1
   zh: 0e604ecf850844b1
