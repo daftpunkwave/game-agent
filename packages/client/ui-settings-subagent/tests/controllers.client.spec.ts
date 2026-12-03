@@ -469,6 +469,23 @@ describe('SubagentModelSelectionCardController', () => {
     await pendingResolve.promise
   })
 
+  it('starts catalog I/O on injection and turns a transport rejection into the retryable error state', async () => {
+    const host = stubConfigForm<SubagentModelSelectionSettings>()
+    host.publish({ status: 'ready', writable: true, value: { enabled: true, allowedModels: [] }, user: {} })
+    const request = deferred<never>()
+    const models = vi.fn(() => request.promise)
+    const controller = new SubagentModelSelectionCardController(host.scope, ctxWith({ session: { modelCatalog: models } }))
+    expect(models).not.toHaveBeenCalled()
+
+    const face = controller.inject()
+    expect(models).toHaveBeenCalledOnce()
+    request.reject(new Error('offline'))
+    await vi.waitFor(() => {
+      expect(face.hooks.subagentModelSelectionCard.getSnapshot().catalogStatus).toBe('error')
+    })
+    controller.dispose()
+  })
+
   it('ignores writes while read-only and scope notifications after disposal', () => {
     const host = stubConfigForm<SubagentModelSelectionSettings>()
     const controller = new SubagentModelSelectionCardController(host.scope, modelsApi().ctx)

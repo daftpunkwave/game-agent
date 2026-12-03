@@ -45,8 +45,11 @@ const CODE_LABELS: ReadonlyMap<string, ModelsKey> = new Map([
   ['QUOTA', 'retryCodeQuota'],
 ])
 
-/** Plain decimal text; prefixed forms such as `0x10` stay invalid text. */
-const DECIMAL = /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/iu
+/**
+ * Plain decimal text; prefixed forms such as `0x10` stay invalid text. The decimal point is mandatory inside its
+ * optional group: adjacent `\d+\.?\d*` repetitions would otherwise partition one long digit run in O(n²) ways.
+ */
+const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/iu
 
 /** The pair `resolveRetryPolicy` orders beyond any single field bound: initial delay at most the maximum. */
 const DELAY_ORDER = [['backoff', 'initialDelayMs'], ['backoff', 'maxDelayMs']] as const

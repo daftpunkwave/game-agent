@@ -160,7 +160,6 @@ export class SubagentModelSelectionCardController {
       if (this.enabled() && this.catalogStatus === 'idle') void this.loadCatalog()
       this.publish()
     })
-    if (this.enabled() && this.catalogStatus === 'idle') void this.loadCatalog()
   }
 
   /** Stop observing settings and suppress late directory/write settlements. */
@@ -176,6 +175,8 @@ export class SubagentModelSelectionCardController {
    * @returns The snapshot and staged card actions injected into the renderer.
    */
   inject(): SubagentModelSelectionCardFace {
+    // Start I/O only when the card acquires a consumer, not while its controller is being constructed.
+    if (this.enabled() && this.catalogStatus === 'idle') void this.loadCatalog()
     return {
       hooks: { subagentModelSelectionCard: this.store },
       toggleEnabled: () => { this.toggleEnabled() },
@@ -318,9 +319,10 @@ export class SubagentModelSelectionCardController {
     this.catalogStatus = 'loading'
     this.catalogPartial = false
     this.publish()
-    const response = await this.ctx.remote.session.modelCatalog()
-    if (generation !== this.catalogGeneration) return
-    if (response.ok) {
+    // A transport rejection is a retryable catalog failure, not an unhandled rejection from the card's lifecycle.
+    const response = await this.ctx.remote.session.modelCatalog().catch(() => undefined)
+    if (generation !== this.catalogGeneration || this.disposed) return
+    if (response?.ok) {
       this.catalogGroups = response.value.groups
       this.catalogPartial = response.value.failures.length > 0
       this.catalogStatus = 'ready'
