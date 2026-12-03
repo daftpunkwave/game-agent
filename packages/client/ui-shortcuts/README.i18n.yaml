@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for packages/client/ui-shortcuts/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-shortcuts/README.md
+/:
+  en: 2d0e34eaaa8572d6
+  zh: f0651a835ef078bd
+/game-agent-client-ui-shortcuts:
+  en: f75b7620d8825077
+  zh: f75b7620d8825077
+/game-agent-client-ui-shortcuts/summary:
+  en: 17b5fa1a23fa2756
+  zh: ec6223b8d2a090f0
+/game-agent-client-ui-shortcuts/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 0cd57b7b8d8c9b59
+/game-agent-client-ui-shortcuts/use-this-package:
+  en: 6cade79457687382
+  zh: ebbec1ec7a6fce19
+/game-agent-client-ui-shortcuts/understand-the-implementation:
+  en: 4f04c5262cc25a0d
+  zh: 86016074dd8d71c5
+/game-agent-client-ui-shortcuts/further-exploration:
+  en: fdec8dfc9cc9f76d
+  zh: 4ea8306936fda565
+/game-agent-client-ui-shortcuts/model-experience:
+  en: 3120df665299c634
+  zh: e2dc75ed76d271bc
+/game-agent-client-ui-shortcuts/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: a0e9f8d52b4b62ee
+/game-agent-client-ui-shortcuts/known-limitations-and-deferred-work:
+  en: f528fd554c71fc59
+  zh: f757693f8a76b072
+/game-agent-client-ui-shortcuts/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: e88aeb617ffb74ea

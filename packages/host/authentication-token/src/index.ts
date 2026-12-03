@@ -12,24 +12,30 @@ export const name = 'host-authentication-token'
 /** Services owning request admission and the persistent signing key. */
 export const inject = ['connection', 'connection.authentication', 'credentials']
 
-/** Default browser and API cookie lifetime. */
+/** Cookie lifetime and the name the provider prints its access URL under. */
 export interface Config {
   /** Absolute cookie lifetime in days; default 30. */
   cookieMaxAgeDays: number
+  /**
+   * Output prefix of the access URL this provider contributes to `webserver/entry-url`, which the sign-in refusal
+   * names as the program to look at; a bundle sets `game-agent <profile>`. Default `game-agent`.
+   */
+  label?: string
 }
 
-/** Validate cookie lifetime before preparing the token implementation. */
+/** Validate cookie lifetime and the output prefix before preparing the token implementation. */
 export const Config: z<Config> = z.object({
   cookieMaxAgeDays: z.natural().min(1).default(30),
+  label: z.string().default('game-agent'),
 })
 
 /**
  * Register the token provider and its optional Web transport integration.
  * @param ctx - plugin scope owning the shared Peer and registrations.
- * @param config - validated browser and API cookie lifetime.
+ * @param config - validated browser and API cookie lifetime, and the access URL prefix.
  */
 export async function apply(ctx: Context, config: Config): Promise<void> {
-  const auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, config.cookieMaxAgeDays)
+  const auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, config.cookieMaxAgeDays, config.label ?? 'game-agent')
   const peer = ctx.connection.createPeer({ principal: { kind: 'owner' } })
   const apiPeers = new Map<PeerScope['id'], PeerScope>()
   ctx.connection.authentication.register({
@@ -52,7 +58,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
       const facts: ConnectionTrustRequest = request
       if (facts.socket?.destroyed || response.destroyed || facts.signal?.aborted) return
       if (!active) { await next(); return }
-      const url = new URL(request.url ?? '/', 'http://gameAgent.invalid')
+      const url = new URL(request.url ?? '/', 'https://game-agent.invalid')
       if (url.pathname !== '/' || !url.searchParams.has('token')) {
         await next()
         return
@@ -79,7 +85,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     }), 'host-authentication-token: API connect')
     webCtx.on('webserver/upgrade', async (request, socket, _head, admittedPeer, next) => {
       if (admittedPeer === undefined) { await next(); return }
-      if (new URL(request.url ?? '/', 'http://gameAgent.invalid').pathname !== '/api/remote.mux') {
+      if (new URL(request.url ?? '/', 'https://game-agent.invalid').pathname !== '/api/remote.mux') {
         await next()
         return
       }
@@ -151,6 +157,6 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     })
   })
   ctx.on('webserver/entry-url', (baseUrl, entries) => {
-    entries.push({ label: 'gameAgent web', url: auth.authenticatedUrl(baseUrl), open: true })
+    entries.push({ label: config.label ?? 'game-agent', url: auth.authenticatedUrl(baseUrl), open: true })
   })
 }

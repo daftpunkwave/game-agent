@@ -8,9 +8,24 @@ exclude_paths:
   - "{.agents,.github,docs,examples,scripts}/**"
   - "**/*.{md,json,yaml,yml}"
 
-  # Workspace assets, tests, and test-only packages.
-  - "{apps/*,packages/*/*}/{assets,locale,tests}/**"
+  # Workspace assets and test-only packages.
+  - "{apps/*,packages/*/*}/{assets,locale}/**"
   - "packages/test-support/**"
+
+  # Tests, test data, local agent settings, and generated output.
+  - "tests/**"
+  - "**/tests/**"
+  - "**/__tests__/**"
+  - "**/*.test.ts"
+  - "**/*.test.tsx"
+  - "**/*.spec.ts"
+  - "**/*.spec.tsx"
+  - "**/mocks/**"
+  - "**/fixtures/**"
+  - "**/.claude/**"
+  - "**/.workbuddy/**"
+  - "**/dist/**"
+  - "**/coverage/**"
 
   # Dependency, build, and test artifacts.
   - "{node_modules,.pnpm-store,build,dist,lib,coverage,.nyc_output,test-results,playwright-report}/**"

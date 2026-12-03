@@ -2,7 +2,7 @@
   "name": "@game-agent/client-ui-primitives",
   "version": "0.0.0",
   "private": true,
-  "description": "Pure React atoms for the gameAgent web UI: controls, icons, markdown, and JSON inspectors (zero kernel)",
+  "description": "Pure React atoms for the game-agent web UI: controls, icons, markdown, and JSON inspectors (zero kernel)",
   "type": "module",
   "license": "MIT",
   "exports": {

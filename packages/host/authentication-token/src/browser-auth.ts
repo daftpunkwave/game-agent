@@ -263,6 +263,7 @@ export class BrowserAuth {
     processOwner: object,
     private readonly secret: Buffer,
     maxAgeDays: number,
+    private readonly label: string,
   ) {
     this.launchToken = processLaunchToken(processOwner)
     this.maxAgeMilliseconds = maxAgeDays * DAY_MILLISECONDS
@@ -278,14 +279,16 @@ export class BrowserAuth {
    * @param processOwner - root application context retaining one token across Token plugin reloads.
    * @param credentials - persistent credential provider for the Web profile.
    * @param maxAgeDays - positive absolute browser-cookie lifetime in days.
+   * @param label - the access URL's output prefix, which the sign-in refusal names; default `game-agent`.
    * @returns initialized authentication owner with the process owner's launch token.
    */
   static async create(
     processOwner: object,
     credentials: CredentialProvider,
     maxAgeDays: number,
+    label = 'game-agent',
   ): Promise<BrowserAuth> {
-    return new BrowserAuth(processOwner, await initializeSecret(credentials), maxAgeDays)
+    return new BrowserAuth(processOwner, await initializeSecret(credentials), maxAgeDays, label)
   }
 
   /**
@@ -317,7 +320,7 @@ export class BrowserAuth {
    */
   authorizeIndex(req: ConnectionIndexRequest, res: ConnectionIndexResponse, secure = false): boolean {
     /* v8 ignore next -- node:http always supplies url on server requests. */
-    const url = new URL(req.url ?? '/', 'http://gameAgent.invalid')
+    const url = new URL(req.url ?? '/', 'https://game-agent.invalid')
     const tokens = url.searchParams.getAll(TOKEN_QUERY)
     if (tokens.length > 0) {
       const authority = requestAudience(req.headers, secure)
@@ -375,7 +378,7 @@ export class BrowserAuth {
     secure: boolean,
     publish: (interactions: ConnectionInteractions) => PeerId,
   ): void {
-    const url = new URL(req.url ?? '/', 'http://gameAgent.invalid')
+    const url = new URL(req.url ?? '/', 'https://game-agent.invalid')
     const declarations = url.searchParams.getAll('interactions')
     const interactions = declarations[0] ?? 'none'
     if (declarations.length > 1 || (interactions !== 'answer' && interactions !== 'none')) {
@@ -447,6 +450,6 @@ export class BrowserAuth {
     })
     res.end(req.method === 'HEAD'
       ? undefined
-      : 'gameAgent web authentication required; reopen the URL printed by gameAgent web.\n')
+      : `Authentication required: reopen the access URL that ${this.label} printed.\n`)
   }
 }

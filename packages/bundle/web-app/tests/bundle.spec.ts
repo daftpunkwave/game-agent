@@ -53,12 +53,15 @@ describe('game-agent web-app bundle', () => {
     const runtime = patches.find(patch => patch.id === 'host-runtime')
     expect(runtime?.inject).toEqual(['hostStartup'])
     expect(runtime?.config).toMatchObject({ accessFileName: 'web', printUrl: true })
+    expect(patches.find(patch => patch.id === 'authentication-token')).toEqual({ id: 'authentication-token', config: { label: 'game-agent web' } })
     expect(rows.find(row => row.id === 'web-startup')).toMatchObject({ name: '@game-agent/web-app/startup', config: { profile: 'web' } })
     expect(rows.find(row => row.id === 'web-runtime')).toMatchObject({ name: '@game-agent/web-app', inject: ['webStartup'] })
   })
 
-  it('mounts only browser plugins after the runtime rows, each declaring a web client', () => {
-    const plugins = rows.filter(row => !['web-startup', 'web-runtime', 'client-hmr'].includes(row.id ?? ''))
+  it('mounts only browser plugins besides its runtime rows and the Settings controller, each declaring a web client', () => {
+    // The Host rows this layer adds: the startup and runtime pair, the plugin-events stream, and the controller the
+    // Settings pages read and write through, which the host profile leaves out.
+    const plugins = rows.filter(row => !['web-startup', 'web-runtime', 'client-hmr', 'settings-controller'].includes(row.id ?? ''))
     expect(plugins.length).toBeGreaterThan(20)
     expect(plugins.map(row => row.name).filter(name => name === undefined || !declaresWebClient(name))).toEqual([])
     expect(new Set(rows.map(row => row.id)).size).toBe(rows.length)

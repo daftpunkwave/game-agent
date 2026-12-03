@@ -113,8 +113,27 @@ declare module '@game-agent/client-ui-slots' {
      * layer and every registrant already depends on it for `ctx.configForms`.
      */
     'settings.general.item': { kind: 'list'; scope: 'root'; owner: SettingsGeneralItemOwnerProps }
+    /**
+     * One Host plugin's own settings page, listed by the Plugins section that
+     * ui-settings-general declares: `id` (card key), `label` (the card's
+     * title, usually a locale-following thunk), and `order` (card position).
+     * The section renders an entry as its card's one-liner (`view: 'summary'`)
+     * and, once the card is opened, as the body of the plugin's page
+     * (`view: 'page'`), which draws its own form and save control. A
+     * registrant edits the configuration of a Host plugin entry it does not
+     * own, so it registers through `ctx.configForms.whileServed`: a
+     * deployment that never composed that entry shows no card. Typed here for
+     * the same reason as `settings.general.item`.
+     */
+    'plugins.item': { kind: 'list'; scope: 'root'; owner: PluginItemOwnerProps }
   }
 }
+/** Owner share of a Plugins-section entry: the view the section asks for. */
+export interface PluginItemOwnerProps {
+  /** `summary` renders the one-liner alone, as text or inline nodes; `page` renders the form with its save control. */
+  readonly view: 'summary' | 'page'
+}
+
 /** Owner share of a General preference row (the section supplies nothing). */
 export interface SettingsGeneralItemOwnerProps {
   /** Marker field: item owner props are intentionally empty. */

@@ -3,14 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-renderer/README.md
 /:
-  en: 1976d0b8b1ede732
-  zh: f8ce1f67354e95cb
+  en: 3c40f911aa3ddca0
+  zh: f3451e7cbcf03046
 /game-agent-client-ui-renderer:
   en: 0e46e21a0fce5851
   zh: 0e46e21a0fce5851
 /game-agent-client-ui-renderer/summary:
-  en: 0595b8ed81179fd7
-  zh: 66a2c2bb18a5f39a
+  en: 74f24cb03bfdaf8f
+  zh: f9403f3d183347d8
 /game-agent-client-ui-renderer/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb

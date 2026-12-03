@@ -98,10 +98,14 @@ export function packageFiles(accepts: (name: string) => boolean, root: string = 
   return found
 }
 
+/** The stylesheet list, walked once per spec file: specs look stylesheets up per manifest row, and no spec writes one. */
+let stylesheets: readonly string[] | undefined
+
 /**
  * Every CSS file shipped as package source.
  * @returns absolute stylesheet paths, `/`-separated on every platform.
  */
 export function packageStylesheets(): string[] {
-  return packageFiles(name => name.endsWith('.css'))
+  stylesheets ??= packageFiles(name => name.endsWith('.css'))
+  return [...stylesheets]
 }

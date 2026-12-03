@@ -38,11 +38,13 @@ Mount `@game-agent/host-authentication-token` on local or single-owner web deplo
   name: '@game-agent/host-authentication-token'
   config:
     cookieMaxAgeDays: 30
+    label: game-agent web
 ```
 
 | Field | Default | Purpose |
 |---|---|---|
 | `cookieMaxAgeDays` | `30` | Absolute browser session cookie lifetime in days (positive integer) |
+| `label` | `game-agent` | Output prefix of the access URL contributed to `webserver/entry-url`; the 401 refusal names it as the program that printed the URL. Bundles set `game-agent <profile>` |
 
 -----
 

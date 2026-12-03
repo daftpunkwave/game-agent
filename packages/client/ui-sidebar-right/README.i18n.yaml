@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-sidebar-right/README.md
 /:
-  en: 4921bc711ec4f12b
-  zh: 6562a92eae34ca1d
+  en: 70a071a56e6cbc32
+  zh: ac7c254b7ad030e4
 /game-agent-client-ui-sidebar-right:
   en: 1171122e0f12c6c1
   zh: 1171122e0f12c6c1

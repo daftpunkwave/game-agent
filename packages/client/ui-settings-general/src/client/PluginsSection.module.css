@@ -1,0 +1,133 @@
+/* The Plugins section: a card list, and one plugin's page with a crumb back.
+   Hover affordances sit under @media (hover: hover): a tap latches :hover,
+   so press feedback carries touch. */
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  /* The hover surface reaches 8px past the content on both sides while the
+     text stays aligned with the section column. */
+  margin: 0 -8px;
+  padding: 12px 8px;
+  border-radius: var(--ui-radius-xl);
+}
+
+.card:active {
+  background: var(--ui-alias-interactive-bg-active);
+}
+
+@media (hover: hover) {
+  .card:hover {
+    background: var(--ui-alias-interactive-bg-hover);
+  }
+}
+
+/* The title button opens the page; its ::after covers the whole card, so the
+   card is one click target while the description stays outside the button. */
+.cardOpen {
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cardOpen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ui-radius-xl);
+}
+
+.cardOpen:focus-visible {
+  outline: none;
+}
+
+.cardOpen:focus-visible::after {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.cardDesc {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ui-alias-label-tertiary);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  overflow: hidden;
+}
+
+.empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ui-alias-label-tertiary);
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ui-alias-label-tertiary);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.crumbIcon {
+  transform: rotate(90deg);
+}
+
+.detailTitle {
+  margin: 20px 0 0;
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 500;
+}
+
+.detailDesc {
+  margin-top: 8px;
+  color: var(--ui-alias-label-secondary);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.detailBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: stretch;
+  margin-top: 32px;
+}

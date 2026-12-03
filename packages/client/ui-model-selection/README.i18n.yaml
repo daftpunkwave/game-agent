@@ -1,0 +1,49 @@
+# Bilingual-pair consistency record for packages/client/ui-model-selection/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/client/ui-model-selection/README.md
+/:
+  en: 106c6217cdc2d414
+  zh: c325c7c97ece0ab6
+/game-agent-client-ui-model-selection:
+  en: 9ed3e733a563b8f3
+  zh: 9ed3e733a563b8f3
+/game-agent-client-ui-model-selection/summary:
+  en: 14a351e14b69ca33
+  zh: 2f2686efe4832266
+/game-agent-client-ui-model-selection/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/game-agent-client-ui-model-selection/use-this-package:
+  en: 3670859d490ed36f
+  zh: 0cf8b3c919e481e3
+/game-agent-client-ui-model-selection/use-this-package/model-and-effort:
+  en: f50e6edcb7365edb
+  zh: 74f21ed0bdba03d3
+/game-agent-client-ui-model-selection/use-this-package/model-label-extensions:
+  en: 8da3af8ae98adbb3
+  zh: b411b32d6b2b9e04
+/game-agent-client-ui-model-selection/use-this-package/unroutable-sessions:
+  en: 7f20428c747ff052
+  zh: 975e6de728e02fa0
+/game-agent-client-ui-model-selection/use-this-package/selection-failures:
+  en: a00aa99163e60678
+  zh: 0ded5730f02b5cdd
+/game-agent-client-ui-model-selection/understand-the-implementation:
+  en: f818dd247e7c043e
+  zh: b80aa1f9bc8931b3
+/game-agent-client-ui-model-selection/further-exploration:
+  en: 847109f9d764e5a1
+  zh: 1c6fe95a20dc0340
+/game-agent-client-ui-model-selection/model-experience:
+  en: 782f79ed910f426a
+  zh: 54a2e3e32a747544
+/game-agent-client-ui-model-selection/model-experience/kv-cache-effect:
+  en: 68e54c00412a40d1
+  zh: 0ac96f57fd194d96
+/game-agent-client-ui-model-selection/known-limitations-and-deferred-work:
+  en: 7003aff3aa57e40c
+  zh: 450d88a5e9332f05
+/game-agent-client-ui-model-selection/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { cleanup, render } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as primitives from '@game-agent/client-ui-primitives'
@@ -280,28 +282,23 @@ describe('product icon set', () => {
   })
 })
 
-describe('FishLogo', () => {
-  it('renders the fish path in currentColor at the native ratio', () => {
-    const { container } = render(<primitives.FishLogo />)
+describe('BrandMark', () => {
+  it('draws the favicon G as one round-capped currentColor stroke in a square box', () => {
+    const { container } = render(<primitives.BrandMark size={20} />)
     const svg = container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('24')
-    expect(Number(svg.getAttribute('height'))).toBeCloseTo(17.66, 1)
-    expect(svg.getAttribute('viewBox')).toBe('0 0 23.16 17.04')
-    expect(container.querySelectorAll('path')).toHaveLength(1)
-    expect(container.innerHTML).toContain('currentColor')
-    expect(container.innerHTML).not.toContain('M0 0L23.16')
+    expect([svg.getAttribute('width'), svg.getAttribute('height')]).toEqual(['20', '20'])
+    expect(svg.getAttribute('viewBox')).toBe(primitives.BRAND_MARK_VIEWBOX)
+    expect(svg.getAttribute('aria-hidden')).toBe('true')
+    const paths = container.querySelectorAll('path')
+    expect(paths).toHaveLength(1)
+    expect(paths[0]!.getAttribute('d')).toBe(primitives.BRAND_MARK_PATH)
+    expect(paths[0]!.getAttribute('stroke')).toBe('currentColor')
+    expect(paths[0]!.getAttribute('stroke-linecap')).toBe('round')
   })
-})
 
-describe('BrandWordmark', () => {
-  it('can render the name artwork with or without its leading mark', () => {
-    const view = render(<primitives.BrandWordmark />)
-    const svg = view.container.querySelector('svg')!
-    expect(svg.getAttribute('width')).toBe('182')
-    expect(svg.getAttribute('viewBox')).toBe('0 0 182 24')
-
-    view.rerender(<primitives.BrandWordmark includeMark={false} />)
-    expect(svg.getAttribute('width')).toBe('156')
-    expect(svg.getAttribute('viewBox')).toBe('26 0 156 24')
+  it('uses the same geometry as the Web front end favicon', () => {
+    const favicon = readFileSync(resolve(import.meta.dirname, '../../../../apps/web/public/favicon.svg'), 'utf8')
+    expect(favicon).toContain(`d="${primitives.BRAND_MARK_PATH}"`)
+    expect(favicon).toContain(`stroke-width="${primitives.BRAND_MARK_STROKE_WIDTH}"`)
   })
 })

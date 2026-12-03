@@ -48,7 +48,7 @@ pnpm game-agent --profile host --port 0
 pnpm game-agent --profile host --tls-cert ./server-chain.pem --tls-key ./server-key.pem
 ```
 
-The host prints one line such as `gameAgent web: http://127.0.0.1:3080/?token=…` and then `game-agent host: access URL saved to …/attach/host.url`. A client exchanges the token with `GET /connect?token=…&interactions=answer` (or `none`), keeps the first `Set-Cookie` pair, and sends it on `/api/<namespace>/<method>` requests and the `/api/remote.mux` WebSocket.
+The host prints one line such as `game-agent host: http://127.0.0.1:3080/?token=…` and then `game-agent host: access URL saved to …/attach/host.url`. A client exchanges the token with `GET /connect?token=…&interactions=answer` (or `none`), keeps the first `Set-Cookie` pair, and sends it on `/api/<namespace>/<method>` requests and the `/api/remote.mux` WebSocket.
 
 ### What you get
 

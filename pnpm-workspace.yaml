@@ -12,6 +12,10 @@ overrides:
   # The DOM that the headless Lexical editor runs on in Client tests: 21.0.4 fixes GHSA-834v-8h66-3h79 and
   # GHSA-c8p4-j97h-3vg8, which affect the release @lexical/headless requests.
   happy-dom: 21.0.4
+  # The Markdown math syntax extension pulls KaTeX for its HTML output, which the client never imports (it renders
+  # math with its own KaTeX dependency). Resolving it to that release clears GHSA-238p-pmpm-9mq7 (fixed in 0.18.2)
+  # and leaves one KaTeX in the tree.
+  micromark-extension-math>katex: 0.18.10
 
 # Fixes carried by the browser client, kept as patches until the projects release them:
 # - lexical: the caret stays visible when an on-screen keyboard pans the page (visual viewport offset).
