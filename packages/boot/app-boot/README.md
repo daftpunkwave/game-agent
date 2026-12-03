@@ -75,7 +75,7 @@ import {
 | [index.ts](src/index.ts) | Implements `boot()`, `auditStartupEntries()`, `installFailLoud()`, env/patch loaders, and public re-exports |
 | [profile.ts](src/profile.ts) | Manages profile initialization, patch reading/merging, entry composition, and sanitization |
 | [profile-context.ts](src/profile-context.ts) | Exposes active profile metadata and paths via `ctx.profileContext` |
-| [profile-templates.ts](src/profile-templates.ts) | Defines starter templates for `web`, `headless`, `sdk`, and `sdk-minimal` profiles |
+| [profile-templates.ts](src/profile-templates.ts) | Defines starter templates for `web`, `headless`, `host`, `sdk`, and `sdk-minimal` profiles |
 | [service.ts](src/profile-resolution/service.ts) | Implements `PluginPackages` (`ctx.pluginPackages`), runtime bundle resolution, and compatibility state |
 | [config-schema/index.ts](src/config-schema/index.ts) | Generates unified plugin configuration schemas via `@game-agent/schema` |
 

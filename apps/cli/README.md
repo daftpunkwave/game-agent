@@ -45,7 +45,7 @@ pnpm game-agent --profile headless --dump-config-schema
 
 Launcher flags must appear before inner app arguments: the first unrecognized token starts the inner `args` forwarded through `@game-agent/cmdline` (`ctx.cmdlineArgs`), so `game-agent --profile headless --help` prints the headless app's own help.
 
-A profile lives under `$GAME_AGENT_HOME/profiles/<name>` with a `package.json` (`gameAgent.profile.bundles`) and a `game-agent.patch.yml` user overlay. Shipped profile templates defined in `@game-agent/app-boot` are `web`, `headless`, `sdk`, and `sdk-minimal`.
+A profile lives under `$GAME_AGENT_HOME/profiles/<name>` with a `package.json` (`gameAgent.profile.bundles`) and a `game-agent.patch.yml` user overlay. Shipped profile templates defined in `@game-agent/app-boot` are `web`, `headless`, `host`, `sdk`, and `sdk-minimal`.
 
 ## Exit codes and diagnostics
 

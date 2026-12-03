@@ -9,7 +9,7 @@ kind: "package-bundle"
 
 ## 概述
 
-`@game-agent/base` 将共享的 86 行 **game-agent** 插件栈打包为供 `game-agent --profile` 启动器使用的声明式 profile bundle。`@game-agent/app-boot` 内置的 `web`、`headless` 与 `sdk` profile 模板均将 `@game-agent/base` 作为第一层 bundle，自定义 profile 也可在 `gameAgent.profile.bundles` 中先引用它再叠加模式层与用户 `game-agent.patch.yml`。其 TypeScript 入口不导出任何运行时 API（`export {}`），全部内容均位于 [`game-agent.patch.yml`](game-agent.patch.yml)。由于补丁按行整体替换 `config`，模式叠层覆写默认配置时必须完整写出该行配置。
+`@game-agent/base` 将共享的 86 行 **game-agent** 插件栈打包为供 `game-agent --profile` 启动器使用的声明式 profile bundle。`@game-agent/app-boot` 内置的 `web`、`headless`、`host` 与 `sdk` profile 模板均将 `@game-agent/base` 作为第一层 bundle，自定义 profile 也可在 `gameAgent.profile.bundles` 中先引用它再叠加模式层与用户 `game-agent.patch.yml`。其 TypeScript 入口不导出任何运行时 API（`export {}`），全部内容均位于 [`game-agent.patch.yml`](game-agent.patch.yml)。由于补丁按行整体替换 `config`，模式叠层覆写默认配置时必须完整写出该行配置。
 
 ## 目录
 
@@ -27,7 +27,7 @@ kind: "package-bundle"
 
 ### 在 profile 中启用本 bundle
 
-在 `$GAME_AGENT_HOME/profiles/<name>/package.json` 的 `gameAgent.profile.bundles` 首位声明 `"@game-agent/base"`，或从包含它的内置模板（`web`、`headless`、`sdk`）初始化 profile，随后通过 `game-agent` 检查或启动：
+在 `$GAME_AGENT_HOME/profiles/<name>/package.json` 的 `gameAgent.profile.bundles` 首位声明 `"@game-agent/base"`，或从包含它的内置模板（`web`、`headless`、`host`、`sdk`）初始化 profile，随后通过 `game-agent` 检查或启动：
 
 ```json
 {

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `session` group builds durability, schema evolution, incremental state projections, telemetry export, and workspace anchoring on top of [`@game-agent/session`](../core/session/README.md). It splits cleanly into versioned format/migration codecs (`session-format*`), durable storage seams and JSONL/SQLite providers (`session-persistence*`, `session-checkpoint-policy`), log-folded projections (`session-projection*`, `session-stats`, `session-title`, `session-turn-outline`), the run-event projection shared by output streams (`session-run-events`), OTLP telemetry capture (`session-telemetry*`), and `working-directory`.
+The `session` group builds durability, schema evolution, incremental state projections, telemetry export, and workspace anchoring on top of [`@game-agent/session`](../core/session/README.md). It splits cleanly into versioned format/migration codecs (`session-format*`), durable storage seams and JSONL/SQLite providers (`session-persistence*`, `session-checkpoint-policy`), log-folded projections (`session-projection*`, `session-stats`, `session-title`, `session-turn-outline`), the shared run-event projection (`session-run-events`), quotation controls (`message-quotes`), OTLP telemetry capture (`session-telemetry*`), and `working-directory`.
 
 ## Table of Contents
 
@@ -22,10 +22,11 @@ The `session` group builds durability, schema evolution, incremental state proje
 <a id="packages"></a>
 ## Packages
 
-Eighteen packages live directly under `packages/session/`:
+Twenty packages live directly under `packages/session/`:
 
 | Package | Service Key / Kind | Role |
 |---|---|---|
+| [`message-quotes/`](message-quotes/README.md) | Plugin (`package-reference`) | Selection quotation controls and Markdown blockquote rendering on the Client |
 | [`session-format/`](session-format/README.md) | Library (`package-library`) | Pure streaming adjacent format migration chain and catalog machinery |
 | [`session-format-catalog/`](session-format-catalog/README.md) | Library (`package-library`) | Build-static first-party codec and migration catalog (`v0` → `v4`) |
 | [`session-format-v0-to-v1/`](session-format-v0-to-v1/README.md) | Library (`package-library`) | Frozen `v0` codec and identity migration into shared `v1` layout |

@@ -76,6 +76,24 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 
 trace 记录会流式打印到 `stdout`（并在配置 `trace` 时同步写入文件）。按 `Ctrl+C`（`SIGINT` 或 `SIGTERM`）可触发优雅停机并刷盘输出流。可直接修改的示例配置见 [`examples/local-mcp-game`](../../examples/local-mcp-game/README.zh.md)。
 
+## 通过 MCP 提供模拟游戏服务
+
+使用 `sim-server` 可在回环端口上通过 MCP 托管多账号的 [`@game-agent/simulated-game`](../../packages/transport/simulated-game/README.zh.md)，让外部 `game-agent run` 进程在加速时钟下参与对局：
+
+```sh
+GAME_AGENT_SIM_SERVICE_KEY=0123456789abcdef pnpm game-agent sim-server --port 18090 --rate 60
+```
+
+| 参数 | 默认值 | 作用 |
+|---|---|---|
+| `--port <n>` | `18090` | 回环监听端口（`0` 表示分配临时端口） |
+| `--rate <n>` | `1` | 每真实毫秒对应的游戏毫秒数 |
+| `--accounts <file>` | （内置默认） | JSON 账号目录文件路径 |
+| `--data-dir <dir>` | （仅内存） | 按账号原子写入持久化数据的目录 |
+| `--hidden-view` | `false` | 在快照中暴露未列在白名单的 `intel` 视图以验证可见性裁剪 |
+
+必须设置至少 16 个字符的 `GAME_AGENT_SIM_SERVICE_KEY`，可选的 `GAME_AGENT_SIM_CONTROL_KEY` 用于保护 `/control/clock`。多 agent 配置示例见 [`examples/simulated-game-server`](../../examples/simulated-game-server/README.zh.md)。
+
 ## 管理 agent 集群
 
 使用 `fleet <action> --file <fleet.json>` 可对 agent 集群（fleet）池、人工接管租约、消费上限、带版本的行为树模板及灰度发布执行原子化管理：
@@ -106,9 +124,24 @@ pnpm game-agent fleet rollout --file fleet.json --template simulated-farm --targ
 ```sh
 pnpm game-agent --profile headless "inspect workspace"
 pnpm game-agent --profile custom --from-default-profile headless "run task"
+pnpm game-agent --profile host --port 3080
+pnpm game-agent --profile web
 pnpm game-agent --profile headless --dump-config
 pnpm game-agent --profile headless --dump-default-config
 pnpm game-agent --profile headless --dump-config-schema
 ```
 
-位于启动器参数之后的其余词元会原封不动透传给 `@game-agent/cmdline`（`ctx.cmdlineArgs`）。若 profile 启动失败，启动器会在 `$GAME_AGENT_HOME/logs/startup-*.log` 写入权限为 `0600` 的私密诊断报告，并向 `stderr` 打印其路径。
+`@game-agent/app-boot` 内置的 profile 模板包括 `headless`（一次性 CLI 任务，加 `--json` 可输出 NDJSON 运行事件）、`host`（[`@game-agent/host-app`](../../packages/bundle/host-app/README.zh.md) 无浏览器 UI 的常驻回环宿主）、`web`（[`@game-agent/web-app`](../../packages/bundle/web-app/README.zh.md) 在 `127.0.0.1:3080` 提供浏览器 UI 并默认自动打开，加 `--no-open` 可关闭自动打开）、`sdk` 与 `sdk-minimal`。位于启动器参数之后的其余词元会原封不动透传给 `@game-agent/cmdline`（`ctx.cmdlineArgs`）。若 profile 启动失败，启动器会在 `$GAME_AGENT_HOME/logs/startup-*.log` 写入权限为 `0600` 的私密诊断报告，并向 `stderr` 打印其路径。
+
+## 接入运行中的宿主
+
+使用 `attach`（[`@game-agent/client-attach`](../../packages/client/attach/README.zh.md)）可从终端接入运行中的 `--profile host`（或 `--profile web`），跟随指定会话、发送提示词并回答审批与提问。未传入位置参数 `<url>` 时，`attach` 会依次读取 `GAME_AGENT_ATTACH_URL` 或 `$GAME_AGENT_HOME/attach/<profile>.url`（`--profile` 默认为 `host`）：
+
+```sh
+pnpm game-agent attach --list
+pnpm game-agent attach --new
+pnpm game-agent attach --last
+pnpm game-agent attach --session <id> --json --exit-on-idle
+```
+
+通过 `--session <id>`、`--last` 或 `--new` 选择目标会话，传入 `--no-answer` 可仅作只读观察而不认领转发的审批或提问，传入 `--reconnect-timeout <s>`（默认 `60`）可限制断线重连等待时长。在交互模式下，直接输入文本可排队发送消息，也可使用 `/steer <text>`、`/cancel`、`y <ref>` / `n <ref>`、`a <ref> <answer>`、`/pending` 与 `/detach`（断开后宿主与会话仍继续运行）。

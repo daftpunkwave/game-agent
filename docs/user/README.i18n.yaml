@@ -17,9 +17,15 @@
 /user-guides/connecting-to-a-local-mcp-game:
   en: bccfaf21d83dd680
   zh: 1c9ac9b86d96bb72
+/user-guides/serving-the-simulated-game-over-mcp:
+  en: 56bfe7a5485cd1b4
+  zh: 37d05c23ef38da94
 /user-guides/managing-agent-fleets:
   en: 63bdac235964b0a1
   zh: b9e2648df60f16fa
 /user-guides/booting-and-inspecting-kernel-profiles:
-  en: e697e51fc748a2c4
-  zh: ee9c0aa182fa5948
+  en: 91b915ec2e5e07e2
+  zh: 6e7285e9ea54e7a3
+/user-guides/attaching-to-a-running-host:
+  en: 580820a6bdd23c6a
+  zh: 87919d0739cb30b6

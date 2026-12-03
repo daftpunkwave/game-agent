@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/base` packages the shared 86-row **game-agent** plugin stack as a declarative profile bundle for `game-agent --profile` launchers. Shipped `web`, `headless`, and `sdk` profile templates in `@game-agent/app-boot` list `@game-agent/base` as their first bundle layer, and custom profiles compose it in `gameAgent.profile.bundles` before mode overlays or user `game-agent.patch.yml` patches. Its TypeScript entry exports nothing at runtime (`export {}`); all substance lives in [`game-agent.patch.yml`](game-agent.patch.yml). Because patches replace each targeted row's `config` wholesale, mode overlays must restate full row configs when overriding defaults.
+`@game-agent/base` packages the shared 86-row **game-agent** plugin stack as a declarative profile bundle for `game-agent --profile` launchers. Shipped `web`, `headless`, `host`, and `sdk` profile templates in `@game-agent/app-boot` list `@game-agent/base` as their first bundle layer, and custom profiles compose it in `gameAgent.profile.bundles` before mode overlays or user `game-agent.patch.yml` patches. Its TypeScript entry exports nothing at runtime (`export {}`); all substance lives in [`game-agent.patch.yml`](game-agent.patch.yml). Because patches replace each targeted row's `config` wholesale, mode overlays must restate full row configs when overriding defaults.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### Using this bundle in a profile
 
-Declare `"@game-agent/base"` first in `gameAgent.profile.bundles` inside `$GAME_AGENT_HOME/profiles/<name>/package.json`, or initialize a profile from a shipped template that includes it (`web`, `headless`, or `sdk`) and inspect or run it with `game-agent`:
+Declare `"@game-agent/base"` first in `gameAgent.profile.bundles` inside `$GAME_AGENT_HOME/profiles/<name>/package.json`, or initialize a profile from a shipped template that includes it (`web`, `headless`, `host`, or `sdk`) and inspect or run it with `game-agent`:
 
 ```json
 {

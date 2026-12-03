@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write README.md
 /game-agent:
-  en: 63ac659b471d24c4
-  zh: 5755eedb4a0f31ef
+  en: b09095c58e59aa97
+  zh: eec1656eadda32eb
 /game-agent/why-a-new-runtime:
   en: b58dd82f35625daf
   zh: 043da28dd1095d4f
@@ -21,11 +21,11 @@
   en: 64436c050c8b0b1c
   zh: 0f811a2136bbb62e
 /game-agent/repository-map:
-  en: 0566cd3006eabe58
-  zh: 32226abbea4b719d
+  en: f8addd275a0bca99
+  zh: 3329ec311a88603f
 /game-agent/roadmap:
-  en: f4526028d4dca89d
-  zh: 577837dfaf640ffc
+  en: 493ce0881c9ce07d
+  zh: 5d7d41f7bcaa6599
 /game-agent/responsible-use:
   en: 6b6ae86aaad25e16
   zh: f8669fbd80b5496c

@@ -3,20 +3,20 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/bundle/README.md
 /:
-  en: c6f265b16cb0f26d
-  zh: b2adcf93b2994c1e
+  en: 442631a750365093
+  zh: fdd7d18eaf7e972e
 /bundle-declarative-profile-bundles:
   en: 78d61a5ec8b719d2
   zh: 90c9249b4ccd7e54
 /bundle-declarative-profile-bundles/summary:
-  en: 9c2ac3a50273895a
-  zh: 3e295efd60bd607c
+  en: e60dcaa5cbeff934
+  zh: d7bfbcb422139ee4
 /bundle-declarative-profile-bundles/table-of-contents:
   en: 1eb35b015a6c423f
   zh: 7444cbf9e13f828d
 /bundle-declarative-profile-bundles/packages:
-  en: 507e08acfb338806
-  zh: f85ab078e6ac5479
+  en: c763527fe720fbd0
+  zh: 272ee079d39e566b
 /bundle-declarative-profile-bundles/related-documentation:
   en: 0355561ff3396d88
   zh: 941111db9f25c035

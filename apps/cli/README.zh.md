@@ -49,7 +49,7 @@ pnpm game-agent --profile headless --dump-config-schema
 
 启动器参数必须放在内部应用参数之前：解析器遇到第一个未识别的 token 时，其后所有参数都会原样放入通过 `@game-agent/cmdline`（`ctx.cmdlineArgs`）透传给应用的 `args` 中，因此 `game-agent --profile headless --help` 会打印 headless 应用自身的帮助信息。
 
-每个 profile 位于 `$GAME_AGENT_HOME/profiles/<name>` 目录下，包含 `package.json`（声明 `gameAgent.profile.bundles`）与用户覆盖补丁 `game-agent.patch.yml`。`@game-agent/app-boot` 内置的模板名称为 `web`、`headless`、`sdk` 与 `sdk-minimal`。
+每个 profile 位于 `$GAME_AGENT_HOME/profiles/<name>` 目录下，包含 `package.json`（声明 `gameAgent.profile.bundles`）与用户覆盖补丁 `game-agent.patch.yml`。`@game-agent/app-boot` 内置的模板名称为 `web`、`headless`、`host`、`sdk` 与 `sdk-minimal`。
 
 ## 退出码与启动诊断
 
