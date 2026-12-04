@@ -39,12 +39,8 @@ const CHILD_SPECS = {
 } as const
 const CHILD_NAMES = Object.keys(CHILD_SPECS) as Array<keyof typeof CHILD_SPECS>
 
-/**
- * Section ids the web-app roster registers, in nav order: this package's
- * General page, ui-settings-models, and this package's Plugins page. A plugin
- * adding a section changes this list.
- */
-const PRODUCT_SECTIONS: readonly string[] = ['general', 'models', 'plugins']
+/** Section ids the web-app roster registers, in navigation order. */
+const PRODUCT_SECTIONS: readonly string[] = ['general', 'models', 'agent-presets', 'plugins']
 /** Onboarding steps the web-app roster registers, in coordinator order; both come from ui-settings-models. */
 const PRODUCT_ONBOARDING: readonly { id: string; order: number }[] = [
   { id: 'welcome-notice', order: -100 },

@@ -12122,6 +12122,9 @@ importers:
       '@game-agent/client-ui-action-cards':
         specifier: workspace:*
         version: link:../../client/ui-action-cards
+      '@game-agent/client-ui-agent-presets':
+        specifier: workspace:*
+        version: link:../../client/ui-agent-presets
       '@game-agent/client-ui-approval':
         specifier: workspace:*
         version: link:../../client/ui-approval

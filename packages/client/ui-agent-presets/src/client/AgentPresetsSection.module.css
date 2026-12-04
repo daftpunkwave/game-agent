@@ -158,7 +158,7 @@
   min-height: 34px;
   padding: 8px 10px;
   border: 1px solid var(--ui-alias-settings-card-stroke);
-  border-radius: 8px;
+  border-radius: var(--ui-radius-sm);
   background: var(--ui-alias-settings-card-fill);
   color: var(--ui-alias-label-primary);
   font: inherit;

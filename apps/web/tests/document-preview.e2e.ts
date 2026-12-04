@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify document previews, file-tree return, and home-entry navigation in a real browser.
+ * Responsibilities: Verify document previews, file-tree return, and global sidebar navigation in a real browser.
  * Contracts: The compiled CLI and production Web profile read a temporary workspace through authenticated resource RPCs.
  * Constraints: Uses a local mock model, no external service or Office backend; cleanup owns only its fixtures and children.
  */
@@ -278,13 +278,16 @@ async function verifySupportedPreviews(page: Page): Promise<void> {
   await returnFileList(page)
 }
 
-async function verifyHomeNavigation(rig: BrowserWorkspace): Promise<void> {
+async function verifySidebarNavigation(rig: BrowserWorkspace): Promise<void> {
   const { page, model } = rig
   const draft = 'Keep this draft exactly: text, Markdown, code, and image.'
   await composer(page).fill(draft)
+  const sidebar = page.getByRole('navigation', { name: /^(Global panels|全局面板)$/u })
+  const openSidebar = page.locator('[data-sidebar-opener]')
   for (const labels of [/^(NPC management|NPC管理)$/u, /^(Game integration|游戏接入)$/u,
     /^(Behavior tree|行为树)$/u, /^(Deployment|部署)$/u]) {
-    await page.getByRole('button', { name: labels }).click()
+    await openSidebar.click()
+    await sidebar.getByRole('button', { name: labels }).click()
     const title = page.getByRole('heading', { level: 1, name: labels })
     await title.waitFor({ state: 'visible' })
     expect(await title.evaluate(element => {
@@ -389,10 +392,10 @@ test('desktop: preview workspace documents, refresh real Host files, and preserv
   })
 })
 
-test('mobile: keep all four home-entry drafts intact and reopen real document previews after browser reload', { timeout: 240_000, retry: 0 }, async () => {
+test('mobile: keep the draft through sidebar navigation and reopen real document previews after browser reload', { timeout: 240_000, retry: 0 }, async () => {
   await withBrowserWorkspace({ width: 375, height: 812 }, async rig => {
     const { page } = rig
-    await verifyHomeNavigation(rig)
+    await verifySidebarNavigation(rig)
     await createSessionAndOpenFiles(page)
     expect(await rightPanel(page).getAttribute('data-sidebar-right-panel')).toBe('fullscreen')
     await verifySupportedPreviews(page)
