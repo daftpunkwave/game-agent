@@ -4,13 +4,10 @@
 
 import type { ReactNode, RefObject } from 'react'
 import {
-  BrandMark, Button, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
+  BrandMark, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
 } from '@game-agent/client-ui-primitives'
-import type { MainPanelId } from '@game-agent/client-ui-layout/client'
 import { workspaceTitleOf } from '@game-agent/util-workspace-path'
-import type {
-  ConversationContentProps, ConversationStartPage, ConversationStartPageProps, HeroNavigationProps,
-} from '../contract/slots.ts'
+import type { ConversationContentProps } from '../contract/slots.ts'
 import css from './HeroShell.module.css'
 
 /** The owner's locale seat type, passed to hero chrome as a plain prop. */
@@ -99,39 +96,6 @@ export function HeroShell({ t, renderSlot, headline, navigation = false, childre
         </div>
       </div>
       {children}
-    </div>
-  )
-}
-
-/** Stable main-panel identities for navigation-only home entries. */
-export const START_PAGES = [
-  { id: 'npc-management' as MainPanelId, label: 'hero.navigation.npcs' },
-  { id: 'game-integration' as MainPanelId, label: 'hero.navigation.game' },
-  { id: 'behavior-tree' as MainPanelId, label: 'hero.navigation.tree' },
-  { id: 'deployment' as MainPanelId, label: 'hero.navigation.deploy' },
-] as const satisfies readonly ConversationStartPage[]
-
-/** Render only entry buttons whose target main panels are currently registered. */
-export function HeroNavigation({ useStartPages, openPage, t }: HeroNavigationProps) {
-  const pages = useStartPages(value => value)
-  if (pages.length === 0) return null
-  return (
-    <div className={css.startNavigation}>
-      {pages.map(page => (
-        <Button key={page.id} variant="outline" size="sm" className={css.startButton} onClick={() => { openPage(page.id) }}>
-          {t(page.label)}
-        </Button>
-      ))}
-    </div>
-  )
-}
-
-/** Navigation destination containing only its title and return action. */
-export function ConversationStartPagePanel({ titleKey, back, t }: ConversationStartPageProps) {
-  return (
-    <div className={css.startPage}>
-      <h1 className={css.startPageTitle}>{t(titleKey)}</h1>
-      <Button variant="outline" size="sm" className={css.startButton} onClick={back}>{t('hero.navigation.back')}</Button>
     </div>
   )
 }

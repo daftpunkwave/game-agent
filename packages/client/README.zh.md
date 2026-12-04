@@ -62,6 +62,7 @@ kind: "package-group"
 | 包目录 | 职责 |
 |---|---|
 | [`ui-action-cards/`](ui-action-cards/README.zh.md) | 完成回复下的动作卡片框架、已注册类型的内容与用户操作 |
+| [`ui-agent-presets/`](ui-agent-presets/README.zh.md) | Agent 预设列表与新会话的默认工具组合 |
 | [`ui-approval/`](ui-approval/README.zh.md) | 浏览器审批界面，通过作用域交互路径回答宿主权限请求 |
 | [`ui-attachment/`](ui-attachment/README.zh.md) | 输入栏、消息与轨迹中的附件展示 |
 | [`ui-chat/`](ui-chat/README.zh.md) | 浏览器 Chat 目标视图，渲染会话节点、历史图片、动作与滚动状态 |

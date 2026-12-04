@@ -57,6 +57,8 @@ kind: "package-reference"
 
 当用户调用 `setPreset` 或 `set` 切换预设时，`PermissionPresetService` 写入选中的预设事件，并仅向值发生变化的底层沙箱与审批服务调用各自的标准 setter 写入新状态，避免重复维护执行逻辑。客户端通过 `./client` 与 `./types` 子路径读取与宿主同源的纯类型定义，不引入任何宿主运行时依赖。
 
+创建 Agent 时，`setInitial` 可在宿主补齐权限状态前写入指定的预设、沙箱模式和审批策略。
+
 ### 源码映射
 
 | 文件 | 职责 |

@@ -17,6 +17,11 @@
   config:
     label: game-agent web
 
+# The settings form is available before a Messages endpoint is configured.
+- id: llm-messages
+  config:
+    allowUnconfigured: true
+
 # The access file is named after the profile, so a host profile and a web profile on one machine do not collide.
 - id: host-runtime
   inject: [hostStartup]
@@ -51,6 +56,29 @@
     # Settings pages are its only client.
     - id: settings-controller
       name: '@game-agent/api-settings-controller'
+
+    - id: llm-compatible-providers
+      name: '@game-agent/llm-compatible-providers'
+
+    # The default inherits the deployment's tools; PTC changes only the scoped executor.
+    - id: agent-presets
+      name: '@game-agent/agent-preset-registry'
+      config:
+        default: standard
+    - id: agent-preset-standard
+      name: '@game-agent/agent-preset'
+      config:
+        id: standard
+        order: 0
+        plugins: []
+    - id: agent-preset-ptc
+      name: '@game-agent/agent-preset'
+      config:
+        id: ptc
+        order: 10
+        plugins:
+          - id: tool-executor-ptc
+            name: '@game-agent/tool-executor-ptc'
 
     # This Web profile owns managed MCP server lifetimes and starts with an empty server catalog.
     - id: mcp-manager
@@ -145,6 +173,9 @@
     # The Models section and the first-run provider prompt.
     - id: ui-settings-models
       name: '@game-agent/client-ui-settings-models'
+
+    - id: ui-agent-presets
+      name: '@game-agent/client-ui-agent-presets'
 
     - id: ui-conversation
       name: '@game-agent/client-ui-conversation'

@@ -124,6 +124,12 @@ export const Config = z.object(messagesConfigFields)
 /** Environment variable naming this provider's endpoint, honored only from trusted layers. */
 const BASE_URL_ENV = 'MODEL_BASE_URL'
 
+/** Read the endpoint choice before validating it or resolving connection settings. */
+export function messagesBaseURL(baseURL?: string, environment?: LaunchEnvironmentSnapshot): string | undefined {
+  const endpoint = baseURL ?? environment?.get(BASE_URL_ENV)?.value
+  return endpoint === '' ? undefined : endpoint
+}
+
 /** Complete protocol settings captured for one request operation. */
 export type ResolvedMessagesOptions = MessagesConnectionOptions
 
@@ -334,8 +340,8 @@ export function resolveAdapterOptions(config: Options, environment?: LaunchEnvir
     throw new Error('llm-messages: fileQuotaCleanupBatch must be an integer from 1 through 1000')
   }
   const models = resolveCatalog(config.models)
-  const baseURL = config.baseURL ?? environment?.get(BASE_URL_ENV)?.value
-  if (baseURL === undefined || baseURL.length === 0) throw new Error('llm-messages: set baseURL or MODEL_BASE_URL to the Messages endpoint')
+  const baseURL = messagesBaseURL(config.baseURL, environment)
+  if (baseURL === undefined) throw new Error('llm-messages: set baseURL or MODEL_BASE_URL to the Messages endpoint')
   const parsed = new URL(baseURL)
   if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) {
     throw new Error('llm-messages: Messages baseURL must be an HTTP(S) root without credentials, query, or fragment')

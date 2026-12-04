@@ -10,11 +10,14 @@ import type { Config as ProtocolConfig, MessagesConnectionOptions, Options as Pr
 
 /** Messages configuration with a per-request API-key reference. */
 export interface Config extends ProtocolConfig {
+  /** Permit the settings form to mount before a Messages endpoint has been supplied. */
+  allowUnconfigured: boolean
   /** Credential reference resolved per request; defaults to MODEL_API_KEY. */
   apiKeyEnv: Volatile<string>
 }
 export const Config = z.object({
   ...messagesConfigFields,
+  allowUnconfigured: z.boolean().default(false),
   apiKeyEnv: z.string().role('credential-ref').default('MODEL_API_KEY').volatile(),
 })
 /** Plain deployment inputs for the API-key provider. */

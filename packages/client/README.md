@@ -62,6 +62,7 @@ Fifty-nine packages live directly under `packages/client/`. Browser code runs un
 | Package | Role |
 |---|---|
 | [`ui-action-cards/`](ui-action-cards/README.md) | Completed-answer action-card frames, registered kind bodies, and user actions |
+| [`ui-agent-presets/`](ui-agent-presets/README.md) | Agent preset roster and the default composition for new sessions |
 | [`ui-approval/`](ui-approval/README.md) | Browser approval UI answering Host permission requests over the scoped interaction path |
 | [`ui-attachment/`](ui-attachment/README.md) | Attachment presentation in the composer, messages, and trajectory |
 | [`ui-chat/`](ui-chat/README.md) | Browser Chat target rendering conversation nodes, historical images, actions, and scroll state |

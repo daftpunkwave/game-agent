@@ -57,6 +57,8 @@ This section explains how the package realizes the behavior above; the observabl
 
 When a user switches presets via `setPreset` or `set`, `PermissionPresetService` records the chosen preset event and updates any differing sandbox or approval knobs through their authoritative setters rather than duplicating enforcement. Client packages read the same projection types cleanly through the `./client` and `./types` faces without importing host runtime modules.
 
+During fresh Agent setup, `setInitial` pins a requested preset and both knobs before the host initializes any missing permission facts.
+
 ### Source map
 
 | File | Role |

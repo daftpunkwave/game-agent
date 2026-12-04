@@ -4,9 +4,40 @@ import LlmRuntime from '@game-agent/llm'
 import { expect, it, vi } from 'vitest'
 import * as ApiKey from '../src/index.ts'
 import MessagesAuth from '@game-agent/messages-auth'
+import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 
 /** The endpoint every mount names; deployments configure their own. */
 const ENDPOINT = { baseURL: 'https://api.example.test/anthropic' }
+
+it('serves its settings directory before an endpoint is supplied and follows live configuration', async () => {
+  vi.stubEnv('MODEL_BASE_URL', undefined)
+  vi.stubEnv('MODEL_API_KEY', 'fixture-api-key')
+  const ctx = new Context()
+  try {
+    await ctx.plugin(LlmRuntime)
+    await ctx.plugin(MessagesAuth)
+    const { entry, fiber, replace } = await liveConfig(ctx, ApiKey, { allowUnconfigured: true })
+    expect(ctx.llm.listProviders()).toEqual([])
+    expect(ctx.llm.listConfigurableProviders()).toEqual([{
+      provider: 'messages', displayName: 'Messages API', settingsNs: ApiKey.name, settingsPath: [],
+    }])
+
+    const configured = { allowUnconfigured: true, ...ENDPOINT, models: [{ id: 'web-model' }] }
+    await replace(configured)
+    expect(Object.is(entry.fiber, fiber)).toBe(true)
+    expect(ctx.llm.listProviders()).toEqual([{ id: 'messages', name: 'Messages API' }])
+    await expect(ctx.llm.listModels('messages')).resolves.toMatchObject([{ id: 'web-model' }])
+
+    await replace({ allowUnconfigured: true })
+    expect(ctx.llm.listProviders()).toEqual([])
+    expect(ctx.llm.listConfigurableProviders().map(row => row.provider)).toEqual(['messages'])
+    await replace(configured)
+    await expect(ctx.llm.listModels('messages')).resolves.toMatchObject([{ id: 'web-model' }])
+  } finally {
+    await ctx.fiber.dispose()
+    vi.unstubAllEnvs()
+  }
+})
 
 it.each([undefined, ''])('hides models without an API key: %j', async (key) => {
   vi.stubEnv('MODEL_API_KEY', key)

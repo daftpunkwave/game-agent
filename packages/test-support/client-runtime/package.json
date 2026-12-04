@@ -68,6 +68,7 @@
     "@game-agent/client-shortcuts": "workspace:*",
     "@game-agent/client-store": "workspace:*",
     "@game-agent/client-ui-action-cards": "workspace:*",
+    "@game-agent/client-ui-agent-presets": "workspace:*",
     "@game-agent/client-ui-approval": "workspace:*",
     "@game-agent/client-ui-attachment": "workspace:*",
     "@game-agent/client-ui-chat": "workspace:*",

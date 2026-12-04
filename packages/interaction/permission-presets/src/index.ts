@@ -471,6 +471,19 @@ export class PermissionPresetService extends TypertRemoteService {
     this.apply(session, name, (policy) => { setApprovalPolicy(session, policy) })
   }
 
+  /** Pin the explicit permission selection during setup of a fresh Agent. */
+  setInitial(session: Session, name: string): void {
+    const { preset, sandbox, approval, seeded } = this.permissionState(session)
+    if (preset !== null || sandbox !== null || approval !== null || seeded) {
+      throw new Error('permission: an initial preset requires a fresh session')
+    }
+    const spec = this.resolve(name)
+    if (name === AUTO_PRESET) this.autoAdmit?.()
+    session.append('permission/preset', { preset: name })
+    setSandboxMode(session, spec.sandbox)
+    setApprovalPolicy(session, spec.approval)
+  }
+
   /** Apply one preset through its durable identity and canonical knob setters. */
   private apply(session: Session, name: string, setApproval: (policy: ApprovalPolicy) => void): void {
     const spec = this.resolve(name)
@@ -508,11 +521,7 @@ export class PermissionPresetService extends TypertRemoteService {
       this.autoAdmit()
     }
     if (preset === null && sandbox === null && approval === null && !seeded) {
-      const name = this.defaultPreset
-      const spec = this.resolve(name)
-      session.append('permission/preset', { preset: name })
-      setSandboxMode(session, spec.sandbox)
-      setApprovalPolicy(session, spec.approval)
+      this.setInitial(session, this.defaultPreset)
       return
     }
 

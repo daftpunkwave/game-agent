@@ -10,13 +10,16 @@ import type { Session } from '@game-agent/session'
 // Type-only: the optional `settings` service this registry keeps off the generated pages.
 import type {} from '@game-agent/settings'
 import type {} from '@game-agent/tools'
-import type { AgentPresetDocument, AgentPresetRoster } from './types.ts'
+import type {} from '@game-agent/permission-presets'
+import type { AgentPresetDocument, AgentPresetRoster, NpcPresetProfile } from './types.ts'
 import { entryListProblem, type PresetDefinition } from './definition.ts'
 import type { AgentPreset, Config } from './preset.ts'
 import { agentPresetProjectionDefinition } from './session.ts'
 import { auditRows, leakedServices, mountPreset, serviceForMount, type PresetMount } from './mount.ts'
 import { activeCompositionModules, definitionComposition, mountedCompositionRows, type AgentPresetComposition, type AgentPresetInspection } from './composition-inventory.ts'
 import { compareCodeUnits } from '@game-agent/kit'
+import { deepEqualJson } from '@game-agent/util-values'
+import { installNpcProfile, NPC_PRESET_ID, npcPresetProfile } from './npc-profile.ts'
 
 export { agentPresetProjectionDefinition } from './session.ts'
 export { entryListProblem, type PresetDefinition } from './definition.ts'
@@ -36,6 +39,7 @@ interface Generation {
   mount: PresetMount
   users: number
   retired: boolean
+  npc?: NpcPresetProfile
 }
 interface Definition {
   config: PresetDefinition
@@ -56,6 +60,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
   static Config = z.object({
     default: z.string().required(),
     selectedDefault: z.string().volatile(),
+    npcPresets: z.dict(npcPresetProfile).default({}).volatile(),
   })
   private agentPresetProjectionHandle!: ProjectionHandle<string | null>
   private readonly owner: Context
@@ -63,6 +68,8 @@ export class AgentPresetRegistry extends TypertRemoteService {
   private readonly generations = new Map<ScopeKey, Generation>()
   private readonly bindings = new WeakMap<ScopeKey, Binding>()
   private readonly switches = new Map<string, Promise<unknown>>()
+  private readonly managed = new Map<string, { profile: NpcPresetProfile; retire: () => Promise<void> }>()
+  private observedNpcPresets: Readonly<Record<string, NpcPresetProfile>> | undefined
 
   constructor(ctx: Context, public config: Config) {
     super(ctx, 'agentPresets')
@@ -76,6 +83,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
     ctx.on('session/event', (session, event) => {
       if (event.type === 'agent-preset/selected') ctx.emit('agent-preset/selected', session.id, event.data.agentPreset)
     })
+    ctx.effect(() => async () => { await Promise.all([...this.managed.values()].map(row => row.retire())) })
   }
 
   /** Default preset for a subsequently created session. */
@@ -90,12 +98,28 @@ export class AgentPresetRegistry extends TypertRemoteService {
     return this.agentPresetProjectionHandle.stateOf(session)
   }
 
+  /** Managed NPC defaults are tied to the session that received them. */
+  changesNpcPreset(current: string | undefined, target: string | undefined): boolean {
+    if (current === target) return false
+    this.refreshNpcPresets()
+    return [current, target].some(id => {
+      if (id === undefined) return false
+      const definition = this.definitions.get(id)
+      return definition === undefined ? NPC_PRESET_ID.test(id) : definition.config.npc !== undefined
+    })
+  }
+
   /** Register and eagerly load a definition; activation failure remains visible in the roster.
    * @param definition Parsed configuration supplied by the declaring plugin.
    * @returns Definition disposer after activation or its diagnostic settles; the declaring plugin owns it.
    */
   async register(definition: PresetDefinition): Promise<() => Promise<void>> {
-    const context = this.ctx
+    const installed = this.install(definition, this.ctx)
+    await installed.record.ready
+    return installed.retire
+  }
+
+  private install(definition: PresetDefinition, context: Context): { record: Definition; retire: () => Promise<void> } {
     if (!definition.id.trim()) throw new Error('Preset id must not be empty')
     if (this.definitions.has(definition.id)) throw new Error(`Duplicate agent preset: ${definition.id}`)
     const record: Definition = { config: definition, context, ready: Promise.resolve() }
@@ -112,19 +136,48 @@ export class AgentPresetRegistry extends TypertRemoteService {
       }
     }
     record.ready = this.activate(record)
-    await record.ready
-    return unregister
+    return { record, retire: unregister }
+  }
+
+  private refreshNpcPresets(): void {
+    const current = this.config.npcPresets?.get()
+    if (current === this.observedNpcPresets) return
+    this.observedNpcPresets = current
+    for (const [id, held] of this.managed) {
+      if (current !== undefined && Object.hasOwn(current, id) && deepEqualJson(held.profile, current[id])) continue
+      this.managed.delete(id)
+      void held.retire().catch(error => { this.owner.logger.warn(error) })
+    }
+    for (const [id, profile] of Object.entries(current ?? {})) {
+      if (this.managed.has(id)) continue
+      if (!NPC_PRESET_ID.test(id) || this.definitions.has(id)) {
+        this.owner.logger.warn('Cannot register NPC preset with unavailable id ' + JSON.stringify(id))
+        continue
+      }
+      const { retire } = this.install({
+        id, name: profile.name,
+        ...profile.description === undefined ? {} : { description: profile.description },
+        npc: profile,
+        plugins: [],
+      }, this.owner)
+      this.managed.set(id, { profile, retire })
+    }
   }
 
   private async activate(record: Definition): Promise<void> {
     const key = {}
     const scope = createScope(this.owner, key)
     try {
-      const problem = entryListProblem(record.config.plugins)
+      const npc = record.config.npc
+      const ptc = npc?.executor === 'ptc' ? this.definitions.get('ptc') : undefined
+      if (npc?.executor === 'ptc' && ptc === undefined) throw new Error('The host has no PTC preset')
+      const plugins = ptc?.config.plugins ?? record.config.plugins
+      const problem = entryListProblem(plugins)
       if (problem !== undefined) throw new Error(problem)
-      const context = scope.ctx.extend({ baseUrl: record.context.baseUrl })
-      const mount = await mountPreset(context, record.config.id, record.config.plugins)
-      const generation: Generation = { scope, key, mount, users: 0, retired: false }
+      const context = scope.ctx.extend({ baseUrl: (ptc?.context ?? record.context).baseUrl })
+      const mount = await mountPreset(context, record.config.id, plugins)
+      if (npc !== undefined) installNpcProfile(context, npc)
+      const generation: Generation = { scope, key, mount, users: 0, retired: false, ...npc === undefined ? {} : { npc } }
       context.effect(() => {
         this.generations.set(key, generation)
         return () => { this.generations.delete(key) }
@@ -191,14 +244,16 @@ export class AgentPresetRegistry extends TypertRemoteService {
    * @returns Display metadata and loading diagnostics.
    */
   async list(): Promise<AgentPreset[]> {
+    this.refreshNpcPresets()
     const rows = await Promise.all([...this.definitions.values()].map(async (record) => {
-      const broken = await this.diagnostic(record)
+      const broken = await this.diagnostic(record) ?? this.permissionProblem(record.config.npc?.permissionPreset)
       return {
         id: record.config.id,
         ...(record.config.name === undefined ? {} : { name: record.config.name }),
         ...(record.config.description === undefined ? {} : { description: record.config.description }),
         ...(record.config.order === undefined ? {} : { order: record.config.order }),
         ...(broken === undefined ? {} : { broken }),
+        ...(record.config.npc === undefined ? {} : { npc: record.config.npc }),
       }
     }))
     return rows.sort((a, b) => (a.order ?? Infinity) - (b.order ?? Infinity) || compareCodeUnits(a.id, b.id))
@@ -213,17 +268,33 @@ export class AgentPresetRegistry extends TypertRemoteService {
     return { presets: (await this.list()).map(row => ({ ...row, isDefault: row.id === defaultId })) }
   }
 
+  /** Return tool names the operator may include in a managed preset's allow-list. */
+  @Remote('tools')
+  listToolNames(): string[] {
+    return (this.owner.get('tools')?.definitions().map(tool => tool.name) ?? []).sort(compareCodeUnits)
+  }
+
+  private permissionProblem(id: string | undefined): string | undefined {
+    if (id === undefined) return
+    const permissions = this.owner.get('permissionPresets')
+    if (permissions === undefined) return 'NPC permissions require a permission preset service'
+    try { permissions.resolve(id) }
+    catch (error) { return (error as Error).message }
+  }
+
   /** Resolve an identity without starting an Agent.
    * @param id Explicit preset or the current default.
    * @returns Current metadata, including failure when activation failed.
    */
   async resolve(id?: string): Promise<AgentPreset> {
+    this.refreshNpcPresets()
     const wanted = id ?? this.defaultId
     const record = this.definitions.get(wanted)
     if (record === undefined) throw new RemoteError('agent-preset/not-found', `Unknown agent preset: ${wanted}`,
       { agentPreset: wanted, available: [...this.definitions.keys()] })
     const broken = await this.diagnostic(record)
-    return { id: wanted, ...(broken === undefined ? {} : { broken }) }
+    return { id: wanted, ...(broken === undefined ? {} : { broken }),
+      ...(record.config.npc === undefined ? {} : { npc: record.config.npc }) }
   }
 
   /** Read one declaration's child plugin list as YAML, for viewing only.
@@ -232,6 +303,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
    */
   @Remote('read')
   readDocument(agentPreset: string): Promise<AgentPresetDocument> {
+    this.refreshNpcPresets()
     const record = this.definitions.get(agentPreset)
     if (record === undefined) {
       return Promise.reject(new RemoteError('agent-preset/not-found', `Unknown agent preset: ${agentPreset}`,
@@ -246,6 +318,7 @@ export class AgentPresetRegistry extends TypertRemoteService {
   }
 
   private async retain(id?: string): Promise<Generation> {
+    this.refreshNpcPresets()
     const wanted = id ?? this.defaultId
     while (true) {
       const record = this.definitions.get(wanted)
@@ -292,12 +365,27 @@ export class AgentPresetRegistry extends TypertRemoteService {
   /** Bind an unpublished Agent to the current preset revision.
    * @param ctx Agent context from its setup callback.
    * @param id Requested preset, or the default.
+   * @param newNpc Agent receiving the authored defaults for a new session.
    * @returns Bound preset identity.
    */
-  async mount(ctx: Context, id?: string): Promise<AgentPreset> {
+  async mount(ctx: Context, id?: string, newNpc?: Agent): Promise<AgentPreset> {
     const generation = await this.retain(id)
     try {
       await this.bind(ctx, generation)
+      if (newNpc !== undefined && generation.npc !== undefined) {
+        const { permissionPreset, model } = generation.npc
+        if (permissionPreset !== undefined) {
+          try {
+            const permissions = this.owner.get('permissionPresets')
+            if (permissions === undefined) throw new Error('NPC permissions require a permission preset service')
+            permissions.setInitial(newNpc.session, permissionPreset)
+          } catch (error) {
+            const reason = (error as Error).message
+            throw new RemoteError('agent-preset/invalid', reason, { agentPreset: generation.mount.presetId, reason })
+          }
+        }
+        if (model !== undefined) newNpc.model.select(model)
+      }
       return { id: generation.mount.presetId }
     } finally {
       generation.users--
@@ -367,6 +455,10 @@ export class AgentPresetRegistry extends TypertRemoteService {
       const boundary = this.owner.agents.turnBoundaryOf(agent.session)
       if (boundary.openTurnStartSeq !== null || boundary.lastTurn > 0) {
         throw new RemoteError('agent-preset/locked', 'This session has already started', { sessionId: agent.id, agentPreset })
+      }
+      const selected = this.presetForSession(agent.session) ?? this.composedPreset(agent.ctx)
+      if (this.changesNpcPreset(selected, agentPreset)) {
+        throw new RemoteError('agent-preset/locked', 'Changing NPC presets requires a new session', { sessionId: agent.id, agentPreset })
       }
       const current = this.definitions.get(agentPreset)?.generation
       if (current !== undefined && this.generationFor(agent.ctx) === current

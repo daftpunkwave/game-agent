@@ -45,7 +45,7 @@ kind: "package-reference"
     showStartPages: true
 ```
 
-`showStartPages` 默认值为 `false`，Web 套件将它开启。在普通主 Conversation 的空白首页，它增加「NPC管理、游戏接入、行为树、部署」按钮。嵌入式对话、活跃或尚在打开的对话、子代理会话，以及自定义欢迎标题不显示这些入口。各目标页只有标题和返回按钮；这套导航不增加游戏管理操作。
+`showStartPages` 默认值为 `false`。Web 套件将其开启，并在左侧栏的「自动化任务」下方显示「NPC管理、游戏接入、行为树、部署」。各目标页显示标题和返回按钮。
 
 -----
 
@@ -112,7 +112,7 @@ Queue 预览启用空白折叠和文档边缘 trim，保留 emoji，并使用 CS
 
 root 作用域的 hoc Slot `conversation.hero.frame` 在所有阶段都包裹滚动区，因此首页结束时各层不会让输入框重新挂载。它的所有者 props 提供 `hero`，仅在独立 Conversation 的空白首页时为 true。各层需让滚动区仍是 body 的直接 flex 子项，例如使用 `display: contents`。首页阶段，绘制背景的 Conversation 根元素隔离层叠上下文：层中负 `z-index` 的装饰画在该背景之上、所有 Conversation 内容之下，包括输入区的接管面板。其他阶段根元素不参与层叠隔离，未经 portal 的 Conversation 浮层仍能盖住悬浮在中栏上方的 AppFrame 元素。各层自行处理输入。没有占用者时，body 保持原样。
 
-可选的 root 作用域 `conversation.hero.navigation` single Slot 由 `conversation.content` Factory 声明。它的按钮通过 `ctx.layout.selectPanel` 选择已注册的 root `main` key：`npc-management`、`game-integration`、`behavior-tree` 和 `deployment`。返回时选择 `null`，回到现有 Conversation，不创建或切换 Session，也不清空草稿。导航 slot 缺少注册项时不渲染备用按钮；main 面板注册移除时，对应入口也移除。关闭同步开关时立即移除页面与导航，重新开启只注册一组入口。绑定 layout 的注册随插件 fiber 释放，layout 已有的主面板保留机制会清除已移除的活动面板。
+同步开关会注册 root 作用域的 `main` key `npc-management`、`game-integration`、`behavior-tree` 和 `deployment`。每个可用页面都有对应的 `sidebar.panellist` 入口。返回时选择 `null`，回到当前 Conversation 并保留草稿。关闭开关后会释放页面和入口，layout 会清除已移除的活动面板。插件可通过 `conversation.hero.navigation` 提供自己的空白首页控件。
 
 宽度小于 768px 时，Web 的 View 标签与页头的 20px 左内边距对齐。桌面客户端和较宽的 Web 窗口保留标签额外的 8px 左内边距。
 

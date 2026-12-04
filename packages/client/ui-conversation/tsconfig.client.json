@@ -64,6 +64,9 @@
       "path": "../ui-settings/tsconfig.client.json"
     },
     {
+      "path": "../ui-sidebar"
+    },
+    {
       "path": "../ui-slots"
     },
     {

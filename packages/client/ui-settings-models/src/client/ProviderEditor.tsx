@@ -35,9 +35,9 @@ import { EditorFooter } from './EditorFooter.tsx'
 import { ModelListEditor } from './ModelListEditor.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
 import type { ReasoningEffortsFailure } from './ModelReasoningEfforts.tsx'
-import { deriveKeyRef, protocolChoices, reasoningLevelChoices } from './store.ts'
+import { deriveKeyRef, managesProviderKeyRef, newProviderKeyRef, protocolChoices, reasoningLevelChoices } from './store.ts'
 import { protocolLabel } from './protocol-label.ts'
-import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
+import { COMPATIBLE_PROVIDERS_NS, protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { en } from './locales.ts'
@@ -78,6 +78,8 @@ export interface ProviderEditorProps {
   defaultBaseURL?: string
   /** Environment variables used by the provider to construct its endpoint. */
   baseURLEnv?: readonly string[]
+  /** An unconfigured Messages route needs an endpoint before it can serve requests. */
+  endpointRequired?: boolean
   /** Authentication the route performs when its profile names no credential reference; absent when the adapter reports none. */
   nativeAuth?: LlmNativeAuth
   /** Redacted state of the profile's named credential reference, from the page snapshot. */
@@ -161,8 +163,16 @@ export function pathOps(
 /** The editor layout the owning namespace selects. */
 function layoutOf(ns: string): EditorLayout {
   if (ns === 'llm-messages') return 'messages'
-  if (ns === 'llm-pi-ai') return 'pi-ai'
+  if (ns === 'llm-pi-ai' || ns === COMPATIBLE_PROVIDERS_NS) return 'pi-ai'
   return 'unknown'
+}
+
+/** Match the Messages adapter's endpoint contract before saving the draft. */
+function isMessagesRoot(value: string): boolean {
+  if (!URL.canParse(value)) return false
+  const url = new URL(value)
+  return (url.protocol === 'http:' || url.protocol === 'https:')
+    && !url.username && !url.password && !url.search && !url.hash
 }
 
 /** The credential reference this profile resolves keys through. */
@@ -176,7 +186,7 @@ function refFor(
   const named = typeof profile === 'object' && profile !== null
     ? (profile as { apiKeyEnv?: unknown }).apiKeyEnv
     : undefined
-  return typeof named === 'string' && named.length > 0 ? named : deriveKeyRef(provider)
+  return typeof named === 'string' && named.length > 0 ? named : deriveKeyRef(provider, namespace.ns)
 }
 
 /**
@@ -200,7 +210,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     return { ...loaded, retryPolicy: { ...policy, mode } }
   })
   // Undefined is untouched; strings hold new input and a reference stages removal.
-  const [keyDraft, setKeyDraft] = useState<string | { readonly ref: string; readonly removed?: true }>()
+  const [keyDraft, setKeyDraft] = useState<string | { readonly ref: string; readonly detachOnly?: true; readonly removed?: true }>()
   const keyText = typeof keyDraft === 'string' ? keyDraft : ''
   const keyRemoval = typeof keyDraft === 'object' ? keyDraft : undefined
   const [busy, setBusy] = useState(false)
@@ -208,7 +218,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const { onBusyChange } = props
   useEffect(() => { onBusyChange?.(busy || listBusy) }, [busy, listBusy, onBusyChange])
   const [failure, setFailure] = useState<string | undefined>(undefined)
-  const [customizedOpen, setCustomizedOpen] = useState(false)
+  const [customizedOpen, setCustomizedOpen] = useState(props.endpointRequired === true)
   // A settings success advances both retry baselines immediately. Keeping the
   // derived fields in the draft prevents a pushed namespace refresh from
   // turning them into deletions when the following credential write is retried.
@@ -221,7 +231,6 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
   const fallback = schema.getPath(namespace.value, settingsPath)
   const disabled = props.readOnly || busy
   const layout = layoutOf(namespace.ns)
-  const keyRef = refFor(schema, namespace, settingsPath, props.provider)
   // The same schema read the create card makes, so the choices offered here
   // and there cannot drift apart: both come from the adapter's own `Config`.
   // Only the pi-ai layout has a per-route protocol for the read to find, and
@@ -245,8 +254,14 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       ? schema.deletePath(current, [key])
       : schema.setPath(current, [key], value))
   }
-  const clearsDerivedRef = keyRemoval !== undefined && layout === 'pi-ai'
-    && props.nativeAuth !== undefined && stringAt(draft, 'apiKeyEnv') === deriveKeyRef(props.provider)
+  const savedRef = stringAt(draft, 'apiKeyEnv') ?? stringAt(fallback, 'apiKeyEnv')
+  const inheritedRef = stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv')
+  const compatible = namespace.ns === COMPATIBLE_PROVIDERS_NS
+  const destinationLocked = compatible && savedRef !== undefined
+  const clearsDerivedRef = keyRemoval !== undefined && layout === 'pi-ai' && (
+    (compatible && keyRemoval.ref === savedRef && inheritedRef === undefined)
+    || (props.nativeAuth !== undefined && stringAt(draft, 'apiKeyEnv') === deriveKeyRef(props.provider, namespace.ns))
+  )
 
   // The model list is validated by the same per-row checker for both families,
   // so a bad row is named by its position rather than by a blanket message.
@@ -295,7 +310,11 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     : undefined
   const shownKeyFailure = credentialRequiredFailure ?? keyFailure
   // An edited-but-unsaved endpoint, and a key typed but not yet stored.
-  const probeBaseURL = stringAt(draft, 'baseURL') ?? stringAt(fallback, 'baseURL')
+  const draftBaseURL = stringAt(draft, 'baseURL')
+  const endpointMissing = props.endpointRequired === true && draftBaseURL === undefined
+  const endpointInvalid = (layout === 'messages' || compatible)
+    && draftBaseURL !== undefined && !isMessagesRoot(draftBaseURL)
+  const probeBaseURL = draftBaseURL ?? stringAt(fallback, 'baseURL')
   const probe = {
     settingsNs: namespace.ns,
     // Naming the route lets an adapter that already describes it answer from
@@ -313,13 +332,15 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
    */
   const applyOnce = async (): Promise<string | undefined> => {
     const ns = namespace.ns
-    // Removing a catalog route's conventional reference restores native auth.
-    // Other aliases and custom routes keep their named environment fallback.
+    const keyRef = compatible ? savedRef ?? newProviderKeyRef(props.provider, ns)
+      : refFor(schema, namespace, settingsPath, props.provider)
+    // Remove the reference before a compatible route can edit its destination.
+    // A catalog route restores native auth when its derived reference is removed.
     const profileDraft = clearsDerivedRef ? schema.deletePath(draft, ['apiKeyEnv']) : draft
     // A pi-ai profile names the conventional reference only when this page is
     // about to store a key. Otherwise the provider keeps its native auth path.
     const next = layout === 'pi-ai' && stringAt(profileDraft, 'apiKeyEnv') === undefined
-      && stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv') === undefined && keyValue.length > 0
+      && inheritedRef === undefined && keyValue.length > 0
       ? schema.setPath(profileDraft, ['apiKeyEnv'], keyRef)
       : profileDraft
     if (props.credentialOnly !== true) {
@@ -347,7 +368,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
       : materializesNativeProfile
         ? [{ op: 'set', path: [...settingsPath], value: {} }]
         : pathOps(settingsPath, committedOriginal, next)
-    if (keyRemoval !== undefined && keyRemoval.removed !== true) {
+    if (keyRemoval !== undefined && keyRemoval.removed !== true && keyRemoval.detachOnly !== true) {
       const removed = await operations.removeCredential(keyRemoval.ref)
       if (removed !== undefined) return removed
       // A later settings failure cannot restore a secret that was deleted.
@@ -424,9 +445,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     // A named reference is the only credential the adapter reads for this
     // route. Without one, a catalog route authenticates the way the directory
     // reports, and a declared route sends no key at all.
-    const namedRef = clearsDerivedRef
-      ? stringAt(schema.getPath(namespace.base, settingsPath), 'apiKeyEnv')
-      : stringAt(fallback, 'apiKeyEnv')
+    const namedRef = clearsDerivedRef ? inheritedRef : savedRef
     const nativeAuth = namedRef === undefined ? props.nativeAuth : undefined
     // Display method-neutral references without changing the adapter's lookup.
     const authRefs = namedRef === undefined
@@ -441,11 +460,20 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
     const detectedVisibleRef = detectedRef === undefined || !visibleRefs.includes(detectedRef) ? undefined : detectedRef
     const missingRefs = checkedRefs.length > 0 && checkedRefs.every(([, info]) => info?.configured === false)
     const savedCredential = detected?.[1]?.source === 'file' && detectedVisibleRef !== undefined
+    const canDetach = compatible && savedRef !== undefined && inheritedRef === undefined
+    const stageDetach = (): void => {
+      if (!canDetach) return
+      const ownedFileKey = savedCredential && detected[1].writable
+        && managesProviderKeyRef(props.provider, namespace.ns, savedRef)
+      setKeyDraft({ ref: savedRef, ...ownedFileKey ? {} : { detachOnly: true } })
+      setFailure(undefined)
+    }
     const credentialHint = props.credentialRequired === true
       ? undefined
       : keyText.length > 0 ? savedCredential ? t('keyReplacePending') : undefined
         : keyRemoval !== undefined ? keyRemoval.removed === true ? t('keyRemoveApplied')
-          : keyHint === undefined ? t('keyRemovePending')
+          : compatible && clearsDerivedRef ? t('keyDetachPending')
+            : keyHint === undefined ? t('keyRemovePending')
             : t('keyRemovePendingEnvironment').replace('{hint}', () => keyHint)
           : keyHint === undefined ? undefined
             : savedCredential
@@ -492,7 +520,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
               {...keyDraft === undefined && savedCredential ? {
                 saved: {
                   masked: detected[1].masked ?? '',
-                  ...detected[1].writable
+                  ...canDetach ? { clear: stageDetach } : detected[1].writable
                     ? { clear: () => { setKeyDraft({ ref: detected[0] }); setFailure(undefined) } } : {},
                 },
               } : {}}
@@ -504,12 +532,18 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
               autoFocus={props.autoFocusCredential === true}
               disabled={disabled || keyRemoval?.removed === true}
               onChange={(event) => {
-                setKeyDraft(event.target.value === '' && savedCredential
+                if (event.target.value === '' && canDetach && savedCredential) stageDetach()
+                else setKeyDraft(event.target.value === '' && savedCredential
                   ? detected[1].writable ? { ref: detected[0] } : undefined
                   : event.target.value)
                 setFailure(undefined)
               }}
             />
+            {canDetach && keyDraft === undefined && (
+              <button type="button" className={styles['linkButton']} disabled={disabled} onClick={stageDetach}>
+                {t('keyDetach')}
+              </button>
+            )}
             {credentialHint === undefined ? null : <p id={`${props.provider}-credential-hint`} className={styles[keyRemoval !== undefined || missingRefs ? 'notice' : keyText.length > 0 || detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
             {/* A key the protocol requires is a requirement still to meet, not a fault. */}
             {shownKeyFailure === undefined
@@ -518,6 +552,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
           </div>}
         {props.credentialOnly === true ? null : <details
           className={styles['customized']}
+          open={customizedOpen}
           onToggle={(event) => { setCustomizedOpen(event.currentTarget.open) }}
         >
           <summary className={styles['customizedSummary']}>{t('customized')}</summary>
@@ -554,19 +589,22 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
               <input
                 className={styles['input']}
                 type="text"
-                value={stringAt(draft, 'baseURL') ?? ''}
+                value={draftBaseURL ?? ''}
                 placeholder={family === 'messages'
                   ? t('messagesBaseUrl')
                   : baseURL === undefined ? t(endpointEnv.length > 0 ? 'baseUrlConfigured' : 'baseUrlDefault')
                     : t('baseUrlPlaceholder').replace('{url}', () => baseURL)}
                 aria-describedby={endpointHint === undefined ? undefined : `${props.provider}-endpoint-hint`}
                 aria-label={t('baseUrl')}
-                disabled={disabled}
+                aria-required={props.endpointRequired || undefined}
+                aria-invalid={endpointInvalid || undefined}
+                disabled={disabled || destinationLocked}
                 onChange={(event) => {
                   setField('baseURL', event.target.value === '' ? undefined : event.target.value)
                 }}
               />
               {endpointHint === undefined ? null : <span id={`${props.provider}-endpoint-hint`} className={styles['advancedHint']}>{endpointHint}</span>}
+              {endpointInvalid ? <p className={styles['error']}>{t('messagesEndpointInvalid')}</p> : null}
             </div>
             {/* The protocol sits beside the endpoint it describes, as it does
                 on the create card. */}
@@ -578,7 +616,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                     className={`${styles['input']} ${styles['selectInput']}`}
                     value={probeApi ?? ''}
                     aria-label={t('customApi')}
-                    disabled={disabled}
+                    disabled={disabled || destinationLocked}
                     onChange={(event) => { setField('api', event.target.value) }}
                   >
                     {/* A profile naming no protocol — hand-written into
@@ -593,6 +631,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
                 </div>
               )
               : null}
+            {destinationLocked && <p className={styles['advancedHint']}>{t('destinationLocked')}</p>}
             {retryDefaults === undefined
               ? null
               : (
@@ -626,6 +665,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
               )
               : (
                 <ModelListEditor
+                  showCatalogCapacityHints={!compatible}
                   {...catalogProps}
                   catalogProvider={props.declared === true ? undefined : props.provider}
                   reasoningLevels={reasoning.levels}
@@ -674,7 +714,7 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
         t={t}
         busy={busy}
         submitDisabled={disabled || layout === 'unknown'
-          || (props.credentialOnly !== true && modelFailure !== undefined)
+          || (props.credentialOnly !== true && (modelFailure !== undefined || endpointMissing || endpointInvalid))
           || retryFailure !== undefined
           || shownKeyFailure !== undefined
           || (props.credentialRequired === true && keyValue.length === 0)}

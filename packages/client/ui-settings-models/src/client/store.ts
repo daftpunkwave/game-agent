@@ -15,6 +15,7 @@ import type { SnapshotStore } from '@game-agent/client-store'
 import { createSnapshotStore } from '@game-agent/client-store'
 import type { SettingsDescribeFace } from '@game-agent/client-ui-settings/client'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
+import { COMPATIBLE_PROVIDERS_NS } from './protocol-rules.ts'
 
 /**
  * Any route key walks a dict schema to the same profile node, so the lookup
@@ -122,8 +123,30 @@ export interface ModelsSettingsState {
  * @param provider - provider route id (e.g. `anthropic`, `minimax-cn`).
  * @returns the derived reference name (e.g. `MINIMAX_CN_API_KEY`).
  */
-export function deriveKeyRef(provider: string): string {
-  return `${provider.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_API_KEY`
+export function deriveKeyRef(provider: string, settingsNs?: string): string {
+  const key = provider.toUpperCase().replace(/[^A-Z0-9]+/g, '_') + '_API_KEY'
+  return settingsNs === COMPATIBLE_PROVIDERS_NS ? 'GAME_AGENT_PROVIDER_' + key : key
+}
+
+const PROVIDER_KEY_NONCE_BYTES = 16
+
+/** Allocate a fresh key slot for a newly bound compatible route. */
+export function newProviderKeyRef(provider: string, settingsNs: string): string {
+  const stem = deriveKeyRef(provider, settingsNs)
+  if (settingsNs !== COMPATIBLE_PROVIDERS_NS) return stem
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(PROVIDER_KEY_NONCE_BYTES)), byte => byte.toString(16).padStart(2, '0')).join('')
+  return stem + '_' + nonce
+}
+
+/** Whether the reference was generated for this row and can be removed with it. */
+export function managesProviderKeyRef(provider: string, settingsNs: string, ref: string): boolean {
+  const stem = deriveKeyRef(provider, settingsNs)
+  if (ref === stem) return true
+  const prefix = stem + '_'
+  if (settingsNs !== COMPATIBLE_PROVIDERS_NS || !ref.startsWith(prefix) || ref.length !== prefix.length + PROVIDER_KEY_NONCE_BYTES * 2) {
+    return false
+  }
+  return [...ref.slice(prefix.length)].every(digit => '0123456789abcdef'.includes(digit))
 }
 
 /**
@@ -272,7 +295,7 @@ export class ModelsSettingsStore {
       }
     }
     const refs = [...new Set(rows.filter(row => row.entry.provider !== 'messages-account').flatMap(row =>
-      row.apiKeyEnv === undefined ? [deriveKeyRef(row.entry.provider), ...row.entry.nativeAuth?.env ?? []] : [row.apiKeyEnv]))]
+      row.apiKeyEnv === undefined ? [deriveKeyRef(row.entry.provider, row.entry.settingsNs), ...row.entry.nativeAuth?.env ?? []] : [row.apiKeyEnv]))]
     const credentials: Record<string, CredentialInfo> = {}
     let credentialError: string | null = null
     // credentials.describe accepts at most 64 references per request.
@@ -293,7 +316,7 @@ export class ModelsSettingsStore {
       s.rows = rows.filter(row => row.entry.provider !== 'messages-account' || row.accountAvailable === true).map((row) => {
         if (row.entry.provider === 'messages-account') return row
         const named = row.apiKeyEnv === undefined ? undefined : credentials[row.apiKeyEnv]
-        const derived = row.apiKeyEnv !== undefined ? undefined : credentials[deriveKeyRef(row.entry.provider)]
+        const derived = row.apiKeyEnv !== undefined ? undefined : credentials[deriveKeyRef(row.entry.provider, row.entry.settingsNs)]
         return {
           ...row,
           ...named === undefined ? {} : { credential: named },

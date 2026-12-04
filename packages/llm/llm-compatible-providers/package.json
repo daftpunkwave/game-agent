@@ -1,0 +1,44 @@
+{
+  "name": "@game-agent/llm-compatible-providers",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Configurable Anthropic Messages and OpenAI-compatible conversation endpoints",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "@game-agent/source": "./src/index.ts",
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./src/*": {
+      "@game-agent/source": "./src/*"
+    },
+    "./package.json": "./package.json"
+  },
+  "dependencies": {
+    "@game-agent/anonymous-user-id": "workspace:*",
+    "@game-agent/brand": "workspace:*",
+    "@game-agent/schema": "workspace:*",
+    "@game-agent/timeout": "workspace:*",
+    "@game-agent/util-values": "workspace:*"
+  },
+  "peerDependencies": {
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/credentials": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-messages": "workspace:*",
+    "@game-agent/settings": "workspace:*"
+  },
+  "devDependencies": {
+    "@game-agent/attachment": "workspace:*",
+    "@game-agent/credentials": "workspace:*",
+    "@game-agent/kernel": "workspace:*",
+    "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/llm": "workspace:*",
+    "@game-agent/llm-messages": "workspace:*",
+    "@game-agent/settings": "workspace:*"
+  }
+}

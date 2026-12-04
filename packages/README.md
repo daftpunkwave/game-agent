@@ -51,7 +51,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`core/`](core/README.md) | `AgentRuntime`, `DecisionEngine`, agent loop, tools, system prompt, scope | 11 |
 | [`boot/`](boot/README.md) | Profile boot, app host, cmdline handoff, config editor, HMR | 5 |
 | [`bundle/`](bundle/README.md) | Declarative `base`, `headless`, `host-app`, `sdk-app`, `sdk-minimal`, and `web-app` composition bundles | 6 |
-| [`llm/`](llm/README.md) | LLM runtime, Messages & OpenAI-compatible adapters, auth, retry, metering | 8 |
+| [`llm/`](llm/README.md) | LLM runtime, Messages & OpenAI-compatible adapters, auth, retry, metering | 9 |
 | [`credentials/`](credentials/README.md) | Credential storage seam, local store, and authorization | 3 |
 | [`guard/`](guard/README.md) | Loop guards for repeat tool failures and timeout ceilings | 2 |
 | [`session/`](session/README.md) | Format migrations, JSONL/SQLite persistence, projections, message quotes, working dir | 20 |
@@ -85,7 +85,7 @@ Each group directory contains a bilingual map covering every package in that gro
 | [`sdk/`](sdk/README.md) | Stdio JSON-RPC wire protocol, out-of-process server, and TypeScript client | 3 |
 | [`typert/`](typert/README.md) | Type reflection protocol, AST generator, registry, and loader | 4 |
 | [`host/`](host/README.md) | HTTP/HTTPS webserver, token auth, directory picker, static SPA, inventory | 5 |
-| [`client/`](client/README.md) | Host RPC connections, browser/Node client carriers, terminal attach, synced config, stores, uploads, and browser UI plugins | 59 |
+| [`client/`](client/README.md) | Host RPC connections, browser/Node client carriers, terminal attach, synced config, stores, uploads, and browser UI plugins | 60 |
 | [`settings/`](settings/README.md) | Layered runtime settings domain service | 1 |
 | [`storage/`](storage/README.md) | Key/domain storage seam with JSON and SQLite backends | 4 |
 | [`identity/`](identity/README.md) | Anonymous installation identity helper | 1 |

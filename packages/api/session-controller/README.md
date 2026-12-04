@@ -54,6 +54,8 @@ app.plugin(sessionController, {
 
 Session state projections, continuation handling, queued prompt updates, and assistant stream normalization live in focused modules under [src/](src/), coordinated by [src/control.ts](src/control.ts) and [src/index.ts](src/index.ts).
 
+Resuming a conversation uses its recorded Agent preset. Sessions created before preset selection retain the deployment's shared tool composition when resumed.
+
 - [src/index.ts](src/index.ts): Plugin exports, dependency declarations, and service registration.
 - [src/control.ts](src/control.ts): Core `SessionController` RPC handlers and remote event emission.
 - [src/file-references.ts](src/file-references.ts): `SessionFileReferences` service for workspace file lookup.

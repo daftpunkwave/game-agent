@@ -1,5 +1,6 @@
 /** Agent preset shape and the registry configuration. */
 import type { Volatile } from '@game-agent/kernel'
+import type { NpcPresetProfile } from './types.ts'
 /** Public preset roster and selection configuration. */
 /** One declared preset and its current activation failure, if any. */
 export interface AgentPreset {
@@ -8,6 +9,7 @@ export interface AgentPreset {
   readonly description?: string
   readonly order?: number
   readonly broken?: string
+  readonly npc?: NpcPresetProfile
 }
 
 /** Registry selection policy. */
@@ -16,4 +18,6 @@ export interface Config {
   default: string
   /** User-selected default; edited through Settings. */
   selectedDefault: Volatile<string | undefined>
+  /** UI-authored definitions keyed by stable preset identity. */
+  npcPresets?: Volatile<Record<string, NpcPresetProfile>>
 }

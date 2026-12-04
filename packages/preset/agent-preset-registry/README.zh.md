@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-挂载 `@game-agent/agent-preset-registry` 即可管理通过 [`@game-agent/agent-preset`](../agent-preset/README.zh.md) 或 `ctx.agentPresets.register()` 注册的预设定义、为新建 Agent 绑定预设，并提供 `agentPreset` 会话投影及 Typert Remote 接口（`list`、`read`、`select`）。
+挂载 `@game-agent/agent-preset-registry` 即可管理通过 [`@game-agent/agent-preset`](../agent-preset/README.zh.md)、`ctx.agentPresets.register()` 或 `npcPresets` 声明的预设。注册表为新建 Agent 绑定预设，并提供 `agentPreset` 会话投影及 Typert Remote 接口（`list`、`read`、`select`、`tools`）。
 
 ### 何时选用
 
@@ -46,6 +46,9 @@ kind: "package-reference"
 |---|---|---|---|
 | `default` | `string` | 必填 | 调用方未指定预设时使用的部署级默认预设 id |
 | `selectedDefault` | `Volatile<string \| undefined>` | `undefined` | 可选的用户级默认预设覆盖值，由 `defaultId` 读取 |
+| `npcPresets` | `Volatile<Record<string, NpcPresetProfile>>` | `{}` | 由以 `npc-` 开头的 ID 索引的 NPC 预设 |
+
+在 Web profile 的 **设置 → Agent 预设** 中，可为单个 NPC 或一类 NPC 创建预设。可配置目标、人设、执行模式，以及可选的模型、权限预设和允许使用的工具。应用不同的 NPC 预设会创建新会话，并为该会话设置模型和权限。显式留空工具清单时，NPC 无法使用任何实际工具能力。
 
 <a id="composing-a-child-agent"></a>
 ### 组合子 agent
@@ -72,9 +75,10 @@ kind: "package-reference"
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `AgentPresetRegistry` 服务、`TypertRemoteService` 方法（`list`、`read`、`select`）与作用域绑定 |
+| [`src/index.ts`](src/index.ts) | `AgentPresetRegistry` 服务、Remote 接口与作用域绑定 |
 | [`src/definition.ts`](src/definition.ts) | `PresetDefinition` 类型与 `entryListProblem()` 递归 YAML 条目校验 |
-| [`src/preset.ts`](src/preset.ts) | `AgentPreset` 摘要结构与 `Config` 接口（`default`、`selectedDefault`） |
+| [`src/preset.ts`](src/preset.ts) | `AgentPreset` 摘要结构与 `Config` 接口 |
+| [`src/npc-profile.ts`](src/npc-profile.ts) | NPC 预设模式及其作用域内的提示词和工具策略 |
 | [`src/mount.ts`](src/mount.ts) | `PresetTree`、`mountPreset()`、`auditRows()`、`leakedServices()` 与 `serviceForMount()` |
 | [`src/session.ts`](src/session.ts) | `agentPresetProjectionDefinition`（`agentPreset` 投影）与 `'agent-preset/selected'` 会话事件类型 |
 | [`src/composition-inventory.ts`](src/composition-inventory.ts) | `definitionComposition()`、`mountedCompositionRows()` 与 `activeCompositionModules()` |
@@ -111,7 +115,7 @@ kind: "package-reference"
 `@game-agent/agent-preset-registry` 当前存在以下已验证的约束：
 
 - 必须启用隔离域：`mountPreset()` 会拒绝任何向根域提供服务的子插件预设（`Preset services require isolate realms: ...`）。
-- 仅限空白会话窗口切换：一旦会话开始或完成任意轮次（`openTurnStartSeq !== null || lastTurn > 0`），`select()` 即抛出 `agent-preset/locked`。
+- 仅限空白会话窗口切换：`select()` 支持在首轮开始前切换常规预设。涉及 NPC 预设的切换须创建新会话。
 - `PresetTree` 为内存只读树：`PresetTree.commit` 为空操作，`readDocument()` 仅导出 YAML 供查看，持久化修改须通过 profile 配置编辑器完成。
 - 等待宿主收敛的死锁约束：当存在挂起行时，`diagnostic()` 会等待 `this.owner.loader.await()`，因此调用方不得在宿主 Loader 行自身的激活钩子内同步读取预设诊断。
 

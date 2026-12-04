@@ -65,11 +65,11 @@ describe('game-agent web-app bundle', () => {
   })
 
   it('mounts only browser plugins besides its Host service rows, each declaring a web client', () => {
-    // The web-only Host rows: startup/runtime and plugin events; Settings, feedback, action cards, deliverables, and
-    // the terminal controller approved for this profile. The host profile does not compose these additions.
+    // These profile-specific rows execute on the Host. The remaining rows must declare a browser client.
     const hostRows = new Set([
       'web-startup', 'web-runtime', 'client-hmr', 'settings-controller', 'mcp-manager', 'message-feedback', 'action-cards',
       'deliverable-file-references', 'present', 'workspace-changes', 'terminal-controller',
+      'llm-compatible-providers', 'agent-presets', 'agent-preset-standard', 'agent-preset-ptc',
     ])
     const plugins = rows.filter(row => !hostRows.has(row.id ?? ''))
     expect(plugins.length).toBeGreaterThan(20)

@@ -357,6 +357,19 @@ describe('new-session default', () => {
     ])
   })
 
+  it('keeps an explicit initial preset that matches the composition defaults', async () => {
+    const ctx = await mountedStore()
+    await configurations.get(ctx)!.update({ defaultPreset: 'danger-full-access' })
+    const { agent } = await ctx.agents.create({
+      sessionId: brandString<SessionId>('explicit-initial'),
+      setup: (_ctx, agent) => { ctx.permissionPresets.setInitial(agent.session, 'workspace-write') },
+    })
+    expect(ctx.permissionPresets.current(agent.session)).toBe('workspace-write')
+    expect(agent.session.snapshotEvents().map(event => event.type)).toEqual([
+      'permission/preset', 'sandbox/mode', 'approval/policy',
+    ])
+  })
+
   it('preserves a seeded legacy session instead of applying the latest user default', async () => {
     const ctx = await mountedStore()
     await configurations.get(ctx)!.update({

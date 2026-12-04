@@ -1,0 +1,187 @@
+.section {
+  display: grid;
+  gap: 12px;
+  max-width: 720px;
+  color: var(--ui-alias-label-primary);
+}
+
+.title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.intro,
+.description {
+  margin: 0;
+  color: var(--ui-alias-label-secondary);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.group {
+  margin-top: 8px;
+}
+
+.groupTitle {
+  margin: 0 0 8px;
+  color: var(--ui-alias-label-secondary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 244px), 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--ui-radius-xl);
+  border: 1px solid var(--ui-alias-settings-card-stroke);
+  background: var(--ui-alias-settings-card-fill);
+}
+
+.heading,
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.id {
+  color: var(--ui-alias-label-tertiary);
+  overflow-wrap: anywhere;
+}
+
+.card .status {
+  margin-top: auto;
+}
+
+.status:empty {
+  display: none;
+}
+
+.defaultLabel,
+.error {
+  margin: 0;
+  font-size: 13px;
+}
+
+.defaultLabel {
+  color: var(--ui-alias-state-success-primary);
+}
+
+.error {
+  color: var(--ui-alias-state-warn-label);
+}
+
+.pageHeading,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+.npcSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 13px;
+  color: var(--ui-alias-label-secondary);
+  overflow-wrap: anywhere;
+}
+
+.npcSummary p {
+  width: 100%;
+}
+
+.editor {
+  display: grid;
+  gap: 16px;
+  padding: 16px;
+  border: 1px solid var(--ui-alias-settings-card-stroke);
+  border-radius: var(--ui-radius-xl);
+  background: var(--ui-alias-settings-card-fill);
+}
+
+.fields,
+.fieldGrid {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  min-inline-size: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.fieldGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+}
+
+.fields label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ui-alias-label-secondary);
+}
+
+.fields :is(input:not([type='checkbox']), select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid var(--ui-alias-settings-card-stroke);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-alias-settings-card-fill);
+  color: var(--ui-alias-label-primary);
+  font: inherit;
+}
+
+.fields textarea {
+  resize: vertical;
+}
+
+.fields .check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px;
+  max-height: 170px;
+  overflow: auto;
+}
+
+.tools code {
+  overflow-wrap: anywhere;
+}

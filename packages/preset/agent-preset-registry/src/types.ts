@@ -26,6 +26,22 @@ export interface PresetDisplayText {
   readonly description?: string
 }
 
+/** An operator-authored NPC definition that can be selected for a new session. */
+export interface NpcPresetProfile {
+  readonly kind: 'individual' | 'type'
+  readonly name: string
+  readonly objective: string
+  readonly description?: string
+  readonly game?: string
+  readonly language?: string
+  readonly persona?: string
+  readonly executor: 'native' | 'ptc'
+  readonly model?: { readonly provider: string; readonly model: string }
+  readonly permissionPreset?: string
+  /** Omit to inherit the deployment's tool roster. An empty array exposes no direct tools. */
+  readonly tools?: readonly string[]
+}
+
 /**
  * One declared preset as a client reads it.
  */
@@ -40,6 +56,8 @@ export interface AgentPresetRow {
   readonly description?: string
   /** Why this preset cannot compose a session; absent when it can. */
   readonly broken?: string
+  /** Custom NPC configuration, when this row defines an individual or a type. */
+  readonly npc?: NpcPresetProfile
 }
 
 /** The roster one deployment currently supplies. */
