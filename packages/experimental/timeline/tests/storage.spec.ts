@@ -17,13 +17,6 @@ declare module '@game-agent/typert-protocol' {
   }
 }
 
-declare module '@game-agent/typert-protocol' {
-  interface PrincipalMap {
-    /** Test-only non-owner caller shared by the access specs. */
-    'test-guest': { readonly kind: 'test-guest'; readonly guest: string }
-  }
-}
-
 const fixtures: Awaited<ReturnType<typeof setup>>[] = []
 afterEach(async () => {
   for (const fixture of fixtures.splice(0)) await fixture.close()

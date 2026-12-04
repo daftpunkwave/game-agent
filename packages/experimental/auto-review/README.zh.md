@@ -86,6 +86,7 @@ Auto 按会话选择，例如使用 `/permission auto` 命令；它不能作为�
 | [`src/index.ts`](src/index.ts) | `name`、`inject`、审查策略、快照构建、判定解析与 `apply()` |
 | [`src/locales.ts`](src/locales.ts) | 调用被拒时审批提示的八种语言文本 |
 | [`game-agent.patch.yml`](game-agent.patch.yml) | 插入 `auto-review` 行 |
+| [`locale/en.json`](locale/en.json) 及七种译文 | 插件展示标题与说明；详细用法保留在本 README 中 |
 | [`package.json`](package.json) | 声明 `gameAgent.bundle.patch`，并把被注入服务所在的包列为对等依赖（peer dependency） |
 
 </details>

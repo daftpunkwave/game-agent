@@ -186,7 +186,7 @@ This section explains how the package realizes the behavior above; the observabl
 | [`src/client/TreeTransfer.tsx`](src/client/TreeTransfer.tsx) | Browser checkpoint export and Host-backed import/removal |
 | [`src/client/timeline.css`](src/client/timeline.css) | Original Timeline layout using the current semantic tokens |
 | [`tsdown.config.ts`](tsdown.config.ts) | Shared Client bundle preset; `lib/client.js` is the browser module-loader artifact |
-| [`locale/en.json`](locale/en.json) | Plugin title and description; seven translations sit beside it |
+| [`locale/en.json`](locale/en.json) | Plugin title and description; seven translations sit beside it, and detailed usage stays in this README |
 
 The report scheduler in `src/reports.ts`, the auxiliary-call mechanism in `src/summary.ts`, and the report roles in `src/prompt.ts` are adapted from kermanx's progress-check plugin (MIT).
 
@@ -319,7 +319,7 @@ Current behavior verified in the sources under `src/` and the tests under `tests
 
 - **Opt-in browser artifacts**: the default Web composition does not mount Timeline. The overlay needs the built Web frontend and this package's Client artifact; headless compositions have no browser panel.
 - **Settings namespace is fixed**: the browser reads `timeline-experimental`. Renaming the Host row does not remap that namespace; its Plugins card is registered only while the shared describe mirror contains that namespace.
-- **Legacy metadata assets remain unavailable**: locale metadata still names `docs/DETAIL*.md`, but those detail documents and the package icon asset are not shipped here; the current settings card and sidebar do not depend on them.
+- **Display metadata is text-only**: locale resources provide titles and descriptions without separate detail pages. The package icon is intentionally absent; the current settings card uses a text label, and the sidebar uses its own Client icon.
 - **Browser certification is separate**: all 11 Client spec files are present, including settings, requests, disposal, failure, scrolling, and checkpoint cases; this package change does not supply a deployed or recorded-session Web end-to-end run.
 - **Durable persistence required**: `timeline_tree`, `timeline_tasks`, and `timeline_reply` fail with `TIMELINE_PERSISTENCE`, and client edits fail, unless the session persistence backend acknowledges a flush; a report whose flush is not acknowledged is never dispatched.
 - **Size caps**: at most `maxTrees` trees (up to 100) per session and `maxTasks` tasks (up to 1000) per tree and per batch; at most 512 discussions per session; a tree record above 2 MiB serialized is rejected; checkpoint files are limited to 2 MiB, 1000 tasks, and 10000 discussions.
