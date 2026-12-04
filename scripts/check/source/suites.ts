@@ -21,6 +21,7 @@ export const SOURCE_INTEGRATION = [
 
 /** Tests exercise plain-Node children through compiled package exports, while the assertions run in a TypeScript test process. */
 export const ARTIFACT_SUITES = [
+  'apps/web/tests/document-preview.e2e.ts',
   'packages/client/attach/tests/attach.client.spec.ts',
   'packages/session/session-persistence-jsonl/tests/lease.two-process.e2e.ts',
   'packages/session/session-persistence-sqlite/tests/legacy-open.two-process.e2e.ts',

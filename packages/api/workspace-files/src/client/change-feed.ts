@@ -117,6 +117,7 @@ class SessionFeed {
     path: string,
     after: Promise<void> | undefined,
     private readonly onClose: (closed: Promise<void>) => void,
+    workspaceOnly: boolean,
   ) {
     this.stream = remote.$stream<WorkspaceFileWatchFrame>({
       name: `workspace file changes of ${sessionId}`,
@@ -124,7 +125,9 @@ class SessionFeed {
       // two Host streams open at once.
       open: (signal) => {
         this.started = false
-        return openAfter(after, () => remote.workspaceFiles.changes(sessionId, path, signal))
+        return openAfter(after, () => workspaceOnly
+          ? remote.workspaceFiles.changesPreview(sessionId, path, signal)
+          : remote.workspaceFiles.changes(sessionId, path, signal))
       },
       // A normal end means the Host closed the target's feed.
       ended: () => new Error(`workspace file changes of ${sessionId} ended`),
@@ -249,8 +252,8 @@ export class ChangeFeed {
    * @param signal - ends the follow.
    * @returns a single-consumer subscription with Host-path binding and explicit disposal.
    */
-  follow(sessionId: SessionId, path: string, signal: AbortSignal): Follower {
-    const feed = signal.aborted ? undefined : this.feedOf(sessionId, path)
+  follow(sessionId: SessionId, path: string, signal: AbortSignal, workspaceOnly = false): Follower {
+    const feed = signal.aborted ? undefined : this.feedOf(sessionId, path, workspaceOnly)
     const leave = (): void => {
       signal.removeEventListener('abort', leave)
       follower.end()
@@ -275,8 +278,8 @@ export class ChangeFeed {
     await Promise.all(this.closing.values())
   }
 
-  private feedOf(sessionId: SessionId, path: string): SessionFeed {
-    const key = JSON.stringify([sessionId, path])
+  private feedOf(sessionId: SessionId, path: string, workspaceOnly: boolean): SessionFeed {
+    const key = JSON.stringify([sessionId, path, workspaceOnly])
     const existing = this.sessions.get(key)
     if (existing !== undefined) return existing
     const feed = new SessionFeed(this.remote, sessionId, path, this.closing.get(key), (closed) => {
@@ -286,7 +289,7 @@ export class ChangeFeed {
         if (this.closing.get(key) === tracked) this.closing.delete(key)
       })
       this.closing.set(key, tracked)
-    })
+    }, workspaceOnly)
     this.sessions.set(key, feed)
     return feed
   }

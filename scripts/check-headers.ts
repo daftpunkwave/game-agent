@@ -83,6 +83,7 @@ const TSDOC_HEADER_PREFIXES = [
   'packages/client/ui-settings-subagent/',
   'packages/client/ui-settings/',
   'packages/client/ui-shortcuts/',
+  'packages/client/ui-sidebar-documentpreview/',
   'packages/client/ui-sidebar-files/',
   'packages/client/ui-sidebar-right/',
   'packages/client/ui-sidebar-terminal/',

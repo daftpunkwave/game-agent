@@ -119,7 +119,7 @@ The file-reference guidance adds a stable system-prompt section; action-card not
 ## Known Limitations and Deferred Work
 
 - **Build required**: without `pnpm build`, the page is missing and plugin requests fail; the host still serves the API.
-- **No document-preview renderer**: file links can use authenticated native opens on the host; Office and general document previews are not included.
+- **Read-only file previews**: the [document viewer](../../client/ui-sidebar-documentpreview/README.md) opens workspace text, Markdown, source code, and supported images. Office, PDF, spreadsheet grids, and executable HTML remain outside this bundle.
 - **Single-role access**: every exchanged cookie acts as the owner, as in `@game-agent/host-app`. The access token grants host-shell execution; do not share it with read-only observers.
 
 <a id="dev-note"></a>

@@ -56,9 +56,12 @@ export function createFileResourceProvider(
         return
       }
       const { sessionId, path } = resolved.value
-      // Queue changes delivered to this Client while stat is pending.
-      const notices = changes.follow(sessionId, path, signal)
-      const stat = (): Promise<RemoteResult<WorkspaceFileStat>> => remote.workspaceFiles.stat(sessionId, path, signal)
+      const workspaceOnly = new URL(address).searchParams.get('workspaceOnly') === '1'
+      // Preview watches enforce the same boundary as preview metadata and content reads.
+      const notices = changes.follow(sessionId, path, signal, workspaceOnly)
+      const stat = (): Promise<RemoteResult<WorkspaceFileStat>> => workspaceOnly
+        ? remote.workspaceFiles.statPreview(sessionId, path, signal)
+        : remote.workspaceFiles.stat(sessionId, path, signal)
       // Read through a call: a plain `signal.aborted` is narrowed to `false` by
       // the first check and would read as always-false after the later awaits.
       const aborted = (): boolean => signal.aborted

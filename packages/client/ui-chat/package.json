@@ -49,6 +49,7 @@
     "@game-agent/brand": "workspace:*",
     "@game-agent/client-store": "workspace:*",
     "@game-agent/client-ui-conversation": "workspace:*",
+    "@game-agent/client-ui-sidebar-documentpreview": "workspace:*",
     "@game-agent/client-ui-primitives": "workspace:*",
     "@game-agent/client-ui-sidebar-right": "workspace:*",
     "@game-agent/client-ui-slots": "workspace:*",

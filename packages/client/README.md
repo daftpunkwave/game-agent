@@ -87,6 +87,7 @@ Fifty-nine packages live directly under `packages/client/`. Browser code runs un
 | [`ui-settings-subagent/`](ui-settings-subagent/README.md) | Subagent depth, parallel capacity, and selectable models on the Plugins section |
 | [`ui-shortcuts/`](ui-shortcuts/README.md) | Shortcut reference, recording, and device-local preference editing |
 | [`ui-sidebar/`](ui-sidebar/README.md) | Left sidebar shell with brand row, New Session action, collapse control, and Settings seat |
+| [`ui-sidebar-documentpreview/`](ui-sidebar-documentpreview/README.md) | Workspace-confined text, Markdown, code, and image preview tabs |
 | [`ui-sidebar-files/`](ui-sidebar-files/README.md) | Lazily loaded workspace directory tree and file-tab routing |
 | [`ui-sidebar-right/`](ui-sidebar-right/README.md) | Right docking sidebar per session (`ctx.sidebarRight`, `ctx.sidebarRightTabs`) |
 | [`ui-sidebar-terminal/`](ui-sidebar-terminal/README.md) | Interactive host-shell tabs in the right sidebar |

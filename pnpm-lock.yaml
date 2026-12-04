@@ -221,6 +221,9 @@ importers:
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0
+      playwright:
+        specifier: ^1.49.0
+        version: 1.65.2
       tsdown:
         specifier: ^0.22.14
         version: 0.22.14(tsx@4.23.15)(typescript@6.0.3)
@@ -2003,6 +2006,9 @@ importers:
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
+      '@game-agent/client-ui-sidebar-documentpreview':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-documentpreview
       '@game-agent/client-ui-sidebar-files':
         specifier: workspace:*
         version: link:../../client/ui-sidebar-files
@@ -2626,6 +2632,9 @@ importers:
       '@game-agent/client-ui-primitives':
         specifier: workspace:*
         version: link:../ui-primitives
+      '@game-agent/client-ui-sidebar-documentpreview':
+        specifier: workspace:*
+        version: link:../ui-sidebar-documentpreview
       '@game-agent/client-ui-sidebar-right':
         specifier: workspace:*
         version: link:../ui-sidebar-right
@@ -4478,6 +4487,82 @@ importers:
       '@game-agent/kernel':
         specifier: workspace:*
         version: link:../../kernel/kernel
+
+  packages/client/ui-sidebar-documentpreview:
+    dependencies:
+      '@game-agent/client-store':
+        specifier: workspace:*
+        version: link:../store
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      '@game-agent/util-workspace-path':
+        specifier: workspace:*
+        version: link:../../util/workspace-path
+      clsx:
+        specifier: ^2.0.0
+        version: 2.1.1
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+      yaml:
+        specifier: ^2.9.0
+        version: 2.9.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/api-workspace-files':
+        specifier: workspace:*
+        version: link:../../api/workspace-files
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-resources':
+        specifier: workspace:*
+        version: link:../resources
+      '@game-agent/client-test-runtime':
+        specifier: workspace:*
+        version: link:../../test-support/client-runtime
+      '@game-agent/client-ui-context-menu':
+        specifier: workspace:*
+        version: link:../ui-context-menu
+      '@game-agent/client-ui-dockkit':
+        specifier: workspace:*
+        version: link:../ui-dockkit
+      '@game-agent/client-ui-file-drag':
+        specifier: workspace:*
+        version: link:../ui-file-drag
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-session':
+        specifier: workspace:*
+        version: link:../ui-session
+      '@game-agent/client-ui-sidebar-files':
+        specifier: workspace:*
+        version: link:../ui-sidebar-files
+      '@game-agent/client-ui-sidebar-right':
+        specifier: workspace:*
+        version: link:../ui-sidebar-right
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/session':
+        specifier: workspace:*
+        version: link:../../core/session
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@18.3.7(@types/react@18.3.32))(@types/react@18.3.32)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      react-dom:
+        specifier: ^18.2.0
+        version: 18.3.1(react@18.3.1)
 
   packages/client/ui-sidebar-files:
     dependencies:
@@ -12032,6 +12117,9 @@ importers:
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
+      '@game-agent/client-ui-sidebar-documentpreview':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-documentpreview
       '@game-agent/client-ui-sidebar-files':
         specifier: workspace:*
         version: link:../../client/ui-sidebar-files
@@ -15487,6 +15575,16 @@ packages:
     resolution: {integrity: sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==}
     engines: {node: '>=16.20.0'}
 
+  playwright-core@1.65.2:
+    resolution: {integrity: sha512-aHu9F46Mx5ha9iiB+VLZMUUtex3PBw4am9MHptc0IXaJhz++6YXsH96eEyThwCwMkIUiB8TdZcwXqnb3xKDzmA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.65.2:
+    resolution: {integrity: sha512-Bfg9lfUnqknFzjWrvz2GMckl656TWYwDHiR+T8MQK1V+Sp1D+ODuxpcsnMQ31BYH+LBiKs6kXRMInesqO8F41w==}
+    engines: {node: '>=20'}
+    hasBin: true
+
   postcss@8.5.33:
     resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
     engines: {node: ^10 || ^12 || >=14}
@@ -18309,6 +18407,12 @@ snapshots:
   picomatch@4.0.7: {}
 
   pkce-challenge@5.0.2: {}
+
+  playwright-core@1.65.2: {}
+
+  playwright@1.65.2:
+    dependencies:
+      playwright-core: 1.65.2
 
   postcss@8.5.33:
     dependencies:

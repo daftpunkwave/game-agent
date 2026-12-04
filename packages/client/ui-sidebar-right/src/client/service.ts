@@ -360,7 +360,7 @@ export class SidebarRightController implements ISidebarRight {
     this.mounted = sessions.onScreen
     this.openTabs = sessions.openTabs
     this.flashes = sessions.flashes
-    this.tabDomain = new TabDomain(this, pin)
+    this.tabDomain = new TabDomain(this, pin, (address, kind) => this.tabs.get(kind)?.resourceAddress?.(address) ?? address)
   }
 
   /**

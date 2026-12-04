@@ -72,6 +72,7 @@
     "@game-agent/client-ui-settings-subagent": "workspace:*",
     "@game-agent/client-ui-shortcuts": "workspace:*",
     "@game-agent/client-ui-sidebar": "workspace:*",
+    "@game-agent/client-ui-sidebar-documentpreview": "workspace:*",
     "@game-agent/client-ui-sidebar-files": "workspace:*",
     "@game-agent/client-ui-sidebar-right": "workspace:*",
     "@game-agent/client-ui-sidebar-terminal": "workspace:*",

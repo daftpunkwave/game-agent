@@ -58,6 +58,35 @@ async function live(version = 'v0', bytes = 3) {
   return bench
 }
 
+describe('file provider — workspace-only previews', () => {
+  it('uses confined metadata and change methods instead of general filesystem reads', async () => {
+    const bench = opened(`${ADDRESS}?workspaceOnly=1`)
+    const first = bench.it.next()
+    await bench.remote.ready(0)
+    const request = await bench.remote.waitForStat(0)
+    expect(request).toMatchObject({ sessionId: S1, path: REL_PATH })
+    request.resolve({ ok: true, value: stat('preview-v1', 7) })
+    await expect(first).resolves.toEqual({ done: false, value: { ok: true, value: stat('preview-v1', 7) } })
+    expect(bench.remote.calls).toEqual(['changesPreview', 'accept', 'statPreview'])
+  })
+
+  it('keeps confined and unrestricted followers in distinct streams', async () => {
+    const bench = rig()
+    const original = bench.open(ADDRESS)
+    const preview = bench.open(`${ADDRESS}?workspaceOnly=1`)
+    const reads = [original.it.next(), preview.it.next()]
+    await Promise.all([bench.remote.ready(0), bench.remote.ready(1)])
+    const requests = await Promise.all([bench.remote.waitForStat(0), bench.remote.waitForStat(1)])
+    for (const request of requests) request.resolve({ ok: true, value: stat('v1', 3) })
+    await Promise.all(reads)
+    expect(bench.remote.opened).toHaveLength(2)
+    expect(bench.remote.calls.filter(call => call === 'changes' || call === 'changesPreview'))
+      .toEqual(['changes', 'changesPreview'])
+    expect(bench.remote.calls.filter(call => call === 'stat' || call === 'statPreview'))
+      .toEqual(['stat', 'statPreview'])
+  })
+})
+
 describe('file provider — the address', () => {
   it.each([
     ['another scope', 'game-agent-resource://file/shared/x/w/a.txt'],
