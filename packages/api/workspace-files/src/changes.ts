@@ -36,7 +36,7 @@ export class WorkspaceChangeFeed {
    * @param signal - generation cancellation.
    * @returns `ready` after watching starts, then current metadata for target invalidations.
    */
-  async *follow(workspaceRoot: string, path: string, signal: AbortSignal): AsyncIterable<WorkspaceFileWatchFrame> {
+  async *follow(workspaceRoot: string, path: string, signal: AbortSignal, workspaceOnly = false): AsyncIterable<WorkspaceFileWatchFrame> {
     signal.throwIfAborted()
     // Instrumented observations remain queued while the target resolves.
     const follower = new ChangeFollower(() => {
@@ -63,7 +63,19 @@ export class WorkspaceChangeFeed {
         throw error
       })
       if (target === undefined || aborted()) return
+      if (workspaceOnly && !this.ctx.fs.contains(root, target)) {
+        throw new RemoteError('workspace-file/outside-workspace', 'Preview target is outside the workspace', { path })
+      }
+      const checkPreview = async (): Promise<void> => {
+        if (!workspaceOnly) return
+        const current = await this.ctx.fs.resolve(path, { cwd: workspaceRoot, signal })
+        if (!this.ctx.fs.contains(root, current)) {
+          throw new RemoteError('workspace-file/outside-workspace', 'Preview target is outside the workspace', { path })
+        }
+      }
       const stat = async () => {
+        // Re-resolve preview targets after invalidation so replaced ancestor links cannot escape.
+        await checkPreview()
         const info = await this.ctx.fs.stat(target, signal).catch((error: unknown) => {
           if (aborted()) return undefined
           throw error

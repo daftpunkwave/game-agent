@@ -127,11 +127,13 @@
     - id: ui-sidebar-right
       name: '@game-agent/client-ui-sidebar-right'
 
-    # Right-sidebar tab types: host terminals and the session workspace file tree.
+    # Right-sidebar tab types: host terminals, the workspace tree, and workspace-confined document previews.
     - id: ui-sidebar-terminal
       name: '@game-agent/client-ui-sidebar-terminal'
     - id: ui-sidebar-files
       name: '@game-agent/client-ui-sidebar-files'
+    - id: ui-sidebar-documentpreview
+      name: '@game-agent/client-ui-sidebar-documentpreview'
 
     - id: ui-settings
       name: '@game-agent/client-ui-settings'

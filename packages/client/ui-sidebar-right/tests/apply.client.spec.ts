@@ -226,6 +226,38 @@ describe('ui-sidebar-right apply', () => {
     expect(() => { ctx.sidebarRight.toggleExpanded() }).toThrow('no session surface is mounted')
   })
 
+  it('pins the claiming viewer resource variant without changing the navigation identity', async () => {
+    const { ctx, resources, seat, fiber } = await boot()
+    onTestFinished(async () => { await fiber.dispose() })
+    const address = 'game-agent-resource://file/session/s-test/notes.txt'
+    const resourceAddress = `${address}?workspaceOnly=1`
+    ctx.sidebarRightTabs.register({
+      id: 'spec/preview', kind: 'text', priority: 'fallback', patterns: ['game-agent-resource://file/**'],
+      title: () => 'notes.txt', resourceAddress: () => resourceAddress,
+    })
+    ctx.sidebarRightTabs.register({
+      id: 'spec/competing', kind: 'other-viewer', priority: 'extension', patterns: ['game-agent-resource://file/**'],
+      title: () => 'Other viewer',
+    })
+    expect(ctx.sidebarRightTabs.candidates(address)[0]?.kind).toBe('other-viewer')
+    const handle = seat('rightbar.session').store as ReturnType<typeof createSidebarRightStore>
+    const instance = handle.create(SESSION)
+    instance.clearPersisted()
+    instance.actions.open(SESSION)
+    instance.actions.openContent(SESSION, { kind: 'text', contentId: address, title: 'notes.txt' }, () => {})
+    const tab = Object.values(instance.getSnapshot().bySession[SESSION]?.layout.tabs ?? {})
+      .find(record => record.contentId === address)
+    if (tab === undefined) throw new Error('expected the preview tab')
+    const occurrence = ctx.sidebarRight.tabDomain.occurrence(SESSION, tab)
+    expect(occurrence.navigation.getSnapshot().address).toBe(address)
+    expect(resources.pin).toHaveBeenCalledWith(resourceAddress, occurrence.signal)
+    expect(resources.pin).not.toHaveBeenCalledWith(address, expect.any(AbortSignal))
+    occurrence.tabActions.close()
+    expect(instance.getSnapshot().bySession[SESSION]?.layout.tabs[tab.id]).toBeUndefined()
+    expect(occurrence.signal.aborted).toBe(true)
+    instance.clearPersisted()
+  })
+
   it('adopts each session\'s store instance as the runtime mints it, so a tab\'s own actions land with no seat bound', async () => {
     const { ctx, resources, seat } = await boot()
     const handle = seat('rightbar.session').store as ReturnType<typeof createSidebarRightStore>

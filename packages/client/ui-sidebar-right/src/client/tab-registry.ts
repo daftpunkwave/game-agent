@@ -129,6 +129,12 @@ export interface SidebarRightTabDefinition {
    */
   readonly canOpen?: (address: string) => boolean
   /**
+   * Resource metadata held for an open occurrence; the navigation address remains unchanged.
+   * @param address - the claimed resource address.
+   * @returns the provider address to pin, such as a workspace-confined preview variant.
+   */
+  readonly resourceAddress?: (address: string) => string
+  /**
    * The tab chip's initial text, captured into the layout record at open time.
    * @param address - the address being opened.
    * @returns the title in the current language.

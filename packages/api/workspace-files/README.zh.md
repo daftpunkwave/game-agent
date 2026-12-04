@@ -9,7 +9,7 @@ kind: package-reference
 
 ## 概述
 
-`@game-agent/api-workspace-files` 挂载 `WorkspaceFiles`（`ctx.workspaceFiles`），使界面客户端与远程调用方能够在 `sandboxPolicy` 限制内安全读取受限文本/二进制文件、通过 ripgrep 搜索仓库、列举目录条目并检查工作区变更。
+`@game-agent/api-workspace-files` 向远程客户端提供受限文本与二进制读取、目录列举、ripgrep 搜索和实时文件元数据。通过会话身份解析工作区根目录，不激活智能体。预览调用方要求内容、元数据和监听目标通过规范工作区包含检查，通用文件读取则保留所组合文件系统原有权限。
 
 ## 目录
 
@@ -40,9 +40,13 @@ app.plugin(workspaceFiles, {
 
 ### 关键导出与服务
 
-- `WorkspaceFiles`（`ctx.workspaceFiles`）：通过 Typert 暴露由 `WorkspaceFileScope` 参数化的 `scopeOf`、`read`、`readBytes`、`stat`、`list`、`search` 与 `changes`。
+- `WorkspaceFiles`（`ctx.workspaceFiles`）：通过 Typert 暴露由头部派生 `WorkspaceFileScope` 参数化的 `read`、`readBytes`、`stat`、`statPreview`、`list`、`search`、`changes` 与 `changesPreview`。
 - `Config`：限制文本读取（`maxBytes = 2 MiB`、`maxLines = 5000`）、二进制读取（`maxFileBytes = 32 MiB`）、目录列举（`maxEntries = 2000`）与 `search` 选项。
-- `./types`：共享作用域、读取/搜索结果与变更摘要类型。
+- `./types`：共享读取与搜索结果、读取选项和目标监听帧类型。
+
+[文档预览](../../client/ui-sidebar-documentpreview/README.zh.md)在文本与字节读取时启用 `workspaceOnly: true`，通过 `statPreview` 读取元数据、`changesPreview` 观察文件；两者都拒绝会话工作区外的规范目标。相对字节资源先检查 `baseFile`，再解析目标。文件末段符号链接仍被拒绝，祖先目录链接则在包含检查前解析。不带该选项的通用 `read`、`readBytes` 与 `stat` 保留文件系统提供方的读取权限，包括其授权的工作区外文件。
+
+浏览器文件提供方识别会话文件资源地址上的 `?workspaceOnly=1`，选择受限元数据和监听方法。受限资源与通用资源不共用观察流。每个流在最后一个订阅者或持有者释放后结束，重连时重新读取文件元数据，再发布实时状态。
 
 -----
 
@@ -86,7 +90,7 @@ app.plugin(workspaceFiles, {
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- 文本读取受限于 `maxBytes`（`2 MiB`）或 `maxLines`（`5000`），二进制读取上限为 `maxFileBytes`（`32 MiB`），目录列举上限为 `maxEntries`（`2000`）。
+- 文本页超过 `maxBytes`（`2 MiB`）时被拒绝，不静默截短；`maxLines`（`5000`）限制单页行数，EOF 单独报告。完整二进制读取上限为 `maxFileBytes`（`32 MiB`），目录列举超过 `maxEntries`（`2000`）时报告截断。
 
 <a id="dev-note"></a>
 ### 开发备注

@@ -80,10 +80,12 @@ export class TabDomain {
   /**
    * @param navigator - where tab actions go, aimed at the tab's session; the navigation controller.
    * @param pin - `ctx.resources.pin`, called once per occurrence at its first sync.
+   * @param resourceAddress - maps the actual record kind to the metadata address its viewer holds.
    */
   constructor(
     private readonly navigator: SidebarRightNavigator,
     private readonly pin: PinResource,
+    private readonly resourceAddress: (address: string, kind: string) => string = address => address,
   ) {}
 
   /**
@@ -107,7 +109,7 @@ export class TabDomain {
       occurrence.paneId = pane.host === 'dock' ? pane.id : undefined
       if (occurrence.pinned) continue
       occurrence.pinned = true
-      this.pin(occurrence.navigation.getSnapshot().address, occurrence.signal)
+      this.pin(this.resourceAddress(occurrence.navigation.getSnapshot().address, tab.kind), occurrence.signal)
     }
   }
 

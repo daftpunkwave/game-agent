@@ -87,6 +87,7 @@ kind: "package-group"
 | [`ui-settings-subagent/`](ui-settings-subagent/README.zh.md) | 插件分区中的子智能体深度、并行容量和可选模型 |
 | [`ui-shortcuts/`](ui-shortcuts/README.zh.md) | 快捷键参考、录制与设备本地偏好编辑 |
 | [`ui-sidebar/`](ui-sidebar/README.zh.md) | 左侧边栏外壳，包含品牌栏、新建会话按钮、折叠控制与设置入口 |
+| [`ui-sidebar-documentpreview/`](ui-sidebar-documentpreview/README.zh.md) | 限定在工作区内的文本、Markdown、代码与图片预览标签 |
 | [`ui-sidebar-files/`](ui-sidebar-files/README.zh.md) | 懒加载工作区目录树与文件标签页路由 |
 | [`ui-sidebar-right/`](ui-sidebar-right/README.zh.md) | 按会话隔离的右侧停靠栏（`ctx.sidebarRight`、`ctx.sidebarRightTabs`） |
 | [`ui-sidebar-terminal/`](ui-sidebar-terminal/README.zh.md) | 右侧边栏中的交互式宿主 Shell 标签页 |

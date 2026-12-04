@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, onTestFailed, vi } from 'vitest'
 import type { Mock, MockInstance } from 'vitest'
 import { watch as nativeWatch } from 'node:fs'
-import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, rename, rm, symlink, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { performance } from 'node:perf_hooks'
 import type { Context } from '@game-agent/kernel'
@@ -56,8 +56,10 @@ function open(
   service: WorkspaceFiles,
   path: string,
   controller = new AbortController(),
+  workspaceOnly = false,
 ) {
-  const iterator = service.changes(rig.scope, path, controller.signal)[Symbol.asyncIterator]()
+  const source = workspaceOnly ? service.changesPreview(rig.scope, path, controller.signal) : service.changes(rig.scope, path, controller.signal)
+  const iterator = source[Symbol.asyncIterator]()
   const close = async (): Promise<void> => {
     controller.abort()
     await iterator.return?.()
@@ -105,6 +107,66 @@ async function ownedEndpoint() {
   if (service === undefined) throw new Error('plugin body did not run')
   return { service, dispose: () => fiber.dispose() }
 }
+
+describe('workspaceFiles.changesPreview — workspace containment', () => {
+  it('refuses an initially outside target even when a later resolution changes', async () => {
+    const path = join(rig.workspace, 'requested.txt')
+    const outside = join(rig.outside, 'secret.txt')
+    await writeFile(path, 'inside', 'utf8')
+    await writeFile(outside, 'outside', 'utf8')
+    const fs = rig.ctx.fs
+    const resolve = fs.resolve.bind(fs)
+    const escaped = await resolve(outside)
+    let requests = 0
+    vi.spyOn(fs, 'resolve').mockImplementation((requested, options) => {
+      if (requested === path && requests++ === 0) return Promise.resolve(escaped)
+      return resolve(requested, options)
+    })
+    const stat = vi.spyOn(fs, 'stat')
+    const stream = open(rig.endpoint(), path, new AbortController(), true)
+    expect(await failureOf(stream.next())).toEqual({ code: 'workspace-file/outside-workspace', details: { path } })
+    expect(stat).not.toHaveBeenCalled()
+    expect(watch).not.toHaveBeenCalled()
+  })
+
+  it('watches an inside file and reports fresh Host metadata after a write', async () => {
+    const path = join(rig.workspace, 'notes.txt')
+    await writeFile(path, 'first', 'utf8')
+    const stream = open(rig.endpoint(), path, new AbortController(), true)
+    await ready(stream)
+    const changed = stream.next()
+    await writeFile(path, 'second version', 'utf8')
+    await observe(path, present('instrumented'))
+    const result = await changed
+    expect(result.done).toBe(false)
+    expect(result.value?.kind).toBe('change')
+    const metadata = await rig.endpoint().statPreview(rig.scope, path, new AbortController().signal)
+    expect(result.value).toEqual({ kind: 'change', change: { absolutePath: metadata.absolutePath, version: metadata.version } })
+    expect(watch).toHaveBeenCalledTimes(1)
+    await stream.close()
+    expect(unwatch).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses outside and parent-relative targets before acquiring a watcher', async () => {
+    const path = join(rig.outside, 'secret.txt')
+    await writeFile(path, 'outside', 'utf8')
+    const service = rig.endpoint()
+    for (const request of [path, '../outside/secret.txt']) {
+      const stream = open(service, request, new AbortController(), true)
+      expect(await failureOf(stream.next())).toEqual({ code: 'workspace-file/outside-workspace', details: { path: request } })
+    }
+    expect(watch).not.toHaveBeenCalled()
+    expect(unwatch).not.toHaveBeenCalled()
+  })
+
+  it('refuses an escaping ancestor link without observing the outside file', async () => {
+    await writeFile(join(rig.outside, 'secret.txt'), 'outside', 'utf8')
+    await symlink(rig.outside, join(rig.workspace, 'alias'), 'junction')
+    const stream = open(rig.endpoint(), 'alias/secret.txt', new AbortController(), true)
+    expect(await failureOf(stream.next())).toEqual({ code: 'workspace-file/outside-workspace', details: { path: 'alias/secret.txt' } })
+    expect(watch).not.toHaveBeenCalled()
+  })
+})
 
 describe('workspaceFiles.changes — target frames', () => {
   it('acknowledges readiness before draining target observations queued during root resolution', async () => {

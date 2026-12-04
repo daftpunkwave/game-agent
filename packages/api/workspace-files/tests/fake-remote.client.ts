@@ -93,7 +93,7 @@ interface OpenedWatch {
 
 /** Scripted stats and target-scoped Host streams, with explicit delivery and disposal barriers. */
 export class FakeRemote implements WorkspaceFilesRemote {
-  readonly calls: Array<'changes' | 'accept' | 'stat'> = []
+  readonly calls: Array<'changes' | 'changesPreview' | 'accept' | 'stat' | 'statPreview'> = []
   readonly opened: OpenedWatch[] = []
   readonly disposed: string[] = []
   readonly stats: PendingStat[] = []
@@ -215,29 +215,36 @@ export class FakeRemote implements WorkspaceFilesRemote {
     }
   }
 
+  private requestStat(method: 'stat' | 'statPreview', sessionId: SessionId, path: string, signal?: AbortSignal): Promise<RemoteResult<WorkspaceFileStat>> {
+    return new Promise((resolve) => {
+      this.calls.push(method)
+      const index = this.stats.length
+      const stat = { sessionId, path, signal, resolve }
+      this.stats.push(stat)
+      for (const waiter of this.statWaiters.get(index) ?? []) waiter(stat)
+      this.statWaiters.delete(index)
+      if (this.closed) resolve(this.closedStat())
+    })
+  }
+
+  private requestChanges(method: 'changes' | 'changesPreview', sessionId: SessionId, path: string, signal?: AbortSignal): RemoteStreamHandle<WorkspaceFileWatchFrame, never> {
+    this.calls.push(method)
+    if (signal === undefined) throw new Error('the feed must hand its signal to the Host stream')
+    const source = new Source<WorkspaceFileWatchFrame>(signal)
+    const watch = { sessionId, path, source }
+    const index = this.opened.length
+    this.opened.push(watch)
+    for (const waiter of this.watchWaiters.get(index) ?? []) waiter(watch)
+    this.watchWaiters.delete(index)
+    if (this.autoReady) source.push({ kind: 'ready' })
+    return streamHandle(source)
+  }
+
   readonly workspaceFiles = {
-    stat: (sessionId: SessionId, path: string, signal?: AbortSignal): Promise<RemoteResult<WorkspaceFileStat>> =>
-      new Promise((resolve) => {
-        this.calls.push('stat')
-        const index = this.stats.length
-        const stat = { sessionId, path, signal, resolve }
-        this.stats.push(stat)
-        for (const waiter of this.statWaiters.get(index) ?? []) waiter(stat)
-        this.statWaiters.delete(index)
-        if (this.closed) resolve(this.closedStat())
-      }),
-    changes: (sessionId: SessionId, path: string, signal?: AbortSignal): RemoteStreamHandle<WorkspaceFileWatchFrame, never> => {
-      this.calls.push('changes')
-      if (signal === undefined) throw new Error('the feed must hand its signal to the Host stream')
-      const source = new Source<WorkspaceFileWatchFrame>(signal)
-      const watch = { sessionId, path, source }
-      const index = this.opened.length
-      this.opened.push(watch)
-      for (const waiter of this.watchWaiters.get(index) ?? []) waiter(watch)
-      this.watchWaiters.delete(index)
-      if (this.autoReady) source.push({ kind: 'ready' })
-      return streamHandle(source)
-    },
+    stat: (sessionId: SessionId, path: string, signal?: AbortSignal) => this.requestStat('stat', sessionId, path, signal),
+    statPreview: (sessionId: SessionId, path: string, signal?: AbortSignal) => this.requestStat('statPreview', sessionId, path, signal),
+    changes: (sessionId: SessionId, path: string, signal?: AbortSignal) => this.requestChanges('changes', sessionId, path, signal),
+    changesPreview: (sessionId: SessionId, path: string, signal?: AbortSignal) => this.requestChanges('changesPreview', sessionId, path, signal),
   }
 }
 

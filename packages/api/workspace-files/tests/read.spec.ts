@@ -70,6 +70,41 @@ describe('workspaceFiles.read — the happy path', () => {
   })
 })
 
+describe('workspaceFiles.read — preview containment', () => {
+  it('reads relative and absolute files inside the workspace with the same page contract', async () => {
+    const path = join(workspace, 'preview.txt')
+    await writeFile(path, 'first\nsecond\n', 'utf8')
+    const service = endpoint()
+    const relative = await service.read(rig.scope, 'preview.txt', { workspaceOnly: true, offset: 2 }, signal())
+    const absolute = await service.read(rig.scope, path, { workspaceOnly: true, offset: 2 }, signal())
+    expect(relative).toMatchObject({ text: 'second', offset: 2, lines: 1, eof: true })
+    expect(absolute).toEqual(relative)
+  })
+
+  it('refuses absolute and parent-relative outside paths before streaming any content', async () => {
+    const path = join(outside, 'secret.txt')
+    await writeFile(path, 'outside preview must not expose this', 'utf8')
+    const service = endpoint()
+    const stream = vi.spyOn(rig.ctx.fs, 'streamText')
+    for (const request of [path, '../outside/secret.txt']) {
+      expect(await failureOf(service.read(rig.scope, request, { workspaceOnly: true }, signal())))
+        .toEqual({ code: 'workspace-file/outside-workspace', details: { path: request } })
+    }
+    expect(stream).not.toHaveBeenCalled()
+    expect(await service.read(rig.scope, path, {}, signal())).toMatchObject({ text: 'outside preview must not expose this' })
+  })
+
+  it('refuses a canonical escape through an ancestor directory link', async () => {
+    await writeFile(join(outside, 'secret.txt'), 'outside', 'utf8')
+    await symlink(outside, join(workspace, 'alias'), 'junction')
+    const service = endpoint()
+    const stream = vi.spyOn(rig.ctx.fs, 'streamText')
+    expect(await failureOf(service.read(rig.scope, 'alias/secret.txt', { workspaceOnly: true }, signal())))
+      .toEqual({ code: 'workspace-file/outside-workspace', details: { path: 'alias/secret.txt' } })
+    expect(stream).not.toHaveBeenCalled()
+  })
+})
+
 describe('workspaceFiles.read — the line window', () => {
   it('cuts the requested lines and reports that more follow', async () => {
     await twentyLines()

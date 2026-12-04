@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/api-workspace-files` mounts `WorkspaceFiles` (`ctx.workspaceFiles`) to let UI clients and remote callers safely read bounded text/binary files, search repositories with ripgrep, list entries, and inspect workspace changes within `sandboxPolicy` limits.
+`@game-agent/api-workspace-files` serves bounded text and binary reads, directory listings, ripgrep search, and live file metadata to remote clients. Session identity resolves the workspace root without activating an Agent. Preview callers require canonical workspace containment for content, metadata, and watches, while general file reads retain the composed filesystem's existing authority.
 
 ## Table of Contents
 
@@ -40,9 +40,13 @@ app.plugin(workspaceFiles, {
 
 ### Key Exports and Services
 
-- `WorkspaceFiles` (`ctx.workspaceFiles`): Exposes `scopeOf`, `read`, `readBytes`, `stat`, `list`, `search`, and `changes` over Typert, parameterized by `WorkspaceFileScope`.
+- `WorkspaceFiles` (`ctx.workspaceFiles`): Exposes `read`, `readBytes`, `stat`, `statPreview`, `list`, `search`, `changes`, and `changesPreview` over Typert, parameterized by the header-derived `WorkspaceFileScope`.
 - `Config`: Bounds text reads (`maxBytes = 2 MiB`, `maxLines = 5000`), binary reads (`maxFileBytes = 32 MiB`), directory listings (`maxEntries = 2000`), and `search` options.
-- `./types`: Shared scope, read/search result, and change summary types.
+- `./types`: Shared read/search results, read options, and target-watch frame types.
+
+The [document preview](../../client/ui-sidebar-documentpreview/README.md) enables `workspaceOnly: true` on text and byte reads. It uses `statPreview` for metadata and `changesPreview` for file observation; both reject canonical targets outside the Session workspace. Relative byte assets also check their `baseFile` before resolving the target. Final file symlinks remain refused, and ancestor directory links are resolved before containment is checked. General `read`, `readBytes`, and `stat` calls without the option retain the filesystem provider's read authority, including authorized outside files.
+
+The browser file provider recognizes `?workspaceOnly=1` on Session file resource addresses and selects the confined metadata and watch methods. Confined and general resources never share an observation stream. Each stream ends with its last subscriber or pin, and reconnect restats the file before publishing live metadata.
 
 -----
 
@@ -86,7 +90,7 @@ This service does not inject content into model prompts and keeps KV cache stabi
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- Text reads truncate at `maxBytes` (`2 MiB`) or `maxLines` (`5000`), binary reads cap at `maxFileBytes` (`32 MiB`), and directory listings cap at `maxEntries` (`2000`).
+- Text pages exceeding `maxBytes` (`2 MiB`) are refused, not silently shortened; `maxLines` (`5000`) bounds a page and reports EOF separately. Complete binary reads cap at `maxFileBytes` (`32 MiB`), and directory listings report truncation above `maxEntries` (`2000`).
 
 <a id="dev-note"></a>
 ### Dev Note

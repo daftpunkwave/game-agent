@@ -16,6 +16,37 @@ afterEach(async () => {
   await rig.dispose()
 })
 
+describe('workspaceFiles.statPreview', () => {
+  it('returns the same metadata for a regular file inside the workspace', async () => {
+    const path = join(rig.workspace, 'notes.txt')
+    await writeFile(path, 'hello\n', 'utf8')
+    const endpoint = rig.endpoint()
+    const expected = await endpoint.stat(rig.scope, path, signal())
+    expect(await endpoint.statPreview(rig.scope, 'notes.txt', signal())).toEqual(expected)
+    expect(await endpoint.statPreview(rig.scope, path, signal())).toEqual(expected)
+  })
+
+  it('refuses outside metadata without changing the general filesystem stat contract', async () => {
+    const path = join(rig.outside, 'secret.txt')
+    await writeFile(path, 'outside', 'utf8')
+    const endpoint = rig.endpoint()
+    const stat = vi.spyOn(rig.ctx.fs, 'stat')
+    for (const request of [path, '../outside/secret.txt']) {
+      expect(await failureOf(endpoint.statPreview(rig.scope, request, signal())))
+        .toEqual({ code: 'workspace-file/outside-workspace', details: { path: request } })
+    }
+    expect(stat).not.toHaveBeenCalled()
+    expect(await endpoint.stat(rig.scope, path, signal())).toMatchObject({ bytes: 7 })
+  })
+
+  it('refuses an ancestor link escaping the workspace', async () => {
+    await writeFile(join(rig.outside, 'secret.txt'), 'outside', 'utf8')
+    await symlink(rig.outside, join(rig.workspace, 'alias'), 'junction')
+    expect(await failureOf(rig.endpoint().statPreview(rig.scope, 'alias/secret.txt', signal())))
+      .toEqual({ code: 'workspace-file/outside-workspace', details: { path: 'alias/secret.txt' } })
+  })
+})
+
 describe('workspaceFiles.stat', () => {
   it('returns the absolute path, a version, and the byte size', async () => {
     await writeFile(join(rig.workspace, 'notes.txt'), 'hello\n', 'utf8')

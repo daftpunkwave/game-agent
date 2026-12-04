@@ -196,6 +196,9 @@ jobs:
       - name: Source integration (no artifact-resolution oracle)
         if: needs.plan.outputs.reuse == ''
         run: node scripts/check/source/run.ts integration plan.json
+      - name: Install browser for document-preview certification
+        if: needs.plan.outputs.reuse == ''
+        run: node scripts/check/artifacts/browser.ts plan.json
       - name: Plain-Node artifact E2E
         if: needs.plan.outputs.reuse == ''
         run: node scripts/check/source/run.ts artifacts plan.json

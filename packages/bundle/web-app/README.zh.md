@@ -119,7 +119,7 @@ pnpm game-agent --profile web --no-open --port 0
 ## 已知限制与延期工作
 
 - **需要先构建**：没有 `pnpm build` 时页面缺失、插件请求失败；宿主仍然提供 API。
-- **没有文档预览渲染器**：文件链接可以经过认证后在宿主上原生打开；不包含 Office 和通用文档预览。
+- **只读文件预览**：[文档查看器](../../client/ui-sidebar-documentpreview/README.zh.md)可打开工作区文本、Markdown、源码与受支持图片。本套件仍不包含 Office、PDF、表格网格与可执行 HTML。
 - **单一角色**：与 `@game-agent/host-app` 相同，每个换到的 Cookie 都以所有者身份操作。访问令牌授予宿主 Shell 执行能力，不要向只读观察者分享。
 
 <a id="dev-note"></a>

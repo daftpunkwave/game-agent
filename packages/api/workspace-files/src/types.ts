@@ -42,6 +42,8 @@ export interface WorkspaceFileStat {
  * final `\n` terminates the last line rather than starting an empty one.
  */
 export interface WorkspaceFileRange {
+  /** Require the canonical target to remain inside this Session's workspace; previews always enable it. */
+  readonly workspaceOnly?: boolean
   /** First line of the page. Defaults to 1. */
   readonly offset?: number
   /** Largest number of lines on the page. Defaults to, and may not exceed, the configured `maxLines`. */
@@ -74,6 +76,8 @@ export interface WorkspaceByteRange {
 
 /** Target resolution and optional byte range for one binary file read. */
 export interface WorkspaceByteReadOptions {
+  /** Require the canonical target and relative base file to remain inside this Session's workspace. */
+  readonly workspaceOnly?: boolean
   /** Byte window; omit to read the complete file under the configured `maxFileBytes` cap. */
   readonly range?: WorkspaceByteRange
   /** Base file, absolute or workspace-relative; resolve the relative target from its directory. */
