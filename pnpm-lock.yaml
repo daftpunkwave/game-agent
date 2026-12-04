@@ -12117,6 +12117,9 @@ importers:
       '@game-agent/client-ui-sidebar':
         specifier: workspace:*
         version: link:../../client/ui-sidebar
+      '@game-agent/client-ui-sidebar-documentpreview':
+        specifier: workspace:*
+        version: link:../../client/ui-sidebar-documentpreview
       '@game-agent/client-ui-sidebar-files':
         specifier: workspace:*
         version: link:../../client/ui-sidebar-files
