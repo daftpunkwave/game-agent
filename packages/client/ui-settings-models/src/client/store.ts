@@ -128,19 +128,25 @@ export function deriveKeyRef(provider: string, settingsNs?: string): string {
   return settingsNs === COMPATIBLE_PROVIDERS_NS ? 'GAME_AGENT_PROVIDER_' + key : key
 }
 
+const PROVIDER_KEY_NONCE_BYTES = 16
+
 /** Allocate a fresh key slot for a newly bound compatible route. */
 export function newProviderKeyRef(provider: string, settingsNs: string): string {
   const stem = deriveKeyRef(provider, settingsNs)
   if (settingsNs !== COMPATIBLE_PROVIDERS_NS) return stem
-  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+  const nonce = Array.from(crypto.getRandomValues(new Uint8Array(PROVIDER_KEY_NONCE_BYTES)), byte => byte.toString(16).padStart(2, '0')).join('')
   return stem + '_' + nonce
 }
 
 /** Whether the reference was generated for this row and can be removed with it. */
 export function managesProviderKeyRef(provider: string, settingsNs: string, ref: string): boolean {
   const stem = deriveKeyRef(provider, settingsNs)
-  return ref === stem || (settingsNs === COMPATIBLE_PROVIDERS_NS && ref.startsWith(stem + '_')
-    && /^[a-f0-9]{32}$/.test(ref.slice(stem.length + 1)))
+  if (ref === stem) return true
+  const prefix = stem + '_'
+  if (settingsNs !== COMPATIBLE_PROVIDERS_NS || !ref.startsWith(prefix) || ref.length !== prefix.length + PROVIDER_KEY_NONCE_BYTES * 2) {
+    return false
+  }
+  return [...ref.slice(prefix.length)].every(digit => '0123456789abcdef'.includes(digit))
 }
 
 /**

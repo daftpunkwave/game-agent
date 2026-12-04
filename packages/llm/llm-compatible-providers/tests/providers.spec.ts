@@ -12,6 +12,7 @@ import LlmRuntime from '@game-agent/llm'
 import { createAssistantMessage, createToolResultMessage, type StreamChunk, type ToolCallId } from '@game-agent/llm'
 import { brandString } from '@game-agent/brand'
 import * as compatible from '../src/index.ts'
+import { endpointRoot } from '../src/config.ts'
 import { liveConfig } from '../../../settings/settings/tests/live-config.ts'
 
 const chat = {
@@ -81,6 +82,14 @@ async function rig() {
   await live.replace({ providers })
   return { ctx, live, seen, endpoint, providers }
 }
+
+it('normalizes an API root without treating empty query or fragment delimiters as part of its path', () => {
+  expect(endpointRoot('HTTPS://Relay.Example/proxy/v1///')).toBe('https://relay.example/proxy/v1')
+  expect(endpointRoot('http://127.0.0.1:5000/')).toBe('http://127.0.0.1:5000')
+  for (const delimiter of ['?', '#']) {
+    expect(() => endpointRoot('https://relay.example/v1' + delimiter)).toThrow('Provider base URL')
+  }
+})
 
 it('routes Chat to Chat Completions, reports disjoint usage, and withdraws a deleted route', async () => {
   const { ctx, live, providers, seen } = await rig()

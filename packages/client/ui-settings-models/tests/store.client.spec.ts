@@ -4,7 +4,7 @@ import type { RpcResponse } from '@game-agent/api-remotes/client'
 import { RemoteError } from '@game-agent/client-test-runtime'
 import { SettingsDescribeMirror } from '@game-agent/client-ui-settings/src/client/settings-mirror.ts'
 import { settingsSchema } from './settings-schema.client.ts'
-import { deriveKeyRef, joinProviderDirectory, ModelsSettingsStore, providerUsable } from '../src/client/store.ts'
+import { deriveKeyRef, joinProviderDirectory, managesProviderKeyRef, ModelsSettingsStore, providerUsable } from '../src/client/store.ts'
 
 it.each([
   ['anthropic', 'ANTHROPIC_API_KEY'],
@@ -14,6 +14,17 @@ it.each([
   ['constructor', 'CONSTRUCTOR_API_KEY'],
 ])('stores a typed key for route %s under a reference derived from the route id', (provider, ref) => {
   expect(deriveKeyRef(provider)).toBe(ref)
+})
+
+it('recognizes only the conventional reference or an exact lowercase compatible-provider nonce', () => {
+  const namespace = 'llm-compatible-providers'
+  const stem = deriveKeyRef('relay', namespace)
+  const nonce = '0123456789abcdef'.repeat(2)
+  expect(managesProviderKeyRef('relay', namespace, stem)).toBe(true)
+  expect(managesProviderKeyRef('relay', namespace, stem + '_' + nonce)).toBe(true)
+  for (const invalid of [nonce.toUpperCase(), nonce.slice(1), nonce + '\n']) {
+    expect(managesProviderKeyRef('relay', namespace, stem + '_' + invalid)).toBe(false)
+  }
 })
 
 it('carries the endpoint and native authentication the adapter reports onto the row', () => {

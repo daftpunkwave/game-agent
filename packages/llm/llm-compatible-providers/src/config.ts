@@ -5,7 +5,7 @@
  */
 import type { Volatile } from '@game-agent/kernel'
 import { LlmError, RetryPolicySchema, type RetryPolicyConfig } from '@game-agent/llm'
-import { catalogModelFields, messagesApiRoot, type MessagesCatalogModel } from '@game-agent/llm-messages'
+import { catalogModelFields, messagesApiRoot, trimEndpointTrailingSlashes, type MessagesCatalogModel } from '@game-agent/llm-messages'
 import z from '@game-agent/schema'
 
 export const PROTOCOLS = ['openai-completions', 'openai-responses', 'anthropic-messages'] as const
@@ -47,10 +47,10 @@ export const ROUTE_ID = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 export function endpointRoot(value: string): string {
   const url = URL.parse(value)
   if (url === null || (url.protocol !== 'http:' && url.protocol !== 'https:')
-    || url.username || url.password || url.search || url.hash) {
+    || url.username || url.password || url.href.includes('?') || url.href.includes('#')) {
     throw new LlmError('Provider base URL must be an HTTP(S) root without credentials, a query, or a fragment', 'INVALID_CONFIG')
   }
-  return url.href.replace(/\/+$/, '')
+  return trimEndpointTrailingSlashes(url.href)
 }
 
 /** Messages deployments may supply the origin or the versioned API root. */

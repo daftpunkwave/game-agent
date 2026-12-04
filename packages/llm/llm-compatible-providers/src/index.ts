@@ -94,8 +94,12 @@ export function apply(ctx: Context, config: Config): void {
       const endpoint = endpointRoot(profile.baseURL)
       const api = protocol(profile.api)
       const credentials = async () => authHeaders(api, await getKey(profile.apiKeyEnv))
-      if (api !== 'anthropic-messages') {
-        return { profile, endpoint, adapter: new OpenAiAdapter(profile, api, endpoint, credentials, attachments) }
+      switch (api) {
+        case 'openai-completions':
+        case 'openai-responses':
+          return { profile, endpoint, adapter: new OpenAiAdapter(profile, api, endpoint, credentials, attachments) }
+        case 'anthropic-messages':
+          break
       }
       const connection = resolveAdapterOptions({
         baseURL: endpoint,

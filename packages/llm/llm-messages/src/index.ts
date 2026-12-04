@@ -38,7 +38,7 @@ export type { MessagesUploadRecord } from './upload-index.ts'
 export type { RequestDefaults } from './types.ts'
 
 export { catalogModelInfo } from './model-info.ts'
-export { messagesApiRoot } from './messages-api.ts'
+export { messagesApiRoot, trimEndpointTrailingSlashes } from './messages-api.ts'
 export { readServerEvents } from './sse.ts'
 export { createModelListingCache, registerMessagesProvider } from './host.ts'
 export { LISTING_TIMEOUT, modelListingURL, parseModelListing, requestModelListing } from './listing.ts'
