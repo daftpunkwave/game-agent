@@ -24,6 +24,8 @@ kind: "package-group"
 
 八个包分别涵盖工具调用的模型审查、会话检视与度量、历史与规划，以及 webhook 发起的会话。「插件」列给出各包的 `name` 导出；没有该导出的包改为说明其入口形式。
 
+展示资源提供本地化标题和说明，不另设详情页。包专属图标有意缺省：插件元数据不设置可选图标，现有设置卡片使用文字标签。详细用法由各包的 README 维护。
+
 | 包目录 | 插件 | 职责 |
 |---|---|---|
 | [`auto-review/`](auto-review/README.zh.md) | `experimental-auto-review` | 在 Auto 权限预设下由审查模型逐个授权工具调用；可作为 profile 的 bundle 层启用 |

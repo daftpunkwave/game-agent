@@ -86,6 +86,7 @@ On disposal the plugin stops admitting reviews, so calls in Auto sessions are ca
 | [`src/index.ts`](src/index.ts) | `name`, `inject`, the review policy, snapshot construction, decision parsing, and `apply()` |
 | [`src/locales.ts`](src/locales.ts) | Approval prompt text for a denied call in eight languages |
 | [`game-agent.patch.yml`](game-agent.patch.yml) | Inserts the `auto-review` row |
+| [`locale/en.json`](locale/en.json) and seven translations | Plugin display title and description; detailed usage stays in this README |
 | [`package.json`](package.json) | Declares `gameAgent.bundle.patch` and the injected service packages as peers |
 
 </details>

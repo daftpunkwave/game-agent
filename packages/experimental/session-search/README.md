@@ -77,6 +77,7 @@ Because the index path is `:memory:`, each process starts with an empty index. A
 | [`game-agent.patch.yml`](game-agent.patch.yml) | The isolated group and its two rows |
 | [`package.json`](package.json) | Declares `gameAgent.bundle` with `patch` and `listedByDefault: false`, and depends on both row packages |
 | [`src/index.ts`](src/index.ts) | Empty module entry |
+| [`locale/en.json`](locale/en.json) and seven translations | Bundle display title and description; detailed usage stays in this README |
 
 </details>
 

@@ -24,6 +24,8 @@ The `experimental` group holds opt-in Host plugins and browser views; no shipped
 
 The eight packages cover model review of tool calls, session inspection and measurements, history and planning, and webhook-started sessions. The Plugin column lists each package's `name` export; packages without one show their entry form instead.
 
+Display resources provide localized titles and descriptions without separate detail pages. Package-specific icons are intentionally absent: plugin metadata leaves the optional icon unset, and the existing settings cards use text labels. Each package's README owns its detailed usage.
+
 | Package | Plugin | Role |
 |---|---|---|
 | [`auto-review/`](auto-review/README.md) | `experimental-auto-review` | Reviewer-model authorization of each tool call under the Auto permission preset; can be enabled as a profile bundle layer |

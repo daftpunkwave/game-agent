@@ -4,8 +4,9 @@ import fs, { mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync, unlinkSyn
 import { syncBuiltinESMExports } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { ModuleLoader } from '@game-agent/kernel-loader'
+import { compareCodeUnits } from '@game-agent/kit'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { readPluginMeta, resolvePluginResource } from '../src/package-meta.ts'
 import { installRuntimeInterception } from '../src/profile-resolution/resolver.ts'
@@ -590,5 +591,59 @@ describe('plugin display metadata with read-only resolver stacks', () => {
       name: 'plain', exports: { './locale/*.json': '../outside/*.json' },
     }))
     expect(readPluginMeta('plain', profileURL)?.error).toContain('Invalid "exports" target')
+  })
+})
+
+describe('shipped experimental plugin metadata', () => {
+  const packages = [
+    'auto-review', 'client-ui-stats', 'session-inspector', 'session-search',
+    'timeline', 'tool-session-query', 'webhook', 'webhook-github',
+  ] as const
+  const languages = ['de', 'en', 'es', 'fr', 'ja', 'pt', 'ru', 'zh'] as const
+  const experimentalRoot = fileURLToPath(new URL('../../../experimental/', import.meta.url))
+
+  it('accounts for every experimental package with display resources', () => {
+    const actual = readdirSync(experimentalRoot, { withFileTypes: true })
+      .filter(entry => entry.isDirectory() && fs.existsSync(join(experimentalRoot, entry.name, 'package.json')))
+      .map(entry => entry.name).sort(compareCodeUnits)
+    expect(actual).toEqual([...packages])
+  })
+
+  it.each(packages)('reads every exported display locale for %s without requiring an icon', (directory) => {
+    const packageRoot = join(experimentalRoot, directory)
+    const manifestPath = join(packageRoot, 'package.json')
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      name: string; icon?: string; exports: Record<string, unknown>
+    }
+    const base = pathToFileURL(manifestPath).href
+    const localeDirectory = join(packageRoot, 'locale')
+    expect(readdirSync(localeDirectory).filter(file => file.endsWith('.json')).sort(compareCodeUnits))
+      .toEqual(languages.map(language => `${language}.json`))
+    expect(manifest.icon).toBeUndefined()
+    expect(manifest.exports['./icon']).toBeUndefined()
+    const title: Record<string, string> = {}
+    const description: Record<string, string> = {}
+    for (const language of languages) {
+      const path = resolvePluginResource(`${manifest.name}/locale/${language}.json`, base)
+      expect(fs.realpathSync(path)).toBe(fs.realpathSync(join(localeDirectory, `${language}.json`)))
+      const dictionary = JSON.parse(fs.readFileSync(path, 'utf8')) as {
+        meta: { title: string; description: string }
+      }
+      expect(dictionary.meta.title.trim()).not.toBe('')
+      expect(dictionary.meta.description.trim()).not.toBe('')
+      title[language] = dictionary.meta.title
+      description[language] = dictionary.meta.description
+    }
+    expect(readPluginMeta(manifest.name, base)).toEqual({ title, description })
+  })
+
+  it.each(['auto-review', 'session-search', 'timeline'].flatMap(directory =>
+    languages.map(language => [directory, language] as const)))
+  ('omits standalone detail pages from text-only bundle metadata: %s/%s', (directory, language) => {
+    const packageRoot = join(experimentalRoot, directory)
+    const dictionary = JSON.parse(fs.readFileSync(join(packageRoot, 'locale', `${language}.json`), 'utf8')) as {
+      meta: Record<string, unknown>
+    }
+    expect(dictionary.meta).not.toHaveProperty('detail')
   })
 })

@@ -15,14 +15,7 @@ import { languageText, outputLanguages } from '../src/policy.ts'
 
 declare module '@game-agent/llm/types' {
   interface LlmRequestPurposeMap {
-    /** A title-generation request, which no package in this repository issues; the case needs a second declared purpose. */
-    'session-title': true
-  }
-}
-
-declare module '@game-agent/llm/types' {
-  interface LlmRequestPurposeMap {
-    /** A title-generation request, which no package in this repository issues; the case needs a second declared purpose. */
+    /** Test-only auxiliary purpose used to distinguish title-like work from the main turn. */
     'session-title': true
   }
 }

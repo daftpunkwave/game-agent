@@ -186,7 +186,7 @@ bundle 插入的这一行就是最小配置；如需修改下表中的默认值�
 | [`src/client/TreeTransfer.tsx`](src/client/TreeTransfer.tsx) | 浏览器检查点导出和由 Host 支撑的导入/移除 |
 | [`src/client/timeline.css`](src/client/timeline.css) | 使用当前语义 token 的原有 Timeline 布局 |
 | [`tsdown.config.ts`](tsdown.config.ts) | 共享 Client 打包预设；`lib/client.js` 是浏览器模块加载器产物 |
-| [`locale/en.json`](locale/en.json) | 插件标题与描述；同目录下另有七种语言的译文 |
+| [`locale/en.json`](locale/en.json) | 插件标题与描述；同目录下另有七种语言的译文，详细用法保留在本 README 中 |
 
 `src/reports.ts` 中的报告调度器、`src/summary.ts` 中的辅助调用机制与 `src/prompt.ts` 中的报告角色改编自 kermanx 的 progress-check 插件（MIT）。
 
@@ -319,7 +319,7 @@ schema 文本中嵌入了 `maxTasks`，该值在插件实例内固定，因此 s
 
 - **浏览器产物须主动启用**：默认 Web 组成不挂载 Timeline。overlay 需要已构建的 Web 前端和本包 Client 产物；headless 组成没有浏览器面板。
 - **设置 namespace 固定**：浏览器读取 `timeline-experimental`。重命名 Host 行不会自动重映射 namespace；只有共享 describe 镜像包含该 namespace 时，Plugins 卡片才保持注册。
-- **旧元数据资源仍不可用**：区域语言元数据仍指向 `docs/DETAIL*.md`，但本仓库不随包提供这些详情文档和包图标资源；当前设置卡片和侧边栏不依赖它们。
+- **展示元数据仅含文本**：语言资源提供标题和说明，不另设详情页。包图标有意缺省；当前设置卡片使用文字标签，侧边栏使用自身的 Client 图标。
 - **浏览器认证独立进行**：全部 11 个 Client spec 文件均已恢复，包括设置、请求、释放、失败、滚动和检查点用例；本包变更不提供已部署或录制会话 Web 的端到端运行。
 - **必须有持久化**：除非会话持久化后端确认刷新成功，否则 `timeline_tree`、`timeline_tasks` 与 `timeline_reply` 以 `TIMELINE_PERSISTENCE` 失败，客户端编辑也会失败；刷新未被确认的报告从不发出。
 - **容量上限**：每个会话最多 `maxTrees` 棵树（上限 100），每棵树及每次批量更新最多 `maxTasks` 个任务（上限 1000）；每个会话最多 512 条讨论；序列化后超过 2 MiB 的任务树记录会被拒绝；检查点文件限制为 2 MiB、1000 个任务与 10000 条讨论。

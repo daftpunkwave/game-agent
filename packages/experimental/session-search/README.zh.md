@@ -77,6 +77,7 @@ kind: "package-bundle"
 | [`game-agent.patch.yml`](game-agent.patch.yml) | 隔离的分组及其两个子行 |
 | [`package.json`](package.json) | 声明带 `patch` 与 `listedByDefault: false` 的 `gameAgent.bundle`，并依赖两个子行所在的包 |
 | [`src/index.ts`](src/index.ts) | 空模块入口 |
+| [`locale/en.json`](locale/en.json) 及七种译文 | Bundle 展示标题与说明；详细用法保留在本 README 中 |
 
 </details>
 
