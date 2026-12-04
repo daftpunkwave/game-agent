@@ -44,6 +44,7 @@ Mount `@game-agent/llm-messages-api-key` in profile configurations (such as `@ga
 | Field | Default | Purpose |
 |---|---|---|
 | `apiKeyEnv` | `'MODEL_API_KEY'` | Volatile credential or environment variable name resolved via `ctx.messagesAuth` |
+| `allowUnconfigured` | `false` | Exposes settings before an endpoint is supplied. The route joins the runtime once an endpoint is configured |
 | `baseURL` | `$MODEL_BASE_URL` | Messages endpoint URL (one of config `baseURL` or `$MODEL_BASE_URL` must be set at request time) |
 | `models` / `thinking` / `retryPolicy` | See `@game-agent/llm-messages` | Full request, image, and retry tuning inherited from `messagesConfigFields` |
 

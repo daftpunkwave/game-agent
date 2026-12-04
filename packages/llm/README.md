@@ -22,12 +22,13 @@ The `llm` group contains all **game-agent** model-provider integrations, confine
 <a id="packages"></a>
 ## Packages
 
-Eight packages live directly under `packages/llm/`:
+Nine packages live directly under `packages/llm/`:
 
 | Package | Service Key / Kind | Role |
 |---|---|---|
 | [`llm/`](llm/README.md) | `ctx.llm` (`package-reference`) | Provider-neutral `LlmRuntime`, adapter registry, `llm/stream` waterfall, canonical messages |
 | [`llm-api-extensions/`](llm-api-extensions/README.md) | `ctx.llmApiExtensions` (`package-reference`) | Registry for additive top-level provider request fields |
+| [`llm-compatible-providers/`](llm-compatible-providers/README.md) | Plugin (`package-reference`) | Configurable Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses routes |
 | [`llm-messages/`](llm-messages/README.md) | Library (`package-library`) | Anthropic Messages adapter, SSE translation, Files API image uploads, `/models` cache |
 | [`llm-messages-api-key/`](llm-messages-api-key/README.md) | Plugin (`package-reference`) | API-key authentication and credential-gated model discovery for Messages |
 | [`llm-retry/`](llm-retry/README.md) | Plugin (`package-reference`) | Durable provider-routed request retry policy on the agent loop recovery hook |

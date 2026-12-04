@@ -1,5 +1,5 @@
 /** Messages transport, request configuration, and model capabilities. */
-export { catalogModelFields, messagesConfigFields, Config, isBuiltInCatalog, plainOptions, resolveAdapterOptions } from './config.ts'
+export { catalogModelFields, messagesConfigFields, messagesBaseURL, Config, isBuiltInCatalog, plainOptions, resolveAdapterOptions } from './config.ts'
 export type { Options, ResolvedMessagesOptions } from './config.ts'
 export {
   DEFAULT_CONTEXT_WINDOW,
@@ -38,6 +38,8 @@ export type { MessagesUploadRecord } from './upload-index.ts'
 export type { RequestDefaults } from './types.ts'
 
 export { catalogModelInfo } from './model-info.ts'
+export { messagesApiRoot } from './messages-api.ts'
+export { readServerEvents } from './sse.ts'
 export { createModelListingCache, registerMessagesProvider } from './host.ts'
 export { LISTING_TIMEOUT, modelListingURL, parseModelListing, requestModelListing } from './listing.ts'
 export type { ClientRequirement, ListedBadge, ListedCapabilities, ListedFacts, ListingEntry, ModelListing } from './listing.ts'

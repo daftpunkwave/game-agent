@@ -8,6 +8,6 @@ export interface ConversationConfig {
   busyEnter: Volatile<BusyEnterBehavior>
   /** Maximum generic-file uploads allowed to run concurrently in browser Workers. */
   maxConcurrentFileUploads: Volatile<number>
-  /** Show navigation-only entry buttons on the main blank-session page. */
+  /** Publish the start pages in the global sidebar. */
   showStartPages?: Volatile<boolean>
 }

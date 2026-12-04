@@ -39,6 +39,7 @@
     "@game-agent/app-boot": "workspace:*",
     "@game-agent/kit": "workspace:*",
     "@game-agent/schema": "workspace:*",
+    "@game-agent/util-values": "workspace:*",
     "zod": "4.6.6"
   },
   "peerDependencies": {
@@ -46,6 +47,7 @@
     "@game-agent/kernel": "workspace:*",
     "@game-agent/kernel-include": "workspace:*",
     "@game-agent/kernel-loader": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
     "@game-agent/scope": "workspace:*",
     "@game-agent/session": "workspace:*",
     "@game-agent/session-projection": "workspace:*",
@@ -66,6 +68,7 @@
     "@game-agent/kernel-include": "workspace:*",
     "@game-agent/kernel-loader": "workspace:*",
     "@game-agent/llm": "workspace:*",
+    "@game-agent/permission-presets": "workspace:*",
     "@game-agent/ptc-runtime": "workspace:*",
     "@game-agent/sandbox": "workspace:*",
     "@game-agent/sandbox-policy": "workspace:*",

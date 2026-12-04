@@ -13,6 +13,12 @@
       "path": "../../interaction/action-cards"
     },
     {
+      "path": "../../preset/agent-preset"
+    },
+    {
+      "path": "../../preset/agent-preset-registry"
+    },
+    {
       "path": "../../api/settings-controller"
     },
     {
@@ -41,6 +47,9 @@
     },
     {
       "path": "../../client/ui-action-cards"
+    },
+    {
+      "path": "../../client/ui-agent-presets"
     },
     {
       "path": "../../client/ui-approval"
@@ -196,6 +205,9 @@
       "path": "../../util/launch-environment"
     },
     {
+      "path": "../../llm/llm-compatible-providers"
+    },
+    {
       "path": "../../mcp/mcp-manager"
     },
     {
@@ -215,6 +227,9 @@
     },
     {
       "path": "../../subprocess/subprocess"
+    },
+    {
+      "path": "../../core/tool-executor-ptc"
     },
     {
       "path": "../../deliverables/tool-present"

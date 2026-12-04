@@ -34,9 +34,9 @@ import { validateMessagesModels } from './MessagesModelsEditor.tsx'
 import { ModelListEditor } from './ModelListEditor.tsx'
 import type { ModelDraft } from './ModelListEditor.tsx'
 import { validateReasoningEfforts } from './ModelReasoningEfforts.tsx'
-import { deriveKeyRef } from './store.ts'
+import { newProviderKeyRef } from './store.ts'
 import { protocolLabel } from './protocol-label.ts'
-import { protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
+import { COMPATIBLE_PROVIDERS_NS, protocolNeedsKey, protocolReasoningLevels } from './protocol-rules.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { en, ModelsKey } from './locales.ts'
 import styles from './ModelsSection.module.css'
@@ -64,10 +64,11 @@ const BASE_URL_PLACEHOLDERS: Readonly<Record<string, ModelsKey>> = {
   'google-generative-ai': 'customGeminiBaseUrlPlaceholder',
 }
 
-function isHttpUrl(value: string): boolean {
+function isHttpUrl(value: string, endpointRoot: boolean): boolean {
   try {
-    const protocol = new URL(value).protocol
-    return protocol === 'http:' || protocol === 'https:'
+    const url = new URL(value)
+    return (url.protocol === 'http:' || url.protocol === 'https:')
+      && (!endpointRoot || (!url.username && !url.password && !url.search && !url.hash))
   } catch {
     return false
   }
@@ -75,6 +76,8 @@ function isHttpUrl(value: string): boolean {
 
 /** Props of {@link CustomProviderCard}. */
 export interface CustomProviderCardProps {
+  /** Settings namespace that owns the editable routes. */
+  settingsNs?: string
   /** Route ids already declared, so the card refuses to shadow one. */
   taken: readonly string[]
   /** Wire protocols the adapter can serve, in the order it reports them. */
@@ -109,6 +112,7 @@ export interface CustomProviderCardProps {
  */
 export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const { taken, protocols, reasoningLevels, operations, t, onBusyChange } = props
+  const settingsNs = props.settingsNs ?? NS
   // The write is checked against the revision on which this draft was opened.
   const [openedAt] = useState(() => props.revision)
   const [route, setRoute] = useState('')
@@ -126,7 +130,8 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
    * the fields that describe the provider are settled and the retry path is
    * the credential alone.
    */
-  const [committed, setCommitted] = useState(false)
+  const [committedRef, setCommittedRef] = useState<string>()
+  const committed = committedRef !== undefined
   const disabled = props.readOnly || busy
   /** Everything but the key stops being editable once the provider exists. */
   const profileDisabled = disabled || committed
@@ -134,7 +139,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
   const routeInvalid = route.length > 0 && !ROUTE_PATTERN.test(route)
   const routeTaken = taken.includes(route)
   const normalizedBaseURL = baseURL.trim()
-  const baseUrlInvalid = baseURL.length > 0 && !isHttpUrl(normalizedBaseURL)
+  const baseUrlInvalid = baseURL.length > 0 && !isHttpUrl(normalizedBaseURL, settingsNs === COMPATIBLE_PROVIDERS_NS)
   // Rows are checked by the same per-row validator the editor cards use, so a
   // bad row is named by its position here too. Capacities have route-level
   // fallbacks; what a route cannot default is at least one model. Every row of
@@ -172,7 +177,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
 
   /** Perform the create, returning a failure message or undefined. */
   const createOnce = async (): Promise<string | undefined> => {
-    const keyRef = deriveKeyRef(route)
+    const keyRef = committedRef ?? newProviderKeyRef(route, settingsNs)
     const storesKey = keyValue.length > 0
     if (!committed) {
       const profile = {
@@ -190,7 +195,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
       // declared after this card opened; the revision makes that race a
       // `settings-conflict` instead of a write over the other profile.
       const written = await operations.writeSettings(
-        NS,
+        settingsNs,
         [{ op: 'set', path: ['providers', route], value: profile as JsonValue }],
         openedAt,
       )
@@ -201,7 +206,7 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
       // not re-run this mutate: the revision it holds is the one this write
       // just superseded, so the Host would answer `settings-conflict` and the
       // key could never be stored from this card at all.
-      setCommitted(true)
+      setCommittedRef(keyRef)
     }
     if (storesKey) {
       const stored = await operations.storeCredential(keyRef, keyValue)
@@ -304,12 +309,13 @@ export function CustomProviderCard(props: CustomProviderCardProps): ReactNode {
           : <p className={styles[keyMissing ? 'advancedHint' : 'error']}>{t(keyFailure === 'keyBlank' ? 'keyBlankNew' : keyFailure)}</p>}
       </div>
       <ModelListEditor
+        showCatalogCapacityHints={settingsNs !== COMPATIBLE_PROVIDERS_NS}
         models={models}
         onChange={setModels}
         reasoningLevels={reasoning.levels}
         reasoningLevelsOnly={reasoning.levelsOnly}
         probe={{
-          settingsNs: NS,
+          settingsNs,
           baseURL: normalizedBaseURL,
           api: protocol,
           ...keyValue.length === 0 ? {} : { apiKey: keyValue },

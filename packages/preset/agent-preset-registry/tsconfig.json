@@ -28,6 +28,9 @@
       "path": "../../kernel/kit"
     },
     {
+      "path": "../../interaction/permission-presets"
+    },
+    {
       "path": "../../kernel/schema"
     },
     {
@@ -43,10 +46,16 @@
       "path": "../../settings/settings"
     },
     {
+      "path": "../../core/system-prompt"
+    },
+    {
       "path": "../../core/tools"
     },
     {
       "path": "../../typert/protocol"
+    },
+    {
+      "path": "../../util/values"
     }
   ]
 }

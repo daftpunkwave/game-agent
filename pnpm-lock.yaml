@@ -1883,6 +1883,12 @@ importers:
       '@game-agent/action-cards':
         specifier: workspace:*
         version: link:../../interaction/action-cards
+      '@game-agent/agent-preset':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset
+      '@game-agent/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
       '@game-agent/api-settings-controller':
         specifier: workspace:*
         version: link:../../api/settings-controller
@@ -1913,6 +1919,9 @@ importers:
       '@game-agent/client-ui-action-cards':
         specifier: workspace:*
         version: link:../../client/ui-action-cards
+      '@game-agent/client-ui-agent-presets':
+        specifier: workspace:*
+        version: link:../../client/ui-agent-presets
       '@game-agent/client-ui-approval':
         specifier: workspace:*
         version: link:../../client/ui-approval
@@ -2060,6 +2069,9 @@ importers:
       '@game-agent/launch-environment':
         specifier: workspace:*
         version: link:../../util/launch-environment
+      '@game-agent/llm-compatible-providers':
+        specifier: workspace:*
+        version: link:../../llm/llm-compatible-providers
       '@game-agent/mcp-manager':
         specifier: workspace:*
         version: link:../../mcp/mcp-manager
@@ -2081,6 +2093,9 @@ importers:
       '@game-agent/subprocess':
         specifier: workspace:*
         version: link:../../subprocess/subprocess
+      '@game-agent/tool-executor-ptc':
+        specifier: workspace:*
+        version: link:../../core/tool-executor-ptc
       '@game-agent/tool-present':
         specifier: workspace:*
         version: link:../../deliverables/tool-present
@@ -2504,6 +2519,40 @@ importers:
       '@game-agent/util-values':
         specifier: workspace:*
         version: link:../../util/values
+
+  packages/client/ui-agent-presets:
+    dependencies:
+      '@game-agent/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
+      '@game-agent/client-ui-primitives':
+        specifier: workspace:*
+        version: link:../ui-primitives
+      '@game-agent/client-ui-slots':
+        specifier: workspace:*
+        version: link:../ui-slots
+      react:
+        specifier: ^18.2.0
+        version: 18.3.1
+    devDependencies:
+      '@game-agent/api-remotes':
+        specifier: workspace:*
+        version: link:../../api/remotes
+      '@game-agent/client-locale':
+        specifier: workspace:*
+        version: link:../locale
+      '@game-agent/client-ui-renderer':
+        specifier: workspace:*
+        version: link:../ui-renderer
+      '@game-agent/client-ui-settings':
+        specifier: workspace:*
+        version: link:../ui-settings
+      '@game-agent/client-ui-workspace':
+        specifier: workspace:*
+        version: link:../ui-workspace
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
 
   packages/client/ui-approval:
     dependencies:
@@ -2990,6 +3039,9 @@ importers:
       '@game-agent/client-ui-settings':
         specifier: workspace:*
         version: link:../ui-settings
+      '@game-agent/client-ui-sidebar':
+        specifier: workspace:*
+        version: link:../ui-sidebar
       '@game-agent/client-ui-workspace':
         specifier: workspace:*
         version: link:../ui-workspace
@@ -8513,6 +8565,46 @@ importers:
         specifier: workspace:*
         version: link:../../kernel/kernel
 
+  packages/llm/llm-compatible-providers:
+    dependencies:
+      '@game-agent/anonymous-user-id':
+        specifier: workspace:*
+        version: link:../../identity/anonymous-user-id
+      '@game-agent/brand':
+        specifier: workspace:*
+        version: link:../../util/brand
+      '@game-agent/schema':
+        specifier: workspace:*
+        version: link:../../kernel/schema
+      '@game-agent/timeout':
+        specifier: workspace:*
+        version: link:../../util/timeout
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
+    devDependencies:
+      '@game-agent/attachment':
+        specifier: workspace:*
+        version: link:../../attachment/attachment
+      '@game-agent/credentials':
+        specifier: workspace:*
+        version: link:../../credentials/credentials
+      '@game-agent/kernel':
+        specifier: workspace:*
+        version: link:../../kernel/kernel
+      '@game-agent/kernel-loader':
+        specifier: workspace:*
+        version: link:../../kernel/loader
+      '@game-agent/llm':
+        specifier: workspace:*
+        version: link:../llm
+      '@game-agent/llm-messages':
+        specifier: workspace:*
+        version: link:../llm-messages
+      '@game-agent/settings':
+        specifier: workspace:*
+        version: link:../../settings/settings
+
   packages/llm/llm-messages:
     dependencies:
       '@game-agent/brand':
@@ -9036,6 +9128,9 @@ importers:
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema
+      '@game-agent/util-values':
+        specifier: workspace:*
+        version: link:../../util/values
       zod:
         specifier: 4.6.6
         version: 4.6.6
@@ -9076,6 +9171,9 @@ importers:
       '@game-agent/llm':
         specifier: workspace:*
         version: link:../../llm/llm
+      '@game-agent/permission-presets':
+        specifier: workspace:*
+        version: link:../../interaction/permission-presets
       '@game-agent/ptc-runtime':
         specifier: workspace:*
         version: link:../../ptc-runtime/ptc-runtime

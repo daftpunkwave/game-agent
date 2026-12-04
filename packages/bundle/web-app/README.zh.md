@@ -62,6 +62,9 @@ pnpm game-agent --profile web --no-open --port 0
 | `web-runtime`（`@game-agent/web-app`） | 前端与浏览器交接 | 通过 `frontend-static` 兜底路由提供 `apps/web/dist`；提供 `ctx.webApp`；注册 `GAME_AGENT_WEB_URL`；配置树就绪后打开第一个可打开的入口地址，SSH 会话中不打开 |
 | `client-hmr` | 插件事件 | 插件图变化、同步的配置与重建的产物推送到页面 |
 | `settings-controller` | 设置与凭据 | 向设置页提供插件配置和已存凭据的修改接口 |
+| `llm-messages`（覆盖） | 首次配置模型 | 内置 Messages 尚无端点时可以编辑 |
+| `llm-compatible-providers` | 模型提供商 | 在设置中添加 Anthropic Messages、OpenAI Chat Completions 和 OpenAI Responses 提供商 |
+| `agent-presets` 与 `agent-preset-*` | Agent 预设 | 提供标准和 PTC 模式并保存自建 NPC 定义，也可在设置中选择新会话使用的默认预设 |
 | `mcp-manager` | 受管 MCP 服务 | 持有已配置服务的生命周期；默认没有配置服务 |
 | `session-log-download` | 会话导出 | 提供授权会话日志 ZIP 下载与浏览器 Markdown 复制操作 |
 | `terminal-controller` | 宿主 Shell | 浏览器终端以宿主用户身份运行；`host` 配置不挂载 |

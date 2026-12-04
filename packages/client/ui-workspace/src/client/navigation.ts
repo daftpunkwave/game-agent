@@ -358,7 +358,15 @@ class UiWorkspaceService extends Service implements UiWorkspace {
       ? recentWorkspace(workspace.items, sessions.byId)
       : undefined
     const target = workspaceId ?? currentWorkspaceId ?? recent
+      ?? (agentPreset === undefined ? undefined : workspace.items[0]?.workspaceId)
     if (target === undefined) {
+      if (agentPreset !== undefined && workspace.items.length === 0) {
+        const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal])
+        void this.initializeDefaultWorkspace(navigation).then(prepared => {
+          if (prepared !== undefined && !navigation.aborted) this.startSession(prepared.workspaceId, options)
+        })
+        return
+      }
       if (initializeDraft) {
         this.notify({ kind: 'createFailed', message: this.ctx.locale.bind('workspace')('draft.workspaceRequired') })
         return

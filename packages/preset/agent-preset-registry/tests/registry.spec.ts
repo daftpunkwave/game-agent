@@ -8,12 +8,46 @@ import Loader from '@game-agent/kernel-loader'
 import SessionProjectionRegistry from '@game-agent/session-projection'
 import AgentPresets from '../src/index.ts'
 import type { Context } from '@game-agent/kernel'
+import { brandString } from '@game-agent/brand'
+import type { SessionId } from '@game-agent/session/types'
 
 const contexts: Context[] = []
 afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.dispose() })
 async function setup() { const ctx = await rig(); contexts.push(ctx); return ctx }
 
 describe('declarative preset revisions', () => {
+  it('mounts authored NPC profiles with a scoped persona, tool filter, and initial model', async () => {
+    const ctx = await rig({ live: true })
+    contexts.push(ctx)
+    await declare(ctx, { id: 'standard', plugins: [] })
+    await ctx.loader.create({ name: plugin('contribute'), config: { tool: 'inspect' } })
+    await liveRegistries.get(ctx)!.update({ npcPresets: {
+      'npc-alliance-helper': {
+        kind: 'type', name: 'Alliance helper', objective: 'Answer allied requests.', executor: 'native',
+        persona: 'Use literal {{operatorText}}.', tools: ['uninstalled-tool'], model: { provider: 'relay', model: 'npc-model' },
+      },
+    } })
+    expect((await ctx.agentPresets.remoteExportList()).presets).toMatchObject([
+      { id: 'npc-alliance-helper', isDefault: false, npc: { kind: 'type', objective: 'Answer allied requests.' } },
+      { id: 'standard', isDefault: true },
+    ])
+    await declare(ctx, { id: 'npc-legacy', plugins: [] })
+    expect(ctx.agentPresets.changesNpcPreset('standard', 'npc-legacy')).toBe(false)
+    expect(ctx.agentPresets.changesNpcPreset('npc-legacy', 'npc-alliance-helper')).toBe(true)
+    const id = 'npc-alliance-helper'
+    const { agent } = await ctx.agents.create({
+      sessionId: brandString<SessionId>('authored-npc-test'),
+      setup: async (agentCtx, agent) => { await ctx.agentPresets.mount(agentCtx, id, agent) },
+    })
+    expect(agent.model.current()).toMatchObject({ provider: 'relay', model: 'npc-model' })
+    expect(ctx.tools.schemas(agent).map(tool => tool.name)).toEqual([])
+    expect(ctx.tools.schemas().map(tool => tool.name)).toEqual(['inspect'])
+    const prompt = await ctx.systemPrompt.assemble(assembleContextFor(agent))
+    expect(prompt.sections).toEqual(expect.arrayContaining([
+      expect.objectContaining({ name: 'npc:persona', text: expect.stringContaining('Use literal {{operatorText}}.') }),
+    ]))
+  })
+
   it('eagerly scopes tool and prompt registrations and shares one revision across Agents', async () => {
     const ctx = await setup()
     await declare(ctx, contribution('standard'))

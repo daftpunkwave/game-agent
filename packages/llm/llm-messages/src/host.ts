@@ -4,6 +4,7 @@ import type {} from '@game-agent/settings'
 import type {} from '@game-agent/kernel-loader'
 import type {} from '@game-agent/fs'
 import { resolveImageAttachmentAccess } from '@game-agent/llm'
+import type { AdapterRegistrationHandle, ResolvedRetryPolicy } from '@game-agent/llm'
 import { getOrCreateAnonymousUserId, type AnonymousUserId } from '@game-agent/anonymous-user-id'
 import { deepEqualJson } from '@game-agent/util-values'
 import { MessagesAdapter } from './adapter.ts'
@@ -41,11 +42,13 @@ export function createModelListingCache(
  * Register one provider with request-local transport services and live retry policy.
  * @param ctx - provider plugin lifetime with the LLM registry injected.
  * @param provider - exact route owned by this plugin.
- * @param dependencies - provider-owned discovery, credential, and configuration callbacks.
+ * @param dependencies - provider-owned discovery, credential, and configuration callbacks. `configured` may leave the route dormant.
  */
 export function registerMessagesProvider<C extends MessagesConnectionOptions>(
   ctx: Context, provider: string, dependencies: Pick<MessagesAdapterOptions<C>,
-  'options' | 'resolveAuth' | 'missingCredential' | 'providerName' | 'discoverModels' | 'connect' | 'admit'>): void {
+  'options' | 'resolveAuth' | 'missingCredential' | 'providerName' | 'discoverModels' | 'connect' | 'admit'> & {
+    configured?: () => boolean
+  }): void {
   ctx.inject(['settings'], (child) => { child.effect(() => child.settings.configure({ auto: false }, ctx.fiber)) })
   let userId: AnonymousUserId | undefined
   // These conditions repeat on every request of a route; log each first occurrence only.
@@ -80,14 +83,22 @@ export function registerMessagesProvider<C extends MessagesConnectionOptions>(
     prepareExtensions: request => ctx.get('llmApiExtensions')?.prepare(request)
       ?? Promise.resolve({ fields: {}, accept: () => Promise.resolve() }),
   })
-  const registration = ctx.llm.registerAdapter([provider], adapter)
-  let registeredPolicy = dependencies.options().retryPolicy
-  ctx.on('loader/volatile-update', () => {
-    let policy: typeof registeredPolicy
-    try { policy = dependencies.options().retryPolicy }
-    catch (error) { ctx.logger.warn(error); return }
-    if (deepEqualJson(policy, registeredPolicy)) return
-    registration.replace([provider])
+  let registration: AdapterRegistrationHandle | undefined
+  let registeredPolicy: ResolvedRetryPolicy | undefined
+  const refreshRoute = (): void => {
+    if (dependencies.configured?.() === false) {
+      if (registeredPolicy !== undefined) registration?.replace([])
+      registeredPolicy = undefined
+      return
+    }
+    const policy = dependencies.options().retryPolicy
+    if (registration === undefined) registration = ctx.llm.registerAdapter([provider], adapter)
+    else if (!deepEqualJson(policy, registeredPolicy)) registration.replace([provider])
     registeredPolicy = policy
+  }
+  refreshRoute()
+  ctx.on('loader/volatile-update', () => {
+    try { refreshRoute() }
+    catch (error) { ctx.logger.warn(error) }
   })
 }

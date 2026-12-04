@@ -22,12 +22,13 @@ kind: "package-group"
 <a id="packages"></a>
 ## 包列表
 
-`packages/llm/` 下包含八个直属工作区包：
+`packages/llm/` 下包含九个直属工作区包：
 
 | 包目录 | 服务键 / 类型 | 职责 |
 |---|---|---|
 | [`llm/`](llm/README.zh.md) | `ctx.llm`（`package-reference`） | 厂商无关的 `LlmRuntime`、适配器注册表、`llm/stream` 瀑布流与标准消息结构 |
 | [`llm-api-extensions/`](llm-api-extensions/README.zh.md) | `ctx.llmApiExtensions`（`package-reference`） | 允许插件向提供方请求体安全注入顶层扩展字段的注册表 |
+| [`llm-compatible-providers/`](llm-compatible-providers/README.zh.md) | 插件（`package-reference`） | 可配置的 Anthropic Messages、OpenAI Chat Completions 和 OpenAI Responses 路由 |
 | [`llm-messages/`](llm-messages/README.zh.md) | 工具库（`package-library`） | Anthropic Messages 适配器、SSE 解析、Files API 图片上传与 `/models` 缓存 |
 | [`llm-messages-api-key/`](llm-messages-api-key/README.zh.md) | 插件（`package-reference`） | Messages API 路由的 API Key 认证与凭证门控模型发现 |
 | [`llm-retry/`](llm-retry/README.zh.md) | 插件（`package-reference`） | 挂载在 agent loop 恢复扩展点上的按提供方持久化重试策略 |

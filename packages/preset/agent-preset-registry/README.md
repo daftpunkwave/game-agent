@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `@game-agent/agent-preset-registry` to manage preset definitions declared via [`@game-agent/agent-preset`](../agent-preset/README.md) or `ctx.agentPresets.register()`, bind newly created Agents, and expose the `agentPreset` session projection and Typert Remote endpoints (`list`, `read`, `select`).
+Mount `@game-agent/agent-preset-registry` to manage preset definitions declared via [`@game-agent/agent-preset`](../agent-preset/README.md), `ctx.agentPresets.register()`, or `npcPresets`. The registry binds newly created Agents and exposes the `agentPreset` session projection and Typert Remote endpoints (`list`, `read`, `select`, `tools`).
 
 ### When to choose it
 
@@ -46,6 +46,9 @@ Mount the registry with a required `default` preset identifier:
 |---|---|---|---|
 | `default` | `string` | Required | Deployment fallback preset id used when a caller omits a preset |
 | `selectedDefault` | `Volatile<string \| undefined>` | `undefined` | Optional user-selected default overriding `default` via `defaultId` |
+| `npcPresets` | `Volatile<Record<string, NpcPresetProfile>>` | `{}` | Managed NPC definitions keyed by an `npc-` ID |
+
+In the Web profile, create a preset in **Settings → Agent presets** for either one NPC or a class of NPCs. Set the objective, persona, execution mode, and optional model, permission preset, and allowed tools. Applying a different NPC preset starts a fresh session with its own model and permission selection. An explicit empty tool list grants no end capabilities.
 
 <a id="composing-a-child-agent"></a>
 ### Composing a child agent
@@ -72,9 +75,10 @@ This section explains revision reference counting, isolation enforcement, diagno
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `AgentPresetRegistry` service, `TypertRemoteService` endpoints (`list`, `read`, `select`), and lifecycle binding |
+| [`src/index.ts`](src/index.ts) | `AgentPresetRegistry` service, Remote endpoints, and lifecycle binding |
 | [`src/definition.ts`](src/definition.ts) | `PresetDefinition` type and `entryListProblem()` recursive YAML entry validation |
-| [`src/preset.ts`](src/preset.ts) | `AgentPreset` summary shape and `Config` interface (`default`, `selectedDefault`) |
+| [`src/preset.ts`](src/preset.ts) | `AgentPreset` summary shape and `Config` interface |
+| [`src/npc-profile.ts`](src/npc-profile.ts) | Managed NPC profile schema and scoped prompt and tool policy |
 | [`src/mount.ts`](src/mount.ts) | `PresetTree`, `mountPreset()`, `auditRows()`, `leakedServices()`, and `serviceForMount()` |
 | [`src/session.ts`](src/session.ts) | `agentPresetProjectionDefinition` (`agentPreset` projection) and `'agent-preset/selected'` event type |
 | [`src/composition-inventory.ts`](src/composition-inventory.ts) | `definitionComposition()`, `mountedCompositionRows()`, and `activeCompositionModules()` |
@@ -111,7 +115,7 @@ Preserves KV Cache across turns because `select()` rejects switches with `agent-
 Verified runtime constraints of `@game-agent/agent-preset-registry`:
 
 - Isolate realm requirement: `mountPreset()` rejects any preset whose child plugin provides a service into the root realm (`Preset services require isolate realms: ...`).
-- Blank-session switching window: `select()` rejects with `agent-preset/locked` once any turn starts (`openTurnStartSeq !== null || lastTurn > 0`).
+- Blank-session switching window: `select()` supports ordinary presets before the first turn. Changing to or from a managed NPC preset requires a new session.
 - Read-only in-memory `PresetTree`: `PresetTree.commit` is a no-op; `readDocument()` exports YAML for inspection, while persistent preset edits require the profile configuration editor.
 - Re-audit settlement constraint: `diagnostic()` awaits `this.owner.loader.await()` whenever rows are pending, so callers must not inspect diagnostics synchronously inside a Host Loader row's own activation.
 

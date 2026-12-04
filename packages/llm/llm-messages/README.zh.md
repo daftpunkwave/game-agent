@@ -61,7 +61,7 @@ const options = () => resolveAdapterOptions(plainOptions(config), envSnapshot)
 |---|---|
 | [`src/index.ts`](src/index.ts) | 公共导出入口：配置 schema、适配器、Files 存储、计价与模型列表 API |
 | [`src/adapter.ts`](src/adapter.ts) | 实现 `LlmAdapter` 流式调用周期的 `MessagesAdapter` |
-| [`src/config.ts`](src/config.ts) | `messagesConfigFields`、`catalogModelFields`、`Config` 与配置解析 |
+| [`src/config.ts`](src/config.ts) | 配置 schema、读取端点的 `messagesBaseURL` 和执行校验的 `resolveAdapterOptions` |
 | [`src/serialize.ts`](src/serialize.ts) 与 [`src/translate.ts`](src/translate.ts) | 线协议序列化与严格保序的 SSE `StreamChunk` 转换 |
 | [`src/files-api.ts`](src/files-api.ts) 与 [`src/file-store.ts`](src/file-store.ts) | Files API 客户端、复用索引与配额回收重试 |
 | [`src/listing.ts`](src/listing.ts) 与 [`src/listing-cache.ts`](src/listing-cache.ts) | `GET /models` 解析、版本门控与单飞缓存 |

@@ -11,6 +11,7 @@ import { LocaleRuntime } from '@game-agent/client-locale/client'
 import type { ISession } from '@game-agent/api-session-controller/client'
 import type { PropsRenderSlots, PropsRenderFactories } from '@game-agent/client-ui-slots'
 import { apply as applyLayout, inject as injectLayout } from '@game-agent/client-ui-layout/client'
+import { apply as applySidebar, inject as injectSidebar } from '@game-agent/client-ui-sidebar/client'
 import ShortcutsService from '@game-agent/client-shortcuts/client'
 import type { ConversationContentInputProps } from '../src/client/contract/slots.ts'
 import type { ConversationConfig } from '../src/types.ts'
@@ -161,6 +162,10 @@ async function startPagesBench(
       }),
     } as never)
     await runtime.mount({ inject: [...injectLayout], apply: applyLayout })
+    await runtime.mount({ inject: [...injectSidebar], apply: applySidebar })
+    runtime.ctx.slots.inject('sidebar.panellist', () => runtime.ctx.slots.register({
+      name: 'sidebar.panellist', id: 'schedules', order: 10, label: 'Automations',
+    }, () => null))
   }
   if (options.noSession !== true) {
     await runtime.sessions.add({
@@ -182,19 +187,29 @@ async function startPagesBench(
     },
   })
   const view = runtime.renderRoot()
-  const registrationDisposer = (name: string, key?: string): (() => void) => {
+  const registrationDisposer = (name: string, key: string): (() => void) => {
     const index = registrations.mock.calls.findIndex(([entry]) =>
-      entry.name === name && ('key' in entry ? entry.key : undefined) === key)
+      entry.name === name && ('key' in entry ? entry.key : 'id' in entry ? entry.id : undefined) === key)
     const result = index < 0 ? undefined : registrations.mock.results[index]
     if (result?.type !== 'return' || typeof result.value !== 'function') {
-      throw new Error(`missing registration for ${name}:${key ?? ''}`)
+      throw new Error(`missing registration for ${name}:${key}`)
     }
     return result.value as () => void
   }
   return { runtime, feature, view, errors, registrationDisposer, openWorkspace, showStartPages }
 }
 
-describe('start-page navigation through the assembled main slot', () => {
+describe('start-page navigation from the assembled sidebar', () => {
+  it('places the four launchers immediately after Automations', async () => {
+    const b = await startPagesBench()
+    const nav = b.view.getByRole('button', { name: 'Automations' }).closest('nav')!
+    const labels = START_PAGE_LOCALES[0][1].slice(0, 4)
+    expect(within(nav).getAllByRole('button').map(button => button.getAttribute('aria-label')))
+      .toEqual(['Automations', ...labels])
+    for (const label of labels) expect(b.view.getAllByRole('button', { name: label })).toHaveLength(1)
+    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+  })
+
   it.each(START_PAGE_KEYS)('opens %s and returns without changing the Session or its draft', async (key) => {
     const b = await startPagesBench()
     const index = START_PAGE_KEYS.indexOf(key)
@@ -207,7 +222,7 @@ describe('start-page navigation through the assembled main slot', () => {
     expect(b.runtime.ctx.layout.panelInfo.getSnapshot()).toEqual({ activePanelId: key })
     const title = b.view.getByRole('heading', { name: label, level: 1 })
     expect(title.parentElement?.textContent).toBe(`${label}返回`)
-    expect(b.view.getAllByRole('button')).toHaveLength(1)
+    expect(within(title.parentElement!).getAllByRole('button')).toHaveLength(1)
     expect(b.view.queryByRole('textbox')).toBeNull()
     fireEvent.click(b.view.getByRole('button', { name: '返回' }))
     expect(b.runtime.ctx.layout.panelInfo.getSnapshot()).toEqual({ activePanelId: null })
@@ -238,7 +253,7 @@ describe('start-page navigation through the assembled main slot', () => {
   it.each([{}, { showStartPages: false }])('keeps the default and disabled configuration free of pages and buttons: %j', async (config) => {
     const b = await startPagesBench(config)
     expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
-    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.runtime.slots.entries('sidebar.panellist').map(entry => entry.options.id)).toEqual(['schedules'])
     for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
       expect(b.view.queryByRole('button', { name: label })).toBeNull()
     }
@@ -257,20 +272,20 @@ describe('start-page navigation through the assembled main slot', () => {
     act(() => { b.showStartPages.set(false) })
     await b.runtime.flush()
     expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
-    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.runtime.slots.entries('sidebar.panellist').map(entry => entry.options.id)).toEqual(['schedules'])
     expect(b.runtime.ctx.layout.panelInfo.getSnapshot().activePanelId).toBeNull()
     expect(b.view.queryByRole('button', { name: '部署' })).toBeNull()
     expect(b.view.getByRole('textbox').textContent).toBe('Keep the draft while toggling')
     act(() => { b.showStartPages.set(true) })
     await b.runtime.flush()
     expect(b.runtime.slots.entries('main')).toHaveLength(5)
-    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(1)
+    expect(b.runtime.slots.entries('sidebar.panellist')).toHaveLength(5)
     expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
     expect(input.state.getSnapshot().draft).toBe('Keep the draft while toggling')
     expect(b.errors).not.toHaveBeenCalled()
   })
 
-  it('offers the same registered pages on the no-Session home without creating a Session', async () => {
+  it('opens a sidebar page without creating a Session when none is selected', async () => {
     const b = await startPagesBench(undefined, { noSession: true })
     fireEvent.click(b.view.getByRole('button', { name: '游戏接入' }))
     expect(b.view.getByRole('heading', { name: '游戏接入' })).toBeTruthy()
@@ -291,13 +306,12 @@ describe('start-page navigation through the assembled main slot', () => {
     expect(b.errors).not.toHaveBeenCalled()
   })
 
-  it('has no fallback buttons when the navigation slot loses its registrant', async () => {
+  it('has no fallback button when a sidebar registration is removed', async () => {
     const b = await startPagesBench()
-    act(b.registrationDisposer('conversation.hero.navigation'))
+    act(b.registrationDisposer('sidebar.panellist', 'npc-management'))
     await b.runtime.flush()
-    for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
-      expect(b.view.queryByRole('button', { name: label })).toBeNull()
-    }
+    expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
+    expect(b.view.getByRole('button', { name: '游戏接入' })).toBeTruthy()
     expect(b.view.getByText('开始新会话')).toBeTruthy()
     expect(b.errors).not.toHaveBeenCalled()
   })
@@ -305,7 +319,7 @@ describe('start-page navigation through the assembled main slot', () => {
   it('waits for the layout service without installing unavailable navigation controls', async () => {
     const b = await startPagesBench(undefined, { withoutLayout: true })
     expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
-    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.runtime.slots.entries('sidebar.panellist')).toHaveLength(0)
     expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
     expect(b.errors).not.toHaveBeenCalled()
   })
@@ -318,19 +332,19 @@ describe('start-page navigation through the assembled main slot', () => {
     await b.feature.dispose()
     await b.runtime.flush()
     expect(b.runtime.slots.entries('main')).toHaveLength(0)
-    expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+    expect(b.runtime.slots.entries('sidebar.panellist').map(entry => entry.options.id)).toEqual(['schedules'])
     expect(b.runtime.slots.spec('conversation.hero.navigation')).toBeUndefined()
     expect(layout.panelInfo.getSnapshot()).toEqual({ activePanelId: null })
     expect(b.runtime.ctx.layout).toBe(layout)
     expect(b.errors).not.toHaveBeenCalled()
   })
 
-  it('removes the entries when the ordinary Session leaves the Hero and preserves its editor', async () => {
+  it('keeps the sidebar entries available in an active Session and preserves its editor', async () => {
     const b = await startPagesBench()
     const editor = b.view.getByRole('textbox')
     expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
     await b.runtime.sessions.updateSessionSnapshot(SID, state => { state.blank = false })
-    expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
+    expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
     expect(b.view.getByRole('textbox')).toBe(editor)
   })
 

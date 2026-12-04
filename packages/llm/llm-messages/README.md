@@ -61,7 +61,7 @@ Request serialization (`serialize.ts`) translates system snapshots, incremental 
 |---|---|
 | [`src/index.ts`](src/index.ts) | Public barrel re-exporting config schemas, adapter, Files store, pricing, and listing APIs |
 | [`src/adapter.ts`](src/adapter.ts) | `MessagesAdapter` implementing `LlmAdapter` streaming lifecycle |
-| [`src/config.ts`](src/config.ts) | `messagesConfigFields`, `catalogModelFields`, `Config`, `plainOptions`, `resolveAdapterOptions` |
+| [`src/config.ts`](src/config.ts) | Configuration schemas, `messagesBaseURL` for endpoint presence, and `resolveAdapterOptions` for validation |
 | [`src/serialize.ts`](src/serialize.ts) & [`src/translate.ts`](src/translate.ts) | Wire request serialization and ordered SSE `StreamChunk` translation |
 | [`src/files-api.ts`](src/files-api.ts) & [`src/file-store.ts`](src/file-store.ts) | Files API upload/delete client, reuse index, and quota cleanup |
 | [`src/listing.ts`](src/listing.ts) & [`src/listing-cache.ts`](src/listing-cache.ts) | `GET /models` fetcher, version gating, and single-flight cache |

@@ -44,6 +44,7 @@ kind: "package-reference"
 | 字段 | 默认值 | 用途 |
 |---|---|---|
 | `apiKeyEnv` | `'MODEL_API_KEY'` | 由 `ctx.messagesAuth` 每次请求时动态解析的凭证或环境变量名 |
+| `allowUnconfigured` | `false` | 允许在配置端点之前提供设置表单，配置端点后再向运行时注册路由 |
 | `baseURL` | `$MODEL_BASE_URL` | Messages 服务端点 URL（配置项与环境变量二者必须至少提供其一） |
 | `models` / `thinking` / `retryPolicy` | 继承 `@game-agent/llm-messages` | 请求限额、图片上传、目录列表与重试策略等完整继承配置 |
 

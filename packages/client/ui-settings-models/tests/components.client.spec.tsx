@@ -362,6 +362,33 @@ async function mountMessagesCard(overrides: Parameters<typeof scriptedFace>[0] =
 }
 
 describe('ModelsSection', () => {
+  it('opens the endpoint on a fresh Messages setup and applies it separately from the key', async () => {
+    const [namespace] = wireNamespaces()
+    const empty = { ...namespace!, base: {}, user: {}, value: { apiKeyEnv: 'MODEL_API_KEY', models: [] } }
+    const endpoint = 'https://relay.example/anthropic'
+    const configured = { ...empty, value: { ...empty.value, baseURL: endpoint }, user: { baseURL: endpoint }, revision: 1 }
+    const mutate = vi.fn(() => Promise.resolve(remoteOk(configured)))
+    const scripted = scriptedFace({ mutate })
+    scripted.face.llm.listProviders.mockResolvedValue(remoteOk([]))
+    scripted.face.settings.describe.mockResolvedValue(remoteOk({ writable: true, hasDocument: false, namespaces: [empty] }))
+    const { set } = await mountFace(scripted)
+
+    const field = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
+    const apply = screen.getByRole<HTMLButtonElement>('button', { name: en.apply })
+    expect(field.closest('details')?.open).toBe(true)
+    expect(field.getAttribute('aria-required')).toBe('true')
+    expect(apply.disabled).toBe(true)
+    fireEvent.change(field, { target: { value: 'https://relay.example/?api_key=invalid' } })
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    expect(apply.disabled).toBe(true)
+
+    fireEvent.change(field, { target: { value: endpoint } })
+    fireEvent.change(screen.getByLabelText(en.keyInput), { target: { value: 'fixture-key' } })
+    fireEvent.click(apply)
+    await waitFor(() => { expect(set).toHaveBeenCalledWith('MODEL_API_KEY', 'fixture-key') })
+    expect(mutate).toHaveBeenCalledExactlyOnceWith('llm-messages', [{ op: 'set', path: ['baseURL'], value: endpoint }], 0)
+  })
+
   it('keeps the credential state unconfirmed when its redacted read fails', async () => {
     const scripted = scriptedFace()
     scripted.face.credentials.describe.mockResolvedValue(remoteFail('credentials unavailable', 'gateway/internal'))
@@ -1443,9 +1470,13 @@ describe('ModelsSection', () => {
   it('rejects an invalid draft before writing', async () => {
     const { mutate } = await mountMessagesCard()
     fireEvent.click(screen.getByText(en.customized))
-    fireEvent.change(screen.getByLabelText(en.baseUrl), { target: { value: 'not-a-url' } })
-    fireEvent.click(screen.getByText(en.apply))
-    await screen.findByText(/baseURL/)
+    const field = screen.getByLabelText(en.baseUrl)
+    const apply = screen.getByRole<HTMLButtonElement>('button', { name: en.apply })
+    fireEvent.change(field, { target: { value: 'not-a-url' } })
+    expect(field.getAttribute('aria-invalid')).toBe('true')
+    expect(screen.getByText(en.messagesEndpointInvalid)).toBeTruthy()
+    expect(apply.disabled).toBe(true)
+    fireEvent.click(apply)
     expect(mutate).not.toHaveBeenCalled()
   })
 

@@ -29,7 +29,8 @@ import type { LlmNativeAuth, SettingsNamespaceView } from '@game-agent/api-remot
 // Type-only: pulls this package's SlotMap merge (the two Models child slots).
 import type {} from './slot-contract.ts'
 import { CustomProviderCard } from './CustomProviderCard.tsx'
-import { deriveKeyRef, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
+import { managesProviderKeyRef, protocolChoices, providerUsable, reasoningLevelChoices } from './store.ts'
+import { COMPATIBLE_PROVIDERS_NS } from './protocol-rules.ts'
 import type { ModelsSettingsStore, ProviderRow } from './store.ts'
 import type { ModelsOperations } from './operations.ts'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
@@ -128,6 +129,7 @@ function renderProviderEditor({ target, row, ...props }: ProviderEditorRenderPro
       provider={target.provider}
       displayName={target.displayName}
       settingsPath={target.settingsPath}
+      endpointRequired={needsMessagesEndpoint(row)}
       {...target.declared === true ? { declared: true } : {}}
       {...target.defaultBaseURL === undefined ? {} : { defaultBaseURL: target.defaultBaseURL }}
       {...target.baseURLEnv === undefined ? {} : { baseURLEnv: target.baseURLEnv }}
@@ -181,7 +183,12 @@ export async function removeProviderProfile(
 export function needsSetup(row: ProviderRow, anyUsable: boolean): boolean {
   if (anyUsable || row.entry.provider === 'messages-account') return false
   if (row.entry.settingsPath.length > 0) return false
-  return row.credential?.configured !== true
+  return needsMessagesEndpoint(row) || row.credential?.configured !== true
+}
+
+/** A dormant Messages route needs an endpoint before it can serve models. */
+function needsMessagesEndpoint(row: ProviderRow): boolean {
+  return row.entry.provider === 'messages' && row.entry.settingsNs === 'llm-messages' && !row.entry.active
 }
 
 /**
@@ -198,11 +205,11 @@ function keyConfiguredOf(row: ProviderRow): boolean {
 }
 
 function targetOf(row: ProviderRow): EditorTarget {
-  const managedRef = deriveKeyRef(row.entry.provider)
-  const credentialRef = row.apiKeyEnv === managedRef
+  const credentialRef = row.apiKeyEnv !== undefined
+    && managesProviderKeyRef(row.entry.provider, row.entry.settingsNs, row.apiKeyEnv)
     && row.credential?.configured === true
     && row.credential.writable
-    ? managedRef
+    ? row.apiKeyEnv
     : undefined
   return {
     provider: row.entry.provider,
@@ -371,21 +378,19 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
     const namespace = state.namespaces.get(row.entry.settingsNs)
     return namespace === undefined || row.configured ? [] : [{ row, namespace }]
   })
-  // Hand-declared routes live in the pi-ai namespace, which is also the only
-  // one whose schema names the protocols one may speak; without it mounted
-  // there is nothing to declare and the mode is not offered.
-  const piAi = state.namespaces.get('llm-pi-ai')
-  const protocols = protocolChoices(piAi, schema)
-  const reasoningLevels = reasoningLevelChoices(piAi, schema)
+  const compatible = state.namespaces.get(COMPATIBLE_PROVIDERS_NS)
+  const customProviders = compatible ?? state.namespaces.get('llm-pi-ai')
+  const protocols = protocolChoices(customProviders, schema)
+  const reasoningLevels = reasoningLevelChoices(customProviders, schema)
   // Each mode is offered while its namespace is mounted and enabled while it
   // has something to offer; the card shows the chosen mode where both are
   // offered, else the only one there is. A mode's panel is mounted while it is
   // the shown mode or has been shown since the card opened — derived, so a
   // refresh that changes which modes are offered can never leave the card
   // without a panel.
-  const catalogOffered = configurable.length > 0
+  const catalogOffered = compatible === undefined ? configurable.length > 0 : addable.length > 0
   const catalogEnabled = addable.length > 0
-  const customOffered = piAi !== undefined
+  const customOffered = customProviders !== undefined
   const customEnabled = protocols.length > 0
   const bothOffered = catalogOffered && customOffered
   const mode: AddMode = bothOffered ? addMode : customOffered ? 'custom' : 'catalog'
@@ -433,7 +438,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
           const error = row.entry.error === undefined
             ? null
             : <p role="alert" className={styles['error']}>{row.entry.error}</p>
-          if (needsSetup(row, anyUsable) && !dismissedSetup.has(row.entry.provider)) {
+          if (compatible === undefined && needsSetup(row, anyUsable) && !dismissedSetup.has(row.entry.provider)) {
             // First-run posture: the provider exists but has no key — the
             // setup card IS its presence on the page, until the user closes it.
             return (
@@ -665,7 +670,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                   </div>
                 )
                 : null}
-              {mounted('custom') && piAi !== undefined
+              {mounted('custom') && customProviders !== undefined
                 ? (
                   <div
                     id={`${addId}-custom-panel`}
@@ -677,7 +682,8 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                       taken={state.rows.map(row => row.entry.provider)}
                       protocols={protocols}
                       reasoningLevels={reasoningLevels}
-                      revision={piAi.revision}
+                      settingsNs={customProviders.ns}
+                      revision={customProviders.revision}
                       operations={operations}
                       t={t}
                       readOnly={!state.writable}

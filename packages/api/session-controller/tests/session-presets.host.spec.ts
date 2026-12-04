@@ -14,7 +14,7 @@ import type { Session, SessionEvent, SessionHeader } from '@game-agent/session'
 import { RemoteError } from '@game-agent/typert-protocol'
 import type { WorkspaceId } from '@game-agent/workspace'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createSessionTestRemote, testSessionPersistence } from './test-remote.ts'
+import { createSessionTestController, createSessionTestRemote, testSessionPersistence } from './test-remote.ts'
 import { brandString } from '@game-agent/brand'
 
 /** Booted contexts and their temp roots, torn down after each test. */
@@ -92,8 +92,15 @@ async function rig(options: RigOptions = {}) {
     ctx.provide('agentPresets', {
       defaultId: presets[0],
       presetForSession: (session: Session) => preset.stateOf(session),
+      changesNpcPreset: (current: string | undefined, target: string | undefined) =>
+        current !== target && [current, target].some(id => id?.startsWith('npc-')),
       resolve: (id?: string) => Promise.resolve(id === undefined ? undefined : options.resolving?.get(id))
-        .then(() => ({ id: known(id) })),
+        .then(() => {
+          const name = known(id)
+          return { id: name, ...name.startsWith('npc-') ? {
+            npc: { kind: 'type', name, objective: 'Help the team.', executor: 'native' },
+          } : {} }
+        }),
       mount: (_ctx: Context, id?: string) => Promise.resolve().then(() => ({ id: usable(id) })),
       select: async (agent: Agent, agentPreset: string) => {
         usable(agentPreset)
@@ -279,6 +286,22 @@ describe('session.create reuse of a live blank Session', () => {
 
     expect(reused).toMatchObject({ ok: true, value: { sessionId: 'draft', agentPreset: 'minimal' } })
     expect(selections).toEqual([{ sessionId: 'draft', agentPreset: 'minimal' }])
+  })
+
+  it.each([
+    ['standard', 'npc-guard'],
+    ['npc-guard', 'standard'],
+  ])('creates a new Session when changing a live blank from %s to %s', async (current, target) => {
+    const { remote, selections, presetOf } = await rig({ presets: ['standard', 'npc-guard'] })
+    const draft = brandString<SessionId>('npc-draft')
+    await remote.create({ sessionId: draft, agentPreset: current })
+
+    const created = await remote.create({ sessionId: draft, agentPreset: target })
+
+    expect(created).toMatchObject({ ok: true, value: { agentPreset: target } })
+    expect(created.ok && created.value.sessionId).not.toBe(draft)
+    expect(presetOf(draft)).toBe(current)
+    expect(selections).toEqual([])
   })
 
   it('keeps a blank Session that already runs the requested preset', async () => {
@@ -470,6 +493,21 @@ describe('session.create reuse of a live blank Session', () => {
 })
 
 describe('session.create reuse of a stored blank Session', () => {
+  it('creates a new Session when a stored blank runs a different NPC preset', async () => {
+    const draft = brandString<SessionId>('stored-npc-draft')
+    const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'game-agent-session-preset-stored-')))
+    tempDirs.push(cwd)
+    const { remote } = await rig({
+      presets: ['standard', 'npc-guard', 'npc-scout'],
+      stored: new Map([[draft, { header: storedHeader(draft, cwd, { agentPreset: 'npc-guard' }), events: [modelSelection(0)] }]]),
+    })
+
+    const created = await remote.create({ sessionId: draft, cwd, agentPreset: 'npc-scout' })
+
+    expect(created).toMatchObject({ ok: true, value: { agentPreset: 'npc-scout' } })
+    expect(created.ok && created.value.sessionId).not.toBe(draft)
+  })
+
   it('resumes a blank Session whose header records the canonical spelling of a symlinked request', async () => {
     const draft = brandString<SessionId>('linked-draft')
     const base = realpathSync(mkdtempSync(join(tmpdir(), 'game-agent-session-preset-stored-')))
@@ -686,6 +724,23 @@ describe('session.create reuse of a stored blank Session', () => {
     expect(response).toMatchObject({ ok: false, error: { code: 'session/agent-busy' } })
     expect(resumed).toEqual([])
   })
+})
+
+it('resumes history without a recorded preset without applying the NPC default', async () => {
+  const legacy = brandString<SessionId>('legacy-session')
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'game-agent-session-preset-legacy-')))
+  tempDirs.push(cwd)
+  const { ctx, presetOf, resumed } = await rig({
+    presets: ['npc-new', 'standard'],
+    stored: new Map([[legacy, { header: storedHeader(legacy, cwd), events: completedTurn(0) }]]),
+  })
+  const controller = await createSessionTestController(ctx, { cwd, defaultModelSelection: () => ({ provider: 'test', model: 'test-model' }) })
+  const mount = vi.spyOn(ctx.agentPresets, 'mount')
+
+  await expect(controller.resolveAgent(legacy)).resolves.toMatchObject({ agent: { id: legacy } })
+  expect(resumed).toEqual([legacy])
+  expect(presetOf(legacy)).toBeNull()
+  expect(mount).not.toHaveBeenCalled()
 })
 
 describe('session.create Workspace placement', () => {

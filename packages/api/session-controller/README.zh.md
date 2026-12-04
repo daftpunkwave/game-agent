@@ -54,6 +54,8 @@ app.plugin(sessionController, {
 
 会话状态投影、延续处理、排队提示词更新与助手流规范化分别位于 [src/](src/) 下的职责模块中，并由 [src/control.ts](src/control.ts) 与 [src/index.ts](src/index.ts) 协同编排。
 
+恢复对话时沿用该会话记录的 Agent 预设。在预设功能启用前创建的会话恢复时沿用部署共享的工具组合。
+
 - [src/index.ts](src/index.ts)：插件导出、依赖声明与服务注册。
 - [src/control.ts](src/control.ts)：核心 `SessionController` RPC 处理器与远程事件发射。
 - [src/file-references.ts](src/file-references.ts)：用于工作区文件查询的 `SessionFileReferences` 服务。

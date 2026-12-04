@@ -5,15 +5,22 @@ import { LlmError } from '@game-agent/llm'
 import { object } from './replay.ts'
 import { providerError } from './transport.ts'
 
+/** Decode the complete frames used by streaming model endpoints. */
+export async function* readServerEvents(body: ReadableStream<BufferSource>, activity: () => void): AsyncGenerator<{ event?: string | undefined; data: string }> {
+  const events = body.pipeThrough(new TextDecoderStream()).pipeThrough(new EventSourceParserStream({ onComment: activity }))
+  for await (const frame of events) {
+    activity()
+    yield frame
+  }
+}
+
 /** Decode complete SSE frames without treating an unterminated tail as an event.
  * @param body - provider response bytes.
  * @param activity - pulse the idle watchdog for events and heartbeat comments.
  * @returns JSON events, including message_stop; the translator owns completion.
  */
 export async function* parseSse(body: ReadableStream<BufferSource>, activity: () => void): AsyncGenerator<Record<string, unknown>> {
-  const events = body.pipeThrough(new TextDecoderStream()).pipeThrough(new EventSourceParserStream({ onComment: activity }))
-  for await (const frame of events) {
-    activity()
+  for await (const frame of readServerEvents(body, activity)) {
     let raw: unknown
     try { raw = JSON.parse(frame.data) } catch (_invalidSseJson) {
       throw new LlmError('Messages SSE contains invalid JSON', 'MALFORMED_RESPONSE')

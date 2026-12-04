@@ -4,7 +4,7 @@ import { INVALID_CREDENTIAL_CODE, LlmError } from '@game-agent/llm'
 import type {} from '@game-agent/kernel-loader'
 import { MessagesAuthError } from '@game-agent/messages-auth'
 import { launchEnvironmentOf } from '@game-agent/launch-environment'
-import { catalogModelInfo, registerMessagesProvider } from '@game-agent/llm-messages'
+import { catalogModelInfo, messagesBaseURL, registerMessagesProvider } from '@game-agent/llm-messages'
 import type { MessagesRequestAuth } from '@game-agent/llm-messages'
 import { Config, plainOptions, resolveAdapterOptions } from './config.ts'
 import type { ResolvedMessagesOptions } from './config.ts'
@@ -20,7 +20,6 @@ export function apply(ctx: Context, config: Config): void {
   /** Settings namespace of this mount, which the provider directory lists and credential diagnostics name. */
   const settingsNs = ctx.fiber.entry?.options.id ?? name
   const options = () => resolveAdapterOptions(plainOptions(config), launchEnvironmentOf(ctx))
-  options()
   // Every other consumer billed by the API key sends this route's key to this route's deployment.
   ctx.effect(() => ctx.messagesAuth.connect('api-key', PROVIDER, () => {
     const connection = options()
@@ -55,6 +54,8 @@ export function apply(ctx: Context, config: Config): void {
   ])
   registerMessagesProvider<ResolvedMessagesOptions>(ctx, PROVIDER, {
     providerName: 'Messages API',
+    configured: () => !config.allowUnconfigured
+      || messagesBaseURL(config.baseURL.get(), launchEnvironmentOf(ctx)) !== undefined,
     options,
     resolveAuth,
     missingCredential,

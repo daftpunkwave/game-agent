@@ -45,7 +45,7 @@ The browser half is `src/client/index.ts` (`./client`); its plugin declares `inj
     showStartPages: true
 ```
 
-`showStartPages` defaults to `false`; the Web bundle enables it. On an ordinary main Conversation's blank home, it adds NPC management, Game integration, Behavior tree, and Deployment buttons. Embedded conversations, active or settling conversations, subagent sessions, and custom welcome headlines omit these entries. Each destination contains only its title and Back button; this navigation adds no game-management operations.
+`showStartPages` defaults to `false`. The Web bundle enables it and places NPC management, Game integration, Behavior tree, and Deployment in the left sidebar below Automations. Each destination displays its title and a Back button.
 
 -----
 
@@ -112,7 +112,7 @@ The existing semantic `DraftSnapshot` retains quote text and clipboard-coordinat
 
 The root-scoped `conversation.hero.frame` hoc Slot wraps the scroll body in every phase, so its layers never remount the composer when the home ends. Its owner props carry `hero`, true only for the blank home of a standalone Conversation. Layers keep the scroll body a direct flex item of the body, for example with `display: contents`. On the home, the Conversation root, which paints the background, isolates stacking: a layer decoration at negative `z-index` paints above that background and below all Conversation content, including composer takeovers. Other phases leave the root out of the stacking order, so unportaled Conversation popovers can still rise above AppFrame chrome that floats over the column. Layers own their own input handling. With no occupant, the body is unchanged.
 
-The optional root-scoped `conversation.hero.navigation` single Slot is declared by the `conversation.content` Factory. Its buttons select the registered root `main` keys `npc-management`, `game-integration`, `behavior-tree`, and `deployment` through `ctx.layout.selectPanel`. Back selects `null`, returning to the existing Conversation without creating or switching a Session or clearing its draft. A missing navigation registrant renders no fallback buttons; a missing main-panel registration removes its entry. Disabling the synced opt-in removes the pages and navigation immediately; enabling it again registers one set of entries. The layout-bound registrations are released with the plugin fiber, and the layout's existing main-panel retention clears a removed active panel.
+The synced opt-in registers the root `main` keys `npc-management`, `game-integration`, `behavior-tree`, and `deployment`. Each available page publishes a matching `sidebar.panellist` entry. Back selects `null` and returns to the current Conversation with its draft. Disabling the opt-in releases the pages and their entries, and layout clears a removed active panel. Plugins can contribute their own blank-home controls through `conversation.hero.navigation`.
 
 Below 768px, Web view tabs align with the header's 20px left inset. Desktop and wider Web windows retain the additional 8px tab inset.
 

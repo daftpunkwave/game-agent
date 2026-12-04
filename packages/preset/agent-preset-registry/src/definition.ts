@@ -1,5 +1,6 @@
 /** Declarative preset configuration and YAML validation. */
 import type { EntryOptions, JsExpr } from '@game-agent/kernel-loader'
+import type { NpcPresetProfile } from './types.ts'
 
 /** Identity, display fields and child Kernel plugins of one preset. */
 export interface PresetDefinition {
@@ -7,6 +8,7 @@ export interface PresetDefinition {
   readonly name?: string
   readonly description?: string
   readonly order?: number
+  readonly npc?: NpcPresetProfile
   readonly plugins: readonly (Omit<EntryOptions, 'id' | 'disabled'> & { id?: string; disabled?: EntryOptions['disabled'] | JsExpr })[]
 }
 

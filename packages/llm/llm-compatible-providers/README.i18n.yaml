@@ -1,0 +1,37 @@
+# Bilingual-pair consistency record for packages/llm/llm-compatible-providers/README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write packages/llm/llm-compatible-providers/README.md
+/:
+  en: 210e28bf57c9a731
+  zh: 86c81e85026680b1
+/game-agent-llm-compatible-providers:
+  en: e3039212d15a6ea3
+  zh: e3039212d15a6ea3
+/game-agent-llm-compatible-providers/summary:
+  en: 6a99485c6562363e
+  zh: 314a9bd388ad56eb
+/game-agent-llm-compatible-providers/table-of-contents:
+  en: 23386452a66b2fbd
+  zh: b9ed9c7b9f3561ee
+/game-agent-llm-compatible-providers/use-this-package:
+  en: 200a698758991bdd
+  zh: 073e150b41b1ca02
+/game-agent-llm-compatible-providers/understand-the-implementation:
+  en: 62ebd194d51bbccb
+  zh: fa617801303e4996
+/game-agent-llm-compatible-providers/further-exploration:
+  en: 8bdd485ce64c8b31
+  zh: c66d4ba95a5f443c
+/game-agent-llm-compatible-providers/model-experience:
+  en: bc38219da7c632d7
+  zh: 1fe370fa6cbf034b
+/game-agent-llm-compatible-providers/model-experience/kv-cache-effect:
+  en: bbc0667ee7789b1f
+  zh: a07052be10bd4e8a
+/game-agent-llm-compatible-providers/known-limitations-and-deferred-work:
+  en: eb47025e43acb60a
+  zh: 04c09281d08dd38a
+/game-agent-llm-compatible-providers/known-limitations-and-deferred-work/dev-note:
+  en: b836f01bd0bceb4a
+  zh: 2b0f47634b83a53a

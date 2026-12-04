@@ -7,6 +7,9 @@
 /** pi-ai's Gemini protocol identifier. */
 const GEMINI = 'google-generative-ai'
 
+/** Profile namespace of the compatible-provider adapter shipped with Web. */
+export const COMPATIBLE_PROVIDERS_NS = 'llm-compatible-providers'
+
 /** The only thinking levels pi-ai's Gemini protocol sends. */
 const GEMINI_LEVELS: readonly string[] = ['minimal', 'low', 'medium', 'high']
 

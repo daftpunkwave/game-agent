@@ -50,8 +50,8 @@ export class ApiSessionPresetConflict extends Error {
   }
 }
 
-/** A blank Session chosen for reuse started a turn before this Host acquired its writer. */
-class ApiSessionStartedSinceObserved extends Error {}
+/** A Session chosen for reuse cannot take the requested composition under its acquired writer. */
+class ApiSessionCannotReuse extends Error {}
 
 /** Placement and Agent preset for one Session created for a new conversation. */
 export interface ApiSessionCreateRequest {
@@ -257,19 +257,23 @@ export class ApiSessionAgentController {
   /**
    * Resolve the preset id and pre-publication Agent setup for a create or resume.
    * @param presetId - requested preset or the configured default when omitted.
+   * @param initializeNpc - copy the preset's defaults into a fresh session.
    * @returns the resolved preset identity and Agent setup callback.
    */
-  async composeAgent(presetId: string | undefined): Promise<ApiSessionComposition> {
+  async composeAgent(presetId: string | undefined, initializeNpc = true): Promise<ApiSessionComposition> {
     const presets = this.ctx.get('agentPresets')
+    const install: AgentSetup = (agentCtx) => { installModelSelection(agentCtx) }
     if (presets === undefined) {
-      return { setup: (agentCtx) => { installModelSelection(agentCtx) } }
+      return { setup: install }
     }
-    const resolvedId = (await presets.resolve(presetId)).id
+    const { id: resolvedId, npc } = await presets.resolve(presetId)
+    // A legacy session without a preset should not inherit a newly authored NPC.
+    if (!initializeNpc && presetId === undefined && npc !== undefined) return { setup: install }
     return {
       agentPreset: resolvedId,
-      setup: async (agentCtx) => {
+      setup: async (agentCtx, agent) => {
         installModelSelection(agentCtx)
-        await presets.mount(agentCtx, resolvedId)
+        await presets.mount(agentCtx, resolvedId, initializeNpc ? agent : undefined)
       },
     }
   }
@@ -306,7 +310,7 @@ export class ApiSessionAgentController {
     if (hasApiSessionSubagentOwner({ header: observation.header })) {
       throw new ApiSessionSubagentOwnership(sessionId)
     }
-    const composition = await this.composeAgent(this.presetForObservation(observation))
+    const composition = await this.composeAgent(this.presetForObservation(observation), false)
     const published = this.ctx.sessions.get(sessionId)
     if (published !== undefined && hasApiSessionSubagentOwner(published)) {
       throw new ApiSessionSubagentOwnership(sessionId)
@@ -371,7 +375,7 @@ export class ApiSessionAgentController {
         setup: this.reuseSetup(composition),
       })).agent
     } catch (error: unknown) {
-      if (error instanceof ApiSessionStartedSinceObserved) return this.createMinted(request.cwd, composition)
+      if (error instanceof ApiSessionCannotReuse) return this.createMinted(request.cwd, composition)
       if (!(error instanceof Error) || error.name !== 'SessionAlreadyOwnedError') throw error
       // Another resume in this process may hold the writer for the Agent it published.
       return this.ctx.agents.get(sessionId) === undefined
@@ -392,6 +396,7 @@ export class ApiSessionAgentController {
     const presets = this.ctx.get('agentPresets')
     const target = composition.agentPreset
     if (presets === undefined || target === undefined || target === current) return live
+    if (presets.changesNpcPreset(current, target)) return undefined
     try {
       await presets.select(live, target)
     } catch (error: unknown) {
@@ -404,10 +409,15 @@ export class ApiSessionAgentController {
   /** Setup that re-checks blankness under the acquired writer, then records a preset change before publication. */
   private reuseSetup(composition: ApiSessionComposition): AgentSetup {
     return async (agentCtx, agent) => {
-      if (!this.isBlank(agent.session)) throw new ApiSessionStartedSinceObserved()
-      const commit = await composition.setup(agentCtx, agent)
       const target = composition.agentPreset
-      if (target !== undefined && this.presetForSession(agent.session) !== target) {
+      const current = this.presetForSession(agent.session)
+      if (!this.isBlank(agent.session) || this.ctx.get('agentPresets')?.changesNpcPreset(current, target) === true) {
+        throw new ApiSessionCannotReuse()
+      }
+      const setup = target !== undefined && target === current
+        ? (await this.composeAgent(target, false)).setup : composition.setup
+      const commit = await setup(agentCtx, agent)
+      if (target !== undefined && current !== target) {
         agent.session.append('agent-preset/selected', { agentPreset: target })
       }
       return commit

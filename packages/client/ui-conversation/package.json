@@ -83,6 +83,7 @@
     "@game-agent/client-ui-session": "workspace:*",
     "@game-agent/client-ui-session-status": "workspace:*",
     "@game-agent/client-ui-settings": "workspace:*",
+    "@game-agent/client-ui-sidebar": "workspace:*",
     "@game-agent/client-ui-workspace": "workspace:*",
     "@game-agent/commands": "workspace:*",
     "@game-agent/goal": "workspace:*",

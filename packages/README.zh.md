@@ -51,7 +51,7 @@ kind: "package-group"
 | [`core/`](core/README.zh.md) | `AgentRuntime`、`DecisionEngine`、agent 循环、工具、系统提示词与作用域 | 11 |
 | [`boot/`](boot/README.zh.md) | Profile 启动器、应用宿主、命令行透传、配置编辑器与热重载 | 5 |
 | [`bundle/`](bundle/README.zh.md) | 声明式 `base`、`headless`、`host-app`、`sdk-app`、`sdk-minimal` 与 `web-app` 组合包 | 6 |
-| [`llm/`](llm/README.zh.md) | LLM 运行时、Messages 与 OpenAI 兼容适配器、认证、重试与计量 | 8 |
+| [`llm/`](llm/README.zh.md) | LLM 运行时、Messages 与 OpenAI 兼容适配器、认证、重试与计量 | 9 |
 | [`credentials/`](credentials/README.zh.md) | 凭证存储 seam、本地密钥库与宿主授权 | 3 |
 | [`guard/`](guard/README.zh.md) | 重复工具调用提醒与执行超时守卫 | 2 |
 | [`session/`](session/README.zh.md) | 格式迁移、JSONL/SQLite 持久化、投影缓存、消息引用与工作目录 | 20 |
@@ -85,7 +85,7 @@ kind: "package-group"
 | [`sdk/`](sdk/README.zh.md) | Stdio JSON-RPC 线协议、独立服务端插件与 TypeScript 客户端 | 3 |
 | [`typert/`](typert/README.zh.md) | 类型反射协议、AST 生成器、运行时注册表与自动挂载加载器 | 4 |
 | [`host/`](host/README.zh.md) | HTTP/HTTPS 服务、令牌鉴权、目录选择器、静态前端与插件盘点 | 5 |
-| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入、同步配置、存储、上传与浏览器 UI 插件 | 59 |
+| [`client/`](client/README.zh.md) | 宿主侧 RPC 连接、浏览器/Node 客户端载体、终端接入、同步配置、存储、上传与浏览器 UI 插件 | 60 |
 | [`settings/`](settings/README.zh.md) | 分层运行时设置领域服务 | 1 |
 | [`storage/`](storage/README.zh.md) | 分域键值存储 seam 及 JSON/SQLite 后端 | 4 |
 | [`identity/`](identity/README.zh.md) | 匿名安装标识生成与持久辅助 | 1 |
