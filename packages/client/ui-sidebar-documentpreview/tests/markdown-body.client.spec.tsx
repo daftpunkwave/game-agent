@@ -415,6 +415,20 @@ describe('MarkdownBody', () => {
     expect(view.getAllByRole('heading').map(node => node.textContent)).toEqual(['Body'])
   })
 
+  it('removes collection indentation without interpreting authored pattern characters', async () => {
+    const text = [
+      '---', 'metadata:', '  patterns:', '    - "(a+)+$"', '    - "[.*]{1,500000}"',
+      '  flags: [g, u]', 'inline: {nested: ["^\\\\d+$", false]}', '---', '', '# Body',
+    ].join('\n')
+    const view = render(<MarkdownBody {...props(content([text], true))} />)
+    const fields = await vi.waitUntil(() => view.container.querySelector('[data-document-frontmatter] dl'), { timeout: 10_000 })
+    expect([...fields.querySelectorAll('dd')].map(node => node.textContent)).toEqual([
+      'patterns:\n  - "(a+)+$"\n  - "[.*]{1,500000}"\nflags: [g, u]',
+      '{nested: ["^\\\\d+$", false]}',
+    ])
+    expect(view.getByRole('heading', { name: 'Body' })).toBeDefined()
+  })
+
   it.each([
     ['invalid YAML', 'name: [unclosed'],
     ['a scalar document', '~'],
