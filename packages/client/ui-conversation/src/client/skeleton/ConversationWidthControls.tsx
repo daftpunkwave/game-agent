@@ -22,10 +22,10 @@ function readWidthPreference(): number | null {
 }
 
 /** Resolve the width displayed for one measured Conversation column. */
-function resolveContentWidth(columnWidth: number, preference: number | null): number {
+function resolveContentWidth(columnWidth: number, preference: number | null, defaultMax = 880): number {
   const max = Math.max(CONTENT_MIN, columnWidth - CONTENT_EDGE_BUDGET)
   if (preference !== null) return Math.min(Math.max(preference, CONTENT_MIN), max)
-  return Math.max(680, Math.min(columnWidth * 0.64, 880))
+  return Math.max(680, Math.min(columnWidth * 0.64, defaultMax))
 }
 
 /**
@@ -181,7 +181,9 @@ export function ConversationWidthControls({ container, phase }: ConversationWidt
 
   const onStart = useCallback((): number => {
     if (container === null) return 680
-    return resolveContentWidth(container.offsetWidth, readWidthPreference())
+    const cap = getComputedStyle(container).getPropertyValue('--game-agent-chat-default-max-width')
+    const defaultMax = Number.parseFloat(cap)
+    return resolveContentWidth(container.offsetWidth, readWidthPreference(), defaultMax || undefined)
   }, [container])
   const onDrag = useCallback((width: number): void => {
     if (container === null) return

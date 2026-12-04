@@ -35,10 +35,11 @@ export function workspaceLabel(cwd: string): string {
  * @param props.onClick - menu toggle.
  * @returns the chip button element.
  */
-export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }: {
+export function WorkspaceChip({ buttonRef, label, menuOpen = false, disabled = false, onClick, t }: {
   buttonRef?: RefObject<HTMLButtonElement>
   label?: string | undefined
   menuOpen?: boolean
+  disabled?: boolean
   onClick?: () => void
   t: HeroTranslate
 }) {
@@ -47,6 +48,7 @@ export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }
       ref={buttonRef}
       type="button"
       className={css.workspace}
+      disabled={disabled}
       aria-label={t('hero.chooseWorkspace')}
       aria-haspopup="menu"
       aria-expanded={menuOpen}
@@ -67,7 +69,7 @@ export interface HeroShellProps {
   t: HeroTranslate
   /** Authorized renderer for the hero brand-mark slot. */
   renderSlot: ConversationContentProps['renderSlot']
-  /** Text shown instead of the default headline and preview badge. */
+  /** Text shown instead of the default headline. */
   headline?: string | undefined
   navigation?: boolean
   /** Overlay content after the stack (modals). */
@@ -85,11 +87,7 @@ export function HeroShell({ t, renderSlot, headline, navigation = false, childre
               fallback: <BrandMark size={34} className={css.mark} />,
             })}
           </span>
-          <span className={css.titleGroup}>
-            {/* Own element: keeps the headline text addressable apart from the badge. */}
-            <span>{headline ?? t('hero.headline')}</span>
-            {headline === undefined && <span className={css.previewBadge}>{t('hero.preview')}</span>}
-          </span>
+          <span className={css.titleGroup}>{headline ?? t('hero.headline')}</span>
         </div>
         <div className={css.body}>
           {navigation && headline === undefined ? renderSlot('conversation.hero.navigation', {}) : null}

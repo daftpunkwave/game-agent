@@ -65,6 +65,10 @@
   border-right: 0.5px solid var(--ui-alias-border-l3);
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .frame:not([data-sidebar-drawer]) .sidebarCol {
+  border-right-width: 1px;
+}
+
 .centerCol {
   grid-column: 2;
   grid-row: 1;
@@ -271,12 +275,17 @@
 
 .frame[data-sidebar-drawer] {
   --game-agent-frame-leading-clearance: 84px;
+  --game-agent-sidebar-drawer-duration: var(--ds-transition-duration-slow);
   overflow: clip;
 }
 
 :global(html:not([data-platform])) .frame[data-sidebar-drawer] {
   /* 12px seat offset + 28px opener + 8px gap; Desktop keeps room for two controls. */
   --game-agent-frame-leading-clearance: 48px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .frame[data-sidebar-drawer] {
+  --game-agent-sidebar-drawer-duration: 180ms;
 }
 
 .frame[data-sidebar-drawer] .mainPanel[data-global-panel] {
@@ -292,15 +301,20 @@
   border-right: none;
   transform: translateX(0);
   visibility: visible;
-  transition: transform var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+  transition: transform var(--game-agent-sidebar-drawer-duration) var(--ds-ease-in-out);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .frame[data-sidebar-drawer] .sidebarCol {
+  border-top-right-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
 }
 
 .frame[data-sidebar-drawer][data-sidebar-collapsed] .sidebarCol {
   transform: translateX(-100%);
   visibility: hidden;
   transition:
-    transform var(--ds-transition-duration-slow) var(--ds-ease-in-out),
-    visibility 0s linear var(--ds-transition-duration-slow);
+    transform var(--game-agent-sidebar-drawer-duration) var(--ds-ease-in-out),
+    visibility 0s linear var(--game-agent-sidebar-drawer-duration);
 }
 
 .frame[data-sidebar-drawer][data-sidebar-instant] .sidebarCol {
@@ -315,7 +329,7 @@
   backdrop-filter: var(--ui-mask-blur);
   opacity: 0;
   pointer-events: none;
-  transition: opacity var(--ds-transition-duration-slow) var(--ds-ease-in-out);
+  transition: opacity var(--game-agent-sidebar-drawer-duration) var(--ds-ease-in-out);
 }
 
 .frame[data-sidebar-drawer]:not([data-sidebar-collapsed]) .drawerMask {

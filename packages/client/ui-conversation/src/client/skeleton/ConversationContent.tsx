@@ -1,6 +1,7 @@
 /** Shared conversation body rendering the session views, composer seat, hero workspace picker, and width controls for one conversation panel. */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
+import type {} from '@game-agent/agent-preset-registry/types'
 import type { WorkspaceId } from '@game-agent/workspace/types'
 import { workspaceDisplayTitle } from '@game-agent/api-workspace-controller/default-workspace'
 import type { ConversationContentProps, ConversationViewsProps, InputZone } from '../contract/slots.ts'
@@ -22,7 +23,7 @@ function NoConversationWidthControls() {
  */
 export function ConversationContent(props: ConversationContentProps) {
   const {
-    sessionId, phase, hero, useSession, useSessions, useSessionStatus,
+    sessionId, phase, hero, useSession, useSessions, useSessionStatus, useProjection,
     useWorkspaces, useInput, useComposerBlock, renderSlot, renderSlotChain,
     moveDraft, t, useFactorySlot,
   } = props
@@ -38,9 +39,12 @@ export function ConversationContent(props: ConversationContentProps) {
   // A plugin this package cannot import (ui-model-selection) says this session cannot
   // send; its reason is already localized by whoever raised it.
   const composerBlock = useComposerBlock(block => block)
+  const presetId = useProjection('agentPreset') ?? undefined
+  const canCreate = props.useRemoteAccess('session/create')
 
   const [pickerOpen, setPickerOpen] = useState(false)
   const [pendingWorkspaceId, setPendingWorkspaceId] = useState<WorkspaceId | undefined>()
+  const [pendingPreset, setPendingPreset] = useState<string>()
   const pickerAnchor = useRef<HTMLButtonElement>(null)
 
   // Publishes the two live measurements floating View chrome reads off the
@@ -121,12 +125,25 @@ export function ConversationContent(props: ConversationContentProps) {
     ? undefined
     : workspaceDisplayTitle(storedChipTitle, t('workspace.defaultName'))
 
+  const presetWorkspaceId = sessionWorkspace?.workspaceId
+  const canPickPreset = canCreate && presetWorkspaceId !== undefined && pendingWorkspaceId === undefined
+    && pendingPreset === undefined && (inputState?.phase === 'plain' || inputState?.phase === 'claimed')
+  const selectPreset = canPickPreset ? async (agentPreset: string): Promise<void> => {
+    setPendingPreset(agentPreset)
+    try {
+      await props.onWorkspaceSelected(presetWorkspaceId, moveDraft, { agentPreset })
+    } finally {
+      setPendingPreset(undefined)
+    }
+  } : undefined
+
   const heroWorkspaceRow = (
     <div className={css.heroWorkspaceRow}>
       <WorkspaceChip
         buttonRef={pickerAnchor}
         label={chipTitle}
         menuOpen={pickerOpen}
+        disabled={pendingPreset !== undefined}
         onClick={() => { setPickerOpen(open => !open) }}
         t={t}
       />
@@ -137,13 +154,16 @@ export function ConversationContent(props: ConversationContentProps) {
         onPick: (workspaceId) => {
           setPickerOpen(false)
           setPendingWorkspaceId(workspaceId)
-          void props.onWorkspaceSelected(workspaceId, moveDraft).catch(() => {
+          const options = presetId === undefined ? undefined : { agentPreset: presetId }
+          void props.onWorkspaceSelected(workspaceId, moveDraft, options).catch(() => {
             setPendingWorkspaceId(current => current === workspaceId ? undefined : current)
           })
         },
         onClose: () => { setPickerOpen(false) },
       })}
-      {renderSlot('conversation.hero.agentPreset', {})}
+      {props.variant === 'main' && renderSlot('conversation.hero.agentPreset', {
+        presetId, pendingPreset, onSelect: selectPreset,
+      })}
       {sessionId === undefined ? null : <div className={css.heroOptions}>{renderSlot('conversation.hero.options', {})}</div>}
     </div>
   )
@@ -157,7 +177,8 @@ export function ConversationContent(props: ConversationContentProps) {
   // A raised block is the same inert posture with the blocker's own reason:
   // one disabled textarea, never a second tree. The no-workspace state wins
   // when both hold — picking a workspace is the earlier prerequisite.
-  const blocked = !inert && composerBlock !== undefined
+  const blocker = pendingPreset === undefined ? composerBlock : { reason: t('hero.applyingPreset') }
+  const blocked = !inert && blocker !== undefined
   const inputBar = renderSlot('conversation.composer.bar', {
     variant: hero ? 'hero' : 'composer',
     occurrence: props.variant,
@@ -172,7 +193,7 @@ export function ConversationContent(props: ConversationContentProps) {
         // `blocked`, not `disabled`: the bar refuses input either way, but a
         // block keeps the model seat live because choosing a model is how the
         // user clears it.
-        ? { blocked: composerBlock, placeholder: composerBlock.reason }
+        ? { blocked: blocker, placeholder: blocker.reason }
         : hero ? { placeholder: t('placeholder.hero') } : {}),
   })
 

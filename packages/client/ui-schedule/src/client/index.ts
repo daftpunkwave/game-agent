@@ -242,7 +242,7 @@ export function apply(ctx: ClientContext): void {
     yield ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
       name: 'sidebar.panellist',
       id: PANEL_ID,
-      order: 10,
+      order: 100,
       locale: MANAGER_NS,
       label: () => t('panel'),
     }, TaskManagerIcon))

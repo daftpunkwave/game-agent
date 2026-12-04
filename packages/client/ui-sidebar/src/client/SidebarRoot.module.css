@@ -25,6 +25,10 @@
   --game-agent-scrollbar-thumb-hover: var(--ui-alias-scrollbar-hover-l2);
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) {
+  --game-agent-sidebar-inline-padding: 12px;
+}
+
 :global([data-animating]:not([data-dragging])) .root {
   transition: width var(--ds-transition-duration-slow) var(--ds-ease-in-out);
 }
@@ -323,6 +327,14 @@
   white-space: nowrap;
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .brandIdentity {
+  gap: 8px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .fallbackBrandName {
+  font-size: 16px;
+}
+
 .localBuildBrand {
   flex: none;
   display: inline-flex;
@@ -468,6 +480,12 @@
   .newSession:hover {
     background: var(--ui-alias-button-floating-hover);
   }
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .newSession {
+  height: 36px;
+  border-radius: var(--ui-radius-sm);
+  transition: background-color var(--ds-transition-duration) ease-out;
 }
 
 /* macOS: the themed elevated fill reads as a foreign slab on the vibrancy
@@ -775,6 +793,24 @@
 .panelRow:focus-visible {
   outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
   outline-offset: -2px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelEntry,
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelRow {
+  border-radius: var(--ui-radius-sm);
+  transition: background-color var(--ds-transition-duration) ease-out;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelRow {
+  min-height: 36px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelUnpin {
+  top: 4px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .panelEntry.panelEntryActive {
+  background-color: var(--ui-specific-sidebar-nav-item-active);
 }
 
 /* The More launcher keeps the panel rows' geometry inside the menu's anchor wrapper. */

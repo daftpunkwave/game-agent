@@ -5,7 +5,7 @@ export const NS = 'trajectory'
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
-  'view.trajectory': '轨迹',
+  'view.trajectory': '行为轨迹',
   'toolbar.aria': '轨迹工具栏',
   'toolbar.duration': '时长',
   'toolbar.useActualDuration': '使用实际时长',
@@ -222,7 +222,7 @@ export type TrajectoryTranslate =
 
 /** English dictionary, checked complete against the Chinese source of truth. */
 export const en: Record<TrajectoryKey, string> = {
-  'view.trajectory': 'Trajectory',
+  'view.trajectory': 'Execution trace',
   'toolbar.aria': 'Trajectory toolbar',
   'toolbar.duration': 'Duration',
   'toolbar.useActualDuration': 'Use actual duration',
@@ -425,7 +425,7 @@ export const en: Record<TrajectoryKey, string> = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
-  'view.trajectory': '軌跡',
+  'view.trajectory': '実行トレース',
   'toolbar.aria': '軌跡ツールバー',
   'toolbar.duration': '所要時間',
   'toolbar.useActualDuration': '実際の所要時間を使用',
@@ -628,7 +628,7 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
-  'view.trajectory': 'Trayectoria',
+  'view.trajectory': 'Traza de ejecución',
   'toolbar.aria': 'Barra de herramientas de trayectoria',
   'toolbar.duration': 'Duración',
   'toolbar.useActualDuration': 'Usar duración real',
@@ -831,7 +831,7 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
-  'view.trajectory': 'Trajectoire',
+  'view.trajectory': 'Trace d’exécution',
   'toolbar.aria': 'Barre d’outils du parcours',
   'toolbar.duration': 'Durée',
   'toolbar.useActualDuration': 'Utiliser la durée réelle',
@@ -1034,7 +1034,7 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
-  'view.trajectory': 'Ausführungsverlauf',
+  'view.trajectory': 'Ausführungsspur',
   'toolbar.aria': 'Symbolleiste „Ausführungsverlauf“.',
   'toolbar.duration': 'Dauer',
   'toolbar.useActualDuration': 'Verwenden Sie die tatsächliche Dauer',
@@ -1237,7 +1237,7 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
-  'view.trajectory': 'Траектория',
+  'view.trajectory': 'Трассировка выполнения',
   'toolbar.aria': 'Панель инструментов траектории',
   'toolbar.duration': 'Продолжительность',
   'toolbar.useActualDuration': 'Использовать фактическую продолжительность',
@@ -1440,7 +1440,7 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
-  'view.trajectory': 'Trajetória',
+  'view.trajectory': 'Traço de execução',
   'toolbar.aria': 'Barra de ferramentas Trajetória',
   'toolbar.duration': 'Duração',
   'toolbar.useActualDuration': 'Usar a duração real',

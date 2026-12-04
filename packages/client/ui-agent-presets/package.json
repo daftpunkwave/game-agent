@@ -38,6 +38,7 @@
   "devDependencies": {
     "@game-agent/api-remotes": "workspace:*",
     "@game-agent/client-locale": "workspace:*",
+    "@game-agent/client-ui-conversation": "workspace:*",
     "@game-agent/client-ui-renderer": "workspace:*",
     "@game-agent/client-ui-settings": "workspace:*",
     "@game-agent/client-ui-workspace": "workspace:*",

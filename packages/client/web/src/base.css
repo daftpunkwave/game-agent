@@ -8,6 +8,12 @@ body,
   margin: 0;
 }
 
+@media (max-width: 767px) {
+  html:not([data-platform], [data-windows-titlebar]) {
+    height: 100dvh;
+  }
+}
+
 /* Preserve authored text sizes when mobile browsers rotate or unfold. */
 html {
   -webkit-text-size-adjust: 100%;

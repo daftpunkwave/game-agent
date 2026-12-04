@@ -474,6 +474,77 @@ body[data-ds-dark-theme] {
   --ui-specific-tip: var(--ui-static-neutral-bluish-800);
 }
 
+/* Browser palette for the conversation, navigation, and elevated controls. */
+html:not([data-platform], [data-windows-titlebar]) body {
+  --ui-alias-bg-document-selection: color-mix(in srgb, var(--ui-alias-state-business-primary) 40%, transparent);
+  --ui-alias-bg-layer-1: #f6f8fa;
+  --ui-alias-bg-layer-2: #f9fbfc;
+  --ui-alias-bg-layer-3: #edf1f4;
+  --ui-alias-border-l1: rgb(43 62 78 / 10%);
+  --ui-alias-border-l2: rgb(43 62 78 / 16%);
+  --ui-alias-border-l3: rgb(43 62 78 / 20%);
+  --ui-alias-border-l4: rgb(43 62 78 / 27%);
+  --ui-alias-brand-primary-new-colorprimary-new-color: var(--ui-alias-state-business-primary);
+  --ui-alias-button-elevated-fill: var(--ui-alias-bg-layer-2);
+  --ui-alias-button-floating-hover: var(--ui-alias-interactive-bg-hover-solid);
+  --ui-alias-button-info-fill: var(--ui-alias-state-business-primary);
+  --ui-alias-button-info-hover: #34546e;
+  --ui-alias-interactive-bg-active: rgb(60 92 122 / 14%);
+  --ui-alias-interactive-bg-hover: rgb(60 92 122 / 7%);
+  --ui-alias-interactive-bg-hover-solid: #e5ebf0;
+  --ui-alias-label-primary: #222d37;
+  --ui-alias-label-secondary: #425263;
+  --ui-alias-label-tertiary: #526172;
+  --ui-alias-label-caption: #5d6d7c;
+  --ui-alias-label-primary-bluish: var(--ui-alias-state-business-primary);
+  --ui-alias-link: var(--ui-alias-state-business-primary);
+  --ui-alias-chart-messages: #52738e;
+  --ui-alias-chart-tools: #8194a3;
+  --ui-alias-hovercard-state-done: #aac1d6;
+  --ui-alias-state-done-primary: var(--ui-alias-state-business-primary);
+  --ui-alias-trajectory-accent: var(--ui-alias-state-business-primary);
+  --ui-alias-state-business-primary: #3f607d;
+  --ui-alias-state-business-tertiary: #e8eff5;
+  --ui-specific-bubble: var(--ui-alias-state-business-tertiary);
+  --ui-specific-bubble-highlight: #dbe7f0;
+  --ui-specific-input-major: var(--ui-alias-bg-layer-2);
+  --ui-specific-selector: var(--ui-alias-interactive-bg-hover-solid);
+  --ui-specific-sidebar-fill: #eff3f6;
+  --ui-specific-sidebar-right-flash: var(--ui-alias-state-business-primary);
+  --ui-specific-sidebar-nav-item-active: #dce7ef;
+  --ui-specific-sidebar-nav-item-active-accent: var(--ui-specific-sidebar-nav-item-active);
+  --ui-menu-surface-fill: rgb(250 252 253 / 96%);
+  --ui-alias-menu-group-header-fill: #eff3f6;
+}
+
+html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
+  --ui-alias-bg-layer-1: #1b2026;
+  --ui-alias-bg-layer-2: #232a32;
+  --ui-alias-bg-layer-3: #2b333e;
+  --ui-alias-border-l1: rgb(175 196 215 / 10%);
+  --ui-alias-border-l2: rgb(175 196 215 / 16%);
+  --ui-alias-border-l3: rgb(175 196 215 / 22%);
+  --ui-alias-border-l4: rgb(175 196 215 / 29%);
+  --ui-alias-button-info-fill: #506b84;
+  --ui-alias-button-info-hover: #59758f;
+  --ui-alias-interactive-bg-active: rgb(151 182 207 / 18%);
+  --ui-alias-interactive-bg-hover: rgb(151 182 207 / 9%);
+  --ui-alias-interactive-bg-hover-solid: #2c3742;
+  --ui-alias-label-primary: #e8edf2;
+  --ui-alias-label-secondary: #c4ced8;
+  --ui-alias-label-tertiary: #aab8c6;
+  --ui-alias-label-caption: #99a9b9;
+  --ui-alias-chart-messages: #8baac3;
+  --ui-alias-chart-tools: #677c8d;
+  --ui-alias-state-business-primary: #aac1d6;
+  --ui-alias-state-business-tertiary: #283746;
+  --ui-specific-bubble-highlight: #34485b;
+  --ui-specific-sidebar-fill: var(--ui-alias-bg-layer-1);
+  --ui-specific-sidebar-nav-item-active: #2e4050;
+  --ui-menu-surface-fill: rgb(35 43 52 / 96%);
+  --ui-alias-menu-group-header-fill: #29323c;
+}
+
 /* Overlays without MenuSurface's opaque backing cannot blur page content over
  * native vibrancy reliably, so their fill stays nearly opaque on macOS. */
 html[data-platform='darwin'] body {

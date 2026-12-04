@@ -68,6 +68,7 @@
   },
   "devDependencies": {
     "@game-agent/agent": "workspace:*",
+    "@game-agent/agent-preset-registry": "workspace:*",
     "@game-agent/api-remotes": "workspace:*",
     "@game-agent/attachment": "workspace:*",
     "@game-agent/brand": "workspace:*",

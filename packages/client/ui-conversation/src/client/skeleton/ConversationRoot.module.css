@@ -251,6 +251,10 @@
   min-height: 25px;
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .viewTabs {
+  gap: 24px;
+}
+
 /* The 16px text line retains 9px below it. The press target extends 10px
    above the text into the strip's top margin and 10px to each side, matching
    the inline padding of the Sidebar tab chips (ui-dockkit `.tab`); negative
@@ -512,7 +516,7 @@
      preference; embedded occurrences override this adaptive axis below. */
   --game-agent-chat-content-width-resolved: var(
     --game-agent-chat-user-width,
-    clamp(680px, calc(var(--game-agent-conversation-column-width) * 0.64), 880px)
+    clamp(680px, calc(var(--game-agent-conversation-column-width) * 0.64), var(--game-agent-chat-default-max-width, 880px))
   );
   --game-agent-chat-content-width: var(--game-agent-chat-content-width-resolved);
   --game-agent-composer-card-max-width: calc(var(--game-agent-chat-content-width) + 32px);
@@ -548,6 +552,10 @@
     ))
   );
   --game-agent-chat-end-inset: var(--game-agent-chat-end-inset-resolved);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .body {
+  --game-agent-chat-default-max-width: 760px;
 }
 
 /* An embedded occurrence makes no room: its column already follows its frame's width. */
@@ -690,13 +698,17 @@
 .heroWorkspaceRow {
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   min-width: 0;
   margin-top: 4px;
   /* figma drew px 8; left nudged +12 so the chip's folder glyph lines up
      closer to the card's inner controls below; right keeps the trailing
      preset seat off the card edge. */
   padding: 0 16px 0 20px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .composerHero {
+  padding-bottom: clamp(20px, 4dvh, 36px);
 }
 
 /* Plugin options share the row, pushed to its right edge. */

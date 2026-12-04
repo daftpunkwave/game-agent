@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Contribute the Agent Presets page to the standard Settings shell.
+ * Responsibilities: Contribute the NPC preset picker and the preset management page.
  * Contracts: Read the Host roster and write the preset registry's selectedDefault field.
  * Constraints: Follow the shared configuration mirror and the registered Remote methods.
  */
@@ -10,6 +10,7 @@ import type {} from '@game-agent/client-ui-renderer/client'
 import type {} from '@game-agent/client-ui-settings/client'
 import type {} from '@game-agent/client-ui-workspace/client'
 import { AgentPresetsSection, type AgentPresetsInjected, type PresetSettings } from './AgentPresetsSection.tsx'
+import { AgentPresetPicker } from './AgentPresetPicker.tsx'
 import { en, zh, type AgentPresetSettingsKey } from './locales.ts'
 
 const NS = 'settings.agentPresets'
@@ -55,6 +56,10 @@ export function apply(ctx: Context): void {
     },
     t,
   }
+  ctx.effect(() => ctx.slots.inject('conversation.hero.agentPreset', () => ctx.slots.register({
+    name: 'conversation.hero.agentPreset',
+    inject: () => ({ hooks: injected.hooks, list: injected.list, t }),
+  }, AgentPresetPicker)), 'ui-agent-presets: NPC creation preset picker')
   ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section', id: SECTION_ID, order: 12, locale: NS, label: () => t('title'), inject: () => injected,
   }, AgentPresetsSection)), 'ui-agent-presets: settings page')
