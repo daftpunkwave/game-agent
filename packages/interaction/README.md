@@ -1,5 +1,5 @@
 ---
-description: "The interaction package group: user approvals, structured questions, action cards, slash commands, and permission presets."
+description: "The interaction package group: user approvals, structured questions, slash commands, and permission presets."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `interaction` group owns human-in-the-loop interaction seams and UI workflows for **game-agent**. It includes scoped approval gates ([`user-approval`](user-approval/README.md)), bundled permission presets ([`permission-presets`](permission-presets/README.md)), human question prompts ([`user-questions`](user-questions/README.md) and [`tool-ask-user`](tool-ask-user/README.md)), human slash commands ([`commands`](commands/README.md)), and post-answer [`action-cards`](action-cards/README.md).
+The `interaction` group owns human-in-the-loop interaction seams and UI workflows for **game-agent**. It includes scoped approval gates ([`user-approval`](user-approval/README.md)), bundled permission presets ([`permission-presets`](permission-presets/README.md)), human question prompts ([`user-questions`](user-questions/README.md) and [`tool-ask-user`](tool-ask-user/README.md)), and human slash commands ([`commands`](commands/README.md)).
 
 ## Table of Contents
 
@@ -26,7 +26,6 @@ Six plugins live directly under `packages/interaction/`:
 
 | Package | Service Key | Role |
 |---|---|---|
-| [`action-cards/`](action-cards/README.md) | `ctx.actionCards` | Action card fences below answers, durable card state, and user action dispatch |
 | [`commands/`](commands/README.md) | `ctx.commands` | Scoped human slash-command registry (`CommandRuntime`) and built-in token resolver |
 | [`permission-presets/`](permission-presets/README.md) | `ctx.permissionPresets` | Unified presets (`workspace-write`, `danger-full-access`) coordinating sandbox and approval knobs |
 | [`tool-ask-user/`](tool-ask-user/README.md) | — | Model-facing `ask_user_question` tool (`legacy` blocking or `timed` continuation modes) |

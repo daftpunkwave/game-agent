@@ -340,9 +340,6 @@
       "path": "./packages/identity/anonymous-user-id"
     },
     {
-      "path": "./packages/interaction/action-cards"
-    },
-    {
       "path": "./packages/interaction/commands"
     },
     {

@@ -56,7 +56,6 @@ pnpm game-agent --profile sdk --help
 | `sdk-app-startup` (`@game-agent/sdk-app`) | Parses the command line | Injects `cmdlineArgs`; accepts only `--help`; on success binds standard-input EOF to the launcher exit and provides `ctx.sdkAppStartup` |
 | `sdk-jsonrpc-server` | Serves the SDK protocol | Injects `sdkAppStartup` and `loader`, so `--help` binds no transport; `maxTokensAsSuccess` reads `GAME_AGENT_MAX_TOKENS_AS_SUCCESS` (default `true`) |
 | `hmr` (disabled) | Keeps the process stable | Module reloading is off for a child process owned by its client |
-| `action-cards` | Card-kind skill registry | Mounts the shared service; this repository ships no card kinds, so it lists no skills |
 | `connection`, `file-upload` | Host-side services | Mount the connection and upload services without starting a web server |
 | `workspace`, `schedule`, `tool-schedule` | Workspaces and reminders | `schedule` injects `sdkSessionActivation` so due items reach SDK sessions |
 | `time-context`, `tool-ask-user`, `file-reference-local` | Model context and tools | Wall-clock context, the ask-user tool, and local `@file` references |
@@ -115,7 +114,6 @@ This bundle keeps a fixed single-line `personaPrefix` across turns; prefix cachi
 Current constraints reflect the rows this repository ships today.
 
 - **Requires `@game-agent/base`**: the startup plugin needs `cmdlineArgs` and the launcher exit, and the server needs the base agent and session rows.
-- **No card kinds**: `action-cards` is mounted but lists no skills because no card kinds ship in this repository.
 - **Stdout is reserved**: any plugin that writes to stdout corrupts the JSON-RPC stream.
 
 <a id="dev-note"></a>

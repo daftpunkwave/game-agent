@@ -56,7 +56,6 @@ pnpm game-agent --profile sdk --help
 | `sdk-app-startup`（`@game-agent/sdk-app`） | 解析命令行 | 注入 `cmdlineArgs`；只接受 `--help`；解析成功后把标准输入 EOF 绑定到启动器退出，并提供 `ctx.sdkAppStartup` |
 | `sdk-jsonrpc-server` | 提供 SDK 协议服务 | 注入 `sdkAppStartup` 与 `loader`，因此 `--help` 不会占用传输通道；`maxTokensAsSuccess` 读取 `GAME_AGENT_MAX_TOKENS_AS_SUCCESS`（默认 `true`） |
 | `hmr`（禁用） | 保持进程稳定 | 由客户端持有的子进程不做模块热重载 |
-| `action-cards` | 卡片类型的技能注册表 | 挂载共享服务；本仓库没有随附卡片类型，因此不列出任何技能 |
 | `connection`、`file-upload` | 宿主端服务 | 挂载连接与上传服务，但不启动 Web 服务 |
 | `workspace`、`schedule`、`tool-schedule` | 工作区与提醒 | `schedule` 注入 `sdkSessionActivation`，使到期项能送达 SDK 会话 |
 | `time-context`、`tool-ask-user`、`file-reference-local` | 模型上下文与工具 | 当前时间上下文、向用户提问工具与本地 `@file` 引用 |
@@ -115,7 +114,6 @@ pnpm game-agent --profile sdk --help
 当前约束反映本仓库目前随附的各行。
 
 - **依赖 `@game-agent/base`**：启动插件需要 `cmdlineArgs` 与启动器退出接口，服务端需要 base 中的 agent 与会话各行。
-- **没有卡片类型**：`action-cards` 已挂载，但本仓库没有随附卡片类型，因此不列出任何技能。
 - **stdout 被占用**：任何写 stdout 的插件都会破坏 JSON-RPC 流。
 
 <a id="dev-note"></a>

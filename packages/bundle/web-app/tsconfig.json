@@ -10,9 +10,6 @@
   ],
   "references": [
     {
-      "path": "../../interaction/action-cards"
-    },
-    {
       "path": "../../preset/agent-preset"
     },
     {
@@ -44,9 +41,6 @@
     },
     {
       "path": "../../client/shortcuts/tsconfig.host.json"
-    },
-    {
-      "path": "../../client/ui-action-cards"
     },
     {
       "path": "../../client/ui-agent-presets"

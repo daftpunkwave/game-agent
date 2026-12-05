@@ -30,7 +30,6 @@
     }
   },
   "dependencies": {
-    "@game-agent/action-cards": "workspace:*",
     "@game-agent/agent-preset": "workspace:*",
     "@game-agent/agent-preset-registry": "workspace:*",
     "@game-agent/api-settings-controller": "workspace:*",
@@ -42,7 +41,6 @@
     "@game-agent/client-modules": "workspace:*",
     "@game-agent/client-resources": "workspace:*",
     "@game-agent/client-shortcuts": "workspace:*",
-    "@game-agent/client-ui-action-cards": "workspace:*",
     "@game-agent/client-ui-agent-presets": "workspace:*",
     "@game-agent/client-ui-approval": "workspace:*",
     "@game-agent/client-ui-attachment": "workspace:*",

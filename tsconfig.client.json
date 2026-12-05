@@ -81,9 +81,6 @@
       "path": "./packages/client/store"
     },
     {
-      "path": "./packages/client/ui-action-cards"
-    },
-    {
       "path": "./packages/client/ui-agent-presets"
     },
     {

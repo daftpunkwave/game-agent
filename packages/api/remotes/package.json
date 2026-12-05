@@ -38,7 +38,6 @@
     }
   },
   "dependencies": {
-    "@game-agent/action-cards": "workspace:*",
     "@game-agent/agent-preset-registry": "workspace:*",
     "@game-agent/api-job-controller": "workspace:*",
     "@game-agent/api-remote-gateway": "workspace:*",

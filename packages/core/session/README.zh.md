@@ -40,7 +40,7 @@ kind: "package-reference"
   name: '@game-agent/session'
 ```
 
-`SessionStore`、`Session`、`SessionEvent` 及 `session/*` 事件约定见 [`src/index.ts`](src/index.ts) 与 [`src/types.ts`](src/types.ts)。
+`SessionStore`、`Session`、`SessionEvent` 及 `session/*` 事件约定见 [`src/index.ts`](src/index.ts) 与 [`src/types.ts`](src/types.ts)。历史动作卡片的决策及通知来源元数据仅保留为只读词汇，使既有日志仍能打开；不注册生产者、操作服务或 Client 投影。
 
 -----
 
