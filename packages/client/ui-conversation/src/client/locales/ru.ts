@@ -71,6 +71,8 @@ export const ru = {
   'settings.enter.queue': 'Очередь',
   'settings.enter.steer': 'Направить',
   'hero.headline': 'Создать NPC',
+  'hero.description': 'Выберите среду и пресет, затем опишите обязанности, цели и правила поведения NPC.',
+  'hero.environmentLabel': 'Среда выполнения NPC',
   'hero.applyingPreset': 'Применяется шаблон NPC…',
   'hero.chooseWorkspace': 'Выбрать среду выполнения NPC',
   'hero.navigation.npcs': 'Управление NPC',

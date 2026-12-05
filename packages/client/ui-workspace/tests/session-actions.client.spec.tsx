@@ -680,7 +680,9 @@ describe('RowActionToast', () => {
     try {
       notify({ kind: 'createFailed', message: 'agent-preset/invalid: agent-presets: preset "broken" failed to mount' })
       const alert = screen.getByRole('alert')
-      expect(alert.textContent).toBe('新建 NPC失败：agent-preset/invalid: agent-presets: preset "broken" failed to mount')
+      expect(alert.textContent).toBe(t('toast.createFailed', {
+        message: 'agent-preset/invalid: agent-presets: preset "broken" failed to mount',
+      }))
       expect(alert.querySelector('button')).toBeNull()
       act(() => { vi.advanceTimersByTime(4000) })
       expect(dismissToast).not.toHaveBeenCalled()

@@ -111,3 +111,75 @@ it('keeps static palette steps out of feature scripts', () => {
 it('names an existing file for every exemption', () => {
   for (const suffix of Object.keys(EXEMPT_FILES)) expect(scanned.some(file => file.endsWith(suffix)), suffix).toBe(true)
 })
+
+const paletteRules = parseRules(readFileSync(new URL('../src/styles/design-platform.css', import.meta.url), 'utf8'))
+
+type Rgb = readonly [number, number, number]
+
+/** Resolve only the opaque hex, rgb and direct aliases used by control foreground/background pairs. */
+function color(palette: Map<string, string>, token: string, seen = new Set<string>()): Rgb {
+  if (seen.has(token)) throw new Error(`Cyclic color token: ${token}`)
+  seen.add(token)
+  const value = palette.get(token)
+  const alias = value?.match(/^var\((--[\w-]+)\)$/)?.[1]
+  if (alias !== undefined) return color(palette, alias, seen)
+  const hex = value?.match(/^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i)
+  if (hex !== undefined && hex !== null) return [Number.parseInt(hex[1]!, 16), Number.parseInt(hex[2]!, 16), Number.parseInt(hex[3]!, 16)]
+  const rgb = value?.match(/^rgb\(\s*(\d+),\s*(\d+),\s*(\d+)\s*\)$/)
+  if (rgb !== undefined && rgb !== null) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+  throw new Error(`Unresolved control color: ${token} = ${value}`)
+}
+
+function luminance(rgb: Rgb): number {
+  const linear = rgb.map(channel => channel / 255).map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+  return linear[0]! * 0.2126 + linear[1]! * 0.7152 + linear[2]! * 0.0722
+}
+
+function contrast(palette: Map<string, string>, foreground: string, background: string): number {
+  const a = luminance(color(palette, foreground))
+  const b = luminance(color(palette, background))
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
+}
+
+it.each([
+  ['native light', false, false],
+  ['native dark', true, false],
+  ['browser light', false, true],
+  ['browser dark', true, true],
+] as const)('keeps saturated and inverted control pairs legible in %s', (_name, dark, browser) => {
+  const selectors = new Set(['body'])
+  if (dark) selectors.add('body[data-ds-dark-theme]')
+  if (browser) {
+    selectors.add('html:not([data-platform], [data-windows-titlebar]) body')
+    if (dark) selectors.add('html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme]')
+  }
+  const palette = new Map(paletteRules.filter(rule => selectors.has(rule.selectors.join(', '))).flatMap(rule => rule.declarations))
+  for (const background of ['--ui-alias-brand-primary', '--ui-alias-label-primary']) {
+    expect(contrast(palette, '--ui-alias-label-primary-foreground', background), background).toBeGreaterThanOrEqual(4.5)
+  }
+  for (const background of ['--ui-alias-button-primary-fill', '--ui-alias-button-primary-hover']) {
+    expect(contrast(palette, '--ui-alias-button-primary-foreground', background), background).toBeGreaterThanOrEqual(4.5)
+  }
+  if (browser) {
+    expect(contrast(palette, '--ui-alias-state-business-primary', '--ui-specific-sidebar-nav-item-active-accent')).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+it.each([
+  ['ui-primitives/src/Button.module.css', '.primary'],
+  ['ui-primitives/src/Checkbox.module.css', '.mark'],
+  ['ui-settings-models/src/client/ModelsSection.module.css', '.primaryButton'],
+  ['ui-message-feedback/src/client/FeedbackDialog.module.css', '.chipActive'],
+] as const)('pairs the primary fill in %s with its dedicated foreground', (suffix, selector) => {
+  const file = stylesheets.find(candidate => candidate.endsWith(`/packages/client/${suffix}`))
+  expect(file, suffix).toBeDefined()
+  const declarations = new Map(parseRules(readFileSync(file!, 'utf8')).filter(rule => rule.selectors.includes(selector)).flatMap(rule => rule.declarations))
+  expect(declarations.get('color')).toBe('var(--ui-alias-button-primary-foreground)')
+})
+
+it('uses the text accent instead of a saturated button fill for recommendation badges', () => {
+  const source = readFileSync(new URL('../../ui-user-questions/src/client/QuestionComposer.module.css', import.meta.url), 'utf8')
+  const declarations = new Map(parseRules(source).filter(rule => rule.selectors.includes('.badge')).flatMap(rule => rule.declarations))
+  expect(declarations.get('background')).toBe('var(--ui-specific-sidebar-nav-item-active-accent)')
+  expect(declarations.get('color')).toBe('var(--ui-alias-state-business-primary)')
+})

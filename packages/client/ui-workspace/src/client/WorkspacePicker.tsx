@@ -237,6 +237,7 @@ export function WorkspacePickFlow({
         onClose={onClose}
         side={side}
         portal
+        minWidthFromAnchor
         anchorRef={anchorRef ?? absentAnchor}
       />
       {open && !addIsTheOnlyEntry && !menuIsEmpty && workspaceSnapshot.phase === 'pending' && <div className={css.menuStatus} role="status">{t('picker.loading')}</div>}

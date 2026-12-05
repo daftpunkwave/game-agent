@@ -139,31 +139,33 @@ export function ConversationContent(props: ConversationContentProps) {
 
   const heroWorkspaceRow = (
     <div className={css.heroWorkspaceRow}>
-      <WorkspaceChip
-        buttonRef={pickerAnchor}
-        label={chipTitle}
-        menuOpen={pickerOpen}
-        disabled={pendingPreset !== undefined}
-        onClick={() => { setPickerOpen(open => !open) }}
-        t={t}
-      />
-      {renderSlot('conversation.hero.workspace', {
-        open: pickerOpen,
-        anchorRef: pickerAnchor,
-        selectedId: pendingWorkspaceId ?? sessionWorkspace?.workspaceId,
-        onPick: (workspaceId) => {
-          setPickerOpen(false)
-          setPendingWorkspaceId(workspaceId)
-          const options = presetId === undefined ? undefined : { agentPreset: presetId }
-          void props.onWorkspaceSelected(workspaceId, moveDraft, options).catch(() => {
-            setPendingWorkspaceId(current => current === workspaceId ? undefined : current)
-          })
-        },
-        onClose: () => { setPickerOpen(false) },
-      })}
-      {props.variant === 'main' && renderSlot('conversation.hero.agentPreset', {
-        presetId, pendingPreset, onSelect: selectPreset,
-      })}
+      <div className={css.heroWorkspaceControl}>
+        <WorkspaceChip
+          buttonRef={pickerAnchor}
+          label={chipTitle}
+          menuOpen={pickerOpen}
+          disabled={pendingPreset !== undefined}
+          onClick={() => { setPickerOpen(open => !open) }}
+          t={t}
+        />
+        {renderSlot('conversation.hero.workspace', {
+          open: pickerOpen,
+          anchorRef: pickerAnchor,
+          selectedId: pendingWorkspaceId ?? sessionWorkspace?.workspaceId,
+          onPick: (workspaceId) => {
+            setPickerOpen(false)
+            setPendingWorkspaceId(workspaceId)
+            const options = presetId === undefined ? undefined : { agentPreset: presetId }
+            void props.onWorkspaceSelected(workspaceId, moveDraft, options).catch(() => {
+              setPendingWorkspaceId(current => current === workspaceId ? undefined : current)
+            })
+          },
+          onClose: () => { setPickerOpen(false) },
+        })}
+      </div>
+      {props.variant === 'main' && <div className={css.heroPresetControl}>
+        {renderSlot('conversation.hero.agentPreset', { presetId, pendingPreset, onSelect: selectPreset })}
+      </div>}
       {sessionId === undefined ? null : <div className={css.heroOptions}>{renderSlot('conversation.hero.options', {})}</div>}
     </div>
   )

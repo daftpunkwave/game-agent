@@ -71,6 +71,8 @@ export const de = {
   'settings.enter.queue': 'Warteschlange',
   'settings.enter.steer': 'Lenken',
   'hero.headline': 'NPC erstellen',
+  'hero.description': 'Wähle eine Umgebung und eine Vorlage und beschreibe dann Aufgaben, Ziele und Verhalten des NPCs.',
+  'hero.environmentLabel': 'NPC-Laufzeitumgebung',
   'hero.applyingPreset': 'NPC-Voreinstellung wird angewendet…',
   'hero.chooseWorkspace': 'NPC-Laufzeitumgebung auswählen',
   'hero.navigation.npcs': 'NPC-Verwaltung',

@@ -45,7 +45,7 @@ kind: "package-reference"
     showStartPages: true
 ```
 
-`showStartPages` 默认值为 `false`。Web 套件将其开启，并在左侧栏的「自动化任务」下方显示「NPC管理、游戏接入、行为树、部署」。各目标页显示标题和返回按钮。
+`showStartPages` 默认值为 `false`。Web 套件将其开启，在左侧栏「自动化任务」之前显示「总览、NPC管理、游戏接入、行为树、部署」。总览列出运行环境并打开新建 NPC；其他目标页显示标题和返回按钮。
 
 -----
 
@@ -113,6 +113,8 @@ Queue 预览启用空白折叠和文档边缘 trim，保留 emoji，并使用 CS
 root 作用域的 hoc Slot `conversation.hero.frame` 在所有阶段都包裹滚动区，因此首页结束时各层不会让输入框重新挂载。它的所有者 props 提供 `hero`，仅在独立 Conversation 的空白首页时为 true。各层需让滚动区仍是 body 的直接 flex 子项，例如使用 `display: contents`。首页阶段，绘制背景的 Conversation 根元素隔离层叠上下文：层中负 `z-index` 的装饰画在该背景之上、所有 Conversation 内容之下，包括输入区的接管面板。其他阶段根元素不参与层叠隔离，未经 portal 的 Conversation 浮层仍能盖住悬浮在中栏上方的 AppFrame 元素。各层自行处理输入。没有占用者时，body 保持原样。
 
 同步开关会注册 root 作用域的 `main` key `overview`、`npc-management`、`game-integration`、`behavior-tree` 和 `deployment`。每个可用页面都有对应的 `sidebar.panellist` 入口。总览列出运行环境，并可在指定环境下打开新建 NPC。其他页面返回时选择 `null`，回到当前 Conversation 并保留草稿。关闭开关后会释放页面和入口，layout 会清除已移除的活动面板。插件可通过 `conversation.hero.navigation` 提供自己的空白首页控件。
+
+新建 NPC 的标题与说明和输入区左对齐。运行环境与预设使用共享 `PickerTrigger` 的标签／当前值层级，空间充足时为两列等宽，窄栏中纵向堆叠。运行环境保留现有选择器插槽，预设仍由 `ui-agent-presets` 贡献；本包拥有两者的布局，不持有它们的目录。`conversation.hero.brand.mark` 没有默认标志，保留显式注册的品牌内容。总览从装配层取得导航回调，而不导入工作区 UI 实现。
 
 宽度小于 768px 时，Web 的 View 标签与页头的 20px 左内边距对齐。桌面客户端和较宽的 Web 窗口保留标签额外的 8px 左内边距。
 

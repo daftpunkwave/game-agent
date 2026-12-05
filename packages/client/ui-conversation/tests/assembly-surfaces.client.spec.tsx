@@ -269,7 +269,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     for (const label of ['总览', ...START_PAGE_LOCALES[0][1].slice(0, 4)]) {
       expect(b.view.queryByRole('button', { name: label })).toBeNull()
     }
-    expect(b.view.getByText('新建 NPC')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: '新建 NPC', level: 1 }).textContent).toBe('新建 NPC')
     expect(b.errors).not.toHaveBeenCalled()
   })
 
@@ -303,7 +303,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     expect(b.view.getByRole('heading', { name: '游戏接入' })).toBeTruthy()
     fireEvent.click(b.view.getByRole('button', { name: '返回' }))
     expect(b.runtime.sessions.list.getSnapshot().ids).toEqual([])
-    expect(b.view.getByText('新建 NPC')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: '新建 NPC', level: 1 }).textContent).toBe('新建 NPC')
     expect(b.openWorkspace).not.toHaveBeenCalled()
   })
 
@@ -324,7 +324,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     await b.runtime.flush()
     expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
     expect(b.view.getByRole('button', { name: '游戏接入' })).toBeTruthy()
-    expect(b.view.getByText('新建 NPC')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: '新建 NPC', level: 1 }).textContent).toBe('新建 NPC')
     expect(b.errors).not.toHaveBeenCalled()
   })
 

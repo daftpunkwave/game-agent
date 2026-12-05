@@ -74,6 +74,8 @@ export const en = {
   'settings.enter.queue': 'Queue',
   'settings.enter.steer': 'Steer',
   'hero.headline': 'Create an NPC',
+  'hero.description': 'Choose an environment and preset, then describe the NPC\'s responsibilities, goals, and behavior.',
+  'hero.environmentLabel': 'NPC runtime environment',
   'hero.applyingPreset': 'Applying the NPC preset…',
   'hero.chooseWorkspace': 'Choose an NPC runtime environment',
   'hero.navigation.npcs': 'NPC management',

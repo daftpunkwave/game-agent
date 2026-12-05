@@ -71,6 +71,8 @@ export const pt = {
   'settings.enter.queue': 'Fila',
   'settings.enter.steer': 'Orientar',
   'hero.headline': 'Criar NPC',
+  'hero.description': 'Escolha um ambiente e uma predefinição e descreva as responsabilidades, os objetivos e o comportamento do NPC.',
+  'hero.environmentLabel': 'Ambiente de execução do NPC',
   'hero.applyingPreset': 'Aplicando a predefinição de NPC…',
   'hero.chooseWorkspace': 'Selecionar um ambiente de execução de NPC',
   'hero.navigation.npcs': 'Gestão de NPCs',

@@ -71,6 +71,8 @@ export const fr = {
   'settings.enter.queue': "File d'attente",
   'settings.enter.steer': 'Guider',
   'hero.headline': 'Créer un PNJ',
+  'hero.description': 'Choisissez un environnement et un préréglage, puis décrivez les responsabilités, les objectifs et le comportement du PNJ.',
+  'hero.environmentLabel': 'Environnement du PNJ',
   'hero.applyingPreset': 'Application du préréglage de PNJ…',
   'hero.chooseWorkspace': 'Choisir un environnement d’exécution de PNJ',
   'hero.navigation.npcs': 'Gestion des PNJ',

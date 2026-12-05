@@ -36,7 +36,7 @@ Web 设置中的 **NPC 预设**页面为单个 NPC 或一类 NPC 创建可复用
 <details>
 <summary>实现细节</summary>
 
-[浏览器入口](src/client/index.ts)读取 `agentPresets/list`、`agentPresets/tools`、模型目录和权限目录。[创建表单](src/client/NpcPresetForm.tsx)通过带版本检查的路径写入，把定义添加到 `agent-presets.npcPresets`。[新建界面的预设选择器](src/client/AgentPresetPicker.tsx)使用同一份宿主列表，将所选预设 ID 交给现有草稿导航。
+[浏览器入口](src/client/index.ts)读取 `agentPresets/list`、`agentPresets/tools`、模型目录和权限目录。[创建表单](src/client/NpcPresetForm.tsx)通过带版本检查的路径写入，把定义添加到 `agent-presets.npcPresets`。[新建界面的预设选择器](src/client/AgentPresetPicker.tsx)使用同一份宿主列表，将所选预设 ID 交给现有草稿导航。它组合 [UI 原语](../ui-primitives/README.zh.md#component-catalog)中的 `PickerTrigger` 与 `Menu`，和运行环境选择器保持一致。加载及应用预设期间锁定触发器；不可用选项保持禁用，列表加载失败提供重试，选择被拒时保留已记录预设并显示行内错误。
 
 </details>
 

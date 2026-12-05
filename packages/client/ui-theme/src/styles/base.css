@@ -29,6 +29,7 @@ html:not([data-platform], [data-windows-titlebar]) {
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
   --ui-radius-panel: var(--ui-radius-lg);
   --ds-transition-duration: 160ms;
+  --ds-ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

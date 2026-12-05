@@ -443,8 +443,9 @@ describe('Hero chrome', () => {
     expect(renderSlot.mock.calls.map(([key]) => key)).toEqual([
       'conversation.hero.brand.mark', 'conversation.hero.navigation',
     ])
-    expect(view.getByText('新建 NPC')).toBeTruthy()
-    expect(view.getByText('预览版')).toBeTruthy()
+    expect(view.getByRole('heading', { name: zh['hero.headline'], level: 1 }).textContent).toBe(zh['hero.headline'])
+    expect(view.getByText(zh['hero.description']).textContent).toBe(zh['hero.description'])
+    expect(view.queryByText('预览版')).toBeNull()
   })
 
   it('does not request start navigation for a customized welcome headline', () => {
@@ -461,11 +462,12 @@ describe('Hero chrome', () => {
     expect(view.getByText('新建 NPC')).toBeTruthy()
   })
 
-  it('renders the English preview badge through the hero locale seat', () => {
+  it('renders localized creation guidance and leaves the brand mark to an explicit occupant', () => {
     const renderSlot = vi.fn<(key: string, owner: object, opts?: { fallback?: ReactNode }) => ReactNode>(() => null)
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} />)
-    expect(view.getByText('Start a new session')).toBeTruthy()
-    expect(view.getByText('Preview')).toBeTruthy()
+    expect(view.getByRole('heading', { name: en['hero.headline'], level: 1 }).textContent).toBe(en['hero.headline'])
+    expect(view.getByText(en['hero.description']).textContent).toBe(en['hero.description'])
+    expect(view.queryByText('Preview')).toBeNull()
     expect(renderSlot).toHaveBeenCalledOnce()
     expect(renderSlot.mock.calls[0]?.[0]).toBe('conversation.hero.brand.mark')
     const brandMarkOwner = renderSlot.mock.calls[0]?.[1]
@@ -474,13 +476,15 @@ describe('Hero chrome', () => {
     }
     expect(brandMarkOwner.size).toBe(34)
     expect(brandMarkOwner.className).toBeTypeOf('string')
-    expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeTruthy()
+    expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeUndefined()
+    expect(view.container.querySelector('svg')).toBeNull()
   })
 
-  it('shows an owner headline instead of the default headline and preview badge', () => {
+  it('shows an owner headline without the default creation guidance', () => {
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={(() => null) as never} headline="Review demo #42" />)
     expect(view.getByText('Review demo #42')).toBeTruthy()
-    expect(view.queryByText('Start a new session')).toBeNull()
+    expect(view.queryByText(en['hero.headline'])).toBeNull()
+    expect(view.queryByText(en['hero.description'])).toBeNull()
     expect(view.queryByText('Preview')).toBeNull()
   })
 })
@@ -641,8 +645,9 @@ describe('ConversationRoot resident composer', () => {
     expect(b.slotCalls).not.toContain('conversation.session.header.utilities')
     expect(b.headerFactory).not.toHaveBeenCalled()
     expect(b.slotCalls).not.toContain('conversation.session.header.actions')
-    expect(b.view.getByText('新建 NPC')).toBeTruthy()
-    expect(b.view.getByText('预览版')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: zh['hero.headline'], level: 1 }).textContent).toBe(zh['hero.headline'])
+    expect(b.view.getByText(zh['hero.description']).textContent).toBe(zh['hero.description'])
+    expect(b.view.queryByText('预览版')).toBeNull()
     expect(b.view.queryByTestId('view-chat')).toBeNull()
     // The same machine-backed textarea is live in the hero, and the
     // persistence mirror stays bound (ConversationSession mounts chrome-hidden
@@ -987,7 +992,8 @@ describe('ConversationRoot resident composer', () => {
     const b = mount(sessionSnapshotOf({ blank: true }))
     const preset = within(b.view.container).getByTestId('view-conversation.hero.agentPreset')
     const options = within(b.view.container).getByTestId('view-conversation.hero.options')
-    expect(options.parentElement?.previousElementSibling).toBe(preset)
+    expect(options.parentElement?.previousElementSibling).toBe(preset.parentElement)
+    expect(options.parentElement?.parentElement).toBe(preset.parentElement?.parentElement)
 
     const cold = mount(sessionSnapshotOf(), [], undefined, { sessionId: undefined })
     expect(cold.slotCalls).toContain('conversation.hero.agentPreset')

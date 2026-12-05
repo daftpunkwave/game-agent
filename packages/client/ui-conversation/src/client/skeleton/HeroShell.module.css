@@ -1,189 +1,59 @@
-/* NEW SESSION hero (figma Input_Bottom 75:8208): mark + title, workspace chip
-   above the shared InputBar card. The input itself is InputBar — only stack
-   geometry and the chip live here. */
-
+/* The creation heading introduces the configuration fields; brand overrides remain optional. */
 .root {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
+  flex-direction: column;
   min-width: 0;
-  padding: 0 24px;
+  padding: 0 var(--game-agent-composer-side-clearance) 8px;
 }
 
-/* Cap matches the InputBar card. Glow may paint past the sides. */
 .stack {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  /* figma 75:8208: 12 between title block / workspace / card. */
-  gap: 12px;
   width: 100%;
   max-width: var(--game-agent-composer-card-max-width);
-  overflow: visible;
+  margin-inline: auto;
 }
 
-/* The mark and headline share one centered line while they fit. */
 .headline {
   display: flex;
-  /* Overflow-driven: the mark and the title group are two wrap units sharing
-     one centered line while they fit; squeezed, the mark takes its own line
-     above the group. No breakpoint. */
   flex-wrap: wrap;
-  column-gap: 10px;
-  /* Wrapped, the mark sits on its own line; more air than the 10px side gap
-     keeps it reading as a mark above the title, not a squeezed inline glyph. */
-  row-gap: 12px;
   align-items: center;
-  justify-content: center;
-  font-size: 26px;
-  line-height: 32px;
-  font-weight: 500;
+  gap: 12px;
   color: var(--ui-alias-label-primary);
-}
-
-:global(:where(html:not([data-platform], [data-windows-titlebar]))) .headline {
-  font-size: clamp(1.25rem, 1rem + 0.65vw, 1.75rem);
-  line-height: 1.25;
+  font-size: clamp(24px, 1.5rem + 0.4vw, 30px);
+  line-height: 1.3;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
 }
 
 .titleGroup {
   min-width: 0;
-  text-align: center;
+  margin: 0;
+  font: inherit;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 
-/* The mark's box: a slot occupant may render any element, so the box keeps it
-   centered and out of the title's wrap unit. */
-.markBox {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-}
-
-/* The hero mark stays in the same primary ink as its headline. */
 .mark {
   display: block;
   color: var(--ui-alias-label-primary);
 }
 
-/* Workspace row sits 12px above the input card (figma y80 → y112). */
+.description {
+  margin: 8px 0 0;
+  color: var(--ui-alias-label-secondary);
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+
 .body {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
   min-width: 0;
-  overflow: visible;
+  margin-top: 16px;
 }
 
-.body > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Must beat `.body > :not(.glow)` specificity so the open Menu (and its
-   right-hand submenu) paints above the InputBar card. */
-.body > .workspaceRow {
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  /* figma 75:8208 workspace row: px 8 above the card. */
-  padding-left: 8px;
-}
-
-/* Folder + label + chevron — transparent at rest; fill only on hover / open.
-   Overflow-driven degradation, no breakpoint: the label shrinks with an
-   ellipsis down to nothing, so folder and chevron always sit snug against
-   whatever text remains — full text, ellipsized text, or none. */
-.workspace {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  max-width: min(100%, 360px);
-  min-width: 0;
-  min-height: 28px;
-  padding: 0 8px;
-  border: none;
-  border-radius: var(--ui-radius-sm);
-  background: transparent;
-  color: var(--ui-alias-label-primary);
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.workspace[aria-expanded='true'] {
-  background: var(--ui-alias-interactive-bg-hover);
-}
-
-@media (hover: hover) {
-  .workspace:not(:disabled):hover {
-    background: var(--ui-alias-interactive-bg-hover);
-  }
-}
-
-/* Locked form (bound guidance state): a static echo — no hover feedback, no
-   pointer affordance; label keeps full contrast. */
-.workspace:disabled {
-  cursor: default;
-}
-
-.folder {
-  flex: none;
-  color: var(--ui-alias-label-primary);
-}
-
-.workspaceLabel {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chevron {
-  flex: none;
-  color: var(--ui-alias-label-caption);
-}
-
-/* Dialog field: 44 tall on the modal's 332 content column, hairline
-   border, pad 14/7, 14/22 wt400 primary text, caption placeholder. Focus
-   keeps the resting border (design shows no focus ring). */
-.modalInput {
-  box-sizing: border-box;
-  width: 100%;
-  height: 44px;
-  padding: 7px 14px;
-  border: 0.5px solid var(--ui-alias-border-l4);
-  border-radius: var(--ui-radius-lg);
-  outline: none;
-  background: transparent;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 22px;
-  color: var(--ui-alias-label-primary);
-}
-
-.modalInput::placeholder {
-  color: var(--ui-alias-label-caption);
-}
-
-.modalInput:disabled {
-  color: var(--ui-alias-label-dimmed);
-}
-
-.modalAction {
-  min-width: 72px;
-}
-
-.modalError {
-  margin-top: 8px;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ui-alias-state-error-primary);
+.body:empty,
+.body:has(> :global([data-slot='conversation.hero.navigation']):empty) {
+  display: none;
 }

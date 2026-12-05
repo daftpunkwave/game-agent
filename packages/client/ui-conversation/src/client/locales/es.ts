@@ -71,6 +71,8 @@ export const es = {
   'settings.enter.queue': 'cola',
   'settings.enter.steer': 'Redirigir',
   'hero.headline': 'Crear un NPC',
+  'hero.description': 'Elige un entorno y un preajuste y describe las responsabilidades, los objetivos y el comportamiento del NPC.',
+  'hero.environmentLabel': 'Entorno de ejecución del NPC',
   'hero.applyingPreset': 'Aplicando el preajuste de NPC…',
   'hero.chooseWorkspace': 'Elegir un entorno de ejecución de NPC',
   'hero.navigation.npcs': 'Gestión de NPC',

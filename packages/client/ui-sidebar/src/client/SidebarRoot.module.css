@@ -484,7 +484,9 @@
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .newSession {
   height: 36px;
-  border-radius: var(--ui-radius-sm);
+  border-color: var(--ui-alias-border-l2);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-alias-bg-layer-1);
   transition: background-color var(--ds-transition-duration) ease-out;
 }
 
@@ -803,6 +805,14 @@
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelRow {
   min-height: 36px;
+  gap: 10px;
+  color: var(--ui-alias-label-secondary);
+  font-size: 13px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .panelEntryActive .panelRow {
+  color: var(--ui-alias-label-primary);
+  font-weight: 500;
 }
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelUnpin {

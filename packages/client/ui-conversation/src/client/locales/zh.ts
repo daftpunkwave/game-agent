@@ -73,6 +73,8 @@ export const zh = {
   'settings.enter.queue': '排队发送',
   'settings.enter.steer': '插话发送',
   'hero.headline': '新建 NPC',
+  'hero.description': '选择运行环境与预设，再描述 NPC 的职责、目标与行动规则。',
+  'hero.environmentLabel': 'NPC 运行环境',
   'hero.applyingPreset': '正在应用 NPC 预设…',
   'hero.chooseWorkspace': '选择 NPC 运行环境',
   'hero.navigation.npcs': 'NPC管理',

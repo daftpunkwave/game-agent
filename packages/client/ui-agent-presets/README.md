@@ -36,7 +36,7 @@ Open **Settings → NPC presets → Create NPC preset**. Enter a stable ID, a na
 <details>
 <summary>Implementation internals</summary>
 
-The [browser entry](src/client/index.ts) uses `agentPresets/list`, `agentPresets/tools`, and the model and permission catalogs. The [authoring form](src/client/NpcPresetForm.tsx) adds a definition to `agent-presets.npcPresets` using a revision-checked path write. The [creation picker](src/client/AgentPresetPicker.tsx) uses the same Host roster and gives the selected preset ID to the existing draft navigation.
+The [browser entry](src/client/index.ts) uses `agentPresets/list`, `agentPresets/tools`, and the model and permission catalogs. The [authoring form](src/client/NpcPresetForm.tsx) adds a definition to `agent-presets.npcPresets` using a revision-checked path write. The [creation picker](src/client/AgentPresetPicker.tsx) uses the same Host roster and gives the selected preset ID to the existing draft navigation. It composes `PickerTrigger` and `Menu` from [UI primitives](../ui-primitives/README.md#component-catalog), matching the environment selector. Loading and pending selection lock the trigger; unavailable options remain disabled, failed roster loading offers retry, and rejected selection retains the recorded preset with an inline error.
 
 </details>
 

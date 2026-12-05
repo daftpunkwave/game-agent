@@ -45,7 +45,7 @@ The browser half is `src/client/index.ts` (`./client`); its plugin declares `inj
     showStartPages: true
 ```
 
-`showStartPages` defaults to `false`. The Web bundle enables it and places NPC management, Game integration, Behavior tree, and Deployment in the left sidebar below Automations. Each destination displays its title and a Back button.
+`showStartPages` defaults to `false`. The Web bundle enables it and places Overview, NPC management, Game integration, Behavior tree, and Deployment before Automations in the left sidebar. Overview lists runtime environments and starts NPC creation; each other destination displays its title and a Back button.
 
 -----
 
@@ -113,6 +113,8 @@ The existing semantic `DraftSnapshot` retains quote text and clipboard-coordinat
 The root-scoped `conversation.hero.frame` hoc Slot wraps the scroll body in every phase, so its layers never remount the composer when the home ends. Its owner props carry `hero`, true only for the blank home of a standalone Conversation. Layers keep the scroll body a direct flex item of the body, for example with `display: contents`. On the home, the Conversation root, which paints the background, isolates stacking: a layer decoration at negative `z-index` paints above that background and below all Conversation content, including composer takeovers. Other phases leave the root out of the stacking order, so unportaled Conversation popovers can still rise above AppFrame chrome that floats over the column. Layers own their own input handling. With no occupant, the body is unchanged.
 
 The synced opt-in registers the root `main` keys `overview`, `npc-management`, `game-integration`, `behavior-tree`, and `deployment`. Each available page publishes a matching `sidebar.panellist` entry. Overview lists the runtime environments and opens NPC creation in the selected environment. Back on the other pages selects `null` and returns to the current Conversation with its draft. Disabling the opt-in releases the pages and their entries, and layout clears a removed active panel. Plugins can contribute their own blank-home controls through `conversation.hero.navigation`.
+
+The NPC creation heading and guidance align with the composer. Runtime environment and preset use the shared `PickerTrigger` label/value hierarchy, with two equal columns when space permits and a vertical stack in narrow columns. The environment keeps its existing picker slot, and the preset remains a contribution from `ui-agent-presets`; this package owns their layout, not their catalogs. `conversation.hero.brand.mark` has no default logo and preserves explicitly registered brand content. Overview receives a navigation callback from the assembly rather than importing the workspace UI implementation.
 
 Below 768px, Web view tabs align with the header's 20px left inset. Desktop and wider Web windows retain the additional 8px tab inset.
 

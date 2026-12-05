@@ -71,6 +71,8 @@ export const ja = {
   'settings.enter.queue': 'キュー',
   'settings.enter.steer': '指示を変更',
   'hero.headline': 'NPCを作成',
+  'hero.description': '実行環境とプリセットを選び、NPCの役割・目標・行動ルールを記述してください。',
+  'hero.environmentLabel': 'NPC実行環境',
   'hero.applyingPreset': 'NPCプリセットを適用中…',
   'hero.chooseWorkspace': 'NPCの実行環境を選択',
   'hero.navigation.npcs': 'NPC管理',

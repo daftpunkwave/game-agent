@@ -4,15 +4,16 @@
   align-items: flex-start;
   gap: 16px;
   min-width: 0;
-  padding: 24px;
+  padding: clamp(24px, 4vw, 48px);
   padding-inline-start: max(24px, var(--game-agent-frame-leading-clearance, 0px));
 }
 
 .title {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--ui-alias-label-primary);
   overflow-wrap: anywhere;
 }
@@ -68,7 +69,7 @@
 
 .environmentList {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -77,10 +78,11 @@
 .environment {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--ui-alias-border-l2);
-  border-radius: var(--ui-radius-md);
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border: 0.5px solid var(--ui-alias-border-l2);
+  border-radius: var(--ui-radius-lg);
   background: var(--ui-alias-bg-layer-1);
 }
 

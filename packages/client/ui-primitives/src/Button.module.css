@@ -13,6 +13,31 @@
   color: var(--ui-alias-label-primary);
   background: transparent;
   padding: 0 14px;
+  font-family: var(--ui-font-family);
+  font-weight: 500;
+  transition: background-color var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+.button:active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.button:focus-visible {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .button {
+    min-height: 44px;
+    height: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
 }
 
 .button:disabled {
@@ -35,7 +60,7 @@
 
 .primary {
   background: var(--ui-alias-button-primary-fill);
-  color: var(--ui-alias-label-primary-foreground);
+  color: var(--ui-alias-button-primary-foreground);
 }
 
 @media (hover: hover) {
