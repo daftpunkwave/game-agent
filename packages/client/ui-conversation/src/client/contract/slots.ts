@@ -424,7 +424,12 @@ declare module '@game-agent/client-ui-slots' {
 
 /** Owner share of the Hero agent-preset control. */
 export interface HeroAgentPresetOwnerProps {
-  /** Marker field: the occupant owns its roster and staged selection. */
+  /** Preset already recorded for the current draft. */
+  readonly presetId?: string | undefined
+  /** Preset being applied before the draft can be started. */
+  readonly pendingPreset?: string | undefined
+  /** Open a blank under the chosen preset when the draft can be changed. */
+  readonly onSelect?: ((preset: string) => Promise<void>) | undefined
   children?: never
 }
 
@@ -488,7 +493,9 @@ export type WorkspaceSessionAdopter = (sessionId: SessionId) => void
  * Session shown before, and calls `adopt` with it in the same step. A pick the owner no longer wants resolves
  * without calling `adopt`; a pick that failed rejects, and the owner reports the failure.
  */
-export type WorkspaceSelectedHandler = (workspaceId: WorkspaceId, adopt: WorkspaceSessionAdopter) => Promise<void>
+export type WorkspaceSelectedHandler = (
+  workspaceId: WorkspaceId, adopt: WorkspaceSessionAdopter, options?: { readonly agentPreset: string },
+) => Promise<void>
 
 /** Business callbacks injected into the main Conversation shell. */
 export interface ConversationShellInjected {
@@ -737,7 +744,7 @@ export interface ConversationContentInputProps {
   hero: boolean
   /** What a Workspace picked in the Hero does in this occurrence; the main occurrence opens it as the main Session. */
   onWorkspaceSelected: WorkspaceSelectedHandler
-  /** Text the blank-session Hero shows instead of its default headline and preview badge. */
+  /** Text the blank-session Hero shows instead of its default headline. */
   headline?: string | undefined
 }
 

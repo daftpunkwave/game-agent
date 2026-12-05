@@ -1,5 +1,5 @@
 ---
-description: "Browser Settings page for the Agent preset roster and the default tool composition of new sessions."
+description: "Web selector and settings page for configuring and choosing NPC presets before the first instruction."
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The **Agent presets** page in Web Settings defines reusable configurations for an individual NPC or an NPC type. It offers editable goals, persona, language, model, permissions, execution mode, and an optional tool allow-list. You can start a session with a saved preset or choose a default for new sessions.
+The **NPC presets** page in Web Settings defines reusable configurations for an individual NPC or an NPC type. It offers editable goals, persona, language, model, permissions, execution mode, and an optional tool allow-list. Choose a preset next to the runtime environment on the NPC creation screen before sending the first instruction.
 
 ## Table of Contents
 
@@ -23,7 +23,7 @@ The **Agent presets** page in Web Settings defines reusable configurations for a
 <a id="use-this-package"></a>
 ## Use this package
 
-Open **Settings → Agent presets → Create NPC preset**. Enter a stable ID, a name, and an objective. You can supply a game label, persona, and language, select a model and permission preset from the host, and limit the tools to a chosen set. Save the definition, then use **Start session** or **Set as default**. The Web bundle supplies both standard and PTC execution modes.
+Open **Settings → NPC presets → Create NPC preset**. Enter a stable ID, a name, and an objective. You can supply a game label, persona, and language, select a model and permission preset from the host, and limit the tools to a chosen set. Save the definition, then choose it on the NPC creation screen or select **Set as default**. The Web bundle supplies both standard and PTC execution modes.
 
 ```yaml
 - id: ui-agent-presets
@@ -36,7 +36,7 @@ Open **Settings → Agent presets → Create NPC preset**. Enter a stable ID, a 
 <details>
 <summary>Implementation internals</summary>
 
-The [browser entry](src/client/index.ts) uses `agentPresets/list`, `agentPresets/tools`, and the model and permission catalogs. The [authoring form](src/client/NpcPresetForm.tsx) adds a definition to `agent-presets.npcPresets` using a revision-checked path write. The shared workspace navigation passes the chosen preset ID on session creation.
+The [browser entry](src/client/index.ts) uses `agentPresets/list`, `agentPresets/tools`, and the model and permission catalogs. The [authoring form](src/client/NpcPresetForm.tsx) adds a definition to `agent-presets.npcPresets` using a revision-checked path write. The [creation picker](src/client/AgentPresetPicker.tsx) uses the same Host roster and gives the selected preset ID to the existing draft navigation. It composes `PickerTrigger` and `Menu` from [UI primitives](../ui-primitives/README.md#component-catalog), matching the environment selector. Loading and pending selection lock the trigger; unavailable options remain disabled, failed roster loading offers retry, and rejected selection retains the recorded preset with an inline error.
 
 </details>
 

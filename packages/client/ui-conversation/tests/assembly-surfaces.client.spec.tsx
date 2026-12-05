@@ -80,6 +80,7 @@ function provideWorkspaceNavigation(runtime: SlotTestRuntime): (id: SessionId) =
       openSession(SID)
     }),
     openSession,
+    startSession: vi.fn(),
   } as never)
   return openSession
 }
@@ -118,6 +119,7 @@ async function bench(opts?: { blank?: boolean }) {
 }
 
 const START_PAGE_KEYS = ['npc-management', 'game-integration', 'behavior-tree', 'deployment'] as const
+const NAVIGATION_KEYS = ['overview', ...START_PAGE_KEYS]
 const START_PAGE_LOCALES = [
   ['zh', ['NPC管理', '游戏接入', '行为树', '部署', '返回']],
   ['en', ['NPC management', 'Game integration', 'Behavior tree', 'Deployment', 'Back']],
@@ -164,7 +166,7 @@ async function startPagesBench(
     await runtime.mount({ inject: [...injectLayout], apply: applyLayout })
     await runtime.mount({ inject: [...injectSidebar], apply: applySidebar })
     runtime.ctx.slots.inject('sidebar.panellist', () => runtime.ctx.slots.register({
-      name: 'sidebar.panellist', id: 'schedules', order: 10, label: 'Automations',
+      name: 'sidebar.panellist', id: 'schedules', order: 100, label: 'Automations',
     }, () => null))
   }
   if (options.noSession !== true) {
@@ -200,14 +202,24 @@ async function startPagesBench(
 }
 
 describe('start-page navigation from the assembled sidebar', () => {
-  it('places the four launchers immediately after Automations', async () => {
+  it('places Overview first and Automations last', async () => {
     const b = await startPagesBench()
     const nav = b.view.getByRole('button', { name: 'Automations' }).closest('nav')!
-    const labels = START_PAGE_LOCALES[0][1].slice(0, 4)
+    const labels = ['总览', ...START_PAGE_LOCALES[0][1].slice(0, 4)]
     expect(within(nav).getAllByRole('button').map(button => button.getAttribute('aria-label')))
-      .toEqual(['Automations', ...labels])
+      .toEqual([...labels, 'Automations'])
     for (const label of labels) expect(b.view.getAllByRole('button', { name: label })).toHaveLength(1)
     expect(b.runtime.slots.entries('conversation.hero.navigation')).toHaveLength(0)
+  })
+
+  it('starts a new NPC from the selected runtime environment in Overview', async () => {
+    const b = await startPagesBench()
+    fireEvent.click(b.view.getByRole('button', { name: '总览' }))
+    expect(b.view.getByRole('heading', { name: '总览', level: 1 })).toBeTruthy()
+    expect(b.view.getByText('/proj')).toBeTruthy()
+    expect(b.runtime.ctx.uiWorkspace.startSession).not.toHaveBeenCalled()
+    fireEvent.click(b.view.getByRole('button', { name: '在“Proj”中新建 NPC' }))
+    expect(b.runtime.ctx.uiWorkspace.startSession).toHaveBeenCalledExactlyOnceWith('w1')
   })
 
   it.each(START_PAGE_KEYS)('opens %s and returns without changing the Session or its draft', async (key) => {
@@ -217,7 +229,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     const input = b.runtime.ctx.conversation.input.for(b.runtime.sessions.scope(SID)!)
     const ids = b.runtime.sessions.list.getSnapshot().ids
     act(() => { input.setDraft('Keep this draft') })
-    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ...START_PAGE_KEYS])
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ...NAVIGATION_KEYS])
     fireEvent.click(b.view.getByRole('button', { name: label }))
     expect(b.runtime.ctx.layout.panelInfo.getSnapshot()).toEqual({ activePanelId: key })
     const title = b.view.getByRole('heading', { name: label, level: 1 })
@@ -254,10 +266,10 @@ describe('start-page navigation from the assembled sidebar', () => {
     const b = await startPagesBench(config)
     expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation'])
     expect(b.runtime.slots.entries('sidebar.panellist').map(entry => entry.options.id)).toEqual(['schedules'])
-    for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
+    for (const label of ['总览', ...START_PAGE_LOCALES[0][1].slice(0, 4)]) {
       expect(b.view.queryByRole('button', { name: label })).toBeNull()
     }
-    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: '新建 NPC', level: 1 }).textContent).toBe('新建 NPC')
     expect(b.errors).not.toHaveBeenCalled()
   })
 
@@ -267,7 +279,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     act(() => { input.setDraft('Keep the draft while toggling') })
     act(() => { b.showStartPages.set(true) })
     await b.runtime.flush()
-    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ...START_PAGE_KEYS])
+    expect(b.runtime.slots.entries('main').map(entry => entry.options.key)).toEqual(['conversation', ...NAVIGATION_KEYS])
     fireEvent.click(b.view.getByRole('button', { name: '部署' }))
     act(() => { b.showStartPages.set(false) })
     await b.runtime.flush()
@@ -278,8 +290,8 @@ describe('start-page navigation from the assembled sidebar', () => {
     expect(b.view.getByRole('textbox').textContent).toBe('Keep the draft while toggling')
     act(() => { b.showStartPages.set(true) })
     await b.runtime.flush()
-    expect(b.runtime.slots.entries('main')).toHaveLength(5)
-    expect(b.runtime.slots.entries('sidebar.panellist')).toHaveLength(5)
+    expect(b.runtime.slots.entries('main')).toHaveLength(6)
+    expect(b.runtime.slots.entries('sidebar.panellist')).toHaveLength(6)
     expect(b.view.getByRole('button', { name: 'NPC管理' })).toBeTruthy()
     expect(input.state.getSnapshot().draft).toBe('Keep the draft while toggling')
     expect(b.errors).not.toHaveBeenCalled()
@@ -291,7 +303,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     expect(b.view.getByRole('heading', { name: '游戏接入' })).toBeTruthy()
     fireEvent.click(b.view.getByRole('button', { name: '返回' }))
     expect(b.runtime.sessions.list.getSnapshot().ids).toEqual([])
-    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: '新建 NPC', level: 1 }).textContent).toBe('新建 NPC')
     expect(b.openWorkspace).not.toHaveBeenCalled()
   })
 
@@ -312,7 +324,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     await b.runtime.flush()
     expect(b.view.queryByRole('button', { name: 'NPC管理' })).toBeNull()
     expect(b.view.getByRole('button', { name: '游戏接入' })).toBeTruthy()
-    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: '新建 NPC', level: 1 }).textContent).toBe('新建 NPC')
     expect(b.errors).not.toHaveBeenCalled()
   })
 
@@ -380,7 +392,7 @@ describe('start-page navigation from the assembled sidebar', () => {
     ))
     await b.runtime.flush()
     const bottom = b.view.container.querySelector<HTMLElement>('[data-shell-bottom]')!
-    for (const label of START_PAGE_LOCALES[0][1].slice(0, 4)) {
+    for (const label of ['总览', ...START_PAGE_LOCALES[0][1].slice(0, 4)]) {
       expect(within(bottom).queryByRole('button', { name: label })).toBeNull()
     }
     expect(bottom.querySelector('[data-conversation-content]')).not.toBeNull()
@@ -412,10 +424,10 @@ describe('resident composer', () => {
     fireEvent.click(textarea!)
     expect(view.getByTestId('workspace-probe').textContent).toBe('true:0')
     expect(textarea!.getAttribute('aria-expanded')).toBe('true')
-    fireEvent.click(view.getByRole('button', { name: '选择工作区' }))
+    fireEvent.click(view.getByRole('button', { name: '选择 NPC 运行环境' }))
     fireEvent.keyDown(textarea!, { key: 'Enter' })
     expect(view.getByTestId('workspace-probe').textContent).toBe('true:0')
-    expect(view.getByRole('button', { name: '选择工作区' })).toBeTruthy()
+    expect(view.getByRole('button', { name: '选择 NPC 运行环境' })).toBeTruthy()
     await runtime.dispose()
   })
 
@@ -440,7 +452,7 @@ describe('resident composer', () => {
     const scrollBody = view.container.querySelector('[data-conversation-scroll]')!
     const composerSeat = view.container.querySelector('[data-composer-seat]')!
     const textarea = view.container.querySelector<HTMLDivElement>('[data-composer-input]')!
-    const workspaceChip = view.getByRole('button', { name: '选择工作区' })
+    const workspaceChip = view.getByRole('button', { name: '选择 NPC 运行环境' })
     const workspaceProbe = view.getByTestId('workspace-probe')
     expect(textarea.getAttribute('aria-disabled')).not.toBe('true')
     expect(textarea.getAttribute('contenteditable')).not.toBe('true')
@@ -461,7 +473,7 @@ describe('resident composer', () => {
     expect(view.container.querySelector('[data-conversation-scroll]')).toBe(scrollBody)
     expect(view.container.querySelector('[data-composer-seat]')).toBe(composerSeat)
     expect(view.container.querySelector<HTMLDivElement>('[data-composer-input]')).toBe(textarea)
-    expect(view.getByRole('button', { name: '选择工作区' })).toBe(workspaceChip)
+    expect(view.getByRole('button', { name: '选择 NPC 运行环境' })).toBe(workspaceChip)
     expect(view.getByTestId('workspace-probe')).toBe(workspaceProbe)
     expect(workspaceProbe.textContent).toBe('true:1')
     expect(textarea.getAttribute('aria-disabled')).not.toBe('true')

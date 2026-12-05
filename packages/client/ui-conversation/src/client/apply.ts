@@ -111,10 +111,8 @@ function hostPathBridge(): HostPathBridge | undefined {
 
 interface WorkspaceNavigation {
   openSession(sessionId: SessionId): void
-  openWorkspace(
-    workspaceId: Parameters<ConversationShellInjected['openWorkspace']>[0],
-    beforeOpen: (sessionId: SessionId) => void,
-  ): Promise<void>
+  openWorkspace: ConversationShellInjected['openWorkspace']
+  startSession(workspaceId?: Parameters<ConversationShellInjected['openWorkspace']>[0]): void
 }
 
 /** Action registration used by the composer without importing its command-UI consumer. */
@@ -330,7 +328,7 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
   })
 
   const shellInjected: ConversationShellInjected = {
-    openWorkspace: (workspaceId, adopt) => workspaceNavigation.openWorkspace(workspaceId, adopt),
+    openWorkspace: (workspaceId, adopt, options) => workspaceNavigation.openWorkspace(workspaceId, adopt, options),
   }
 
   const registerConversationRoot = () => slots.register({
@@ -592,7 +590,9 @@ export function apply(ctx: Context, config: SyncedConfig<ConversationConfig>): v
         pages = undefined
         return
       }
-      pages ??= ctx.inject(['layout'], registerStartPages)
+      pages ??= ctx.inject(['layout'], scope => registerStartPages(scope, workspaceId => {
+        workspaceNavigation.startSession(workspaceId)
+      }))
     }
     refresh()
     const unsubscribe = config.showStartPages.subscribe(refresh)

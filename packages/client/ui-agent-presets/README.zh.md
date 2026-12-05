@@ -1,5 +1,5 @@
 ---
-description: "Web 设置中的 Agent 预设列表和新会话默认工具组合选择。"
+description: "在 Web 设置中配置 NPC 预设，并在下达第一条指令前选择预设。"
 kind: "package-reference"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-Web 设置中的 **Agent 预设**页面为单个 NPC 或一类 NPC 创建可复用配置。可以编辑目标、人设、语言、模型、权限、执行方式和可选的工具白名单。可以使用已保存的预设新建会话，也可以将它设为新会话的默认项。
+Web 设置中的 **NPC 预设**页面为单个 NPC 或一类 NPC 创建可复用配置。可以编辑目标、人设、语言、模型、权限、执行方式和可选的工具白名单。在新建 NPC 界面下达第一条指令前，可以在运行环境旁选择预设。
 
 ## 目录
 
@@ -23,7 +23,7 @@ Web 设置中的 **Agent 预设**页面为单个 NPC 或一类 NPC 创建可复�
 <a id="use-this-package"></a>
 ## 使用本包
 
-打开 **设置 → Agent 预设 → 新建 NPC 预设**。填写固定 ID、名称和目标。可以填写游戏标识、人设和语言，从宿主目录选择模型和权限预设，并限定可用工具。保存定义后，可以点击**用此预设新建会话**或**设为默认**。Web 组合包提供标准及 PTC 执行方式。
+打开 **设置 → NPC 预设 → 新建 NPC 预设**。填写固定 ID、名称和目标。可以填写游戏标识、人设和语言，从宿主目录选择模型和权限预设，并限定可用工具。保存定义后，可以在新建 NPC 界面选择该预设，也可以点击**设为默认**。Web 组合包提供标准及 PTC 执行方式。
 
 ```yaml
 - id: ui-agent-presets
@@ -36,7 +36,7 @@ Web 设置中的 **Agent 预设**页面为单个 NPC 或一类 NPC 创建可复�
 <details>
 <summary>实现细节</summary>
 
-[浏览器入口](src/client/index.ts)读取 `agentPresets/list`、`agentPresets/tools`、模型目录和权限目录。[创建表单](src/client/NpcPresetForm.tsx)通过带版本检查的路径写入，把定义添加到 `agent-presets.npcPresets`。工作区导航在新建会话时传递所选预设 ID。
+[浏览器入口](src/client/index.ts)读取 `agentPresets/list`、`agentPresets/tools`、模型目录和权限目录。[创建表单](src/client/NpcPresetForm.tsx)通过带版本检查的路径写入，把定义添加到 `agent-presets.npcPresets`。[新建界面的预设选择器](src/client/AgentPresetPicker.tsx)使用同一份宿主列表，将所选预设 ID 交给现有草稿导航。它组合 [UI 原语](../ui-primitives/README.zh.md#component-catalog)中的 `PickerTrigger` 与 `Menu`，和运行环境选择器保持一致。加载及应用预设期间锁定触发器；不可用选项保持禁用，列表加载失败提供重试，选择被拒时保留已记录预设并显示行内错误。
 
 </details>
 

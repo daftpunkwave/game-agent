@@ -18,7 +18,7 @@ import { katexWoff2Fonts } from './katex-fonts.ts'
 const src = (rel: string): string => fileURLToPath(new URL(rel, import.meta.url))
 const STANDALONE_ERROR = 'apps/web is not a standalone application: bare Vite cannot inject window.__GAME_AGENT_BOOT__. '
   + 'Run `pnpm build`, then `pnpm game-agent --profile web`, which serves dist/ with the boot data.'
-const DEFAULT_CLIENT_TITLE = 'game-agent Local Build'
+const DEFAULT_CLIENT_TITLE = 'game-agent'
 
 /** Escape build-time text before placing it in the HTML title element. */
 function escapeHtmlText(value: string): string {
@@ -31,7 +31,7 @@ function clientDocumentTitle(): Plugin {
   return {
     name: 'game-agent-client-document-title',
     transformIndexHtml(html) {
-      return html.replace('<title>game-agent Local Build</title>', `<title>${title}</title>`)
+      return html.replace(`<title>${DEFAULT_CLIENT_TITLE}</title>`, `<title>${title}</title>`)
     },
   }
 }

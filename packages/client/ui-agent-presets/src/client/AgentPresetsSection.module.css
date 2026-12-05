@@ -185,3 +185,15 @@
 .tools code {
   overflow-wrap: anywhere;
 }
+
+.presetPicker {
+  min-width: 0;
+}
+
+.presetFailure {
+  display: block;
+  margin-top: 8px;
+  color: var(--ui-alias-state-error-primary);
+  font-size: 12px;
+  line-height: 20px;
+}

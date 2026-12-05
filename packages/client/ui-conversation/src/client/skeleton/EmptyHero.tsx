@@ -1,11 +1,9 @@
-/** Blank-session hero chrome with the brand mark leading its headline, plus the workspace chip and its label helper. */
+/** Blank-session creation heading, optional brand contribution, and the shared runtime-environment selection control. */
 // The composer remains in ConversationRoot so switching out of the blank-draft
 // phase does not remount its textarea.
 
 import type { ReactNode, RefObject } from 'react'
-import {
-  BrandMark, IconChevronDownOutlineRegular, IconFolderCloseRegular, IconFolderOpenRegular,
-} from '@game-agent/client-ui-primitives'
+import { IconFolderCloseRegular, IconFolderOpenRegular, PickerTrigger } from '@game-agent/client-ui-primitives'
 import { workspaceTitleOf } from '@game-agent/util-workspace-path'
 import type { ConversationContentProps } from '../contract/slots.ts'
 import css from './HeroShell.module.css'
@@ -35,39 +33,35 @@ export function workspaceLabel(cwd: string): string {
  * @param props.onClick - menu toggle.
  * @returns the chip button element.
  */
-export function WorkspaceChip({ buttonRef, label, menuOpen = false, onClick, t }: {
+export function WorkspaceChip({ buttonRef, label, menuOpen = false, disabled = false, onClick, t }: {
   buttonRef?: RefObject<HTMLButtonElement>
   label?: string | undefined
   menuOpen?: boolean
+  disabled?: boolean
   onClick?: () => void
   t: HeroTranslate
 }) {
   return (
-    <button
+    <PickerTrigger
       ref={buttonRef}
-      type="button"
-      className={css.workspace}
+      label={t('hero.environmentLabel')}
+      value={label ?? t('hero.chooseWorkspace')}
+      disabled={disabled}
       aria-label={t('hero.chooseWorkspace')}
-      aria-haspopup="menu"
-      aria-expanded={menuOpen}
+      open={menuOpen}
       onClick={onClick}
-    >
-      {label === undefined
-        ? <IconFolderCloseRegular className={css.folder} size={16} />
-        : <IconFolderOpenRegular className={css.folder} size={16} />}
-      <span className={css.workspaceLabel}>{label ?? t('hero.chooseWorkspace')}</span>
-      <IconChevronDownOutlineRegular className={css.chevron} size={12} />
-    </button>
+      icon={label === undefined ? <IconFolderCloseRegular size={20} /> : <IconFolderOpenRegular size={20} />}
+    />
   )
 }
 
-/** Hero chrome props. The workspace row rides the InputBar accessory hole, not here. */
+/** Hero chrome props; ConversationContent owns the runtime-environment and preset row. */
 export interface HeroShellProps {
   /** The owner's locale seat, passed down as a plain prop. */
   t: HeroTranslate
   /** Authorized renderer for the hero brand-mark slot. */
   renderSlot: ConversationContentProps['renderSlot']
-  /** Text shown instead of the default headline and preview badge. */
+  /** Text shown instead of the default headline. */
   headline?: string | undefined
   navigation?: boolean
   /** Overlay content after the stack (modals). */
@@ -79,18 +73,10 @@ export function HeroShell({ t, renderSlot, headline, navigation = false, childre
     <div className={css.root}>
       <div className={css.stack}>
         <div className={css.headline}>
-          {/* The 34px mark leads the headline, gap 10. */}
-          <span className={css.markBox}>
-            {renderSlot('conversation.hero.brand.mark', { size: 34, className: css.mark }, {
-              fallback: <BrandMark size={34} className={css.mark} />,
-            })}
-          </span>
-          <span className={css.titleGroup}>
-            {/* Own element: keeps the headline text addressable apart from the badge. */}
-            <span>{headline ?? t('hero.headline')}</span>
-            {headline === undefined && <span className={css.previewBadge}>{t('hero.preview')}</span>}
-          </span>
+          {renderSlot('conversation.hero.brand.mark', { size: 34, className: css.mark })}
+          <h1 className={css.titleGroup}>{headline ?? t('hero.headline')}</h1>
         </div>
+        {headline === undefined && <p className={css.description}>{t('hero.description')}</p>}
         <div className={css.body}>
           {navigation && headline === undefined ? renderSlot('conversation.hero.navigation', {}) : null}
         </div>

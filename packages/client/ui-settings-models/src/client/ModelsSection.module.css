@@ -152,7 +152,7 @@
 
 .primaryButton {
   background: var(--ui-alias-button-primary-fill);
-  color: var(--ui-alias-label-primary-foreground);
+  color: var(--ui-alias-button-primary-foreground);
 }
 
 @media (hover: hover) {

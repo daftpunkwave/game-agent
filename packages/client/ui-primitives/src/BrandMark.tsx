@@ -5,14 +5,14 @@
  */
 import type { IconProps } from './icons/props.ts'
 
-/** The G stroke, in the favicon's 64-unit canvas; the favicon draws the same path on its tile. */
-export const BRAND_MARK_PATH = 'M44 22a14 14 0 1 0 2 14H33'
+/** The angular G stroke in the favicon's 64-unit canvas. */
+export const BRAND_MARK_PATH = 'M46 22l-7-7H25l-9 9v16l9 9h14l9-9v-7H34'
 
 /** Stroke width of {@link BRAND_MARK_PATH}, in the same units. */
-export const BRAND_MARK_STROKE_WIDTH = 7
+export const BRAND_MARK_STROKE_WIDTH = 6
 
 /** A square viewBox cropped around the stroked G, so the mark fills its box like the other icons. */
-export const BRAND_MARK_VIEWBOX = '14.5 12.7 36 36'
+export const BRAND_MARK_VIEWBOX = '10 10 44 44'
 
 /**
  * Render the mark.

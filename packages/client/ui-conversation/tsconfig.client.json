@@ -16,6 +16,9 @@
       "path": "../../core/agent"
     },
     {
+      "path": "../../preset/agent-preset-registry"
+    },
+    {
       "path": "../../api/session-controller/tsconfig.client.json"
     },
     {

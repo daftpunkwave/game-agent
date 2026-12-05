@@ -23,6 +23,21 @@
   --ui-radius-panel: 28px;
 }
 
+/* Use the browser's UI face and the shared overlay radius in the Web shell. */
+html:not([data-platform], [data-windows-titlebar]) {
+  --game-agent-font-family-text-default: system-ui, 'Segoe UI', 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
+  --ui-radius-panel: var(--ui-radius-lg);
+  --ds-transition-duration: 160ms;
+  --ds-ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-platform], [data-windows-titlebar]) {
+    --ds-transition-duration: 0s;
+  }
+}
+
 /* User font lists (--game-agent-font-family-text/-code, written on body by the theme
  * boot script and ThemePresenter) lead the built-in stacks. An unset list
  * falls back to the built-in stack itself; the repeated families are inert. */

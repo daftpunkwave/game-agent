@@ -51,7 +51,8 @@ describe('Conversation body end reserve', () => {
     })
     // The inherited public names repeat a computed length, whose text changes only with the resolved width.
     expect(body['--game-agent-chat-content-width-resolved']).toBe(
-      'var(--game-agent-chat-user-width, clamp(680px, calc(var(--game-agent-conversation-column-width) * 0.64), 880px))',
+      'var(--game-agent-chat-user-width, clamp(680px, calc(var(--game-agent-conversation-column-width) * 0.64),'
+      + ' var(--game-agent-chat-default-max-width, 880px)))',
     )
     expect(body['--game-agent-chat-content-width']).toBe('var(--game-agent-chat-content-width-resolved)')
   })

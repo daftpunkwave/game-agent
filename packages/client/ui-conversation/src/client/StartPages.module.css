@@ -4,15 +4,16 @@
   align-items: flex-start;
   gap: 16px;
   min-width: 0;
-  padding: 24px;
+  padding: clamp(24px, 4vw, 48px);
   padding-inline-start: max(24px, var(--game-agent-frame-leading-clearance, 0px));
 }
 
 .title {
   margin: 0;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 500;
+  font-size: 26px;
+  line-height: 34px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--ui-alias-label-primary);
   overflow-wrap: anywhere;
 }
@@ -35,4 +36,79 @@
     min-height: 44px;
     height: auto;
   }
+}
+
+.overview {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.overviewHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 760px;
+}
+
+.environments {
+  width: 100%;
+  max-width: 760px;
+}
+
+.sectionTitle {
+  margin: 0 0 12px;
+  color: var(--ui-alias-label-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.environmentList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.environment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px;
+  border: 0.5px solid var(--ui-alias-border-l2);
+  border-radius: var(--ui-radius-lg);
+  background: var(--ui-alias-bg-layer-1);
+}
+
+.environmentIcon {
+  flex: none;
+  color: var(--ui-alias-state-business-primary);
+}
+
+.environmentDetails {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  color: var(--ui-alias-label-primary);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.environmentPath {
+  margin: 0;
+  color: var(--ui-alias-label-tertiary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.environment > button {
+  flex: none;
 }

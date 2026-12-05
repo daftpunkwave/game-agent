@@ -32,7 +32,7 @@ import { InputBar } from '../src/client/skeleton/InputBar.tsx'
 import type { InputBarProps } from '../src/client/skeleton/InputBar.tsx'
 import type {
   ComposerBarOwnerProps, ConversationContentInputProps, ConversationContentProps,
-  WorkspaceSelectedHandler, WorkspaceSessionAdopter,
+  WorkspaceSelectedHandler, WorkspaceSessionAdopter, HeroAgentPresetOwnerProps,
   ConversationHeaderLineageOwnerProps, ConversationSessionHeaderSlotProps, ConversationSessionSlotProps, ConversationSlotProps,
   ConversationViewActionsOwnerProps, ConversationViewsProps, HeroFrameOwnerProps,
 } from '../src/client/contract/slots.ts'
@@ -208,6 +208,7 @@ function mount(
   /** Owner share handed to the two composer tool-row seats, per render. */
   const seatOwners: { key: string; owner: unknown }[] = []
   let pickerOwner: unknown
+  let presetOwner: HeroAgentPresetOwnerProps | undefined
   const frameOwners: HeroFrameOwnerProps[] = []
   let actionsOwner: ConversationViewActionsOwnerProps | undefined
   const setPinned = vi.fn<(id: string, pinned: boolean) => void>()
@@ -217,6 +218,7 @@ function mount(
       seatOwners.push({ key, owner })
     }
     if (key === 'conversation.hero.workspace') { pickerOwner = owner; return null }
+    if (key === 'conversation.hero.agentPreset') presetOwner = owner as HeroAgentPresetOwnerProps
     if (key === 'conversation.hero.frame') {
       // A hoc slot with no layers renders its content unchanged.
       frameOwners.push(owner as HeroFrameOwnerProps)
@@ -421,6 +423,7 @@ function mount(
     view, store, wiring, sink, retargetWorkspace, moveDraft, session, conversation, slotCalls, headerFactory, lineageOwners, seatOwners,
     open,
     pickerOwner: () => pickerOwner,
+    presetOwner: () => presetOwner,
     frameOwner: () => frameOwners.at(-1),
     setPinned,
     actionsOwner: () => {
@@ -440,8 +443,9 @@ describe('Hero chrome', () => {
     expect(renderSlot.mock.calls.map(([key]) => key)).toEqual([
       'conversation.hero.brand.mark', 'conversation.hero.navigation',
     ])
-    expect(view.getByText('开始新会话')).toBeTruthy()
-    expect(view.getByText('预览版')).toBeTruthy()
+    expect(view.getByRole('heading', { name: zh['hero.headline'], level: 1 }).textContent).toBe(zh['hero.headline'])
+    expect(view.getByText(zh['hero.description']).textContent).toBe(zh['hero.description'])
+    expect(view.queryByText('预览版')).toBeNull()
   })
 
   it('does not request start navigation for a customized welcome headline', () => {
@@ -455,14 +459,15 @@ describe('Hero chrome', () => {
   it('has no fallback buttons while start navigation has no registrant', () => {
     const view = render(<HeroShell t={t} renderSlot={(() => null) as never} navigation />)
     expect(view.queryByRole('button')).toBeNull()
-    expect(view.getByText('开始新会话')).toBeTruthy()
+    expect(view.getByText('新建 NPC')).toBeTruthy()
   })
 
-  it('renders the English preview badge through the hero locale seat', () => {
+  it('renders localized creation guidance and leaves the brand mark to an explicit occupant', () => {
     const renderSlot = vi.fn<(key: string, owner: object, opts?: { fallback?: ReactNode }) => ReactNode>(() => null)
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={renderSlot as never} />)
-    expect(view.getByText('Start a new session')).toBeTruthy()
-    expect(view.getByText('Preview')).toBeTruthy()
+    expect(view.getByRole('heading', { name: en['hero.headline'], level: 1 }).textContent).toBe(en['hero.headline'])
+    expect(view.getByText(en['hero.description']).textContent).toBe(en['hero.description'])
+    expect(view.queryByText('Preview')).toBeNull()
     expect(renderSlot).toHaveBeenCalledOnce()
     expect(renderSlot.mock.calls[0]?.[0]).toBe('conversation.hero.brand.mark')
     const brandMarkOwner = renderSlot.mock.calls[0]?.[1]
@@ -471,13 +476,15 @@ describe('Hero chrome', () => {
     }
     expect(brandMarkOwner.size).toBe(34)
     expect(brandMarkOwner.className).toBeTypeOf('string')
-    expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeTruthy()
+    expect(renderSlot.mock.calls[0]?.[2]?.fallback).toBeUndefined()
+    expect(view.container.querySelector('svg')).toBeNull()
   })
 
-  it('shows an owner headline instead of the default headline and preview badge', () => {
+  it('shows an owner headline without the default creation guidance', () => {
     const view = render(<HeroShell t={makeTranslate(en, commonEn)} renderSlot={(() => null) as never} headline="Review demo #42" />)
     expect(view.getByText('Review demo #42')).toBeTruthy()
-    expect(view.queryByText('Start a new session')).toBeNull()
+    expect(view.queryByText(en['hero.headline'])).toBeNull()
+    expect(view.queryByText(en['hero.description'])).toBeNull()
     expect(view.queryByText('Preview')).toBeNull()
   })
 })
@@ -638,8 +645,9 @@ describe('ConversationRoot resident composer', () => {
     expect(b.slotCalls).not.toContain('conversation.session.header.utilities')
     expect(b.headerFactory).not.toHaveBeenCalled()
     expect(b.slotCalls).not.toContain('conversation.session.header.actions')
-    expect(b.view.getByText('开始新会话')).toBeTruthy()
-    expect(b.view.getByText('预览版')).toBeTruthy()
+    expect(b.view.getByRole('heading', { name: zh['hero.headline'], level: 1 }).textContent).toBe(zh['hero.headline'])
+    expect(b.view.getByText(zh['hero.description']).textContent).toBe(zh['hero.description'])
+    expect(b.view.queryByText('预览版')).toBeNull()
     expect(b.view.queryByTestId('view-chat')).toBeNull()
     // The same machine-backed textarea is live in the hero, and the
     // persistence mirror stays bound (ConversationSession mounts chrome-hidden
@@ -650,11 +658,11 @@ describe('ConversationRoot resident composer', () => {
     expect(b.store.store.getSnapshot().draft).toEqual({ text: 'draft in hero', references: [] })
     // Picker: open through the chip; a pick switches to the other
     // workspace's blank session (draft carry is apply-layer wiring).
-    fireEvent.click(b.view.getByRole('button', { name: '选择工作区' }))
+    fireEvent.click(b.view.getByRole('button', { name: '选择 NPC 运行环境' }))
     const owner = b.pickerOwner() as { open: boolean; onPick(id: WorkspaceId): void }
     expect(owner.open).toBe(true)
     act(() => { owner.onPick(wid('second')) })
-    expect(b.retargetWorkspace).toHaveBeenCalledWith(wid('second'), b.moveDraft)
+    expect(b.retargetWorkspace).toHaveBeenCalledWith(wid('second'), b.moveDraft, undefined)
     expect(b.view.getByText('Selected Folder')).toBeTruthy()
   })
 
@@ -672,7 +680,7 @@ describe('ConversationRoot resident composer', () => {
     expect(conversationPhase(failed, EMPTY_CONVERSATION_SNAPSHOT)).toBe('engaging')
     const b = mount(failed, undefined, undefined, { summaryBlank: true })
     expect(b.view.container.querySelector('[data-phase]')?.getAttribute('data-phase')).toBe('active')
-    expect(b.view.queryByText('开始新会话')).toBeNull()
+    expect(b.view.queryByText('新建 NPC')).toBeNull()
   })
 
   it('settling phase: a summary that does not prove the session blank hides the composer while it opens', () => {
@@ -704,7 +712,7 @@ describe('ConversationRoot resident composer', () => {
     // blank the column for the history round-trip.
     const root = b.view.container.querySelector('[data-phase]')
     expect(root?.getAttribute('data-phase')).toBe('hero')
-    expect(b.view.getByText('开始新会话')).toBeTruthy()
+    expect(b.view.getByText('新建 NPC')).toBeTruthy()
     expect(b.view.getByRole('textbox')).toBeTruthy()
   })
 
@@ -944,17 +952,17 @@ describe('ConversationRoot resident composer', () => {
       ],
       selectWorkspace,
     )
-    fireEvent.click(b.view.getByRole('button', { name: '选择工作区' }))
+    fireEvent.click(b.view.getByRole('button', { name: '选择 NPC 运行环境' }))
     const owner = b.pickerOwner() as { onPick(id: WorkspaceId): void }
     await act(async () => { owner.onPick(wid('second')); await Promise.resolve() })
-    expect(selectWorkspace).toHaveBeenCalledWith(wid('second'), b.moveDraft)
+    expect(selectWorkspace).toHaveBeenCalledWith(wid('second'), b.moveDraft, undefined)
     expect(b.view.queryByText('Selected Folder')).toBeNull()
     expect(b.view.getByText('one')).toBeTruthy()
   })
 
   it('blank session keeps the interactive picker chip (workspace switchable until the first message)', () => {
     const b = mount(sessionSnapshotOf({ blank: true }))
-    const chip = b.view.getByRole('button', { name: '选择工作区' })
+    const chip = b.view.getByRole('button', { name: '选择 NPC 运行环境' })
     expect((chip as HTMLButtonElement).disabled).toBe(false)
     expect(b.slotCalls).toContain('conversation.hero.workspace')
     // The agent-preset chip sits in the same row, for the same reason: both
@@ -963,11 +971,29 @@ describe('ConversationRoot resident composer', () => {
     expect(b.slotCalls).toContain('conversation.hero.options')
   })
 
+  it('passes the chosen NPC preset to the current runtime environment before sending', async () => {
+    const request = Promise.withResolvers<void>()
+    const selectWorkspace = vi.fn<WorkspaceSelectedHandler>(() => request.promise)
+    const b = mount(sessionSnapshotOf({ blank: true }), [{ ...workspace('one'), sessionIds: [SID] }], selectWorkspace)
+
+    const onSelect = b.presetOwner()?.onSelect
+    expect(onSelect).toBeDefined()
+    let applied: Promise<void> | undefined
+    act(() => { applied = onSelect?.('npc-alliance-helper') })
+    expect(selectWorkspace).toHaveBeenCalledExactlyOnceWith(wid('one'), b.moveDraft, { agentPreset: 'npc-alliance-helper' })
+    expect(b.presetOwner()?.pendingPreset).toBe('npc-alliance-helper')
+    expect(b.presetOwner()?.onSelect).toBeUndefined()
+
+    await act(async () => { request.resolve(); await applied })
+    expect(b.presetOwner()?.pendingPreset).toBeUndefined()
+  })
+
   it('seats the New Session options after the agent-preset chip, and only for a Session', () => {
     const b = mount(sessionSnapshotOf({ blank: true }))
     const preset = within(b.view.container).getByTestId('view-conversation.hero.agentPreset')
     const options = within(b.view.container).getByTestId('view-conversation.hero.options')
-    expect(options.parentElement?.previousElementSibling).toBe(preset)
+    expect(options.parentElement?.previousElementSibling).toBe(preset.parentElement)
+    expect(options.parentElement?.parentElement).toBe(preset.parentElement?.parentElement)
 
     const cold = mount(sessionSnapshotOf(), [], undefined, { sessionId: undefined })
     expect(cold.slotCalls).toContain('conversation.hero.agentPreset')

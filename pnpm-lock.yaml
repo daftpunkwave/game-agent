@@ -2541,6 +2541,9 @@ importers:
       '@game-agent/client-locale':
         specifier: workspace:*
         version: link:../locale
+      '@game-agent/client-ui-conversation':
+        specifier: workspace:*
+        version: link:../ui-conversation
       '@game-agent/client-ui-renderer':
         specifier: workspace:*
         version: link:../ui-renderer
@@ -2994,6 +2997,9 @@ importers:
       '@game-agent/agent':
         specifier: workspace:*
         version: link:../../core/agent
+      '@game-agent/agent-preset-registry':
+        specifier: workspace:*
+        version: link:../../preset/agent-preset-registry
       '@game-agent/api-remotes':
         specifier: workspace:*
         version: link:../../api/remotes

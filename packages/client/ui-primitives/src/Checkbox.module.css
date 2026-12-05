@@ -41,7 +41,7 @@
   height: 12px;
   visibility: hidden;
   pointer-events: none;
-  color: var(--ui-alias-label-primary-foreground);
+  color: var(--ui-alias-button-primary-foreground);
 }
 
 .checkbox input:checked + .mark {

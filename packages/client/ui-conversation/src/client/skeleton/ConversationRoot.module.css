@@ -251,6 +251,10 @@
   min-height: 25px;
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .viewTabs {
+  gap: 24px;
+}
+
 /* The 16px text line retains 9px below it. The press target extends 10px
    above the text into the strip's top margin and 10px to each side, matching
    the inline padding of the Sidebar tab chips (ui-dockkit `.tab`); negative
@@ -512,7 +516,7 @@
      preference; embedded occurrences override this adaptive axis below. */
   --game-agent-chat-content-width-resolved: var(
     --game-agent-chat-user-width,
-    clamp(680px, calc(var(--game-agent-conversation-column-width) * 0.64), 880px)
+    clamp(680px, calc(var(--game-agent-conversation-column-width) * 0.64), var(--game-agent-chat-default-max-width, 880px))
   );
   --game-agent-chat-content-width: var(--game-agent-chat-content-width-resolved);
   --game-agent-composer-card-max-width: calc(var(--game-agent-chat-content-width) + 32px);
@@ -548,6 +552,10 @@
     ))
   );
   --game-agent-chat-end-inset: var(--game-agent-chat-end-inset-resolved);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .body {
+  --game-agent-chat-default-max-width: 760px;
 }
 
 /* An embedded occurrence makes no room: its column already follows its frame's width. */
@@ -675,6 +683,7 @@
    NOT absolute+transform: a transform would make this box the containing
    block for position:fixed descendants (pickers/modals), shrinking them. */
 .composerHero {
+  container-type: inline-size;
   align-self: center;
   /* figma 75:8208 drew 12 between all three rows; the workspace row now sits
      8 above the card (its margin-top restores 12 under the hero chrome). */
@@ -687,16 +696,35 @@
   z-index: 1;
 }
 
+/* Environment and preset are peer configuration fields, not unequal toolbar chips. */
 .heroWorkspaceRow {
-  display: flex;
-  align-items: center;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
   min-width: 0;
-  margin-top: 4px;
-  /* figma drew px 8; left nudged +12 so the chip's folder glyph lines up
-     closer to the card's inner controls below; right keeps the trailing
-     preset seat off the card edge. */
-  padding: 0 16px 0 20px;
+  padding-inline: var(--game-agent-composer-side-clearance);
+}
+
+.heroWorkspaceControl,
+.heroPresetControl {
+  min-width: 0;
+}
+
+.heroPresetControl:empty,
+.heroPresetControl:has(> :global([data-slot='conversation.hero.agentPreset']):empty) {
+  display: none;
+}
+
+@container (max-width: 520px) {
+  .heroWorkspaceRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .composerHero {
+  gap: 16px;
+  padding-block: clamp(40px, 8dvh, 96px);
 }
 
 /* Plugin options share the row, pushed to its right edge. */
@@ -707,9 +735,11 @@
   gap: 2px;
   min-width: 0;
   margin-left: auto;
+  grid-column: 1 / -1;
 }
 
-.heroOptions:empty {
+.heroOptions:empty,
+.heroOptions:has(> :global([data-slot='conversation.hero.options']):empty) {
   display: none;
 }
 

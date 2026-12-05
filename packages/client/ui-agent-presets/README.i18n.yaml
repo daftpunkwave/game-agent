@@ -3,23 +3,23 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-agent-presets/README.md
 /:
-  en: fe0f793d9c80b491
-  zh: 8ce477cec8e33e59
+  en: 80fae5d873e71238
+  zh: 4c72729961d3b2f8
 /game-agent-client-ui-agent-presets:
   en: d216b4cb1695fb75
   zh: d216b4cb1695fb75
 /game-agent-client-ui-agent-presets/summary:
-  en: f7ceded1c36d742d
-  zh: 0a10dc1f5684efbc
+  en: e4997461479a28d3
+  zh: a54030d0f8c4719f
 /game-agent-client-ui-agent-presets/table-of-contents:
   en: 23386452a66b2fbd
   zh: b9ed9c7b9f3561ee
 /game-agent-client-ui-agent-presets/use-this-package:
-  en: e20753a7d7ba9526
-  zh: 6b87fef28803641d
+  en: 5b1d600ec2ead718
+  zh: 5ba20469f06458c9
 /game-agent-client-ui-agent-presets/understand-the-implementation:
-  en: e988dbc80f8a3cf8
-  zh: 6bd4050922cf4689
+  en: 5679c3a77ae48f78
+  zh: affce9fc1792d0cd
 /game-agent-client-ui-agent-presets/further-exploration:
   en: c72466a3848a5cef
   zh: 63d3111b63db16d8

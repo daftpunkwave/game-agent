@@ -3,7 +3,7 @@
  * Contracts: The Host supplies the roster, activation status, and writable settings revision.
  * Constraints: A default change does not switch any open session's preset.
  */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { isBuiltInPreset, presetDisplayText } from '@game-agent/agent-preset-registry/display'
 import type { AgentPresetRow, NpcPresetProfile } from '@game-agent/agent-preset-registry/types'
 import { Button } from '@game-agent/client-ui-primitives'
@@ -11,6 +11,7 @@ import type { ConfigForm, SettingsSectionOwnerProps } from '@game-agent/client-u
 import type { InjectFace } from '@game-agent/client-ui-slots'
 import type { AgentPresetSettingsKey } from './locales.ts'
 import { NpcPresetForm, type NpcPresetChoices } from './NpcPresetForm.tsx'
+import { usePresetRoster } from './preset-roster.ts'
 import css from './AgentPresetsSection.module.css'
 
 /** Editable fields from the preset registry's shared configuration form. */
@@ -30,27 +31,15 @@ export interface AgentPresetsInjected {
   t: (key: AgentPresetSettingsKey) => string
 }
 
-type Roster = { status: 'loading' | 'error' } | { status: 'ready'; presets: readonly AgentPresetRow[] }
-
 /** Render the Host roster grouped by the origin of its display metadata. */
 export function AgentPresetsSection({
   close, usePresetSettings, list, selectDefault, createNpc, loadNpcChoices, startWithPreset, t,
 }: SettingsSectionOwnerProps & InjectFace<AgentPresetsInjected>) {
   const settings = usePresetSettings(value => value)
-  const [roster, setRoster] = useState<Roster>({ status: 'loading' })
-  const [retry, setRetry] = useState(0)
+  const { roster, retry } = usePresetRoster(list, settings.revision)
   const [saving, setSaving] = useState<string>()
   const [saveFailed, setSaveFailed] = useState(false)
   const [creating, setCreating] = useState(false)
-  useEffect(() => {
-    let current = true
-    void list().then(presets => {
-      if (current) setRoster({ status: 'ready', presets })
-    }, () => {
-      if (current) setRoster({ status: 'error' })
-    })
-    return () => { current = false }
-  }, [list, retry, settings.revision])
 
   const save = async (id: string): Promise<void> => {
     if (!settings.writable || settings.revision === undefined || saving !== undefined) return
@@ -91,7 +80,7 @@ export function AgentPresetsSection({
       {roster.status === 'error' && (
         <div className={css.status}>
           <p role="alert" className={css.error}>{t('loadFailed')}</p>
-          <Button size="sm" variant="outline" onClick={() => { setRoster({ status: 'loading' }); setRetry(value => value + 1) }}>
+          <Button size="sm" variant="outline" onClick={retry}>
             {t('retry')}
           </Button>
         </div>

@@ -22,21 +22,21 @@ it('unloads hook consumers with the status table and renders them again after it
   if (status === undefined) throw new Error(`${STATUS} is not in the roster`)
 
   expect(consumers()).toEqual([true, true])
-  expect(slotText('sidebar.workspaces')).toContain('Workspaces')
-  expect(slotText('main.conversation')).toContain('Choose a workspace to start')
+  expect(slotText('sidebar.workspaces')).toContain('NPC runtime environments')
+  expect(slotText('main.conversation')).toContain('Choose an NPC runtime environment to continue')
 
   await act(async () => { await status.update({ disabled: true }) })
   await client.flush()
 
   expect(consumers()).toEqual([false, false])
-  expect(slotText('sidebar.workspaces')).not.toContain('Workspaces')
-  expect(slotText('main.conversation')).not.toContain('Choose a workspace to start')
+  expect(slotText('sidebar.workspaces')).not.toContain('NPC runtime environments')
+  expect(slotText('main.conversation')).not.toContain('Choose an NPC runtime environment to continue')
 
   await act(async () => { await status.update({ disabled: false }) })
   await client.flush()
 
   expect(consumers()).toEqual([true, true])
-  expect(slotText('sidebar.workspaces')).toContain('Workspaces')
-  expect(slotText('main.conversation')).toContain('Choose a workspace to start')
+  expect(slotText('sidebar.workspaces')).toContain('NPC runtime environments')
+  expect(slotText('main.conversation')).toContain('Choose an NPC runtime environment to continue')
   expect(errors).not.toHaveBeenCalled()
 }, 60_000)

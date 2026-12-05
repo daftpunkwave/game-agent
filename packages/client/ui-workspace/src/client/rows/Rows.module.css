@@ -351,6 +351,18 @@
   background-color: var(--ui-alias-interactive-bg-hover);
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .projectRow,
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .sessionRow {
+  height: 36px;
+  border-radius: var(--ui-radius-sm);
+  transition: background-color var(--ds-transition-duration) ease-out;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .sessionRow.selected,
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .searchResultRow.selected {
+  background-color: var(--ui-specific-sidebar-nav-item-active);
+}
+
 /* Session drag insert marker: a leading chevron and 2px rule between rows,
    absolutely positioned so it neither resembles a row border nor changes layout. */
 .sessionRow.dropBefore,

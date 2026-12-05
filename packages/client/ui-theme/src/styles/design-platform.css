@@ -213,6 +213,7 @@ body {
   --ui-alias-button-info-hover: var(--ui-static-brand-400);
   --ui-alias-button-primary-dimmed: var(--ui-static-neutral-bluish-100);
   --ui-alias-button-primary-fill: var(--ui-alias-brand-primary);
+  --ui-alias-button-primary-foreground: var(--ui-alias-label-primary-foreground);
   --ui-alias-button-primary-hover: var(--ui-static-neutral-bluish-750);
   --ui-alias-button-tool-bar-fill-invisible: rgba(31, 31, 31, 0.36);
   --ui-alias-button-tool-bar-fill: rgba(84, 85, 87, 0.5);
@@ -472,6 +473,79 @@ body[data-ds-dark-theme] {
   --ui-specific-sidebar-nav-item-active-accent: var(--ui-static-neutral-bluish-800);
   --ui-specific-sidebar-nav-item-active: var(--ui-static-neutral-bluish-750);
   --ui-specific-tip: var(--ui-static-neutral-bluish-800);
+}
+
+/* Browser surfaces stay neutral; accent color identifies primary actions and selection, not every container. */
+html:not([data-platform], [data-windows-titlebar]) body {
+  --ui-alias-bg-base: #f7f8fa;
+  --ui-alias-bg-document-selection: color-mix(in srgb, var(--ui-alias-state-business-primary) 40%, transparent);
+  --ui-alias-bg-layer-1: #ffffff;
+  --ui-alias-bg-layer-2: #f1f3f7;
+  --ui-alias-bg-layer-3: #e7eaf0;
+  --ui-alias-border-l1: rgb(32 36 43 / 7%);
+  --ui-alias-border-l2: rgb(32 36 43 / 12%);
+  --ui-alias-border-l3: rgb(32 36 43 / 18%);
+  --ui-alias-border-l4: rgb(32 36 43 / 24%);
+  --ui-alias-brand-primary-new-colorprimary-new-color: var(--ui-alias-state-business-primary);
+  --ui-alias-button-elevated-fill: var(--ui-alias-bg-layer-1);
+  --ui-alias-button-floating-hover: var(--ui-alias-interactive-bg-hover-solid);
+  --ui-alias-button-primary-fill: #315dc2;
+  --ui-alias-button-primary-hover: #284da6;
+  --ui-alias-button-primary-foreground: var(--ui-alias-label-on-color);
+  --ui-alias-button-info-fill: var(--ui-alias-button-primary-fill);
+  --ui-alias-button-info-hover: var(--ui-alias-button-primary-hover);
+  --ui-alias-interactive-bg-active: rgb(32 36 43 / 10%);
+  --ui-alias-interactive-bg-hover: rgb(32 36 43 / 5%);
+  --ui-alias-interactive-bg-hover-solid: #e7eaf0;
+  --ui-alias-label-primary: #20242b;
+  --ui-alias-label-secondary: #606874;
+  --ui-alias-label-tertiary: #67707e;
+  --ui-alias-label-caption: var(--ui-alias-label-tertiary);
+  --ui-alias-label-primary-bluish: var(--ui-alias-state-business-primary);
+  --ui-alias-link: var(--ui-alias-state-business-primary);
+  --ui-alias-chart-messages: #577fcd;
+  --ui-alias-chart-tools: #8895ad;
+  --ui-alias-hovercard-state-done: #a3bdf6;
+  --ui-alias-trajectory-accent: var(--ui-alias-state-business-primary);
+  --ui-alias-state-business-primary: #315dc2;
+  --ui-alias-state-business-tertiary: #eaf0fd;
+  --ui-specific-bubble: var(--ui-alias-state-business-tertiary);
+  --ui-specific-bubble-highlight: #dce6fb;
+  --ui-specific-input-major: var(--ui-alias-bg-layer-2);
+  --ui-specific-selector: var(--ui-alias-interactive-bg-hover-solid);
+  --ui-specific-tip: var(--ui-alias-bg-layer-3);
+  --ui-specific-sidebar-fill: #eef0f4;
+  --ui-specific-sidebar-right-flash: var(--ui-alias-state-business-primary);
+  --ui-specific-sidebar-nav-item-active: #e0e4ec;
+  --ui-specific-sidebar-nav-item-active-accent: var(--ui-specific-sidebar-nav-item-active);
+  --ui-menu-surface-fill: rgb(255 255 255 / 97%);
+  --ui-alias-menu-group-header-fill: #f1f3f7;
+}
+
+html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
+  --ui-alias-bg-base: #17191d;
+  --ui-alias-bg-layer-1: #22252b;
+  --ui-alias-bg-layer-2: #292d35;
+  --ui-alias-bg-layer-3: #323743;
+  --ui-alias-border-l1: rgb(242 244 247 / 7%);
+  --ui-alias-border-l2: rgb(242 244 247 / 12%);
+  --ui-alias-border-l3: rgb(242 244 247 / 18%);
+  --ui-alias-border-l4: rgb(242 244 247 / 24%);
+  --ui-alias-interactive-bg-active: rgb(242 244 247 / 10%);
+  --ui-alias-interactive-bg-hover: rgb(242 244 247 / 5%);
+  --ui-alias-interactive-bg-hover-solid: #323743;
+  --ui-alias-label-primary: #f2f4f7;
+  --ui-alias-label-secondary: #b0b7c3;
+  --ui-alias-label-tertiary: #9fa9b7;
+  --ui-alias-chart-messages: #a3bdf6;
+  --ui-alias-chart-tools: #8895ad;
+  --ui-alias-state-business-primary: #a3bdf6;
+  --ui-alias-state-business-tertiary: #29364e;
+  --ui-specific-bubble-highlight: #344568;
+  --ui-specific-sidebar-fill: #1e2126;
+  --ui-specific-sidebar-nav-item-active: #303641;
+  --ui-menu-surface-fill: rgb(41 45 53 / 97%);
+  --ui-alias-menu-group-header-fill: #292d35;
 }
 
 /* Overlays without MenuSurface's opaque backing cannot blur page content over

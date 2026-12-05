@@ -369,7 +369,7 @@
   padding: 0 4px;
   border-radius: var(--ui-radius-xs);
   background: var(--ui-specific-sidebar-nav-item-active-accent);
-  color: var(--ui-alias-button-info-fill);
+  color: var(--ui-alias-state-business-primary);
   font-size: 11px;
   line-height: 18px;
   font-weight: 600;

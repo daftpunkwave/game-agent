@@ -383,7 +383,7 @@ describe('workspace browser rows', () => {
     expect(fireEvent.keyDown(row, { key: 'Enter' })).toBe(false)
     expect(fireEvent.keyDown(row, { key: ' ' })).toBe(false)
     expect(onToggle).toHaveBeenCalledTimes(2)
-    fireEvent.keyDown(screen.getByRole('button', { name: '在“Keyboard”中新建会话' }), { key: 'Enter' })
+    fireEvent.keyDown(screen.getByRole('button', { name: '在“Keyboard”中新建 NPC' }), { key: 'Enter' })
     expect(onToggle).toHaveBeenCalledTimes(2)
     expect(onCreate).not.toHaveBeenCalled()
   })
@@ -400,9 +400,9 @@ describe('workspace browser rows', () => {
         keys: ['Ctrl', 'N'], aria: 'Control+N', modified: true, conflicts: [], issue: null }} />)
 
     expect(screen.getByRole('treeitem').getAttribute('aria-expanded')).toBe('true')
-    expect(screen.getByRole('button', { name: '在“Project”中新建会话' }).getAttribute('aria-keyshortcuts')).toBe('Control+N')
-    expect(screen.getByRole('button', { name: '在“Project”中新建会话' }).querySelector('svg')?.getAttribute('width')).toBe('14')
-    fireEvent.click(screen.getByRole('button', { name: '在“Project”中新建会话' }))
+    expect(screen.getByRole('button', { name: '在“Project”中新建 NPC' }).getAttribute('aria-keyshortcuts')).toBe('Control+N')
+    expect(screen.getByRole('button', { name: '在“Project”中新建 NPC' }).querySelector('svg')?.getAttribute('width')).toBe('14')
+    fireEvent.click(screen.getByRole('button', { name: '在“Project”中新建 NPC' }))
     expect(onCreate).toHaveBeenCalledOnce()
     expect(onToggle).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Project'))
@@ -650,7 +650,7 @@ describe('workspace browser rows', () => {
     fireEvent.contextMenu(screen.getByRole('treeitem'), { clientX: 36, clientY: 48 })
     expect(openMenu).toHaveBeenLastCalledWith(target, { x: 36, y: 48 })
     expect(renderFactorySlot).toHaveBeenLastCalledWith('contextMenu.button', {
-      target, label: '工作区“Project”的操作', className: rowCss.iconButton,
+      target, label: '运行环境“Project”的操作', className: rowCss.iconButton,
     })
     expect(onToggle).not.toHaveBeenCalled()
     view.rerender(<ProjectRowItem group={group} onToggle={onToggle} onCreate={vi.fn()} t={t}
@@ -672,12 +672,12 @@ describe('workspace browser rows', () => {
     const view = render(<ProjectRowItem {...props} useWorkspaceAccess={useWorkspaceAccess} />)
     expect(useWorkspaceAccess).toHaveBeenCalledWith(wid('project'), 'session/create')
     // Mutations stay gated while the menu remains available for file-manager and plugin actions.
-    expect(screen.queryByRole('button', { name: '在“Project”中新建会话' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '在“Project”中新建 NPC' })).toBeNull()
     expect(screen.getByRole('treeitem').getAttribute('draggable')).toBe('false')
-    expect(screen.getByRole('button', { name: '工作区“Project”的操作' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '运行环境“Project”的操作' })).toBeTruthy()
     allowed.clear()
     view.rerender(<ProjectRowItem {...props} useWorkspaceAccess={useWorkspaceAccess} />)
-    expect(screen.getByRole('button', { name: '工作区“Project”的操作' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: '运行环境“Project”的操作' })).toBeTruthy()
 
     // Every answer allowed restores the button, the full menu, and the drag handle.
     for (const endpoint of ['session/create', 'workspace/rename', 'workspace/delete', 'workspace/insertBefore']) {
@@ -685,7 +685,7 @@ describe('workspace browser rows', () => {
     }
     view.rerender(<ProjectRowItem {...props} useWorkspaceAccess={useWorkspaceAccess} />)
     expect(screen.getByRole('treeitem').getAttribute('draggable')).toBe('true')
-    fireEvent.click(screen.getByRole('button', { name: '在“Project”中新建会话' }))
+    fireEvent.click(screen.getByRole('button', { name: '在“Project”中新建 NPC' }))
     expect(props.onCreate).toHaveBeenCalledExactlyOnceWith(props.group.workspaceId)
   })
 
@@ -698,7 +698,7 @@ describe('workspace browser rows', () => {
     render(<ProjectRowItem group={group} onToggle={vi.fn()} onCreate={vi.fn()} t={t}
       useWorkspaceAccess={useWorkspaceAccess} />)
     expect(useWorkspaceAccess).not.toHaveBeenCalled()
-    expect(screen.queryByRole('button', { name: /新建会话/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /新建 NPC/ })).toBeNull()
     expect(fireEvent.contextMenu(screen.getByRole('treeitem'))).toBe(true)
   })
 
@@ -769,7 +769,7 @@ describe('workspace browser rows', () => {
       }
       render(<ProjectRowItem group={group} onToggle={vi.fn()} onCreate={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
-      const create = screen.getByRole('button', { name: '在“Project”中新建会话' })
+      const create = screen.getByRole('button', { name: '在“Project”中新建 NPC' })
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       act(() => { vi.advanceTimersByTime(800) })
       expect(screen.getByText('/projects/project')).toBeTruthy()
@@ -781,7 +781,7 @@ describe('workspace browser rows', () => {
         fireEvent.keyDown(document, { key: 'Tab' })
         fireEvent.focus(create)
       }
-      expect(screen.getByRole('tooltip').textContent).toBe('新会话')
+      expect(screen.getByRole('tooltip').textContent).toBe('新建 NPC')
       expect(screen.getByText('/projects/project')).toBeTruthy()
 
       if (trigger === 'hover') fireEvent.pointerLeave(create, { relatedTarget: row })
@@ -802,11 +802,11 @@ describe('workspace browser rows', () => {
       }
       render(<ProjectRowItem group={group} onToggle={vi.fn()} onCreate={vi.fn()} t={t} />)
       const row = screen.getByRole('treeitem')
-      const create = screen.getByRole('button', { name: '在“Project”中新建会话' })
+      const create = screen.getByRole('button', { name: '在“Project”中新建 NPC' })
       fireEvent.pointerEnter(row.parentElement as HTMLElement)
       fireEvent.pointerEnter(create)
       act(() => { vi.advanceTimersByTime(1000) })
-      expect(screen.getByRole('tooltip').textContent).toBe('新会话')
+      expect(screen.getByRole('tooltip').textContent).toBe('新建 NPC')
       expect(screen.getByText('/projects/project')).toBeTruthy()
 
       fireEvent.pointerLeave(create, { relatedTarget: row })
@@ -879,7 +879,7 @@ describe('workspace browser rows', () => {
       sessionCount: 0, expanded: false, containsCurrent: false, sessions: [],
     }
     render(<ProjectRowItem group={group} onToggle={vi.fn()} onCreate={vi.fn()} t={t} />)
-    expect(screen.queryByRole('button', { name: /工作区/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /运行环境/ })).toBeNull()
   })
 
   it('blank New Session rows carry no menu, no time label, and no hover-card time', () => {
@@ -901,7 +901,7 @@ describe('workspace browser rows', () => {
       const wrapper = screen.getByRole('treeitem').parentElement as HTMLElement
       fireEvent.pointerEnter(wrapper)
       act(() => { vi.advanceTimersByTime(800) })
-      expect(screen.getAllByText('新会话').length).toBeGreaterThanOrEqual(2)
+      expect(screen.getAllByText('新建 NPC').length).toBeGreaterThanOrEqual(2)
       expect(screen.getByText('空闲')).toBeTruthy()
       expect(screen.queryByText('刚刚')).toBeNull()
       expect(screen.getByText('空闲').closest('[role="button"]')).toBeNull()
@@ -938,7 +938,7 @@ describe('workspace browser rows', () => {
 
     it('shows the directory on a blank New Session card', () => {
       hoverCard({ ...located, blank: true })
-      expect(screen.getAllByText('新会话')).toHaveLength(2)
+      expect(screen.getAllByText('新建 NPC')).toHaveLength(2)
       expect(screen.getByText('~/project')).toBeTruthy()
     })
   })
@@ -1323,7 +1323,7 @@ describe('workspace browser rows', () => {
     // A blank placeholder has no content to rename: double-click is inert.
     view.rerender(<SessionNodeItem node={{ ...node, blank: true }} currentId={undefined} now={0}
       onOpen={onOpen} onRenameRequest={onRenameRequest} t={t} />)
-    realDoubleClick(screen.getByText('新会话'))
+    realDoubleClick(screen.getByText('新建 NPC'))
     expect(onRenameRequest).toHaveBeenCalledOnce()
   })
 
