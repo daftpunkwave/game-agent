@@ -18,8 +18,8 @@
   en: 57bb1bdaa3c6d581
   zh: 3bdac800851030d6
 /game-agent-client-ui-theme/use-this-package/appearance-and-font-size:
-  en: 7286fde10cfb3168
-  zh: 6eecad4203499f44
+  en: 3eb6f50ae8716ced
+  zh: db93a07c300c219c
 /game-agent-client-ui-theme/use-this-package/fonts:
   en: b45d5b48ca799c3a
   zh: af65514b3759204f
@@ -30,11 +30,11 @@
   en: 818f186701419e51
   zh: 86c31d87b97b8917
 /game-agent-client-ui-theme/understand-the-implementation:
-  en: aeb50add1a0c5edf
-  zh: 61cc6648c8657e82
+  en: 1226f3c8893f1540
+  zh: 32aecd267cf1c9b4
 /game-agent-client-ui-theme/understand-the-implementation/stylesheets:
-  en: 6195e2d8c52ca983
-  zh: 4fc327627156a22f
+  en: 1ec4638e7a79af85
+  zh: e7de127cff572883
 /game-agent-client-ui-theme/understand-the-implementation/scrollbar-rebinding:
   en: 57e0eb12eb0ca1ca
   zh: 59f7cc112f883f4e
@@ -51,8 +51,8 @@
   en: ca75c51c89c2c9b0
   zh: de54f3467ef3b9be
 /game-agent-client-ui-theme/known-limitations-and-deferred-work:
-  en: 2388061abb1dd40f
-  zh: 1a4ad9a8e12472df
+  en: 2967b13e912e3bd1
+  zh: 6c0606ff35e81d37
 /game-agent-client-ui-theme/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 3bb0c20c93f16f98

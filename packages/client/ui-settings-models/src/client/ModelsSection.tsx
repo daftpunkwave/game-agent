@@ -468,7 +468,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
             && row.apiKeyEnv !== undefined
             && row.credential?.configured === false
           return (
-            <li key={row.entry.provider} className={styles['rowCard']}>
+            <li key={row.entry.provider} className={styles['providerRow']}>
               <div className={styles['rowHead']}>
                 <span className={styles['rowIdentity']}>
                   <span className={styles['rowName']}>{row.entry.displayName}</span>
@@ -487,25 +487,19 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                       </span>
                     )
                     : null}
-                  {credentialConfigured
+                  {credentialConfigured || credentialMissing
                     ? (
-                      <span
-                        className={`${styles['credentialDot']} ${styles['credentialDotConfigured']}`}
-                        role="img"
-                        aria-label={t('credentialConfigured')}
-                        title={t('credentialConfigured')}
-                      />
-                    )
-                    : credentialMissing
-                      ? (
+                      <span className={styles['credentialStatus']}>
                         <span
-                          className={`${styles['credentialDot']} ${styles['credentialDotMissing']}`}
+                          className={`${styles['credentialDot']} ${styles[credentialConfigured ? 'credentialDotConfigured' : 'credentialDotMissing']}`}
                           role="img"
-                          aria-label={t('credentialMissing')}
-                          title={t('credentialMissing')}
+                          aria-label={t(credentialConfigured ? 'credentialConfigured' : 'credentialMissing')}
+                          title={t(credentialConfigured ? 'credentialConfigured' : 'credentialMissing')}
                         />
-                      )
-                      : null}
+                        {t(credentialConfigured ? 'credentialConfigured' : 'credentialMissing')}
+                      </span>
+                    )
+                    : null}
                 </span>
                 <span className={styles['rowActions']}>
                   {/* The account catalog comes from the account listing; its model overrides live in game-agent.patch.yml. */}
@@ -650,6 +644,7 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                       namespace={draft.namespace}
                       schema={schema}
                       settingsPath={draft.target.settingsPath}
+                      endpointRequired={addRow !== undefined && needsMessagesEndpoint(addRow)}
                       operations={operations}
                       {...draft.target.defaultBaseURL === undefined ? {} : { defaultBaseURL: draft.target.defaultBaseURL }}
                       {...draft.target.baseURLEnv === undefined ? {} : { baseURLEnv: draft.target.baseURLEnv }}
@@ -710,7 +705,8 @@ function Loaded({ injected, renderSlot }: { injected: ModelsSectionFace; renderS
                   onClick={() => {
                     if (controller.store.getSnapshot().status !== 'ready') return
                     const first = addable[0]
-                    const initial: AddMode = catalogEnabled ? 'catalog' : 'custom'
+                    const initial: AddMode = compatible !== undefined && customEnabled
+                      ? 'custom' : catalogEnabled ? 'catalog' : 'custom'
                     setSavedTarget(undefined)
                     setEditing(first === undefined ? undefined : targetOf(first.row))
                     setAddMode(initial)

@@ -25,7 +25,7 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
-挂载 `@game-agent/agent-preset-registry` 即可管理通过 [`@game-agent/agent-preset`](../agent-preset/README.zh.md)、`ctx.agentPresets.register()` 或 `npcPresets` 声明的预设。注册表为新建 Agent 绑定预设，并提供 `agentPreset` 会话投影及 Typert Remote 接口（`list`、`read`、`select`、`tools`）。
+挂载 `@game-agent/agent-preset-registry` 即可管理通过 [`@game-agent/agent-preset`](../agent-preset/README.zh.md)、`ctx.agentPresets.register()` 或 `npcPresets` 声明的预设。注册表为新建 Agent 绑定预设，并提供 `agentPreset` 会话投影及 Typert Remote 接口（`list`、`read`、`select`、`tools`、`availableTools`）。
 
 ### 何时选用
 
@@ -48,7 +48,7 @@ kind: "package-reference"
 | `selectedDefault` | `Volatile<string \| undefined>` | `undefined` | 可选的用户级默认预设覆盖值，由 `defaultId` 读取 |
 | `npcPresets` | `Volatile<Record<string, NpcPresetProfile>>` | `{}` | 由以 `npc-` 开头的 ID 索引的 NPC 预设 |
 
-在 Web profile 的 **设置 → Agent 预设** 中，可为单个 NPC 或一类 NPC 创建预设。可配置目标、人设、执行模式，以及可选的模型、权限预设和允许使用的工具。应用不同的 NPC 预设会创建新会话，并为该会话设置模型和权限。显式留空工具清单时，NPC 无法使用任何实际工具能力。
+在 Web profile 的 **设置 → Agent 预设** 中，可为单个 NPC 或一类 NPC 创建预设。可配置目标、人设、执行模式，以及可选的模型、权限预设和允许使用的工具。应用不同的 NPC 预设会创建新会话，并为该会话设置模型和权限。显式留空工具清单时，NPC 无法使用任何实际工具能力。`availableTools(preset)` 不创建 Agent，而是读取当前预设持有的作用域，应用该作用域的工具限制与同名覆盖，并在读取后释放引用。结果描述已注册能力，不代表当前步骤已启用或已获执行许可。省略 `model` 时继承宿主的模型选择；显式覆盖必须同时包含提供商和模型标识。
 
 <a id="composing-a-child-agent"></a>
 ### 组合子 agent

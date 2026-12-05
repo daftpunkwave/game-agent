@@ -1,108 +1,60 @@
-/* GoalBar: the second standalone card in the composer context stack (Figma
-   1236:32276). Its dock column (card cap minus four insets) matches Todo and
-   the Queue panel. */
-
-.dock {
-  box-sizing: border-box;
-  width: calc(
-    100% -
-    var(--game-agent-composer-side-clearance) -
-    var(--game-agent-composer-side-clearance) -
-    var(--game-agent-composer-dock-inset) -
-    var(--game-agent-composer-dock-inset) -
-    var(--game-agent-composer-dock-inset) -
-    var(--game-agent-composer-dock-inset)
-  );
-  margin: 0 auto;
-}
+/* Goal controls are unboxed content in the Session panel, not composer chrome. */
+.dock { box-sizing: border-box; min-width: 0; width: 100%; }
 
 .bar {
-  position: relative;
-  isolation: isolate;
-  box-sizing: border-box;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: 'glyph label actions' 'objective objective objective' 'error error error';
   align-items: center;
-  gap: 10px;
-  width: 100%;
-  max-width: calc(var(--game-agent-composer-card-max-width) - 4 * var(--game-agent-composer-dock-inset));
-  height: 36px;
-  margin: 0 auto;
-  padding: 4px 5px 4px 12px;
-  border: 0;
-  --ui-elevation-stroke-color: var(--ui-alias-border-l1);
-  border-radius: var(--ui-radius-md);
-  box-shadow: var(--ui-elevation-panel);
+  gap: var(--ui-space-2);
+  min-width: 0;
+  padding: var(--ui-space-1) var(--ui-space-2) var(--ui-space-2);
+  box-sizing: border-box;
 }
 
-.bar::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--ui-specific-menu);
-  backdrop-filter: var(--ui-menu-backdrop-filter);
-  content: '';
-  pointer-events: none;
-}
-
-.goalGlyph {
-  display: inline-flex;
-  flex: none;
-  color: var(--ui-alias-label-tertiary);
-}
-
-/* Matches the Todo/Queue panel titles (13/24 medium, primary) so the three
-   composer-stack cards read as one family. */
+.goalGlyph { grid-area: glyph; display: inline-flex; color: var(--ui-alias-label-secondary); }
 .label {
-  flex: none;
-  font-size: 13px;
-  line-height: 24px;
-  font-weight: 500;
+  grid-area: label;
+  min-width: 0;
   color: var(--ui-alias-label-primary);
+  font: var(--ui-font-xs-strong-13);
+  overflow-wrap: anywhere;
 }
 
 .objective {
-  flex: 1;
+  grid-area: objective;
   min-width: 0;
-  overflow: hidden;
-  font-size: 13px;
-  line-height: 20px;
-  color: var(--ui-alias-label-primary-dimmed);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: var(--ui-alias-label-secondary);
+  font: var(--ui-font-xs-13);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
 
 .error {
-  flex: 1;
+  grid-area: error;
   min-width: 0;
-  overflow: hidden;
   color: var(--ui-alias-state-error-primary);
-  font-size: 12px;
-  line-height: 20px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font: var(--ui-font-xxs-12);
+  overflow-wrap: anywhere;
 }
 
-/* ---- Inline edit form ---- */
-
-/* The edit strip grows with a multi-line objective; actions stay on the last line. */
 .editBar {
-  height: auto;
-  min-height: 36px;
-  align-items: flex-end;
-  /* The editor scrolls inside this elevated menu-surface strip. */
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   --game-agent-scrollbar-thumb: var(--ui-alias-scrollbar-bg-l2);
   --game-agent-scrollbar-thumb-hover: var(--ui-alias-scrollbar-hover-l2);
 }
 
-/* ---- Icon actions ---- */
-
 .actions {
+  grid-area: actions;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  flex: none;
+  gap: var(--ui-space-1);
 }
+
+.editBar .actions { justify-content: flex-end; }
 
 .iconBtn {
   display: inline-flex;
@@ -112,21 +64,29 @@
   height: 28px;
   padding: 0;
   border: none;
-  border-radius: 999px;
-  corner-shape: round;
+  border-radius: var(--ui-radius-sm);
   background: transparent;
-  color: var(--ui-alias-label-tertiary);
+  color: var(--ui-alias-label-secondary);
   cursor: pointer;
 }
 
+.iconBtn:focus-visible {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
 @media (hover: hover) {
-  .iconBtn:hover {
+  .iconBtn:hover:not(:disabled) {
     background: var(--ui-alias-interactive-bg-hover);
-    color: var(--ui-alias-label-secondary);
+    color: var(--ui-alias-label-primary);
   }
 }
 
-.iconBtn:disabled {
-  opacity: 0.4;
-  cursor: default;
+.iconBtn:active:not(:disabled) { background: var(--ui-alias-interactive-bg-active); }
+.iconBtn:disabled { opacity: 0.4; cursor: default; }
+
+@media (pointer: coarse) {
+  .bar { grid-template-areas: 'glyph label label' 'objective objective objective' 'actions actions actions' 'error error error'; }
+  .actions { justify-content: flex-end; }
+  .iconBtn { width: var(--ui-control-height-touch); height: var(--ui-control-height-touch); }
 }

@@ -21,13 +21,29 @@
   --ui-radius-lg: 16px;
   --ui-radius-xl: 20px;
   --ui-radius-panel: 28px;
+  --ui-radius-pill: 999px;
+  --ui-font-weight-heading: 600;
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-space-6: 24px;
+  --ui-space-8: 32px;
+  --ui-control-height: 36px;
+  --ui-control-height-touch: 44px;
 }
 
-/* Use the browser's UI face and the shared overlay radius in the Web shell. */
+/* Browser controls retain the platform font and a nested, desktop-scale radius family. */
 html:not([data-platform], [data-windows-titlebar]) {
-  --game-agent-font-family-text-default: system-ui, 'Segoe UI', 'PingFang SC',
+  --game-agent-font-family-text-default: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
     'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif;
-  --ui-radius-panel: var(--ui-radius-lg);
+  --ui-radius-sm: 8px;
+  --ui-radius-md: 10px;
+  --ui-radius-lg: 14px;
+  --ui-radius-xl: 16px;
+  --ui-radius-panel: 24px;
+  font-optical-sizing: auto;
   --ds-transition-duration: 160ms;
   --ds-ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -44,8 +60,17 @@ html:not([data-platform], [data-windows-titlebar]) {
 body {
   --ui-font-family: var(--game-agent-font-family-text, var(--game-agent-font-family-text-default)), var(--game-agent-font-family-text-default);
   --ds-font-family-code: var(--game-agent-font-family-code, var(--game-agent-font-family-code-default)), var(--game-agent-font-family-code-default);
-  --ui-alias-settings-card-fill: var(--ui-alias-bg-layer-2);
-  --ui-alias-settings-card-stroke: var(--ui-alias-border-l4);
+  --ui-alias-settings-card-fill: var(--ui-alias-bg-layer-1);
+  --ui-alias-settings-card-stroke: var(--ui-alias-border-l2);
+  /* Unsupported browsers and native windows retain opaque, unfiltered materials. */
+  --ui-alias-glass-sheet-fill: var(--ui-alias-bg-layer-2);
+  --ui-alias-glass-sidebar-fill: var(--ui-specific-sidebar-fill);
+  --ui-alias-glass-highlight: transparent;
+  --ui-alias-glass-shadow: transparent;
+  --ui-alias-label-glass-secondary: var(--ui-alias-label-secondary);
+  --ui-glass-backdrop-filter: none;
+  --ui-glass-sheen: none;
+  --ui-glass-inner-shadow: none;
 }
 
 [data-game-agent-automatic-focus]:focus,

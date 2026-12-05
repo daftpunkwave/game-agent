@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount `@game-agent/agent-preset-registry` to manage preset definitions declared via [`@game-agent/agent-preset`](../agent-preset/README.md), `ctx.agentPresets.register()`, or `npcPresets`. The registry binds newly created Agents and exposes the `agentPreset` session projection and Typert Remote endpoints (`list`, `read`, `select`, `tools`).
+Mount `@game-agent/agent-preset-registry` to manage preset definitions declared via [`@game-agent/agent-preset`](../agent-preset/README.md), `ctx.agentPresets.register()`, or `npcPresets`. The registry binds newly created Agents and exposes the `agentPreset` session projection and Typert Remote endpoints (`list`, `read`, `select`, `tools`, `availableTools`).
 
 ### When to choose it
 
@@ -48,7 +48,7 @@ Mount the registry with a required `default` preset identifier:
 | `selectedDefault` | `Volatile<string \| undefined>` | `undefined` | Optional user-selected default overriding `default` via `defaultId` |
 | `npcPresets` | `Volatile<Record<string, NpcPresetProfile>>` | `{}` | Managed NPC definitions keyed by an `npc-` ID |
 
-In the Web profile, create a preset in **Settings → Agent presets** for either one NPC or a class of NPCs. Set the objective, persona, execution mode, and optional model, permission preset, and allowed tools. Applying a different NPC preset starts a fresh session with its own model and permission selection. An explicit empty tool list grants no end capabilities.
+In the Web profile, create a preset in **Settings → Agent presets** for either one NPC or a class of NPCs. Set the objective, persona, execution mode, and optional model, permission preset, and allowed tools. Applying a different NPC preset starts a fresh session with its own model and permission selection. An explicit empty tool list grants no end capabilities. `availableTools(preset)` inspects the current retained scope without creating an Agent, applies scoped restrictions and shadowing, and releases the lease after reading. The result describes registered capabilities, not step-time admission or permission to execute. Omitting `model` inherits the Host selection; an explicit override must contain both provider and model identifiers.
 
 <a id="composing-a-child-agent"></a>
 ### Composing a child agent

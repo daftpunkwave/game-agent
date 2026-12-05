@@ -360,11 +360,11 @@ export const IconApiOutlineRegular = productIcon('api-outline', 'regular')
 /** Medium IconApiOutline artwork with a 1.3px stroke. */
 export const IconApiOutlineMedium = productIcon('api-outline', 'medium')
 
-/** Regular one-pixel IconPersonalizationOutline artwork. */
-export const IconPersonalizationOutlineRegular = productIcon('personalization-outline', 'regular')
+/** Regular one-pixel IconSettingsAdjustmentsOutline artwork. */
+export const IconSettingsAdjustmentsOutlineRegular = productIcon('settings-adjustments-outline', 'regular')
 
-/** Medium IconPersonalizationOutline artwork with a 1.3px stroke. */
-export const IconPersonalizationOutlineMedium = productIcon('personalization-outline', 'medium')
+/** Medium IconSettingsAdjustmentsOutline artwork with a 1.3px stroke. */
+export const IconSettingsAdjustmentsOutlineMedium = productIcon('settings-adjustments-outline', 'medium')
 
 /** Regular one-pixel IconProjectAddOutline artwork. */
 export const IconProjectAddOutlineRegular = productIcon('project-add-outline', 'regular')

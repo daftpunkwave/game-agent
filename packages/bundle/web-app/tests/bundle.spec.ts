@@ -58,6 +58,15 @@ describe('game-agent web-app bundle', () => {
     expect(rows.find(row => row.id === 'web-runtime')).toMatchObject({ name: '@game-agent/web-app', inject: ['webStartup'] })
   })
 
+  it('starts with operator-configured models and no recommendation service or browser contribution', () => {
+    expect(patches.find(patch => patch.id === 'llm-messages')?.config).toEqual({ allowUnconfigured: true, models: [] })
+    expect(rows.find(row => row.id === 'ui-settings-models')?.config).toEqual({ credentialOnboarding: false })
+    expect(rows.map(row => row.name)).not.toContain('@game-agent/action-cards')
+    expect(rows.map(row => row.name)).not.toContain('@game-agent/client-ui-action-cards')
+    expect(manifest.dependencies?.['@game-agent/action-cards']).toBeUndefined()
+    expect(manifest.dependencies?.['@game-agent/client-ui-action-cards']).toBeUndefined()
+  })
+
   it('mounts file-delivery guidance together with the present tool', () => {
     expect(rows.find(row => row.id === 'deliverable-file-references')).toMatchObject({ name: '@game-agent/deliverable-file-references' })
     expect(rows.find(row => row.id === 'present')).toMatchObject({ name: '@game-agent/tool-present' })
@@ -67,7 +76,7 @@ describe('game-agent web-app bundle', () => {
   it('mounts only browser plugins besides its Host service rows, each declaring a web client', () => {
     // These profile-specific rows execute on the Host. The remaining rows must declare a browser client.
     const hostRows = new Set([
-      'web-startup', 'web-runtime', 'client-hmr', 'settings-controller', 'mcp-manager', 'message-feedback', 'action-cards',
+      'web-startup', 'web-runtime', 'client-hmr', 'settings-controller', 'mcp-manager', 'message-feedback',
       'deliverable-file-references', 'present', 'workspace-changes', 'terminal-controller',
       'llm-compatible-providers', 'agent-presets', 'agent-preset-standard', 'agent-preset-ptc',
     ])

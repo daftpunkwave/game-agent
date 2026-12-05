@@ -1,5 +1,5 @@
 ---
-description: "Goal surface for the Web GUI: the composer-context strip that shows the current goal and edits, pauses, resumes, or clears it; for users and maintainers of the goal experience."
+description: "Goal surface for the Web GUI: the Session-panel section that shows the current goal and edits, pauses, resumes, or clears it; for users and maintainers of the goal experience."
 kind: "package-reference"
 ---
 
@@ -25,7 +25,7 @@ The Web GUI goal surface shows both the durable goal state and its current proce
 <a id="use-this-package"></a>
 ## Use this package
 
-Mount this plugin alongside `ui-conversation` and the goal domain package; the strip then appears as the second card in the composer-context stack (after Todo, before Queue) whenever the session has a goal. Todo and Goal use the same panel elevation above the composer. The strip orders its actions edit, clear, then pause or resume, matching the Queue rows' edit and remove positions. An armed active goal offers pause, shown disabled until its activation is known; an active-but-disarmed, paused, or blocked goal offers resume; edit rewrites the objective in the ui-primitives `InlineEditor`, so multi-line objectives survive editing; clear removes the goal and suppresses the strip until the projection catches up.
+Mount this plugin alongside `ui-conversation`, `ui-session-panel`, and the goal domain package. The current goal appears in the right Session panel as an unboxed section (`id: goal`, `order: 20`), after the task section; it no longer occupies the composer dock. The objective wraps in full, and the section orders its actions edit, clear, then pause or resume. An armed active goal offers pause, shown disabled until its activation is known; an active-but-disarmed, paused, or blocked goal offers resume. Edit rewrites the objective in the ui-primitives `InlineEditor`, preserving multi-line objectives; clear removes the goal and suppresses its section until the projection catches up. Narrow Chat frames use the panel's existing header-toggle overlay.
 
 ### The command-input bubble
 
@@ -33,7 +33,7 @@ Each durable `/goal` run projects as a right-aligned user-style bubble labeled `
 
 ### Failures
 
-A rejected mutation surfaces the Remote error inline on the strip; loading, absent, completed, and successfully cleared goals render nothing.
+A rejected mutation surfaces the Remote error inline in the section; loading, absent, completed, and successfully cleared goals render nothing.
 
 -----
 
@@ -43,7 +43,7 @@ A rejected mutation surfaces the Remote error inline on the strip; loading, abse
 <details>
 <summary>Implementation internals — click to expand</summary>
 
-The durable goal arrives through `useProjection('goal')` (seeded by the history tail page and updated by `session/projection` frames). The inject face carries a registrant-private activation hook source plus the four mutation verbs. That source starts only while the framework hook observes it, reads `ctx.remote.goals.get`, subscribes to `goal/activation-changed`, and refreshes on running-state or connection resets. Live-event epochs invalidate in-flight reads, so a stale HTTP result cannot overwrite a newer activation edge; running refreshes retain the last known activation until the read resolves. The strip owns no domain store or cross-plugin cache. Each mutation reads the CAS ref from the session's current projected value at call time, and the RPC's compare-and-set is the staleness guard. The strip single-flights mutations synchronously because a pending render cannot fence same-frame clicks. The command-input projection is a separate Conversation Definition that builds a `command-input` Chat Node before the generic command result Node; it never creates `user/message` or a model turn.
+The durable goal arrives through `useProjection('goal')` (seeded by the history tail page and updated by `session/projection` frames). The inject face carries a registrant-private activation hook source plus the four mutation verbs. That source starts only while the framework hook observes it, reads `ctx.remote.goals.get`, subscribes to `goal/activation-changed`, and refreshes on running-state or connection resets. Live-event epochs invalidate in-flight reads, so a stale HTTP result cannot overwrite a newer activation edge; running refreshes retain the last known activation until the read resolves. The section owns no domain store or cross-plugin cache. Each mutation reads the CAS ref from the session's current projected value at call time, and the RPC's compare-and-set is the staleness guard. The strip single-flights mutations synchronously because a pending render cannot fence same-frame clicks. The command-input projection is a separate Conversation Definition that builds a `command-input` Chat Node before the generic command result Node; it never creates `user/message` or a model turn.
 
 Activation reads hold a temporary `goalActivation` Client reference and send `goals.get` only after that Session's initial history open succeeds. A stale binding or failed open sends no RPC. Rejected reads are logged without changing the projected goal or last known activation; the temporary reference is released when the read settles.
 
@@ -57,7 +57,8 @@ Activation reads hold a temporary `goalActivation` Client reference and send `go
 Read these pages when the goal surface is not enough. They move from the browser strip to the goal domain and the slots it fills.
 
 - [game-agent-goal](../../goal/goal/README.md) — the goal domain, projection, and `/goal` command this surface reads and mutates.
-- [ui-conversation](../ui-conversation/README.md) — declares the `conversation.input.dock` slot and owns the composer.
+- [ui-session-panel](../ui-session-panel/README.md) — declares the `conversation.session.panel.section` slot and owns its placement.
+- [ui-conversation](../ui-conversation/README.md) — owns the Conversation and its composer.
 - [Client package map](../README.md) — adjacent browser UI packages.
 
 -----

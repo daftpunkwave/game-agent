@@ -20,13 +20,6 @@
 - id: hmr
   disabled: true
 
-# SDK clients receive action-card blocks in the final response. Card kinds list
-# their skills through this service; a patch setting config.enabled to false
-# omits those skills.
-- insert:
-    - id: action-cards
-      name: '@game-agent/action-cards'
-
 # Share native desktop tools and model context without starting a Web server.
 - insert:
     - id: connection

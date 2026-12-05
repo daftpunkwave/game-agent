@@ -14,9 +14,17 @@ import type {
   ToolResultMessage,
   ToolSchema,
   UserMessage,
+  ContextFormed,
 } from '@game-agent/llm'
 import type { TypertResource } from '@game-agent/typert-protocol'
 import type { JsonValue } from '@game-agent/util-values'
+
+declare module '@game-agent/llm' {
+  interface MessageSourceMap {
+    /** Read-only source metadata for historical notices; their recorded text is preserved. */
+    'action-cards': { kind: 'action-cards'; through: SessionSeq } & ContextFormed
+  }
+}
 
 /** Identifies one session in the store (and its persistence artifacts). */
 export type SessionId = Branded<'SessionId'>
@@ -296,6 +304,13 @@ export type RequestHeaderReason = 'initial' | 'resume' | 'change' | 'series'
  * compact raw streams so persistence stores one durable settlement per attempt.
  */
 export interface SessionEventMap {
+  /** Historical decisions remain readable; no runtime producer or Client projection is registered. */
+  'action-cards/decision': {
+    readonly cardId: Branded<'ActionCardId'>
+    readonly action: string
+    readonly phase: string
+    readonly data?: Readonly<Record<string, JsonValue>> | undefined
+  }
   /**
    * Opens turn `turn` before the loop claims queued input or runs pre-step.
    * Rejection, empty input, cancellation, or failure may close it with no

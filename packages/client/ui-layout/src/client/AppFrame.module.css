@@ -65,8 +65,26 @@
   border-right: 0.5px solid var(--ui-alias-border-l3);
 }
 
-:global(:where(html:not([data-platform], [data-windows-titlebar]))) .frame:not([data-sidebar-drawer]) .sidebarCol {
-  border-right-width: 1px;
+/* The browser rail and drawer share one material below their controls. Filtering
+   this background rather than the column leaves fixed menus viewport-anchored. */
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .sidebarCol {
+  position: relative;
+  isolation: isolate;
+  background: none;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .sidebarCol::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ui-alias-glass-sidebar-fill);
+  background-image: var(--ui-glass-sheen);
+  box-shadow: var(--ui-glass-inner-shadow);
+  -webkit-backdrop-filter: var(--ui-glass-backdrop-filter);
+  backdrop-filter: var(--ui-glass-backdrop-filter);
+  pointer-events: none;
 }
 
 .centerCol {

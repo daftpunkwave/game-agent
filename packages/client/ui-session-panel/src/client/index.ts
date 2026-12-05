@@ -19,6 +19,7 @@ import { PanelFold } from './PanelFold.tsx'
 import { ProjectRow } from './ProjectRow.tsx'
 import { SessionPanel } from './SessionPanel.tsx'
 import { SessionPanelToggle } from './SessionPanelToggle.tsx'
+import { TodoSection } from './TodoPanel.tsx'
 import { ENVIRONMENT_SECTION_ID, sectionSource } from './sections.ts'
 import type { ProjectRowInjected, SessionPanelInjected, SessionPanelToggleInjected } from './slots.ts'
 import { SessionPanelState } from './visibility.ts'
@@ -99,6 +100,14 @@ export function apply(ctx: ClientContext): void {
       'conversation.session.panel.environment.row': { kind: 'list', scope: 'session' },
     },
   }, EnvironmentSection))
+
+  ctx.slots.inject('conversation.session.panel.section', () => ctx.slots.register({
+    name: 'conversation.session.panel.section',
+    id: 'todo',
+    order: 10,
+    label: () => t('todo.title'),
+    locale: NS,
+  }, TodoSection))
 
   ctx.slots.inject('conversation.session.panel.environment.row', () => ctx.slots.register({
     name: 'conversation.session.panel.environment.row',

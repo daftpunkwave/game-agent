@@ -274,6 +274,20 @@ export class AgentPresetRegistry extends TypertRemoteService {
     return (this.owner.get('tools')?.definitions().map(tool => tool.name) ?? []).sort(compareCodeUnits)
   }
 
+  /** Inspect registered capabilities after this preset's scoped restrictions, without creating an Agent.
+   * @param agentPreset Preset identity whose current generation supplies the tool scope.
+   * @returns Sorted tool names; step-time conditions and execution permissions are evaluated when a tool is called.
+   */
+  @Remote('availableTools')
+  async availableTools(agentPreset: string): Promise<string[]> {
+    const lease = await this.acquireScope(agentPreset)
+    try {
+      return (this.owner.get('tools')?.definitions(lease.key).map(tool => tool.name) ?? []).sort(compareCodeUnits)
+    } finally {
+      await lease[Symbol.asyncDispose]()
+    }
+  }
+
   private permissionProblem(id: string | undefined): string | undefined {
     if (id === undefined) return
     const permissions = this.owner.get('permissionPresets')

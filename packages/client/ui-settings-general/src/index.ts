@@ -1,4 +1,4 @@
-/** Welcome acknowledgement stored in the plugin configuration. */
+/** Legacy acknowledgement compatibility; the current browser has no startup preview gate. */
 import type {} from '@game-agent/settings'
 
 import type { Volatile, Context } from '@game-agent/kernel'
@@ -7,11 +7,11 @@ import z from '@game-agent/schema'
 
 /** Runtime preferences projected to the browser. */
 export interface Config {
-  /** Last acknowledged welcome notice version. */
+  /** Retained for older Clients; no current browser component reads or writes this field. */
   welcomeNoticeVersion: Volatile<string | undefined>
 }
 
-/** Live welcome preference. */
+/** Compatibility schema for older Clients' persisted acknowledgement. */
 export const Config = z.object({
   welcomeNoticeVersion: z.string().volatile(),
 })

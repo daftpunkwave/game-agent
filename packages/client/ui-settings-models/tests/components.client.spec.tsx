@@ -362,7 +362,27 @@ async function mountMessagesCard(overrides: Parameters<typeof scriptedFace>[0] =
 }
 
 describe('ModelsSection', () => {
-  it('opens the endpoint on a fresh Messages setup and applies it separately from the key', async () => {
+  it('starts Web provider creation with an empty custom API instead of adopting Messages automatically', async () => {
+    const [messages] = wireNamespaces()
+    const empty = { ...messages!, base: {}, user: {}, value: { apiKeyEnv: 'MODEL_API_KEY', models: [] } }
+    const compatible: SettingsNamespaceView = {
+      ns: 'llm-compatible-providers', schema: JSON.parse(JSON.stringify(PiAiConfig.toJSON())) as JsonValue,
+      value: { providers: {} }, user: {}, base: {}, autoGenerate: true, applies: 'live', secrets: [], revision: 0,
+    }
+    const scripted = scriptedFace()
+    scripted.face.llm.listProviders.mockResolvedValue(remoteOk([]))
+    scripted.face.settings.describe.mockResolvedValue(remoteOk({ writable: true, hasDocument: false, namespaces: [empty, compatible] }))
+    await mountFace(scripted)
+    expect(screen.queryByText('Messages API')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: en.add }))
+    expect(screen.getByRole('tab', { name: en.addCustom }).getAttribute('aria-selected')).toBe('true')
+    expect(screen.queryByRole('combobox', { name: en.provider })).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: en.addCatalog }))
+    expect(screen.getByRole('combobox', { name: en.provider })).toBeTruthy()
+    expect(within(screen.getByRole('tabpanel', { name: en.addCatalog })).getByLabelText(en.baseUrl).getAttribute('aria-required')).toBe('true')
+  })
+
+  it('keeps a fresh Messages provider hidden until added, then requires an endpoint and saves the key separately', async () => {
     const [namespace] = wireNamespaces()
     const empty = { ...namespace!, base: {}, user: {}, value: { apiKeyEnv: 'MODEL_API_KEY', models: [] } }
     const endpoint = 'https://relay.example/anthropic'
@@ -372,6 +392,9 @@ describe('ModelsSection', () => {
     scripted.face.llm.listProviders.mockResolvedValue(remoteOk([]))
     scripted.face.settings.describe.mockResolvedValue(remoteOk({ writable: true, hasDocument: false, namespaces: [empty] }))
     const { set } = await mountFace(scripted)
+    expect(screen.queryByText('Messages API')).toBeNull()
+    expect(screen.queryByLabelText(en.baseUrl)).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: en.add }))
 
     const field = screen.getByLabelText<HTMLInputElement>(en.baseUrl)
     const apply = screen.getByRole<HTMLButtonElement>('button', { name: en.apply })

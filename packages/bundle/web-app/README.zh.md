@@ -62,13 +62,13 @@ pnpm game-agent --profile web --no-open --port 0
 | `web-runtime`（`@game-agent/web-app`） | 前端与浏览器交接 | 通过 `frontend-static` 兜底路由提供 `apps/web/dist`；提供 `ctx.webApp`；注册 `GAME_AGENT_WEB_URL`；配置树就绪后打开第一个可打开的入口地址，SSH 会话中不打开 |
 | `client-hmr` | 插件事件 | 插件图变化、同步的配置与重建的产物推送到页面 |
 | `settings-controller` | 设置与凭据 | 向设置页提供插件配置和已存凭据的修改接口 |
-| `llm-messages`（覆盖） | 首次配置模型 | 内置 Messages 尚无端点时可以编辑 |
+| `llm-messages`（覆盖） | 用户配置模型 | 以未启用状态和空模型目录启动，通过设置添加提供商 |
 | `llm-compatible-providers` | 模型提供商 | 在设置中添加 Anthropic Messages、OpenAI Chat Completions 和 OpenAI Responses 提供商 |
 | `agent-presets` 与 `agent-preset-*` | Agent 预设 | 提供标准和 PTC 模式并保存自建 NPC 定义，也可在设置中选择新会话使用的默认预设 |
 | `mcp-manager` | 受管 MCP 服务 | 持有已配置服务的生命周期；默认没有配置服务 |
 | `session-log-download` | 会话导出 | 提供授权会话日志 ZIP 下载与浏览器 Markdown 复制操作 |
 | `terminal-controller` | 宿主 Shell | 浏览器终端以宿主用户身份运行；`host` 配置不挂载 |
-| `message-feedback` 与 `action-cards` | 持久化用户交互 | 保存助手评分与动作卡片的决策 |
+| `message-feedback` | 持久化用户交互 | 保存助手评分 |
 | `deliverable-file-references`、`present`、`workspace-changes` 与 `ui-deliverables` | 文件交付 | 提供文件引用指导、显式声明、变更摘要、比较和经过认证的原生打开操作 |
 | `modules` 与各 `ui-*` 行 | 浏览器插件清单 | 每行的包都声明了 `gameAgent.client`；`modules` 扫描配置树，组装页面启动数据，并提供 `/plugins/<id>/client.js` |
 
@@ -112,11 +112,11 @@ pnpm game-agent --profile web --no-open --port 0
 <a id="model-experience"></a>
 ## 模型体验
 
-宿主各行增加 [`deliverable-file-references`](../../deliverables/deliverable-file-references/README.zh.md) 的指导、[`present`](../../deliverables/tool-present/README.zh.md) 文件声明工具，以及 [`action-cards`](../../interaction/action-cards/README.zh.md) 为已注册类型提供的状态通知。浏览器各行不增加模型工具或提示；智能体运行的命令可以看到 `GAME_AGENT_WEB_URL` 环境变量。
+宿主各行增加 [`deliverable-file-references`](../../deliverables/deliverable-file-references/README.zh.md) 的指导与 [`present`](../../deliverables/tool-present/README.zh.md) 文件声明工具。浏览器各行不增加模型工具或提示；智能体运行的命令可以看到 `GAME_AGENT_WEB_URL` 环境变量。
 
 #### KV Cache 影响
 
-文件引用指导增加一个稳定的系统提示分区；动作卡片的决策变化时，状态通知扩展请求消息。仅浏览器渲染不会改变模型请求。
+文件引用指导增加一个稳定的系统提示分区。仅浏览器渲染不会改变模型请求。
 
 <a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与延期工作

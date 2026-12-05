@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/client/ui-goal/README.md
 /:
-  en: d8569be01745c7b3
-  zh: bbfb6fb91576d767
+  en: 718403d812a45174
+  zh: 645a102cc5e21883
 /game-agent-client-ui-goal:
   en: 35361a18af7679e2
   zh: 35361a18af7679e2
@@ -15,20 +15,20 @@
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
 /game-agent-client-ui-goal/use-this-package:
-  en: 796ed31dda615e5a
-  zh: b797d7bd3d3f34bc
+  en: 6b0649a1810e524e
+  zh: d4082c33783a180d
 /game-agent-client-ui-goal/use-this-package/the-command-input-bubble:
   en: 05f0360b6c6dd3e9
   zh: d14c3f15dc4cea5b
 /game-agent-client-ui-goal/use-this-package/failures:
-  en: 097bbdd748dc17e5
-  zh: 867d341d046ba609
+  en: a4963b6de278406a
+  zh: b9ca4265ba223340
 /game-agent-client-ui-goal/understand-the-implementation:
-  en: ab510274586c2d1d
-  zh: 4f65fc3b8e367e1e
+  en: 90f5086ec5c9c85d
+  zh: 015cd3adbf82d636
 /game-agent-client-ui-goal/further-exploration:
-  en: f4ae124a19e40905
-  zh: 507060e703bbdbea
+  en: 57c25a86ff4d660c
+  zh: 2b03de434919726d
 /game-agent-client-ui-goal/model-experience:
   en: 53ca3b1f16b1ef44
   zh: 39254d4076e3723d

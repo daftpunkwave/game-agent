@@ -1,6 +1,6 @@
 /** Page-store join: directory × namespaces × credentials, with last-good rows on failure. */
 import { describe, expect, it } from 'vitest'
-import type { RpcResponse } from '@game-agent/api-remotes/client'
+import type { RpcResponse, SettingsNamespaceView } from '@game-agent/api-remotes/client'
 import { RemoteError } from '@game-agent/client-test-runtime'
 import { SettingsDescribeMirror } from '@game-agent/client-ui-settings/src/client/settings-mirror.ts'
 import { settingsSchema } from './settings-schema.client.ts'
@@ -117,7 +117,7 @@ const NAMESPACES = [
 function api(overrides: {
   accountAvailable?: boolean
   providers?: () => Promise<RpcResponse<{ providers: typeof DIRECTORY }>>
-  describeSettings?: () => Promise<RemoteAnswer<{ writable: boolean; hasDocument: boolean; namespaces: typeof NAMESPACES }>>
+  describeSettings?: () => Promise<RemoteAnswer<{ writable: boolean; hasDocument: boolean; namespaces: readonly SettingsNamespaceView[] }>>
   describeCredentials?: (refs: readonly string[]) => Promise<RemoteAnswer<Record<string, unknown>>>
 } = {}) {
   const seenRefs: string[][] = []
@@ -185,6 +185,25 @@ describe('ModelsSettingsStore', () => {
     expect(seenRefs.flat()).toContain('NATIVE_64')
     expect(store.store.getSnapshot().rows[64]!.credentialChecks)
       .toEqual({ NATIVE_64: { configured: false, writable: true } })
+  })
+
+  it.each([false, true])('does not treat adapter defaults as a saved provider, while preserving explicit user configuration: %s', async (authored) => {
+    const namespace: SettingsNamespaceView = {
+      ns: 'llm-messages', schema: {}, value: { apiKeyEnv: 'MODEL_API_KEY', allowUnconfigured: true, models: [] },
+      base: { allowUnconfigured: true, models: [] },
+      user: authored ? { baseURL: 'https://operator.example' } : {},
+      autoGenerate: true, applies: 'live', secrets: [], revision: 0,
+    }
+    const { ctx, mirror } = api({
+      providers: async () => ok({ providers: [{ ...DIRECTORY[0]!, active: false }] }),
+      describeSettings: async () => remoteOk({ writable: true, hasDocument: true, namespaces: [namespace] }),
+    })
+    const store = new ModelsSettingsStore(ctx, settingsSchema, mirror)
+    await store.load()
+    expect(store.store.getSnapshot().rows).toMatchObject([{
+      entry: { provider: 'messages', active: false }, configured: authored, removable: false,
+    }])
+    expect(store.store.getSnapshot().rows.some(providerUsable)).toBe(false)
   })
 
   it('joins rows with configured, removable, and credential state', async () => {

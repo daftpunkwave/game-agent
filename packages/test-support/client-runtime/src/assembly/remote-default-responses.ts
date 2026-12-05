@@ -27,6 +27,9 @@ export const remoteDefaultResponses: RemoteTable = {
       groups: [],
       failures: [],
     }),
+    // ui-settings-models reads these catalogs when its optional credential step mounts without a preview gate.
+    'llm/listProviders': ok([]),
+    'llm/listConfigurableProviders': ok([]),
     // ui-agent-preset hero chip and header label on first mount.
     'agentPresets/list': ok({ presets: [] }),
     // kernel-client-runner `ClientKernelInspectRegistry.sync` at apply and on `connection/reset`.

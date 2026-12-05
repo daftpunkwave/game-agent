@@ -2,6 +2,7 @@
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
+  'section.title': '目标',
   'phase.active': '进行中的目标',
   'phase.active.disarmed': '待继续的目标',
   'phase.paused': '已暂停的目标',
@@ -21,6 +22,7 @@ export type GoalKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
+  'section.title': 'Goal',
   'phase.active': 'Ongoing Goal',
   'phase.active.disarmed': 'Inactive Goal',
   'phase.paused': 'Paused Goal',
@@ -37,6 +39,7 @@ export const en = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  'section.title': '目標',
   'phase.active': '進行中の目標',
   'phase.active.disarmed': '非アクティブな目標',
   'phase.paused': '一時停止中の目標',
@@ -53,6 +56,7 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  'section.title': 'Objetivo',
   'phase.active': 'Meta en curso',
   'phase.active.disarmed': 'Meta inactiva',
   'phase.paused': 'Objetivo en pausa',
@@ -69,6 +73,7 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  'section.title': 'Objectif',
   'phase.active': 'Objectif continu',
   'phase.active.disarmed': 'Objectif inactif',
   'phase.paused': 'Objectif suspendu',
@@ -85,6 +90,7 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  'section.title': 'Ziel',
   'phase.active': 'Fortlaufendes Ziel',
   'phase.active.disarmed': 'Inaktives Ziel',
   'phase.paused': 'Pausiertes Ziel',
@@ -101,6 +107,7 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  'section.title': 'Цель',
   'phase.active': 'Текущая цель',
   'phase.active.disarmed': 'Неактивная цель',
   'phase.paused': 'Приостановленная цель',
@@ -117,6 +124,7 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  'section.title': 'Meta',
   'phase.active': 'Meta contínua',
   'phase.active.disarmed': 'Meta inativa',
   'phase.paused': 'Meta pausada',

@@ -62,13 +62,13 @@ The command line is the host one plus `--no-open`. Opening the printed URL excha
 | `web-runtime` (`@game-agent/web-app`) | Front end and browser handoff | Serves `apps/web/dist` through the `frontend-static` fallback; provides `ctx.webApp`; registers `GAME_AGENT_WEB_URL`; opens the first openable entry URL once the tree settles, except over SSH |
 | `client-hmr` | Plugin events | Graph changes, synced configuration, and rebuilt bundles reach the page |
 | `settings-controller` | Settings and credentials | Serves plugin configuration and stored-credential mutations to Settings |
-| `llm-messages` (override) | First-run model setup | Keeps the built-in Messages provider editable before its endpoint is configured |
+| `llm-messages` (override) | Operator-configured models | Starts dormant with an empty model catalog; providers are added through Settings |
 | `llm-compatible-providers` | Model providers | Settings can add Anthropic Messages, OpenAI Chat Completions, and OpenAI Responses providers |
 | `agent-presets` and `agent-preset-*` | Agent presets | Supplies standard and PTC modes and saves user-authored NPC definitions. Settings can also choose the default for new sessions |
 | `mcp-manager` | Managed MCP servers | Owns configured server lifetimes; no servers are configured by default |
 | `session-log-download` | Session export | Serves authorized log ZIP downloads and adds browser Markdown copy actions |
 | `terminal-controller` | Host shells | Enables the browser terminal as the host user; not mounted by the `host` profile |
-| `message-feedback` and `action-cards` | Durable user interaction | Stores assistant ratings and action-card decisions |
+| `message-feedback` | Durable user interaction | Stores assistant ratings |
 | `deliverable-file-references`, `present`, `workspace-changes`, and `ui-deliverables` | File delivery | Adds file-reference guidance, explicit declarations, change summaries, comparisons, and authenticated native opens |
 | `modules` and the `ui-*` rows | Browser plugin roster | Each row's package declares `gameAgent.client`; `modules` scans the tree, composes the page boot data, and serves `/plugins/<id>/client.js` |
 
@@ -112,11 +112,11 @@ The command line is the host one plus `--no-open`. Opening the printed URL excha
 <a id="model-experience"></a>
 ## Model Experience
 
-The Host rows add [`deliverable-file-references`](../../deliverables/deliverable-file-references/README.md) guidance, the [`present`](../../deliverables/tool-present/README.md) file-declaration tool, and [`action-cards`](../../interaction/action-cards/README.md) status notices for registered kinds. Browser rows add no model tools or prompts; the `GAME_AGENT_WEB_URL` shell variable is visible to commands the agent runs.
+The Host rows add [`deliverable-file-references`](../../deliverables/deliverable-file-references/README.md) guidance and the [`present`](../../deliverables/tool-present/README.md) file-declaration tool. Browser rows add no model tools or prompts; the `GAME_AGENT_WEB_URL` shell variable is visible to commands the agent runs.
 
 #### KV Cache effect
 
-The file-reference guidance adds a stable system-prompt section; action-card notices extend request messages when decisions change. Browser rendering alone does not change model requests.
+The file-reference guidance adds a stable system-prompt section. Browser rendering alone does not change model requests.
 
 <a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work

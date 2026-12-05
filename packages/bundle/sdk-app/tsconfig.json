@@ -10,9 +10,6 @@
   ],
   "references": [
     {
-      "path": "../../interaction/action-cards"
-    },
-    {
       "path": "../../client/connection/tsconfig.host.json"
     },
     {

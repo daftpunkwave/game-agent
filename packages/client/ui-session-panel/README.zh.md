@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@game-agent/client-ui-session-panel` 在会话标题栏加一个开关，用来显示或隐藏一块汇总当前会话信息的悬浮面板。面板只出现在 Chat 视图中：它停靠在正文旁，位置是 Chat 视图的末端留白，或者正文移入起始留白后让出的位置；两者都放不下时，按需浮在对话正文上方。用户可以拖动分栏调整顺序。面板只绘制分栏标题，分栏内容交给注册分栏的插件；本包内置「环境」分栏及其工作目录行。
+`@game-agent/client-ui-session-panel` 提供会话标题栏开关和汇总当前会话信息的右侧面板。空间允许时，面板停靠在 Chat 正文旁；否则作为浮层打开。用户可以调整分区顺序，分区内容由插件负责。内置分区显示工作目录，以及带状态计数的可折叠任务计划。
 
 ## 目录
 
@@ -50,9 +50,11 @@ kind: "package-reference"
 <a id="contribute-a-section"></a>
 ### 贡献分栏
 
-一个分栏是 `conversation.session.panel.section` 列表里的一次注册：`id` 用于寻址，`order` 在用户[调整分栏顺序](#section-order)之前决定升序排列，必填的 `label` 是标题，面板按当前语言绘制。分栏组件通过 owner props 收到 `presentation`（`docked` 或 `overlay`）和 `dismissOverlay()`；它负责渲染正文，没有内容时什么都不渲染，标题随之隐藏。标题尾部的内容（例如计数）注册到以分栏 `id` 为键的 keyed slot `conversation.session.panel.section.actions`；除「环境」外，悬停标题行时由[拖动图标](#section-order)取而代之显示，因此这里放供阅读的内容，不放需要点击的控件。缺少 label 的分栏会报告到控制台，并且不显示。内置的分栏依次是「环境」（`order: 0`）、forge 套件的「变更请求」（`100`）、[「子智能体」](../ui-subagent/README.zh.md)（`200`）、「共享任务」（`250`）和[「后台任务」](../ui-jobs/README.zh.md)（`300`）。
+一个分栏是 `conversation.session.panel.section` 列表里的一次注册：`id` 用于寻址，`order` 在用户[调整分栏顺序](#section-order)之前决定升序排列，必填的 `label` 是标题，面板按当前语言绘制。分栏组件通过 owner props 收到 `presentation`（`docked` 或 `overlay`）和 `dismissOverlay()`；它负责渲染正文，没有内容时什么都不渲染，标题随之隐藏。标题尾部的内容（例如计数）注册到以分栏 `id` 为键的 keyed slot `conversation.session.panel.section.actions`；除「环境」外，悬停标题行时由[拖动图标](#section-order)取而代之显示，因此这里放供阅读的内容，不放需要点击的控件。缺少 label 的分栏会报告到控制台，并且不显示。内置的分栏依次是「环境」（`order: 0`）、「任务」（`10`）、[「目标」](../ui-goal/README.zh.md)（`20`）、forge 套件的「变更请求」（`100`）、[「子智能体」](../ui-subagent/README.zh.md)（`200`）、「共享任务」（`250`）和[「后台任务」](../ui-jobs/README.zh.md)（`300`）。
 
 多个插件共用一个标题时，把行注册到分栏拥有者的行 slot 中。内置「环境」分栏（`id: 'environment'`，`order: 0`）声明 `conversation.session.panel.environment.row`，其中的行与分栏收到相同的 owner props；其 `project` 行（`order: 0`）显示会话的工作目录：`workingDirectory` 投影记录的当前目录；投影尚未送达或没有记录时，依次取会话创建时所在的目录、列出本会话的工作区目录。该行先显示目录名，再以三级文字色显示父目录，放不下时以省略号截断；悬停 500ms 后出现的提示写明工作目录并给出完整路径。父目录显示通过线性扫描只裁剪路径末尾分隔符，根路径拼写与内部的分隔符保持不变。两处都把宿主家目录缩写为 `~`。右键该行或点其「更多」按钮会打开共享的 `directory` 上下文菜单。forge 套件在 order 20 与 30 处添加检出行与本地变更行。拥有共享分栏的插件用同样方式声明自己的行 slot。
+
+内置「任务」分区（`id: todo`，`order: 10`）显示当前会话计划的各状态计数与可折叠列表。并行进行中的任务全部计入，较长任务文字自然换行，投影不存在或列表为空时隐藏分区。它只读取投影，不执行 `todo_write`，也不保存第二份任务列表；历史工具结果仍留在对话记录中。
 
 面板隐藏时也要可见的标记（例如提示需要处理的圆点）放进 `conversation.session.panel.indicator` 列表。每个占位是一个元素：开关把它定为图标角上的 6px 圆点，占位负责设置 `background`，并带有说明自身的文字，这些文字会成为开关无障碍名称的一部分。占位会重叠，`order` 高的画在低的上方。owner 属性 `panelShown` 让只是重复面板内容的标记在面板显示时不渲染。「子智能体」与「后台任务」在任务运行且面板未显示时显示蓝点（order 10 和 20）；forge 套件的红色提醒点（order 100）画在它们上方，面板显示时也保留。
 

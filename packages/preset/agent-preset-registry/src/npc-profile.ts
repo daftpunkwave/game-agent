@@ -17,9 +17,10 @@ export const npcPresetProfile = z.object({
   language: z.string().max(80),
   persona: z.string().max(8000),
   executor: z.union(['native', 'ptc']).required(),
-  model: z.object({ provider: requiredText(120), model: requiredText(240) }),
+  // Omission inherits the Host model; Schema.object must not supply an empty model override.
+  model: z.object({ provider: requiredText(120), model: requiredText(240) }).extra('default', undefined),
   permissionPreset: requiredText(120).required(false),
-  tools: z.array(requiredText(120)).max(256),
+  tools: z.array(requiredText(120)).max(256).extra('default', undefined),
 }) as z<NpcPresetProfile>
 
 /** IDs beginning with npc- belong to the managed NPC directory when its config supplies them. */

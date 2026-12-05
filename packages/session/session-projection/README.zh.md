@@ -27,7 +27,7 @@ kind: "package-reference"
 
 ### 何时选择
 
-每当插件需要将耐久会话日志折叠为增量状态视图（如 `sessionStats`、`sessionTitle`、`turnOutline`、`tokenMeter`、`workingDirectory` 或 `actionCards`）时，依赖 `@game-agent/session-projection`。前端包应仅导入纯类型出口 `./types`。
+每当插件需要将耐久会话日志折叠为增量状态视图（如 `sessionStats`、`sessionTitle`、`turnOutline`、`tokenMeter`、`workingDirectory`）时，依赖 `@game-agent/session-projection`。前端包应仅导入纯类型出口 `./types`。
 
 ### 最小配置
 

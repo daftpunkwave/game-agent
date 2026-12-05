@@ -39,6 +39,27 @@ body * {
     var(--ui-elevation-stroke), 0 4px 16px 0 rgba(0, 0, 0, 0.03), 0 0 24px 0 rgba(0, 0, 0, 0.03);
 }
 
+/* Web elevation uses directional shadows; blur is confined to masks and floating menus. */
+html:not([data-platform], [data-windows-titlebar]) body {
+  --ui-elevation-stroke-color: var(--ui-alias-border-l2);
+  --ui-mask-blur: blur(8px);
+  --ui-menu-backdrop-filter: blur(24px) saturate(125%);
+}
+
+html:not([data-platform], [data-windows-titlebar]) body,
+html:not([data-platform], [data-windows-titlebar]) body * {
+  --ui-elevation-panel: var(--ui-elevation-stroke), 0 8px 24px rgba(0, 0, 0, 0.08);
+  --ui-elevation-prominent: var(--ui-elevation-stroke), 0 24px 72px rgba(0, 0, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.08);
+  --ui-elevation-soft: var(--ui-elevation-stroke), 0 4px 16px rgba(0, 0, 0, 0.05);
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:not([data-platform], [data-windows-titlebar]) body {
+    --ui-mask-blur: none;
+    --ui-menu-backdrop-filter: none;
+  }
+}
+
 body[data-ds-dark-theme] {
   --ui-linear-gradient-think: linear-gradient(180deg, #151517 20.19%, rgba(21, 21, 23, 0) 100%);
   --ui-linear-think-select: linear-gradient(180deg, #232325 20.19%, rgba(35, 35, 37, 0) 100%);

@@ -25,6 +25,13 @@
   --game-agent-scrollbar-thumb-hover: var(--ui-alias-scrollbar-hover-l2);
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root {
+  background: transparent;
+  --ui-alias-label-secondary: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-tertiary: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-caption: var(--ui-alias-label-glass-secondary);
+}
+
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) {
   --game-agent-sidebar-inline-padding: 12px;
 }

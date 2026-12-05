@@ -8,22 +8,24 @@
   flex-direction: column;
   gap: 24px;
   max-width: 720px;
+  min-width: 0;
   color: var(--ui-alias-label-primary);
 }
 
 .title {
   margin: 0;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 500;
+  font-size: var(--ui-font-l-20-font-size);
+  line-height: var(--ui-font-l-20-line-height);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--ui-alias-label-primary);
 }
 
 .intro {
   margin: 0;
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--ui-alias-label-tertiary);
+  font-size: var(--ui-font-s-14-font-size);
+  line-height: var(--ui-font-s-14-line-height);
+  color: var(--ui-alias-label-secondary);
 }
 
 .notice {
@@ -35,9 +37,9 @@
 
 .savedNotice {
   margin: 0;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--ui-alias-state-success-primary);
+  font-size: var(--ui-font-xs-13-font-size);
+  line-height: var(--ui-font-xs-13-line-height);
+  color: var(--ui-alias-state-business-primary);
 }
 
 .rows {
@@ -46,38 +48,51 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 0;
 }
 
-/* Provider cards share the settings material; editors use the inset module fill. */
-.rowCard {
-  border: 0.5px solid var(--ui-alias-settings-card-stroke);
-  background: var(--ui-alias-settings-card-fill);
-  border-radius: var(--ui-radius-xl);
-  padding: 12px 14px;
+.rows:empty { display: none; }
+
+/* Providers use separator-based rows; only an open form needs an inset surface. */
+.providerRow {
+  border-bottom: 0.5px solid var(--ui-alias-border-l2);
+  padding: var(--ui-space-4) 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: var(--ui-space-4);
 }
 
 .rowHead {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: var(--ui-space-3);
 }
 
 .rowIdentity {
   display: inline-flex;
+  flex: 1;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--ui-space-2);
   min-width: 0;
 }
 
+.credentialStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-alias-label-secondary);
+  font-size: var(--ui-font-xxs-12-font-size);
+  line-height: var(--ui-font-xxs-12-line-height);
+}
+
 .rowName {
-  font-size: 14px;
-  line-height: 22px;
-  font-weight: 500;
+  font-size: var(--ui-font-base-strong-16-font-size);
+  line-height: var(--ui-font-base-strong-16-line-height);
+  font-weight: var(--ui-font-base-strong-16-font-weight);
   color: var(--ui-alias-label-primary);
+  overflow-wrap: anywhere;
 }
 
 /* Reads as an annotation on the name, not as a second name: caption size and
@@ -86,11 +101,8 @@
    beside the name rather than drifting toward the actions. */
 .rowTag {
   flex: none;
-  padding: 1px 6px;
-  border: 0.5px solid var(--ui-alias-border-l3);
-  border-radius: var(--ui-radius-xs);
-  font-size: 11px;
-  line-height: 16px;
+  font-size: var(--ui-font-xxs-12-font-size);
+  line-height: var(--ui-font-xxs-12-line-height);
   color: var(--ui-alias-label-secondary);
 }
 
@@ -360,16 +372,11 @@
 }
 
 .addButton {
-  /* Overrides the shared button base above: this is not a pill sitting in a
-     footer but the last slot of the provider list, so it fills the row and
-     repeats the row cards' corner. Dashed, like every other "nothing here yet"
-     affordance on this page, to read as a place rather than a command. */
-  flex: 1 1 0;
-  min-width: 180px;
-  gap: 6px;
-  height: 44px;
-  border: 1px dashed var(--ui-alias-border-l3);
-  border-radius: var(--ui-radius-lg);
+  flex: none;
+  max-width: 100%;
+  gap: var(--ui-space-2);
+  border: 0.5px solid var(--ui-alias-border-l3);
+  font-weight: var(--ui-font-s-strong-14-font-weight);
 }
 
 /* The add card's mode switch with the one-line purpose of the chosen mode
@@ -846,6 +853,11 @@ select.input {
   border-color: var(--ui-alias-state-business-primary);
 }
 
+.input:focus-visible {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
 .input::placeholder {
   color: var(--ui-alias-label-tertiary);
 }
@@ -1020,7 +1032,7 @@ select.input {
 .sectionHeader {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--ui-space-2);
 }
 
 @media (pointer: coarse) {

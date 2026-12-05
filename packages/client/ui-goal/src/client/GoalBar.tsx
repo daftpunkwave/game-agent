@@ -1,7 +1,7 @@
 /**
- * GoalBar: the goal indicator docked above the message composer (input dock
- * strip). A present goal shows a goal glyph, a phase label, the truncated
- * objective, and icon actions — edit (inline form in the same strip), clear,
+ * GoalBar: the current goal and controls inside the right Session panel.
+ * A present goal shows a glyph, a phase label, the complete wrapped
+ * objective, and icon actions — edit (inline form in the same section), clear,
  * then pause when armed (disabled until activation is known) or resume when
  * active-disarmed, paused, or blocked.
  * Goal creation lives on the `/goal` command, not here: loading (undefined), no goal
@@ -173,9 +173,9 @@ export function GoalBar({ goal, activation, onEdit, onPause, onResume, onClear, 
   )
 }
 
-/** Full props of the dock entry: InputZone owner share + injected verbs/activation hook + the locale seat. */
+/** Full props of the panel section: Session owner share, injected verbs/activation hook, and locale. */
 export type GoalDockProps =
-  import('@game-agent/client-ui-slots').PropsRuntime<'conversation.input.dock'>
+  import('@game-agent/client-ui-slots').PropsRuntime<'conversation.session.panel.section'>
   & InjectFace<GoalBarInjected>
   & PropsLocale<'goal'>
 

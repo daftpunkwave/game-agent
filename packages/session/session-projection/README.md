@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to choose it
 
-Depend on `@game-agent/session-projection` whenever plugins fold durable session logs into incremental derived state (for example `sessionStats`, `sessionTitle`, `turnOutline`, `tokenMeter`, `workingDirectory`, or `actionCards`). Client bundles import only the pure type table through `./types`.
+Depend on `@game-agent/session-projection` whenever plugins fold durable session logs into incremental derived state (for example `sessionStats`, `sessionTitle`, `turnOutline`, `tokenMeter`, or `workingDirectory`). Client bundles import only the pure type table through `./types`.
 
 ### Minimal configuration
 

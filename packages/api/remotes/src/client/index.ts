@@ -10,7 +10,6 @@ import scheduleRemote from '@game-agent/schedule/remote'
 import llmRemote from '@game-agent/llm/remote'
 import mcpManagerRemote from '@game-agent/mcp-manager/remote'
 import toolResultsRemote from '@game-agent/client-ui-trajectory/remote'
-import actionCardsRemote from '@game-agent/action-cards/remote'
 import pluginInventoryRemote from '@game-agent/host-plugin-inventory/remote'
 import messageFeedbackRemote from '@game-agent/message-feedback/remote'
 import permissionPresetsRemote from '@game-agent/permission-presets/remote'
@@ -32,7 +31,6 @@ export type { ClientRemote } from '@game-agent/api-remote-gateway/client'
 export type { McpManagedServerStatus, McpManagedServerView } from '@game-agent/mcp-manager/types'
 export type {} from '@game-agent/mcp-manager/remote'
 export type {} from '@game-agent/client-ui-trajectory/remote'
-export type {} from '@game-agent/action-cards/remote'
 export type { PluginInventorySnapshot } from '@game-agent/host-plugin-inventory/types'
 export type {} from '@game-agent/agent-preset-registry/remote'
 export type {} from '@game-agent/user-questions/remote'
@@ -142,7 +140,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
       pluginInventoryRemote, mcpManagerRemote, toolResultsRemote, messageFeedbackRemote, sessionFeedbackRemote,
       fileUploadsRemote, sessionReferencesRemote, permissionPresetsRemote, subagentsRemote, sessionRemote,
       sessionStatusRemote, jobRemote, workspaceRemote, workspaceFilesRemote, terminalRemote, userQuestionsRemote,
-      webRemote, actionCardsRemote,
+      webRemote,
     ]) {
       disposers.push(await ctx.remote.$mount(contribution))
     }

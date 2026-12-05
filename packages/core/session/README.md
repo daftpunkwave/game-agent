@@ -40,7 +40,7 @@ Mount `@game-agent/session` in Kernel YAML (it defines no `Config` fields):
   name: '@game-agent/session'
 ```
 
-See [`src/index.ts`](src/index.ts) and [`src/types.ts`](src/types.ts) for `SessionStore`, `Session`, `SessionEvent`, and `session/*` event contracts.
+See [`src/index.ts`](src/index.ts) and [`src/types.ts`](src/types.ts) for `SessionStore`, `Session`, `SessionEvent`, and `session/*` event contracts. Historical action-card decisions and notice source metadata remain read-only vocabulary so existing logs still open; no producer, action service, or Client projection is registered.
 
 -----
 

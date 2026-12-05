@@ -52,10 +52,12 @@ describe('ModelsSection theme styles', () => {
     expect((bare.match(/\}/g) ?? []).length).toBe((bare.match(/\{/g) ?? []).length)
   })
 
-  it('uses the shared settings card material around the nested editor', () => {
+  it('uses separator-based provider rows and confines the inset material to the open editor', () => {
+    expect(block('.rows')).toContain('flex-direction: column;')
+    expect(block('.rows')).toContain('gap: 0;')
+    expect(block('.providerRow')).toContain('border-bottom: 0.5px solid var(--ui-alias-border-l2)')
+    expect(block('.providerRow')).not.toMatch(/background:|border-radius:|box-shadow:|backdrop-filter:/)
     expect(block('.editor')).toContain('background: var(--ui-alias-bg-module-platform)')
-    expect(block('.rowCard')).toContain('border: 0.5px solid var(--ui-alias-settings-card-stroke)')
-    expect(block('.rowCard')).toContain('background: var(--ui-alias-settings-card-fill)')
   })
 
   it('gives every dropdown the shared chevron instead of the OS arrow', () => {

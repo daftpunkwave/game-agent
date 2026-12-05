@@ -1,5 +1,5 @@
 ---
-description: "Settings shell, ownerless copy, and durable product-onboarding namespace for the game-agent web client: the General section, trigger chrome, and onboarding ledger projection."
+description: "Settings shell and ownerless copy for the game-agent web client: the General section, trigger chrome, and optional feature-owned onboarding ledger."
 kind: "package-reference"
 ---
 
@@ -22,7 +22,7 @@ Use this package to give the game-agent web client a Settings panel, feature-con
 
 -----
 
-The Settings panel uses a shared 824 × 800 layout, bounded by the viewport, with a 212px navigation column that fits the built-in English section names. Longer sections scroll inside the content column; the Account entry uses the account icon. The panel portals beside `#root` rather than inside it, so a macOS window drag region a chrome row declares later in document order cannot swallow its controls.
+The Settings panel uses a landscape 880 × 640 layout, bounded by the dynamic viewport, with a 196px navigation column, a shared radius scale, and a restrained elevation shadow. The browser rail and toolbar share one glass backing while section content stays opaque; [UI theme](../ui-theme/README.md#understand-the-implementation) owns the material and accessibility fallbacks. Longer sections scroll inside the content column; the Account entry uses the account icon. The panel portals beside `#root` rather than inside it, so a macOS window drag region a chrome row declares later in document order cannot swallow its controls.
 
 In browsers below 768px viewport width, the panel fills the viewport and navigation becomes a horizontal strip: the title shares the first row with the header's action and close seats, the registered section cells scroll sideways on the second, and the active section fills the rest. Cells grow into spare width and hold a minimum width, and the strip scrolls instead of truncating, so a registrant's label length or a longer section roster cannot wrap or clip a name; the selected cell carries initial focus, which brings it into the strip's view. Section content keeps a 16px inline padding at that width, and the 48px gutter separating a preference label from its control narrows with it.
 
@@ -97,7 +97,7 @@ On a loopback page, the Client loads the provider's `hasDocument` capability thr
 
 ### Host half
 
-The Host half declares `welcomeNoticeVersion` as a volatile field of the `ui-settings-general` entry Config. The welcome step contributed by ui-settings-models reads and writes its `welcomeNoticeVersion` through the existing public settings boundary; the shell itself remains policy-free.
+The Host retains the volatile `welcomeNoticeVersion` field only for compatibility with older Clients. The current browser never reads or writes it and registers no preview-notice step. Existing acknowledgement data is not cleared; the shell continues to project other feature-owned onboarding steps.
 
 </details>
 

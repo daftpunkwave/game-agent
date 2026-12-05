@@ -24,7 +24,6 @@
     }
   },
   "dependencies": {
-    "@game-agent/action-cards": "workspace:*",
     "@game-agent/client-connection": "workspace:*",
     "@game-agent/client-file-upload": "workspace:*",
     "@game-agent/cmdline": "workspace:*",

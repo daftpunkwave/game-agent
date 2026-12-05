@@ -1,7 +1,7 @@
 /** Feature client styles color through ui-theme aliases, never static palette steps or literal colors. */
 import { readFileSync } from 'node:fs'
 import { expect, it } from 'vitest'
-import { packageFiles, parseRules } from './stylesheet-scan.ts'
+import { atRuleBlock, packageFiles, parseRules } from './stylesheet-scan.ts'
 
 /**
  * Files whose colors are owned artwork or run before ui-theme loads, keyed by
@@ -112,7 +112,11 @@ it('names an existing file for every exemption', () => {
   for (const suffix of Object.keys(EXEMPT_FILES)) expect(scanned.some(file => file.endsWith(suffix)), suffix).toBe(true)
 })
 
-const paletteRules = parseRules(readFileSync(new URL('../src/styles/design-platform.css', import.meta.url), 'utf8'))
+const paletteSource = readFileSync(new URL('../src/styles/design-platform.css', import.meta.url), 'utf8')
+const contrastBlock = atRuleBlock(paletteSource, '@media (prefers-contrast: more)')
+// Default-palette checks must not borrow the stronger accessibility override.
+const paletteRules = parseRules(contrastBlock === undefined ? paletteSource
+  : paletteSource.slice(0, contrastBlock.start + 1) + paletteSource.slice(contrastBlock.end))
 
 type Rgb = readonly [number, number, number]
 
@@ -135,11 +139,57 @@ function luminance(rgb: Rgb): number {
   return linear[0]! * 0.2126 + linear[1]! * 0.7152 + linear[2]! * 0.0722
 }
 
-function contrast(palette: Map<string, string>, foreground: string, background: string): number {
-  const a = luminance(color(palette, foreground))
-  const b = luminance(color(palette, background))
+function contrastColors(foreground: Rgb, background: Rgb): number {
+  const a = luminance(foreground)
+  const b = luminance(background)
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
 }
+
+function contrast(palette: Map<string, string>, foreground: string, background: string): number {
+  return contrastColors(color(palette, foreground), color(palette, background))
+}
+
+/** Composite the supported translucent material expressions over a bounded backdrop. */
+function paint(palette: Map<string, string>, token: string, backdrop: Rgb): Rgb {
+  const value = palette.get(token)
+  const mix = value?.match(/^color-mix\(in srgb, var\((--[\w-]+)\) (\d+)%, transparent\)$/)
+  const translucent = value?.match(/^rgb\((\d+) (\d+) (\d+) \/ (\d+)%\)$/)
+  const foreground: Rgb = mix !== undefined && mix !== null ? color(palette, mix[1]!)
+    : translucent !== undefined && translucent !== null ? [Number(translucent[1]), Number(translucent[2]), Number(translucent[3])]
+      : color(palette, token)
+  const alpha = mix !== undefined && mix !== null ? Number(mix[2]) / 100
+    : translucent !== undefined && translucent !== null ? Number(translucent[4]) / 100 : 1
+  return [
+    foreground[0] * alpha + backdrop[0] * (1 - alpha),
+    foreground[1] * alpha + backdrop[1] * (1 - alpha),
+    foreground[2] * alpha + backdrop[2] * (1 - alpha),
+  ]
+}
+
+it.each([false, true])('keeps functional glass ink legible over black and white backdrops, dark: %s', (dark) => {
+  const browser = 'html:not([data-platform], [data-windows-titlebar]) body'
+  const support = atRuleBlock(paletteSource, '@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))')
+  expect(support).toBeDefined()
+  const selectors = new Set(['body', browser])
+  if (dark) {
+    selectors.add('body[data-ds-dark-theme]')
+    selectors.add(browser + '[data-ds-dark-theme]')
+  }
+  const palette = new Map([
+    ...parseRules(paletteSource.slice(0, support!.start)).filter(rule => selectors.has(rule.selectors.join(', '))).flatMap(rule => rule.declarations),
+    ...parseRules(paletteSource.slice(support!.start + 1, support!.end)).filter(rule => rule.selectors.join(', ') === browser).flatMap(rule => rule.declarations),
+  ])
+  for (const backdrop of [[0, 0, 0], [255, 255, 255]] as const) {
+    for (const material of ['--ui-alias-glass-sheet-fill', '--ui-alias-glass-sidebar-fill', '--ui-menu-surface-fill']) {
+      const fill = paint(palette, material, backdrop)
+      for (const background of [fill, paint(palette, '--ui-alias-glass-highlight', fill)]) {
+        for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-glass-secondary']) {
+          expect(contrastColors(color(palette, foreground), background), foreground + ' on ' + material).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    }
+  }
+})
 
 it.each([
   ['native light', false, false],
@@ -162,6 +212,20 @@ it.each([
   }
   if (browser) {
     expect(contrast(palette, '--ui-alias-state-business-primary', '--ui-specific-sidebar-nav-item-active-accent')).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+it.each([false, true])('keeps browser content labels legible on base and grouped surfaces, dark: %s', (dark) => {
+  const selectors = new Set(['body', 'html:not([data-platform], [data-windows-titlebar]) body'])
+  if (dark) {
+    selectors.add('body[data-ds-dark-theme]')
+    selectors.add('html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme]')
+  }
+  const palette = new Map(paletteRules.filter(rule => selectors.has(rule.selectors.join(', '))).flatMap(rule => rule.declarations))
+  for (const background of ['--ui-alias-bg-base', '--ui-alias-bg-layer-1', '--ui-alias-bg-layer-2']) {
+    for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-secondary', '--ui-alias-label-tertiary']) {
+      expect(contrast(palette, foreground, background), foreground + ' on ' + background).toBeGreaterThanOrEqual(4.5)
+    }
   }
 })
 

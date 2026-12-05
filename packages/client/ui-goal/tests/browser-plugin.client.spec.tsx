@@ -2,7 +2,7 @@
 /**
  * ui-goal browser half on a real kernel Context with fake slots/api/
  * sessions faces: the plugin registers the GoalBar dock entry at
- * conversation.input.dock, the inject face's four verbs read the CAS ref
+ * conversation.session.panel.section, the inject face's four verbs read the CAS ref
  * from the session's CURRENT projected value at call time (no fence — the
  * Remote method's compare-and-set is the guard), a missing projection short-circuits
  * to the no-current-goal error without touching the wire, and a Remote failure
@@ -136,6 +136,7 @@ async function bench(options: {
   await ctx.plugin(SlotRegistry).await()
   ctx.slots.register({
     name: 'root', children: {
+      'conversation.session.panel.section': { kind: 'list', scope: 'session' },
       'conversation.input.dock': { kind: 'list', scope: 'session' },
       'conversation.chat.node': { kind: 'keyed', scope: 'session' },
     },
@@ -153,7 +154,7 @@ async function bench(options: {
     remountGoals: () => { activeGoals = goals('remounted-goals') },
     unmountGoals: () => { activeGoals = undefined },
     entry: () => {
-      const entry = ctx.slots.entries('conversation.input.dock')[0]
+      const entry = ctx.slots.entries('conversation.session.panel.section')[0]
       if (entry === undefined) return undefined
       return {
         ...entry.options,
@@ -228,7 +229,11 @@ describe('ui-goal browser plugin', () => {
   it('registers the GoalBar dock, command input Definition, and keyed Chat renderer', async () => {
     const b = await bench()
     await b.fiber.await()
-    expect(b.entry()).toMatchObject({ id: 'goal', order: 10, locale: 'goal' })
+    expect(b.entry()).toMatchObject({ id: 'goal', order: 20, locale: 'goal' })
+    expect(b.ctx.slots.entries('conversation.input.dock' as never)).toHaveLength(0)
+    expect((b.entry()?.label as (() => string))()).toBe('Goal')
+    b.ctx.locale.setLocale('zh')
+    expect((b.entry()?.label as (() => string))()).toBe('目标')
     expect(b.entry()?.inject).toBeTypeOf('function')
     expect(() => b.entry()!.inject!(sid('missing'))).toThrow(/unavailable/)
     expect(b.definitions().map(definition => definition.kind)).toEqual(['goal-command-input'])
@@ -253,6 +258,21 @@ describe('ui-goal browser plugin', () => {
     expect(b.calls[1]?.args).toEqual(['s1', ref])
     expect(b.calls[2]?.args).toEqual(['s1', ref])
     expect(b.calls[3]?.args).toEqual(['s1', ref])
+  })
+
+  it('addresses mutations to the Session whose panel owns the section rather than another open Session', async () => {
+    const b = await bench({ projection: makeProjection(3) })
+    await b.fiber.await()
+    await b.sessions.add({ id: 's2' })
+    const second = { ...makeProjection(9), goal: { ...makeProjection(9).goal, id: 'g-2' as GoalId } }
+    await b.sessions.setProjection('s2', 'goal', second)
+    b.sessions.retainFor(b.ctx, sid('s2'))
+    const verbs = b.entry()!.inject!(sid('s2'))
+    await verbs.onEdit('Second Session objective')
+    expect(b.calls).toEqual([{ method: 'goals/edit', args: ['s2', { id: 'g-2', revision: 9 }, { objective: 'Second Session objective' }] }])
+    const first = b.entry()!.inject!(sid('s1'))
+    await first.onPause()
+    expect(b.calls.at(-1)).toEqual({ method: 'goals/pause', args: ['s1', { id: GOAL_ID, revision: 3 }] })
   })
 
   it('verbs read a remounted Remote namespace at action time', async () => {
