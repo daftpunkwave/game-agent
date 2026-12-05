@@ -77,9 +77,12 @@ export function NpcPresetForm({ mode, initial, taken, loadChoices, save, writabl
   }, [loadChoices])
 
   const editing = mode === 'edit'
-  const id = editing ? initial?.id ?? '' : 'npc-' + draft.id.trim()
+  const suffix = draft.id.trim()
+  const id = editing ? initial?.id ?? '' : 'npc-' + suffix
   const duplicate = !editing && taken.includes(id)
-  const ready = (editing ? initial !== undefined : /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(draft.id.trim()))
+  const validId = suffix.length <= 64 && /^[a-z][a-z0-9-]*$/.test(suffix)
+    && !suffix.endsWith('-') && !suffix.includes('--')
+  const ready = (editing ? initial !== undefined : validId)
     && draft.name.trim() !== '' && draft.objective.trim() !== '' && !duplicate
   const available = choices ?? EMPTY_CHOICES
   const assignedModel = draft.model
@@ -129,7 +132,7 @@ export function NpcPresetForm({ mode, initial, taken, loadChoices, save, writabl
               <input ref={firstInput} required value={draft.name} maxLength={100} onChange={event => { change('name', event.target.value) }} />
             </label>
             <label>{t('presetId')}
-              <input required readOnly={editing} value={draft.id} pattern="[a-z][a-z0-9]*(?:\x2d[a-z0-9]+)*" maxLength={64}
+              <input required readOnly={editing} value={draft.id} pattern="[a-z][a-z0-9\x2d]*" maxLength={64}
                 aria-label={t('presetId')} aria-describedby={idHelp} aria-invalid={duplicate || undefined}
                 placeholder="alliance-helper" spellCheck={false} onChange={event => { change('id', event.target.value) }} />
               <span id={idHelp} className={css.hint}>{t(editing ? 'idLocked' : 'idHint')}</span>

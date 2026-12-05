@@ -53,12 +53,24 @@ interface Deletion {
 
 /** Suggest a distinct, valid ID without modifying or selecting the source preset. */
 function copyId(id: string, taken: readonly string[]): string {
-  const slug = id.replace(/^npc-/, '').toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '')
-  const stem = /^[a-z]/.test(slug) ? slug : 'preset'
+  let slug = ''
+  let separator = false
+  for (const character of (id.startsWith('npc-') ? id.slice(4) : id).toLowerCase()) {
+    if (character >= 'a' && character <= 'z' || character >= '0' && character <= '9') {
+      if (separator) slug += '-'
+      slug += character
+      separator = false
+    } else {
+      separator = slug !== ''
+    }
+  }
+  const first = slug.charCodeAt(0)
+  const stem = first >= 97 && first <= 122 ? slug : 'preset'
   const occupied = new Set(taken)
   for (let index = 1; ; index++) {
     const suffix = index === 1 ? '-copy' : '-copy-' + index
-    const candidate = 'npc-' + stem.slice(0, 64 - suffix.length).replace(/-+$/, '') + suffix
+    const prefix = stem.slice(0, 64 - suffix.length).split('-').filter(Boolean).join('-')
+    const candidate = 'npc-' + prefix + suffix
     if (!occupied.has(candidate)) return candidate
   }
 }

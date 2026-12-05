@@ -132,6 +132,29 @@ it('creates an NPC type from the visible model, permission, and tool controls', 
   expect(await screen.findByRole('status')).toHaveProperty('textContent', en.createdPreset.replace('{name}', 'Alliance helper'))
 })
 
+it.each(['-scout', '1scout', 'SCOUT', 'scout--copy', 'scout-', 'scout_copy', 'scout!', 'a'.repeat(65)])(
+  'rejects the invalid NPC ID suffix %s before invoking a write', async invalid => {
+    const saveNpc = vi.fn(() => Promise.resolve(true))
+    render(<AgentPresetsSection {...actions} list={() => Promise.resolve([{ id: 'standard', isDefault: true }])}
+      selectDefault={() => Promise.resolve(true)} saveNpc={saveNpc} t={key => en[key]}
+      usePresetSettings={select => select(settings)} />)
+    await screen.findByRole('heading', { name: en.presetStandardName })
+    fireEvent.click(screen.getByRole('button', { name: en.createPreset }))
+    fireEvent.change(screen.getByLabelText(en.presetName), { target: { value: 'Scout' } })
+    fireEvent.change(screen.getByLabelText(en.objective), { target: { value: 'Inspect game state.' } })
+    fireEvent.change(screen.getByLabelText(en.presetId), { target: { value: invalid } })
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: en.savePreset }).disabled).toBe(true)
+    fireEvent.submit(screen.getByRole('form', { name: en.createPreset }))
+    expect(saveNpc).not.toHaveBeenCalled()
+    fireEvent.change(screen.getByLabelText(en.presetId), { target: { value: 'scout-0' } })
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: en.savePreset }).disabled).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: en.savePreset }))
+    await waitFor(() => expect(saveNpc).toHaveBeenCalledExactlyOnceWith('npc-scout-0', {
+      kind: 'individual', executor: 'native', name: 'Scout', objective: 'Inspect game state.',
+    }, 7))
+  },
+)
+
 it('keeps creation at the bottom and returns focus after cancelling the dedicated view', async () => {
   const saveNpc = vi.fn(() => Promise.resolve(true))
   const list = () => Promise.resolve([{ id: 'standard', isDefault: true }])
@@ -353,6 +376,25 @@ it('copies a preset into a distinct suggested ID and retains the source and its 
   expect(selectDefault).not.toHaveBeenCalled()
 })
 
+it('keeps copied IDs bounded and removes a separator at the truncation boundary without backtracking', async () => {
+  const sourceId = 'npc-' + 'a'.repeat(58) + '-tail'
+  const occupiedId = 'npc-' + 'a'.repeat(58) + '-copy'
+  const expected = 'a'.repeat(57) + '-copy-2'
+  const saveNpc = vi.fn(() => Promise.resolve(true))
+  render(<AgentPresetsSection {...actions} list={() => Promise.resolve([
+    { id: sourceId, name: profile.name, isDefault: true, npc: profile }, { id: occupiedId, isDefault: false },
+  ])} selectDefault={() => Promise.resolve(true)} saveNpc={saveNpc} t={key => en[key]}
+    usePresetSettings={select => select({ ...managedSettings, value: { npcPresets: { [sourceId]: profile } } })} />)
+  await screen.findByRole('heading', { name: profile.name })
+  chooseManagement('copyPreset')
+  expect(screen.getByLabelText<HTMLInputElement>(en.presetId).value).toBe(expected)
+  expect(expected).toHaveLength(64)
+  fireEvent.click(screen.getByRole('button', { name: en.savePreset }))
+  await waitFor(() => expect(saveNpc).toHaveBeenCalledExactlyOnceWith('npc-' + expected, {
+    ...profile, name: en.copyName.replace('{name}', profile.name),
+  }, 7))
+})
+
 it.each([{ tools: undefined }, { tools: [] as readonly string[] }])('preserves the copied tool policy %j instead of conflating inheritance and an empty allow-list', async ({ tools }) => {
   const source: NpcPresetProfile = { kind: 'individual', name: 'Scout', objective: 'Inspect game state.', executor: 'native',
     ...tools === undefined ? {} : { tools } }
@@ -464,7 +506,7 @@ it('removes the confirmed default, refreshes the roster, and returns focus witho
   ])
   const deleteNpc = vi.fn<(id: string, revision: number, replacement?: string) => Promise<boolean>>()
   function Bench() {
-    const [config, setConfig] = useState({ ...managedSettings, value: {
+    const [config, setConfig] = useState<ConfigFormSnapshot<PresetSettings>>({ ...managedSettings, value: {
       ...managedSettings.value, npcPresets: { 'npc-helper': profile, 'npc-other': other },
     } })
     deleteNpc.mockImplementation(async () => {
