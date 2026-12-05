@@ -58,6 +58,15 @@ describe('game-agent web-app bundle', () => {
     expect(rows.find(row => row.id === 'web-runtime')).toMatchObject({ name: '@game-agent/web-app', inject: ['webStartup'] })
   })
 
+  it('starts with operator-configured models and no recommendation service or browser contribution', () => {
+    expect(patches.find(patch => patch.id === 'llm-messages')?.config).toEqual({ allowUnconfigured: true, models: [] })
+    expect(rows.find(row => row.id === 'ui-settings-models')?.config).toEqual({ credentialOnboarding: false })
+    expect(rows.map(row => row.name)).not.toContain('@game-agent/action-cards')
+    expect(rows.map(row => row.name)).not.toContain('@game-agent/client-ui-action-cards')
+    expect(manifest.dependencies?.['@game-agent/action-cards']).toBeUndefined()
+    expect(manifest.dependencies?.['@game-agent/client-ui-action-cards']).toBeUndefined()
+  })
+
   it('mounts file-delivery guidance together with the present tool', () => {
     expect(rows.find(row => row.id === 'deliverable-file-references')).toMatchObject({ name: '@game-agent/deliverable-file-references' })
     expect(rows.find(row => row.id === 'present')).toMatchObject({ name: '@game-agent/tool-present' })

@@ -8,6 +8,7 @@
 import { describe, expect, onTestFinished, vi } from 'vitest'
 import type {} from '@game-agent/client-ui-renderer/client'
 import { createClientTest, type TestClient, webApp } from '@game-agent/client-test-runtime/src/assembly/index.ts'
+import { loadPluginModules } from '@game-agent/client-test-runtime/src/assembly/modules.ts'
 import { inject } from '../src/client/index.ts'
 import type { SettingsRootInjected } from '../src/client/shell-contract.ts'
 import { SettingsRoot } from '../src/client/SettingsRoot.tsx'
@@ -15,9 +16,15 @@ import type { DesktopUpdatePresentation } from '../src/types.ts'
 
 const SELF = '@game-agent/client-ui-settings-general'
 const SIDEBAR = '@game-agent/client-ui-sidebar'
+// Source transformation belongs to collection, not the first case's runtime deadline.
+// Only import definitions: every case still boots a fresh, complete webApp client.
+// The carrier itself supplies generated Remote rows rather than importing their artifacts.
+await loadPluginModules({ roster: webApp.pick(webApp.rows
+  .filter(row => row.name !== '@game-agent/api-remotes' && row.name !== '@game-agent/api-remote-access')
+  .map(row => row.name)) })
 const it = createClientTest({ roster: webApp })
 const withoutSettingsAccess = createClientTest({ roster: webApp }, { access: action => action !== 'settings/describe' })
-/** The whole roster's first boot pays the cold module transform of every plugin package. */
+/** Fresh client startup retains its original runtime budget after source collection. */
 const COLD_BOOT_TIMEOUT_MS = 60_000
 
 function injectedOf(c: TestClient): SettingsRootInjected {
@@ -41,9 +48,8 @@ const CHILD_NAMES = Object.keys(CHILD_SPECS) as Array<keyof typeof CHILD_SPECS>
 
 /** Section ids the web-app roster registers, in navigation order. */
 const PRODUCT_SECTIONS: readonly string[] = ['general', 'models', 'agent-presets', 'plugins']
-/** Onboarding steps the web-app roster registers, in coordinator order; both come from ui-settings-models. */
+/** Optional credential onboarding supplied by the Models package; no preview gate is registered. */
 const PRODUCT_ONBOARDING: readonly { id: string; order: number }[] = [
-  { id: 'welcome-notice', order: -100 },
   { id: 'messages', order: 0 },
 ]
 

@@ -16,6 +16,13 @@
   isolation: isolate;
 }
 
+/* Auxiliary ink stays readable even when bright content passes below dark glass. */
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .surface {
+  --ui-alias-label-secondary: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-tertiary: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-caption: var(--ui-alias-label-glass-secondary);
+}
+
 /* Filtering only the background keeps nested menus and fixed overlays free of
  * an ancestor backdrop root or a new fixed-position containing block. */
 .material {
@@ -24,6 +31,9 @@
   z-index: -1;
   border-radius: inherit;
   background: var(--ui-menu-surface-fill);
+  background-image: var(--ui-glass-sheen);
+  box-shadow: var(--ui-glass-inner-shadow);
+  -webkit-backdrop-filter: var(--ui-menu-backdrop-filter);
   backdrop-filter: var(--ui-menu-backdrop-filter);
   pointer-events: none;
 }

@@ -42,9 +42,32 @@
   overflow: hidden;
   border: 0;
   border-radius: var(--ui-radius-panel);
-  background: var(--ui-alias-bg-layer-2);
+  isolation: isolate;
+  background: none;
   box-shadow: var(--ui-elevation-prominent);
   animation: modalEnter var(--ds-transition-duration) var(--ds-ease-in-out);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .dialog {
+  --ui-alias-label-secondary: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-tertiary: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-caption: var(--ui-alias-label-glass-secondary);
+}
+
+/* Keep the material below dialog content so fixed child controls remain rooted
+   in the viewport. Unsupported and native environments use the opaque tokens. */
+.dialog::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ui-alias-glass-sheet-fill);
+  background-image: var(--ui-glass-sheen);
+  box-shadow: var(--ui-glass-inner-shadow);
+  -webkit-backdrop-filter: var(--ui-glass-backdrop-filter);
+  backdrop-filter: var(--ui-glass-backdrop-filter);
+  pointer-events: none;
 }
 
 @keyframes modalEnter {

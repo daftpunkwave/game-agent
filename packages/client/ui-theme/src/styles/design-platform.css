@@ -475,77 +475,117 @@ body[data-ds-dark-theme] {
   --ui-specific-tip: var(--ui-static-neutral-bluish-800);
 }
 
-/* Browser surfaces stay neutral; accent color identifies primary actions and selection, not every container. */
+/* Desktop-inspired Web surfaces: neutral content, grouped settings, and one blue interaction accent. */
 html:not([data-platform], [data-windows-titlebar]) body {
-  --ui-alias-bg-base: #f7f8fa;
-  --ui-alias-bg-document-selection: color-mix(in srgb, var(--ui-alias-state-business-primary) 40%, transparent);
+  --ui-alias-bg-base: #f5f5f7;
+  --ui-alias-bg-document-selection: color-mix(in srgb, var(--ui-alias-state-business-primary) 24%, transparent);
   --ui-alias-bg-layer-1: #ffffff;
-  --ui-alias-bg-layer-2: #f1f3f7;
-  --ui-alias-bg-layer-3: #e7eaf0;
-  --ui-alias-border-l1: rgb(32 36 43 / 7%);
-  --ui-alias-border-l2: rgb(32 36 43 / 12%);
-  --ui-alias-border-l3: rgb(32 36 43 / 18%);
-  --ui-alias-border-l4: rgb(32 36 43 / 24%);
+  --ui-alias-bg-layer-2: #f5f5f7;
+  --ui-alias-bg-layer-3: #e8e8ed;
+  --ui-alias-border-l1: rgb(29 29 31 / 6%);
+  --ui-alias-border-l2: rgb(29 29 31 / 10%);
+  --ui-alias-border-l3: rgb(29 29 31 / 16%);
+  --ui-alias-border-l4: rgb(29 29 31 / 24%);
   --ui-alias-brand-primary-new-colorprimary-new-color: var(--ui-alias-state-business-primary);
   --ui-alias-button-elevated-fill: var(--ui-alias-bg-layer-1);
   --ui-alias-button-floating-hover: var(--ui-alias-interactive-bg-hover-solid);
-  --ui-alias-button-primary-fill: #315dc2;
-  --ui-alias-button-primary-hover: #284da6;
+  --ui-alias-button-primary-fill: #0066cc;
+  --ui-alias-button-primary-hover: #005ab5;
   --ui-alias-button-primary-foreground: var(--ui-alias-label-on-color);
   --ui-alias-button-info-fill: var(--ui-alias-button-primary-fill);
   --ui-alias-button-info-hover: var(--ui-alias-button-primary-hover);
-  --ui-alias-interactive-bg-active: rgb(32 36 43 / 10%);
-  --ui-alias-interactive-bg-hover: rgb(32 36 43 / 5%);
-  --ui-alias-interactive-bg-hover-solid: #e7eaf0;
-  --ui-alias-label-primary: #20242b;
-  --ui-alias-label-secondary: #606874;
-  --ui-alias-label-tertiary: #67707e;
+  --ui-alias-interactive-bg-active: rgb(29 29 31 / 9%);
+  --ui-alias-interactive-bg-hover: rgb(29 29 31 / 5%);
+  --ui-alias-interactive-bg-hover-solid: #e8e8ed;
+  --ui-alias-label-primary: #1d1d1f;
+  --ui-alias-label-secondary: #626269;
+  --ui-alias-label-tertiary: #6e6e73;
   --ui-alias-label-caption: var(--ui-alias-label-tertiary);
   --ui-alias-label-primary-bluish: var(--ui-alias-state-business-primary);
   --ui-alias-link: var(--ui-alias-state-business-primary);
   --ui-alias-chart-messages: #577fcd;
   --ui-alias-chart-tools: #8895ad;
-  --ui-alias-hovercard-state-done: #a3bdf6;
+  --ui-alias-hovercard-state-done: #90bfff;
   --ui-alias-trajectory-accent: var(--ui-alias-state-business-primary);
-  --ui-alias-state-business-primary: #315dc2;
-  --ui-alias-state-business-tertiary: #eaf0fd;
+  --ui-alias-state-business-primary: #0066cc;
+  --ui-alias-state-business-tertiary: #e8f0fc;
   --ui-specific-bubble: var(--ui-alias-state-business-tertiary);
-  --ui-specific-bubble-highlight: #dce6fb;
+  --ui-specific-bubble-highlight: #d4e4fa;
   --ui-specific-input-major: var(--ui-alias-bg-layer-2);
   --ui-specific-selector: var(--ui-alias-interactive-bg-hover-solid);
   --ui-specific-tip: var(--ui-alias-bg-layer-3);
-  --ui-specific-sidebar-fill: #eef0f4;
+  --ui-specific-sidebar-fill: #eeeef1;
   --ui-specific-sidebar-right-flash: var(--ui-alias-state-business-primary);
-  --ui-specific-sidebar-nav-item-active: #e0e4ec;
+  --ui-specific-sidebar-nav-item-active: #dfe8f5;
   --ui-specific-sidebar-nav-item-active-accent: var(--ui-specific-sidebar-nav-item-active);
-  --ui-menu-surface-fill: rgb(255 255 255 / 97%);
-  --ui-alias-menu-group-header-fill: #f1f3f7;
+  --ui-menu-surface-fill: rgb(255 255 255 / 90%);
+  --ui-alias-menu-group-header-fill: #f5f5f7;
+  --ui-alias-glass-highlight: rgb(255 255 255 / 42%);
+  --ui-alias-glass-shadow: rgb(29 29 31 / 8%);
+  --ui-alias-label-glass-secondary: #525259;
 }
 
 html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
-  --ui-alias-bg-base: #17191d;
-  --ui-alias-bg-layer-1: #22252b;
-  --ui-alias-bg-layer-2: #292d35;
-  --ui-alias-bg-layer-3: #323743;
-  --ui-alias-border-l1: rgb(242 244 247 / 7%);
-  --ui-alias-border-l2: rgb(242 244 247 / 12%);
-  --ui-alias-border-l3: rgb(242 244 247 / 18%);
-  --ui-alias-border-l4: rgb(242 244 247 / 24%);
-  --ui-alias-interactive-bg-active: rgb(242 244 247 / 10%);
-  --ui-alias-interactive-bg-hover: rgb(242 244 247 / 5%);
-  --ui-alias-interactive-bg-hover-solid: #323743;
-  --ui-alias-label-primary: #f2f4f7;
-  --ui-alias-label-secondary: #b0b7c3;
-  --ui-alias-label-tertiary: #9fa9b7;
-  --ui-alias-chart-messages: #a3bdf6;
+  --ui-alias-bg-base: #1c1c1e;
+  --ui-alias-bg-layer-1: #2c2c2e;
+  --ui-alias-bg-layer-2: #242426;
+  --ui-alias-bg-layer-3: #38383b;
+  --ui-alias-border-l1: rgb(245 245 247 / 7%);
+  --ui-alias-border-l2: rgb(245 245 247 / 12%);
+  --ui-alias-border-l3: rgb(245 245 247 / 18%);
+  --ui-alias-border-l4: rgb(245 245 247 / 26%);
+  --ui-alias-interactive-bg-active: rgb(245 245 247 / 10%);
+  --ui-alias-interactive-bg-hover: rgb(245 245 247 / 6%);
+  --ui-alias-interactive-bg-hover-solid: #38383b;
+  --ui-alias-label-primary: #f5f5f7;
+  --ui-alias-label-secondary: #b8b8c0;
+  --ui-alias-label-tertiary: #a1a1aa;
+  --ui-alias-chart-messages: #90bfff;
   --ui-alias-chart-tools: #8895ad;
-  --ui-alias-state-business-primary: #a3bdf6;
-  --ui-alias-state-business-tertiary: #29364e;
+  --ui-alias-state-business-primary: #90bfff;
+  --ui-alias-state-business-tertiary: #253650;
   --ui-specific-bubble-highlight: #344568;
-  --ui-specific-sidebar-fill: #1e2126;
-  --ui-specific-sidebar-nav-item-active: #303641;
-  --ui-menu-surface-fill: rgb(41 45 53 / 97%);
-  --ui-alias-menu-group-header-fill: #292d35;
+  --ui-specific-sidebar-fill: #222224;
+  --ui-specific-sidebar-nav-item-active: #303846;
+  --ui-menu-surface-fill: rgb(44 44 46 / 90%);
+  --ui-alias-menu-group-header-fill: #2c2c2e;
+  --ui-alias-glass-highlight: rgb(245 245 247 / 10%);
+  --ui-alias-glass-shadow: rgb(0 0 0 / 18%);
+  --ui-alias-label-glass-secondary: #d6d6dd;
+}
+
+/* Web approximations of a regular functional-layer material, not native refraction.
+   Only the sheet, navigation backing, and floating menus consume these effects. */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:not([data-platform], [data-windows-titlebar]) body {
+    --ui-alias-glass-sheet-fill: color-mix(in srgb, var(--ui-alias-bg-layer-1) 86%, transparent);
+    --ui-alias-glass-sidebar-fill: color-mix(in srgb, var(--ui-specific-sidebar-fill) 84%, transparent);
+    --ui-glass-backdrop-filter: blur(28px) saturate(135%);
+    --ui-glass-sheen: linear-gradient(145deg, var(--ui-alias-glass-highlight), transparent 40%);
+    --ui-glass-inner-shadow: inset 0 0.5px 0 var(--ui-alias-glass-highlight), inset 0 -0.5px 0 var(--ui-alias-glass-shadow);
+  }
+}
+
+/* Match the dark palette's specificity so accessibility preferences win in both themes. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html:not([data-platform], [data-windows-titlebar]) :is(body, body[data-ds-dark-theme]) {
+    --ui-menu-surface-fill: var(--ui-alias-bg-layer-1);
+    --ui-alias-glass-sheet-fill: var(--ui-alias-bg-layer-2);
+    --ui-alias-glass-sidebar-fill: var(--ui-specific-sidebar-fill);
+    --ui-glass-backdrop-filter: none;
+    --ui-glass-sheen: none;
+    --ui-glass-inner-shadow: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html:not([data-platform], [data-windows-titlebar]) :is(body, body[data-ds-dark-theme]) {
+    --ui-alias-label-secondary: var(--ui-alias-label-primary);
+    --ui-alias-label-tertiary: var(--ui-alias-label-primary);
+    --ui-alias-label-glass-secondary: var(--ui-alias-label-primary);
+    --ui-alias-border-l2: color-mix(in srgb, var(--ui-alias-label-primary) 60%, transparent);
+    --ui-alias-border-l3: var(--ui-alias-border-l2);
+  }
 }
 
 /* Overlays without MenuSurface's opaque backing cannot blur page content over

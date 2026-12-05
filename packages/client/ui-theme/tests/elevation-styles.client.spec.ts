@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { packageStylesheets, parseRules } from './stylesheet-scan.ts'
+import { atRuleBlock, packageStylesheets, parseRules } from './stylesheet-scan.ts'
 
 /** Stroke-color indirection components may rebind per surface or state. */
 const STROKE_COLOR = '--ui-elevation-stroke-color'
@@ -121,7 +121,6 @@ describe('translucent menu surfaces pair fill and filter', () => {
   it('keeps backdrop filtering on background layers when descendants use fixed positioning', () => {
     const surfaces = [
       ['packages/client/ui-primitives/src/MenuSurface.module.css', '.surface', '.material'],
-      ['packages/client/ui-goal/src/client/GoalBar.module.css', '.bar', '.bar::before'],
       ['packages/client/ui-conversation/src/client/queue/QueueDock.module.css', '.panel', '.panel::before'],
     ] as const
     const files = packageStylesheets()
@@ -136,6 +135,132 @@ describe('translucent menu surfaces pair fill and filter', () => {
       expect(declarations(background).get('background'), background).toBe(container === '.surface' ? 'var(--ui-menu-surface-fill)' : 'var(--ui-specific-menu)')
       expect(declarations(background).get('backdrop-filter'), background)
         .toBe('var(--ui-menu-backdrop-filter)')
+    }
+  })
+})
+
+/** Return one component selector's declarations without blending conditional siblings. */
+function declarations(css: string, selector: string): Map<string, string> {
+  return new Map(parseRules(css).filter(rule => rule.selectors.join(', ') === selector).flatMap(rule => rule.declarations))
+}
+
+describe('functional glass materials', () => {
+  const browser = 'html:not([data-platform], [data-windows-titlebar]) body'
+  const accessibleBrowser = 'html:not([data-platform], [data-windows-titlebar]) :is(body, body[data-ds-dark-theme])'
+  const baseCss = readFileSync(new URL('../src/styles/base.css', import.meta.url), 'utf8')
+  const supportPrelude = '@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'
+  const accessibilityPrelude = '@media (prefers-reduced-transparency: reduce), (prefers-contrast: more)'
+
+  it('keeps unsupported browsers and native windows opaque until backdrop filtering is supported', () => {
+    const defaults = declarations(baseCss, 'body')
+    expect(defaults.get('--ui-alias-glass-sheet-fill')).toBe('var(--ui-alias-bg-layer-2)')
+    expect(defaults.get('--ui-alias-glass-sidebar-fill')).toBe('var(--ui-specific-sidebar-fill)')
+    expect(defaults.get('--ui-glass-backdrop-filter')).toBe('none')
+    expect(defaults.get('--ui-glass-sheen')).toBe('none')
+    expect(defaults.get('--ui-glass-inner-shadow')).toBe('none')
+    const support = atRuleBlock(platformCss, supportPrelude)
+    expect(support).toBeDefined()
+    const supported = declarations(platformCss.slice(support!.start + 1, support!.end), browser)
+    expect(supported.get('--ui-alias-glass-sheet-fill')).toBe('color-mix(in srgb, var(--ui-alias-bg-layer-1) 86%, transparent)')
+    expect(supported.get('--ui-glass-backdrop-filter')).toBe('blur(28px) saturate(135%)')
+    expect(supported.get('--ui-glass-sheen')).toContain('var(--ui-alias-glass-highlight)')
+  })
+
+  it('removes every glass effect and restores opaque fills for reduced transparency and increased contrast', () => {
+    const accessibility = atRuleBlock(platformCss, accessibilityPrelude)
+    expect(accessibility).toBeDefined()
+    const fallback = declarations(platformCss.slice(accessibility!.start + 1, accessibility!.end), accessibleBrowser)
+    expect(fallback.get('--ui-alias-glass-sheet-fill')).toBe('var(--ui-alias-bg-layer-2)')
+    expect(fallback.get('--ui-alias-glass-sidebar-fill')).toBe('var(--ui-specific-sidebar-fill)')
+    expect(fallback.get('--ui-menu-surface-fill')).toBe('var(--ui-alias-bg-layer-1)')
+    for (const token of ['--ui-glass-backdrop-filter', '--ui-glass-sheen', '--ui-glass-inner-shadow']) {
+      expect(fallback.get(token), token).toBe('none')
+    }
+  })
+
+  it.each([false, true])('preserves accessibility overrides through the browser palette cascade, dark: %s', (dark) => {
+    const support = atRuleBlock(platformCss, supportPrelude)!
+    const accessibility = atRuleBlock(platformCss, accessibilityPrelude)!
+    const contrast = atRuleBlock(platformCss, '@media (prefers-contrast: more)')!
+    // These are the matching body selectors, ranked by their actual specificity.
+    const ranks = new Map<string, number>([['body', 0], [browser, 2], [accessibleBrowser, 3]])
+    if (dark) {
+      ranks.set('body[data-ds-dark-theme]', 1)
+      ranks.set(browser + '[data-ds-dark-theme]', 3)
+    }
+    const winners = new Map<string, { rank: number; value: string }>()
+    const apply = (css: string) => {
+      for (const rule of parseRules(css)) {
+        const rank = ranks.get(rule.selectors.join(', '))
+        if (rank === undefined) continue
+        for (const [token, value] of rule.declarations) {
+          if (rank >= (winners.get(token)?.rank ?? -1)) winners.set(token, { rank, value })
+        }
+      }
+    }
+    apply(platformCss.slice(0, support.end))
+    apply(platformCss.slice(accessibility.start + 1, accessibility.end))
+    const value = (token: string) => winners.get(token)?.value
+    expect(value('--ui-menu-surface-fill')).toBe('var(--ui-alias-bg-layer-1)')
+    expect(value('--ui-alias-glass-sheet-fill')).toBe('var(--ui-alias-bg-layer-2)')
+    expect(value('--ui-alias-glass-sidebar-fill')).toBe('var(--ui-specific-sidebar-fill)')
+    for (const token of ['--ui-glass-backdrop-filter', '--ui-glass-sheen', '--ui-glass-inner-shadow']) {
+      expect(value(token), token).toBe('none')
+    }
+    apply(platformCss.slice(contrast.start + 1, contrast.end))
+    for (const token of ['--ui-alias-label-secondary', '--ui-alias-label-tertiary', '--ui-alias-label-glass-secondary']) {
+      expect(value(token), token).toBe('var(--ui-alias-label-primary)')
+    }
+    expect(value('--ui-alias-border-l2')).toBe('color-mix(in srgb, var(--ui-alias-label-primary) 60%, transparent)')
+    expect(value('--ui-alias-border-l3')).toBe('var(--ui-alias-border-l2)')
+  })
+
+  it('filters only inert backing layers, never the containers of fixed-position child controls', () => {
+    const sidebar = ':global(:where(html:not([data-platform], [data-windows-titlebar]))) .sidebarCol'
+    const surfaces = [
+      ['../../ui-settings-general/src/client/SettingsRoot.module.css', '.panel', '.panel::before', '--ui-alias-glass-sheet-fill'],
+      ['../../ui-primitives/src/Modal.module.css', '.dialog', '.dialog::before', '--ui-alias-glass-sheet-fill'],
+      ['../../ui-layout/src/client/AppFrame.module.css', sidebar, sidebar + '::before', '--ui-alias-glass-sidebar-fill'],
+    ] as const
+    for (const [path, container, backing, fill] of surfaces) {
+      const css = readFileSync(new URL(path, import.meta.url), 'utf8')
+      const parent = declarations(css, container)
+      expect(parent.has('backdrop-filter'), container).toBe(false)
+      expect(parent.has('-webkit-backdrop-filter'), container).toBe(false)
+      const material = declarations(css, backing)
+      expect(material.get('background'), backing).toBe(`var(${fill})`)
+      expect(material.get('backdrop-filter'), backing).toBe('var(--ui-glass-backdrop-filter)')
+      expect(material.get('-webkit-backdrop-filter'), backing).toBe('var(--ui-glass-backdrop-filter)')
+      expect(material.get('pointer-events'), backing).toBe('none')
+      expect(material.get('z-index'), backing).toBe('-1')
+    }
+  })
+
+  it('keeps preset lists and tool rows unboxed and content below the toolbar opaque', () => {
+    const presets = readFileSync(new URL('../../ui-agent-presets/src/client/AgentPresetsSection.module.css', import.meta.url), 'utf8')
+    expect(declarations(presets, '.presetList').get('flex-direction')).toBe('column')
+    expect(declarations(presets, '.presetRow').get('border-bottom')).toBe('0.5px solid var(--ui-alias-border-l2)')
+    for (const selector of ['.presetList', '.presetRow', '.toolContent', '.toolList li']) {
+      const row = declarations(presets, selector)
+      for (const property of ['background', 'background-image', 'border-radius', 'box-shadow', 'backdrop-filter']) {
+        expect(row.has(property), selector + ' ' + property).toBe(false)
+      }
+    }
+    expect(presets).not.toMatch(/\.cards?\s*\{/)
+    expect(presets).toContain('@container preset-settings (max-width: 460px)')
+    const settings = readFileSync(new URL('../../ui-settings-general/src/client/SettingsRoot.module.css', import.meta.url), 'utf8')
+    expect(declarations(settings, '.options').get('background')).toBe('var(--ui-alias-bg-layer-2)')
+    expect(declarations(settings, '.options').has('backdrop-filter')).toBe(false)
+    for (const [path, selector] of [
+      ['../../ui-session-panel/src/client/TodoPanel.module.css', '.root'],
+      ['../../ui-goal/src/client/GoalBar.module.css', '.bar'],
+    ]) {
+      const source = readFileSync(new URL(path!, import.meta.url), 'utf8')
+      expect(source).not.toContain('--game-agent-composer-')
+      expect(source).not.toContain('backdrop-filter:')
+      const content = declarations(source, selector!)
+      expect(content.has('box-shadow')).toBe(false)
+      expect(content.has('background')).toBe(false)
     }
   })
 })

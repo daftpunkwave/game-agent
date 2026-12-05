@@ -17,10 +17,11 @@
   config:
     label: game-agent web
 
-# The settings form is available before a Messages endpoint is configured.
+# Keep the adapter dormant until the operator supplies an endpoint and model catalog.
 - id: llm-messages
   config:
     allowUnconfigured: true
+    models: []
 
 # The access file is named after the profile, so a host profile and a web profile on one machine do not collide.
 - id: host-runtime
@@ -166,9 +167,11 @@
     - id: ui-settings-general
       name: '@game-agent/client-ui-settings-general'
 
-    # The Models section and the first-run provider prompt.
+    # Model providers are added explicitly through Settings, without a provider-specific first-run prompt.
     - id: ui-settings-models
       name: '@game-agent/client-ui-settings-models'
+      config:
+        credentialOnboarding: false
 
     - id: ui-agent-presets
       name: '@game-agent/client-ui-agent-presets'

@@ -202,6 +202,25 @@ describe('ThemeRuntime', () => {
     await vi.waitFor(() => { expect(theme.getTheme().fontSizes).toEqual({ text: 14, code: 13, terminal: 15 }) })
   })
 
+  it('keeps a light choice across an older Host echo and adopts it on the next client mount', async () => {
+    const section = { preference: 'dark' as const, fontSize: 14, codeFontSize: 11, terminalFontSize: 13,
+      textFontFamily: '', codeFontFamily: '', terminalFontFamily: '' }
+    const host = stubConfigForm<ThemeSettings>()
+    host.publish({ status: 'ready', value: section, revision: 1, writable: true })
+    const { theme } = make(host)
+    const write = Promise.withResolvers<boolean>()
+    host.set.mockReturnValueOnce(write.promise)
+    theme.setTheme('light')
+    expect(theme.getTheme().active.colorScheme).toBe('light')
+    host.publish({ value: section, revision: 2 })
+    expect(theme.getTheme().preference).toBe('light')
+    host.publish({ value: { ...section, preference: 'light' }, revision: 3 })
+    write.resolve(true)
+    await vi.waitFor(() => expect(theme.getTheme().preference).toBe('light'))
+    expect(make(host).theme.getTheme().active.colorScheme).toBe('light')
+    expect(host.set).toHaveBeenCalledExactlyOnceWith('preference', 'light')
+  })
+
   it('adopts a section already standing at construction', () => {
     const host = stubConfigForm<ThemeSettings>()
     host.publish({ status: 'ready', value: { preference: 'dark', fontSize: 14, codeFontSize: 11, terminalFontSize: 13, textFontFamily: '', codeFontFamily: '', terminalFontFamily: '' }, revision: 1, writable: true })

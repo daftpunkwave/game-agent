@@ -10,6 +10,7 @@ import AgentPresets from '../src/index.ts'
 import type { Context } from '@game-agent/kernel'
 import { brandString } from '@game-agent/brand'
 import type { SessionId } from '@game-agent/session/types'
+import { npcPresetProfile } from '../src/npc-profile.ts'
 
 const contexts: Context[] = []
 afterEach(async () => { for (const ctx of contexts.splice(0)) await ctx.fiber.dispose() })
@@ -46,6 +47,41 @@ describe('declarative preset revisions', () => {
     expect(prompt.sections).toEqual(expect.arrayContaining([
       expect.objectContaining({ name: 'npc:persona', text: expect.stringContaining('Use literal {{operatorText}}.') }),
     ]))
+  })
+
+  it('retains existing NPC revisions when managed presets are edited, copied, and deleted', async () => {
+    const ctx = await rig({ live: true })
+    contexts.push(ctx)
+    await declare(ctx, { id: 'standard', plugins: [] })
+    await ctx.loader.create({ name: plugin('contribute'), config: { tool: 'inspect' } })
+    await ctx.loader.create({ name: plugin('contribute'), config: { tool: 'write' } })
+    const profile = { kind: 'individual', name: 'Helper', objective: 'Inspect game state.', executor: 'native', tools: ['inspect'] }
+    const live = liveRegistries.get(ctx)!
+    await live.update({ selectedDefault: 'npc-helper', npcPresets: { 'npc-helper': profile } })
+    const original = await agentOn(ctx, 'original-npc', 'npc-helper')
+    const revised = { ...profile, objective: 'Write a game report.', tools: ['write'] }
+    const copy = { ...profile, name: 'Helper copy' }
+    await live.update({ npcPresets: { 'npc-helper': revised, 'npc-helper-copy': copy } })
+    expect((await ctx.agentPresets.remoteExportList()).presets.find(row => row.id === 'npc-helper')?.npc?.objective)
+      .toBe('Write a game report.')
+    const fresh = await agentOn(ctx, 'fresh-npc', 'npc-helper')
+    const copied = await agentOn(ctx, 'copied-npc', 'npc-helper-copy')
+    expect(ctx.tools.schemas(original).map(tool => tool.name)).toEqual(['inspect'])
+    expect(ctx.tools.schemas(fresh).map(tool => tool.name)).toEqual(['write'])
+    expect(ctx.tools.schemas(copied).map(tool => tool.name)).toEqual(['inspect'])
+    const originalPrompt = await ctx.systemPrompt.assemble(assembleContextFor(original))
+    expect(originalPrompt.sections.find(section => section.name === 'npc:persona')?.text).toContain('Inspect game state.')
+    expect(originalPrompt.sections.find(section => section.name === 'npc:persona')?.text).not.toContain('Write a game report.')
+    await live.replace({ ...(live.entry.options.config as Record<string, unknown>),
+      selectedDefault: 'standard', npcPresets: { 'npc-helper-copy': copy } })
+    const roster = (await ctx.agentPresets.remoteExportList()).presets
+    expect(roster.some(row => row.id === 'npc-helper')).toBe(false)
+    expect(roster.find(row => row.id === 'standard')?.isDefault).toBe(true)
+    await expect(ctx.agentPresets.resolve('npc-helper')).rejects.toThrow('Unknown agent preset')
+    expect(ctx.tools.schemas(original).map(tool => tool.name)).toEqual(['inspect'])
+    expect(ctx.tools.schemas(fresh).map(tool => tool.name)).toEqual(['write'])
+    expect(ctx.agentPresets.composedPreset(original.ctx)).toBe('npc-helper')
+    expect(ctx.agentPresets.composedPreset(fresh.ctx)).toBe('npc-helper')
   })
 
   it('eagerly scopes tool and prompt registrations and shares one revision across Agents', async () => {
@@ -435,6 +471,55 @@ it.each([
   [[{ name: 'group', group: true, config: [{ name: 'child' }] }], undefined],
 ])('names the first invalid row of %j', (rows, problem) => {
   expect(entryListProblem(rows)).toBe(problem)
+})
+
+it('inspects scoped tool capabilities without changing the global registry or retaining a generation', async () => {
+  const ctx = await setup()
+  await ctx.loader.create({ name: plugin('contribute'), config: { tool: 'global' } })
+  const standard = await declare(ctx, contribution('standard'))
+  await declare(ctx, contribution('minimal'))
+  expect(await ctx.agentPresets.availableTools('standard')).toEqual(['global', 'standard'])
+  expect(await ctx.agentPresets.availableTools('minimal')).toEqual(['global', 'minimal'])
+  expect(ctx.tools.definitions().map(tool => tool.name)).toEqual(['global'])
+  await standard.dispose()
+  expect(ctx.agentPresets.inspectCompositions().map(row => row.id)).toEqual(['minimal'])
+})
+
+it('inherits the Host model when omitted but refuses incomplete explicit model overrides', () => {
+  const profile = { kind: 'individual' as const, name: 'Helper', objective: 'Inspect game state.', executor: 'native' as const }
+  expect(npcPresetProfile(profile).model).toBeUndefined()
+  expect(npcPresetProfile(profile).tools).toBeUndefined()
+  expect(npcPresetProfile({ ...profile, tools: [] }).tools).toEqual([])
+  expect(npcPresetProfile['~standard'].validate({ ...profile, model: {} })).toMatchObject({
+    issues: [{ message: expect.stringContaining('missing required value'), path: ['model', 'provider'] }],
+  })
+  expect(npcPresetProfile({ ...profile, model: { provider: 'relay', model: 'configured-model' } }).model)
+    .toEqual({ provider: 'relay', model: 'configured-model' })
+})
+
+it('inspects inherited, empty, and restricted NPC tool rosters from the installed scope', async () => {
+  const ctx = await rig({ live: true })
+  contexts.push(ctx)
+  await ctx.loader.create({ name: plugin('contribute'), config: { tool: 'inspect' } })
+  await ctx.loader.create({ name: plugin('contribute'), config: { tool: 'write' } })
+  const profile = { kind: 'type', name: 'Helper', objective: 'Inspect game state.', executor: 'native' }
+  await liveRegistries.get(ctx)!.update({ npcPresets: {
+    'npc-inherited': profile,
+    'npc-empty': { ...profile, tools: [] },
+    'npc-restricted': { ...profile, tools: ['inspect', 'uninstalled'] },
+  } })
+  expect(await ctx.agentPresets.availableTools('npc-inherited')).toEqual(['inspect', 'write'])
+  expect(await ctx.agentPresets.availableTools('npc-empty')).toEqual([])
+  expect(await ctx.agentPresets.availableTools('npc-restricted')).toEqual(['inspect'])
+  expect(ctx.tools.definitions().map(tool => tool.name)).toEqual(['inspect', 'write'])
+})
+
+it('refuses tool inspection for missing or unusable presets instead of returning an empty roster', async () => {
+  const ctx = await setup()
+  await declare(ctx, { id: 'broken', plugins: [{ name: 'missing-preset-plugin-for-test' }] })
+  await expect(ctx.agentPresets.availableTools('absent')).rejects.toThrow('Unknown agent preset: absent')
+  await expect(ctx.agentPresets.availableTools('broken')).rejects.toThrow()
+  expect(ctx.agentPresets.inspectCompositions()).toEqual([])
 })
 
 it('reports every process-global service published by a preset', async () => {
