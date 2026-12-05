@@ -73,9 +73,6 @@
       "path": "../ui-slots"
     },
     {
-      "path": "../ui-workspace"
-    },
-    {
       "path": "../../interaction/commands"
     },
     {

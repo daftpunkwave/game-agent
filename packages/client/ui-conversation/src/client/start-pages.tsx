@@ -3,7 +3,6 @@ import type { Context } from '@game-agent/kernel'
 import clsx from 'clsx'
 import { workspaceDisplayTitle } from '@game-agent/api-workspace-controller/default-workspace'
 import type { WorkspaceId } from '@game-agent/workspace/types'
-import type {} from '@game-agent/client-ui-workspace/client'
 import type {} from '@game-agent/client-ui-layout/client'
 import {
   Button, IconBranchOutlineRegular, IconFlatListOutlineRegular, IconFolderCloseRegular, IconLinkOutlineRegular,
@@ -90,12 +89,12 @@ function OverviewPage({
 }
 
 /** Install the main routes and publish launchers only for available routes. */
-export function registerStartPages(ctx: Context): void {
+export function registerStartPages(ctx: Context, startNpc: OverviewInjected['startNpc']): void {
   const t = ctx.locale.bind(NS)
   ctx.slots.inject('main', function* () {
     yield ctx.slots.register({
       name: 'main', key: OVERVIEW.id, locale: NS,
-      inject: (): OverviewInjected => ({ startNpc: workspaceId => { ctx.uiWorkspace.startSession(workspaceId) } }),
+      inject: (): OverviewInjected => ({ startNpc }),
     }, OverviewPage)
     for (const page of START_PAGES) {
       yield ctx.slots.register({
