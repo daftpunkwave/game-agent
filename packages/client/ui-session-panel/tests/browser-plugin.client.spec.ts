@@ -31,6 +31,7 @@ async function bench() {
     children: {
       'conversation.session.header.utilities': { kind: 'list', scope: 'session' },
       'conversation.chat.aside': { kind: 'single', scope: 'session' },
+      'conversation.input.dock': { kind: 'list', scope: 'session' },
     },
   } as never, () => null)
   const host = { home: '/Users/me', isLoopback: true }
@@ -66,6 +67,9 @@ describe('ui-session-panel browser half', () => {
     expect(ctx.slots.entries('conversation.chat.aside')).toHaveLength(1)
     const section = ctx.slots.entries('conversation.session.panel.section').find(entry => entry.options.id === 'environment')
     expect(section?.options.order).toBe(0)
+    const tasks = ctx.slots.entries('conversation.session.panel.section').find(entry => entry.options.id === 'todo')
+    expect(tasks?.options.order).toBe(10)
+    expect(ctx.slots.entries('conversation.input.dock' as never)).toHaveLength(0)
     expect(ctx.slots.entries('conversation.session.panel.environment.row').map(entry => entry.options.id)).toEqual(['project'])
   })
 
@@ -96,17 +100,17 @@ describe('ui-session-panel browser half', () => {
     const panel = faceOf(ctx, 'conversation.chat.aside', undefined) as SessionPanelInjected
     const roster = panel.hooks.sections
     const first = roster.getSnapshot()
-    expect(first).toEqual([{ id: 'environment', label: '环境' }])
+    expect(first).toEqual([{ id: 'environment', label: '环境' }, { id: 'todo', label: '任务' }])
     expect(roster.getSnapshot()).toBe(first)
     const listener = vi.fn()
     const off = roster.subscribe(listener)
     ctx.locale.setLocale('en')
     expect(listener).toHaveBeenCalled()
-    expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment' }])
+    expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment' }, { id: 'todo', label: 'Tasks' }])
 
     const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     const dispose = ctx.slots.register({ name: 'conversation.session.panel.section', id: 'untitled', order: 5 }, () => null)
-    expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment' }])
+    expect(roster.getSnapshot()).toEqual([{ id: 'environment', label: 'Environment' }, { id: 'todo', label: 'Tasks' }])
     roster.getSnapshot()
     expect(error).toHaveBeenCalledTimes(1)
     ctx.locale.setLocale('zh')
@@ -124,11 +128,11 @@ describe('ui-session-panel browser half', () => {
       ctx.slots.register({ name: 'conversation.session.panel.section', id: 'subagents', order: 200, label: 'Subagents' }, () => null),
       ctx.slots.register({ name: 'conversation.session.panel.section', id: 'jobs', order: 300, label: 'Jobs' }, () => null),
     ]
-    expect(ids()).toEqual(['environment', 'subagents', 'jobs'])
+    expect(ids()).toEqual(['environment', 'todo', 'subagents', 'jobs'])
     panel.moveSection('jobs', 'subagents', 'before')
-    expect(ids()).toEqual(['environment', 'jobs', 'subagents'])
+    expect(ids()).toEqual(['environment', 'todo', 'jobs', 'subagents'])
     panel.moveSection('environment', 'subagents', 'after')
-    expect(ids()).toEqual(['environment', 'jobs', 'subagents'])
+    expect(ids()).toEqual(['environment', 'todo', 'jobs', 'subagents'])
     for (const dispose of disposers) dispose()
   })
 

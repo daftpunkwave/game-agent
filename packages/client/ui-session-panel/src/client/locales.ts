@@ -12,6 +12,13 @@ export const zh = {
   'section.environment': '环境',
   'project.label': '工作目录',
   'project.actions': '工作目录操作',
+  'todo.title': '任务',
+  'todo.progress.done': '{done} 已完成',
+  'todo.progress.active': '{active} 进行中',
+  'todo.progress.pending': '{pending} 待处理',
+  'todo.status.completed': '已完成',
+  'todo.status.inProgress': '进行中',
+  'todo.status.pending': '待处理',
 } as const
 
 /** Every key of the `sessionPanel` namespace. */
@@ -26,6 +33,13 @@ export const en: Record<SessionPanelKey, string> = {
   'section.environment': 'Environment',
   'project.label': 'Working folder',
   'project.actions': 'Working folder actions',
+  'todo.title': 'Tasks',
+  'todo.progress.done': '{done} completed',
+  'todo.progress.active': '{active} in progress',
+  'todo.progress.pending': '{pending} pending',
+  'todo.status.completed': 'Completed',
+  'todo.status.inProgress': 'In progress',
+  'todo.status.pending': 'Pending',
 }
 
 /** Japanese dictionary. */
@@ -37,6 +51,13 @@ export const ja = {
   'section.environment': '環境',
   'project.label': '作業フォルダー',
   'project.actions': '作業フォルダーの操作',
+  'todo.title': 'タスク',
+  'todo.progress.done': '{done} 完了',
+  'todo.progress.active': '{active} 進行中',
+  'todo.progress.pending': '{pending} 保留中',
+  'todo.status.completed': '完了',
+  'todo.status.inProgress': '進行中',
+  'todo.status.pending': '保留中',
 } satisfies Record<keyof typeof en, string>
 
 /** Spanish dictionary. */
@@ -48,6 +69,13 @@ export const es = {
   'section.environment': 'Entorno',
   'project.label': 'Carpeta de trabajo',
   'project.actions': 'Acciones de la carpeta de trabajo',
+  'todo.title': 'Tareas',
+  'todo.progress.done': '{done} completadas',
+  'todo.progress.active': '{active} en curso',
+  'todo.progress.pending': '{pending} pendientes',
+  'todo.status.completed': 'Completada',
+  'todo.status.inProgress': 'En curso',
+  'todo.status.pending': 'Pendiente',
 } satisfies Record<keyof typeof en, string>
 
 /** French dictionary. */
@@ -59,6 +87,13 @@ export const fr = {
   'section.environment': 'Environnement',
   'project.label': 'Dossier de travail',
   'project.actions': 'Actions sur le dossier de travail',
+  'todo.title': 'Tâches',
+  'todo.progress.done': '{done} terminées',
+  'todo.progress.active': '{active} en cours',
+  'todo.progress.pending': '{pending} en attente',
+  'todo.status.completed': 'Terminée',
+  'todo.status.inProgress': 'En cours',
+  'todo.status.pending': 'En attente',
 } satisfies Record<keyof typeof en, string>
 
 /** German dictionary. */
@@ -70,6 +105,13 @@ export const de = {
   'section.environment': 'Umgebung',
   'project.label': 'Arbeitsordner',
   'project.actions': 'Aktionen für den Arbeitsordner',
+  'todo.title': 'Aufgaben',
+  'todo.progress.done': '{done} abgeschlossen',
+  'todo.progress.active': '{active} in Bearbeitung',
+  'todo.progress.pending': '{pending} ausstehend',
+  'todo.status.completed': 'Abgeschlossen',
+  'todo.status.inProgress': 'In Bearbeitung',
+  'todo.status.pending': 'Ausstehend',
 } satisfies Record<keyof typeof en, string>
 
 /** Russian dictionary. */
@@ -81,6 +123,13 @@ export const ru = {
   'section.environment': 'Среда',
   'project.label': 'Рабочая папка',
   'project.actions': 'Действия с рабочей папкой',
+  'todo.title': 'Задачи',
+  'todo.progress.done': '{done} завершено',
+  'todo.progress.active': '{active} в процессе',
+  'todo.progress.pending': '{pending} в ожидании',
+  'todo.status.completed': 'Завершено',
+  'todo.status.inProgress': 'В процессе',
+  'todo.status.pending': 'В ожидании',
 } satisfies Record<keyof typeof en, string>
 
 /** Brazilian Portuguese dictionary. */
@@ -92,4 +141,11 @@ export const pt = {
   'section.environment': 'Ambiente',
   'project.label': 'Pasta de trabalho',
   'project.actions': 'Ações da pasta de trabalho',
+  'todo.title': 'Tarefas',
+  'todo.progress.done': '{done} concluídas',
+  'todo.progress.active': '{active} em andamento',
+  'todo.progress.pending': '{pending} pendentes',
+  'todo.status.completed': 'Concluída',
+  'todo.status.inProgress': 'Em andamento',
+  'todo.status.pending': 'Pendente',
 } satisfies Record<keyof typeof en, string>

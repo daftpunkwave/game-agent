@@ -1,6 +1,6 @@
 /**
- * Goal surface plugin, browser half: the GoalBar entry in the
- * conversation.input.dock strip. The durable goal arrives through
+ * Goal surface plugin, browser half: the GoalBar section in the
+ * right Session panel. The durable goal arrives through
  * `useProjection('goal')`. A registrant-private activation hook source owns
  * the live Remote read and event subscription; the inject face carries that
  * hook plus the four mutation verbs through the generated Goal Remote API.
@@ -17,8 +17,9 @@ import type {} from '@game-agent/api-remotes/client'
 import type {} from '@game-agent/api-session-controller/client'
 // Type-only: pulls the Chat node slot and its keyed data map.
 import type {} from '@game-agent/client-ui-chat/client'
-// Type-only: pulls the Conversation service and input-dock slot.
+// Type-only: pulls the Conversation service and the Session-panel section slot.
 import type {} from '@game-agent/client-ui-conversation/client'
+import type {} from '@game-agent/client-ui-session-panel/client'
 // Type-only: pulls the locale plugin's Context merge (ctx.locale).
 import type {} from '@game-agent/client-locale/client'
 // Type-only: pulls the renderer-owned slots service.
@@ -60,11 +61,11 @@ declare module '@game-agent/client-ui-slots' {
 /** Dictionary namespace owned by this plugin. */
 const NS = 'goal'
 
-/** Required services for the Goal dock, command-input projection, Remote mutations, and copy. */
+/** Required services for the Goal section, command-input projection, Remote mutations, and copy. */
 export const inject = ['slots', 'sessions', 'remote', 'remote.goals', 'locale', 'uiConversation']
 
 /**
- * Client plugin body: the GoalBar dock entry with its mutation verbs.
+ * Client plugin body: the Session-panel goal section with its mutation verbs.
  * @param ctx - client root context.
  */
 export function apply(ctx: ClientContext): void {
@@ -99,10 +100,11 @@ export function apply(ctx: ClientContext): void {
     error: { code: 'no-current-goal', message: 'no current goal to mutate' },
   }
 
-  ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
-    name: 'conversation.input.dock',
+  ctx.slots.inject('conversation.session.panel.section', () => ctx.slots.register({
+    name: 'conversation.session.panel.section',
     id: 'goal',
-    order: 10,
+    order: 20,
+    label: () => ctx.locale.bind(NS)('section.title'),
     locale: NS,
     inject: (sessionId): GoalBarInjected => {
       const binding = sessions.binding(sessionId)

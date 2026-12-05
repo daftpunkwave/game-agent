@@ -3280,6 +3280,9 @@ importers:
       '@game-agent/client-ui-session':
         specifier: workspace:*
         version: link:../ui-session
+      '@game-agent/client-ui-session-panel':
+        specifier: workspace:*
+        version: link:../ui-session-panel
       '@game-agent/commands':
         specifier: workspace:*
         version: link:../../interaction/commands
@@ -4055,6 +4058,9 @@ importers:
       '@game-agent/session':
         specifier: workspace:*
         version: link:../../core/session
+      '@game-agent/tool-todo':
+        specifier: workspace:*
+        version: link:../../todo/tool-todo
       '@game-agent/working-directory':
         specifier: workspace:*
         version: link:../../session/working-directory

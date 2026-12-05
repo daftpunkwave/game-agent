@@ -53,6 +53,7 @@
     "@game-agent/client-ui-session": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*",
+    "@game-agent/tool-todo": "workspace:*",
     "@game-agent/working-directory": "workspace:*",
     "@game-agent/workspace": "workspace:*",
     "@testing-library/react": "^16.3.3",

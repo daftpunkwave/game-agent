@@ -1,20 +1,19 @@
 // @vitest-environment jsdom
 /**
- * Todo display acceptance: the TodoPanel plan strip (empty-hidden, status rows
- * including several `in_progress` at once, collapse), and its TodoDock
- * adapter (selects the plan off the session snapshot and follows changes).
+ * Todo display acceptance: the Session-panel plan section (empty-hidden, status
+ * rows including several `in_progress` at once, collapse), and its scoped adapter.
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import { bindSnapshotSelector, makeTranslate } from '@game-agent/client-test-runtime'
 import { createSnapshotStore } from '@game-agent/client-store'
 import type { TodoItem } from '@game-agent/tool-todo/client'
 import { zh as commonZh } from '@game-agent/client-locale/src/locales/zh.ts'
-import type { TodoDockProps } from '../src/client/skeleton/TodoPanel.tsx'
-import { TodoDock, TodoPanel, todoDockEntry } from '../src/client/skeleton/TodoPanel.tsx'
-import { NS, zh } from '../src/client/locales.ts'
+import type { TodoSectionProps } from '../src/client/TodoPanel.tsx'
+import { TodoSection, TodoPanel } from '../src/client/TodoPanel.tsx'
+import { zh } from '../src/client/locales.ts'
 
-const t: TodoDockProps['t'] = makeTranslate(zh, commonZh)
+const t: TodoSectionProps['t'] = makeTranslate(zh, commonZh)
 
 afterEach(cleanup)
 
@@ -42,7 +41,7 @@ describe('TodoPanel', () => {
   it('starts collapsed with the per-status count summary visible', () => {
     render(<TodoPanel todos={LIST} t={t} />)
     expect(screen.getByTestId('todo-panel')).toBeTruthy()
-    expect(screen.getByText('任务')).toBeTruthy()
+    expect(screen.getByRole('region', { name: '任务' })).toBeTruthy()
     expect(screen.getByText('1 已完成 · 1 进行中 · 1 待处理')).toBeTruthy()
     expect(screen.getByRole('button', { expanded: false })).toBeTruthy()
     expect(screen.queryByRole('list')).toBeNull()
@@ -105,16 +104,16 @@ describe('TodoPanel', () => {
 })
 
 /** Dock props stub: the adapter reads the 'todos' projection only; the rest of the owner share is unused. */
-function dockProps(store: ReturnType<typeof createSnapshotStore<{ value: readonly TodoItem[] | null | undefined }>>): TodoDockProps {
+function dockProps(store: ReturnType<typeof createSnapshotStore<{ value: readonly TodoItem[] | null | undefined }>>): TodoSectionProps {
   const useProjection = (_key: string, selector?: (v: unknown) => unknown) =>
     bindSnapshotSelector(store)(s => (selector ?? (v => v))(s.value))
-  return { useProjection, t } as unknown as TodoDockProps
+  return { useProjection, t } as unknown as TodoSectionProps
 }
 
-describe('TodoDock', () => {
+describe('TodoSection', () => {
   it('reads the host-computed todos projection and follows pushed updates', () => {
     const store = createSnapshotStore<{ value: readonly TodoItem[] | null | undefined }>({ value: undefined })
-    render(<TodoDock {...dockProps(store)} />)
+    render(<TodoSection {...dockProps(store)} />)
     // Capability absent (no baseline/frame yet) renders nothing.
     expect(screen.queryByTestId('todo-panel')).toBeNull()
     act(() => { store.set({ value: LIST }) })
@@ -124,13 +123,28 @@ describe('TodoDock', () => {
     expect(screen.queryByTestId('todo-panel')).toBeNull()
   })
 
-  it('registers before the goal and queue entries', () => {
-    expect(todoDockEntry.name).toBe('conversation-todo-dock')
-    expect(todoDockEntry.inject).toEqual(['slots'])
-    const register = vi.fn(() => () => undefined)
-    const inject = vi.fn((_name: string, callback: () => () => void) => callback())
-    todoDockEntry.apply({ slots: { inject, register } } as never)
-    expect(inject).toHaveBeenCalledWith('conversation.input.dock', expect.any(Function))
-    expect(register).toHaveBeenCalledWith({ name: 'conversation.input.dock', id: 'todo', order: 0, locale: NS }, TodoDock)
+  it('follows the projection of the panel Session when another Session has a different plan', () => {
+    const first = createSnapshotStore<{ value: readonly TodoItem[] | null | undefined }>({ value: LIST })
+    const second = createSnapshotStore<{ value: readonly TodoItem[] | null | undefined }>({ value: [{ content: 'Second Session task', status: 'pending' }] })
+    const view = render(<TodoSection key="first" {...dockProps(first)} />)
+    fireEvent.click(screen.getByRole('button', { expanded: false }))
+    expect(screen.getByText('写组件')).toBeTruthy()
+    view.rerender(<TodoSection key="second" {...dockProps(second)} />)
+    fireEvent.click(screen.getByRole('button', { expanded: false }))
+    expect(screen.getByText('Second Session task')).toBeTruthy()
+    expect(screen.queryByText('写组件')).toBeNull()
+    act(() => { first.set({ value: PARALLEL }) })
+    expect(screen.queryByText('跑后台构建')).toBeNull()
+  })
+
+  it('does not duplicate task headings and links an expanded summary to its complete list', () => {
+    render(<TodoPanel todos={LIST} t={t} />)
+    expect(screen.queryByRole('heading')).toBeNull()
+    const toggle = screen.getByRole('button', { name: '任务 · 1 已完成 · 1 进行中 · 1 待处理' })
+    expect(toggle.hasAttribute('aria-controls')).toBe(false)
+    fireEvent.click(toggle)
+    expect(document.getElementById(toggle.getAttribute('aria-controls')!)).toBe(screen.getByRole('list', { name: '任务' }))
+    fireEvent.click(toggle)
+    expect(toggle.hasAttribute('aria-controls')).toBe(false)
   })
 })

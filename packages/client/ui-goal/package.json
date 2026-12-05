@@ -2,7 +2,7 @@
   "name": "@game-agent/client-ui-goal",
   "version": "0.0.0",
   "private": true,
-  "description": "Session goal surface: GoalBar docked above the composer, read from the goal session projection",
+  "description": "Session goal section: read the goal projection and manage it in the right Session panel",
   "type": "module",
   "license": "MIT",
   "exports": {
@@ -47,6 +47,7 @@
     "@game-agent/client-test-runtime": "workspace:*",
     "@game-agent/client-ui-renderer": "workspace:*",
     "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-session-panel": "workspace:*",
     "@game-agent/commands": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/session": "workspace:*",
