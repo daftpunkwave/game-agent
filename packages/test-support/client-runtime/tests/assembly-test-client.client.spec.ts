@@ -44,6 +44,8 @@ describe('TestClient (jsdom)', () => {
     const client = await TestClient.start({ roster: webApp }, mock, { mount: true })
     expect(client.connection.state.getSnapshot()).toBe('connected')
     expect(mock.log.streams('$events')).toHaveLength(1)
+    expect(mock.log.calls('llm/listProviders')).toHaveLength(1)
+    expect(mock.log.calls('llm/listConfigurableProviders')).toHaveLength(1)
     const container = client.container!
     expect(document.body.contains(container)).toBe(true)
     expect(container.childElementCount).toBeGreaterThan(0)

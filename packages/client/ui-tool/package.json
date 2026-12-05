@@ -50,6 +50,7 @@
     "@game-agent/client-ui-context-menu": "workspace:*",
     "@game-agent/client-ui-renderer": "workspace:*",
     "@game-agent/client-ui-session": "workspace:*",
+    "@game-agent/client-ui-session-panel": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/ptc-runtime": "workspace:*",
     "@game-agent/session": "workspace:*",

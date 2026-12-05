@@ -17,6 +17,7 @@ import {
 import type { PropsRenderSlots } from '@game-agent/client-ui-slots'
 import { SlotTestRuntime, usePinnedBrowserLanguages, stubConfigForm } from '@game-agent/client-test-runtime'
 import { apply as applyConversation, inject as injectConversation } from '@game-agent/client-ui-conversation/client'
+import { apply as applySessionPanel, inject as injectSessionPanel } from '@game-agent/client-ui-session-panel/client'
 import { PartialArguments } from '@game-agent/util-values'
 import { apply as applyTool, inject as injectTool } from '../src/client/apply.ts'
 
@@ -44,6 +45,7 @@ afterEach(() => {
 beforeEach(() => {
   localStorage.clear()
   vi.stubGlobal('ResizeObserver', ResizeObserverStub)
+  vi.stubGlobal('matchMedia', (media: string) => Object.assign(new EventTarget(), { media, matches: false }))
   Object.defineProperty(document, 'fonts', { configurable: true, value: new EventTarget() })
 })
 const TODOS: TodoItem[] = [
@@ -119,14 +121,15 @@ async function bench(nodes: ToolResultNode[]) {
   await runtime.root.declare(LAYOUT_CHILDREN, AppRoot)
   await runtime.mount({ inject: [...injectConversation], apply: applyConversation }, syncedConfig({ busyEnter: 'queue', maxConcurrentFileUploads: 2 }))
   await runtime.mount({ inject: [...injectChat], apply: applyChat })
+  await runtime.mount({ inject: [...injectSessionPanel], apply: applySessionPanel })
   await runtime.mount({ inject: [...injectTool], apply: applyTool })
   return runtime
 }
 
 describe('todo_write assembly (product registrations, no outlet twins)', () => {
-  it('reaches the keyed toolview row and the dock plan strip, and the strip follows projection retirement', async () => {
+  it('reaches the keyed toolview row and Session-panel tasks, which follow projection retirement without a composer dock', async () => {
     const runtime = await bench([todoResult(3)])
-    // The dock strip reads the host-computed 'todos' projection.
+    // The Session section reads the same Host-computed projection as the historical tool row.
     runtime.sessions.behavior(SID).projections.set('todos', TODOS)
     const view = runtime.renderRoot()
 
@@ -135,17 +138,21 @@ describe('todo_write assembly (product registrations, no outlet twins)', () => {
     expect(row).not.toBeNull()
     expect(row!.textContent).toContain('新增 3')
 
-    // The plan strip sits in the input dock, fed by the projection
-    // (default-collapsed: the header summary shows; rows appear on expand).
+    // Use the product header toggle to open its real aside in jsdom's narrow layout.
+    expect(runtime.slots.entries('conversation.input.dock').some(entry => entry.options.id === 'todo')).toBe(false)
+    const toggle = view.container.querySelector('[data-session-panel-toggle]')
+    expect(toggle).not.toBeNull()
+    fireEvent.click(toggle!)
     const panel = view.container.querySelector('[data-testid="todo-panel"]')
     expect(panel).not.toBeNull()
+    expect(panel!.closest('[data-session-panel-section]')?.getAttribute('data-session-panel-section')).toBe('todo')
+    expect(panel!.closest('[data-slot="conversation.input.dock"]')).toBeNull()
     expect(panel!.textContent).toContain('1 已完成\u2002·\u20021 进行中\u2002·\u20021 待处理')
     fireEvent.click(panel!.querySelector('button')!)
     expect([...panel!.querySelectorAll('li')].map(li => li.getAttribute('data-status')))
       .toEqual(['completed', 'in_progress', 'pending'])
 
-    // Next turn retires the standing plan (host pushes null): the strip
-    // clears while the historical row stays in the flow.
+    // Projection retirement clears the current task body, not its historical tool row.
     await runtime.flush()
     runtime.sessions.behavior(SID).projections.set('todos', null)
     await waitFor(() => {

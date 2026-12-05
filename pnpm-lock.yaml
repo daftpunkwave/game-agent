@@ -5075,6 +5075,9 @@ importers:
       '@game-agent/client-ui-session':
         specifier: workspace:*
         version: link:../ui-session
+      '@game-agent/client-ui-session-panel':
+        specifier: workspace:*
+        version: link:../ui-session-panel
       '@game-agent/kernel':
         specifier: workspace:*
         version: link:../../kernel/kernel
