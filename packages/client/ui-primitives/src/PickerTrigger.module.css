@@ -3,11 +3,11 @@
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ui-space-3);
   width: 100%;
   min-width: 0;
-  min-height: 56px;
-  padding: 8px 12px;
+  min-height: 60px;
+  padding: var(--ui-space-2) var(--ui-space-3);
   border: 0.5px solid var(--ui-alias-border-l2);
   border-radius: var(--ui-radius-md);
   background: var(--ui-alias-bg-layer-1);
@@ -42,9 +42,9 @@
 .label {
   overflow: hidden;
   color: var(--ui-alias-label-secondary);
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
+  font-size: var(--ui-font-xxs-12-font-size);
+  font-weight: var(--ui-font-xxs-12-font-weight);
+  line-height: var(--ui-font-xxs-12-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -52,9 +52,9 @@
 .value {
   overflow: hidden;
   color: var(--ui-alias-label-primary);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
+  font-size: var(--ui-font-s-strong-14-font-size);
+  font-weight: var(--ui-font-s-strong-14-font-weight);
+  line-height: var(--ui-font-s-strong-14-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }

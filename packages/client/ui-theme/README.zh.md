@@ -29,7 +29,7 @@ kind: "package-reference"
 
 ### 外观与字号
 
-浏览器外壳遵循面向桌面的 Apple 设计原则：使用中性的浅色和深色表面、系统字体、层层递增的 8–24px 控件与面板圆角，将强调色留给主要操作、选中态和链接。共享选择器、输入区、菜单和侧栏读取同一套别名配色。主要填充色与 `--ui-alias-button-primary-foreground` 配对：浏览器饱和填充色上使用白色，原生桌面使用随主题反转的前景色。`--ui-alias-label-primary-foreground` 仍作为开关和单色选择标记的反转前景色。原生桌面材质保留平台专属 token。
+浏览器外壳遵循面向桌面的 Apple 设计原则：使用中性的浅色和深色表面、系统字体、紧凑控件、常规字段、卡片与弹窗协调使用的 8/12/16/24px 圆角体系，将强调色留给主要操作、选中态和链接。共享选择器、输入区、菜单和侧栏读取同一套别名配色。主要填充色与 `--ui-alias-button-primary-foreground` 配对：浏览器饱和填充色上使用白色，原生桌面使用随主题反转的前景色。`--ui-alias-label-primary-foreground` 仍作为开关和单色选择标记的反转前景色。原生桌面材质保留平台专属 token。
 
 窄屏浏览器设置中，三个外观选项同排显示，字号标签使用较小的间距。视口宽度不超过 767 CSS px 时（包括窄桌面窗口），字体输入行按标题、说明、输入框纵向排列，输入框占满可用宽度；字号步进器保持在标签右侧。更宽的视口保留字体输入行的横向排列。Windows 和 macOS 桌面窗口的外观选项保留换行，字号标签保留标准间距。主指针精度较低的设备上，字体输入框使用 16 px 文字。
 
@@ -83,7 +83,7 @@ Web 窗体浮层与导航通过 86% 不透明度的窗体填充、84% 不透明�
 
 `base.css` 仅抑制[基础控件焦点工具](../ui-primitives/README.zh.md)通过 `data-game-agent-automatic-focus` 标记的聚焦元素外轮廓线；正常键盘焦点样式、边框、阴影及错误状态保持不变。
 
-系统提示使用 `--ui-alias-toast-bg`、`--ui-alias-toast-label` 和 `--ui-alias-toast-action`，在各调用方之间统一背景、文字与操作颜色。悬停卡片使用 `--ui-alias-hovercard-bg`、三档 `--ui-alias-hovercard-label-*`，以及 `--ui-alias-hovercard-state-done` 和 `--ui-alias-hovercard-state-error` 状态颜色；该表面在两套配色中均保持深色。`--ui-alias-label-on-color` 是饱和填充（如发送按钮）上的白色文字。计划、日程和交付物卡片共用 `--ui-alias-card-fill`、`--ui-alias-card-fill-hover` 和 `--ui-alias-card-tile-fill`；`--ui-alias-json-tree-*` 为 JSON 树语法着色，`--ui-alias-chart-*` 为上下文占用各类别着色，`--ui-alias-border-selected` 用于选中的选项卡片，`--ui-alias-trajectory-accent` 用于轨迹轮次高亮。组件专属值使用 `--ui-specific-*`：引导页主视觉文字、文件上传进度轨道、右侧边栏显现闪烁颜色，以及 macOS 上侧边栏的玻璃控件、底色层和色调。文档预览配对使用 `--ui-alias-bg-document-preview` 与 `--ui-alias-label-document-preview`，使底色与状态文字遵循相同主题。Tooltip 键帽使用 `--ui-alias-tooltip-key-bg`，由各主题的 tooltip 背景派生稍浅的填充。开关滑块读取 `--ui-alias-switch-thumb`：浅色模式为纯白，深色模式为 neutral-bluish 400，使关闭态滑块比轨道更亮，同时避免纯白在暗色下过亮。
+系统提示使用 `--ui-alias-toast-bg`、`--ui-alias-toast-label` 和 `--ui-alias-toast-action`，在各调用方之间统一背景、文字与操作颜色。`--ui-alias-toast-success` 和 `--ui-alias-toast-warning` 让状态图标在始终为深色的表面上保持清晰；四种前景角色在两种默认提示背景上均满足 4.5:1 对比度。悬停卡片使用 `--ui-alias-hovercard-bg`、三档 `--ui-alias-hovercard-label-*`，以及 `--ui-alias-hovercard-state-done` 和 `--ui-alias-hovercard-state-error` 状态颜色；该表面在两套配色中均保持深色。`--ui-alias-label-on-color` 是饱和填充（如发送按钮）上的白色文字。计划、日程和交付物卡片共用 `--ui-alias-card-fill`、`--ui-alias-card-fill-hover` 和 `--ui-alias-card-tile-fill`；`--ui-alias-json-tree-*` 为 JSON 树语法着色，`--ui-alias-chart-*` 为上下文占用各类别着色，`--ui-alias-border-selected` 用于选中的选项卡片，`--ui-alias-trajectory-accent` 用于轨迹轮次高亮。组件专属值使用 `--ui-specific-*`：引导页主视觉文字、文件上传进度轨道、右侧边栏显现闪烁颜色，以及 macOS 上侧边栏的玻璃控件、底色层和色调。文档预览配对使用 `--ui-alias-bg-document-preview` 与 `--ui-alias-label-document-preview`，使底色与状态文字遵循相同主题。Tooltip 键帽使用 `--ui-alias-tooltip-key-bg`，由各主题的 tooltip 背景派生稍浅的填充。开关滑块读取 `--ui-alias-switch-thumb`：浅色模式为纯白，深色模式为 neutral-bluish 400，使关闭态滑块比轨道更亮，同时避免纯白在暗色下过亮。
 
 `--ui-alias-label-shimmer` 为共享文字扫光提供叠加色：浅色配色使用 30% alpha 的黑色，深色配色使用 45% alpha 的白色。`--ui-alias-label-deep-diving` 和 `--ui-alias-label-deep-diving-shimmer` 提供蓝色活动文本和扫光颜色；深色主题使用更亮、饱和度更低的文字，并以更亮的蓝色扫光。
 

@@ -28,6 +28,28 @@ function unscaledRadii(css: string): string[] {
 }
 
 describe('component radius scale', () => {
+  it('uses four coordinated browser radii without a separate extra-large card shape', () => {
+    const browser = new Map(parseRules(base).filter(rule => rule.selectors.join(', ') === 'html:not([data-platform], [data-windows-titlebar])')
+      .flatMap(rule => rule.declarations))
+    expect(browser.get('--ui-radius-sm')).toBe('8px')
+    expect(browser.get('--ui-radius-md')).toBe('12px')
+    expect(browser.get('--ui-radius-lg')).toBe('16px')
+    expect(browser.get('--ui-radius-xl')).toBe('var(--ui-radius-lg)')
+    expect(browser.get('--ui-radius-panel')).toBe('24px')
+  })
+
+  it('coordinates form controls and close buttons by their size instead of using circular settings chrome', () => {
+    for (const [path, selector, radius] of [
+      ['../../ui-settings-general/src/client/SettingsRoot.module.css', '.close', '--ui-radius-sm'],
+      ['../../ui-agent-presets/src/client/AgentPresetsSection.module.css', '.fields :is(input:not([type=\'checkbox\']), select, textarea)', '--ui-radius-md'],
+      ['../../ui-primitives/src/Input.module.css', '.wrap', '--ui-radius-sm'],
+    ]) {
+      const source = readFileSync(new URL(path!, import.meta.url), 'utf8')
+      const declarations = new Map(parseRules(source).filter(rule => rule.selectors.join(', ') === selector).flatMap(rule => rule.declarations))
+      expect(declarations.get('border-radius'), path).toBe(`var(${radius})`)
+    }
+  })
+
   it('rejects local radii and misspelled tokens while accepting drawing details and full-round shapes', () => {
     expect(unscaledRadii('.button { border-radius: 14px; }')).toHaveLength(1)
     expect(unscaledRadii('.card { border-top-left-radius: 18px; }')).toHaveLength(1)

@@ -143,7 +143,8 @@ describe('FeedbackDialog', () => {
     try {
       const ui = mount({ target: null, toast: 3 })
 
-      expect(ui.getByRole('alert').textContent).toBe(zh['toast.recorded'])
+      expect(ui.getByRole('status').textContent).toBe(zh['toast.recorded'])
+      expect(ui.queryByRole('alert')).toBeNull()
       act(() => { vi.advanceTimersByTime(4000) })
       expect(ui.dismissToast).toHaveBeenCalledWith(3)
     } finally {

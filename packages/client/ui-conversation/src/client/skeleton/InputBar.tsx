@@ -436,6 +436,7 @@ export const InputBar = memo(function InputBar({
         <Toast
           key={toast.seq}
           text={toast.text}
+          closeLabel={t('close')}
           icon={<IconWarningOutlineRegular />}
           anchor={cardRef.current}
           onDone={dismissToast}

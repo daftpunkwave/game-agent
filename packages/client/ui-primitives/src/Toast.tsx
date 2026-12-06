@@ -1,8 +1,11 @@
-/** Transient top-center toast banner that slides in, holds, fades out, supports inline actions, and reports completion. */
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react'
+/**
+ * Top-center notification with localized actions, optional dismissal, and interaction-aware expiry.
+ * Hold changes preserve elapsed active time rather than starting a new notification.
+ */
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { IconCheckCircleOutlineRegular } from './icons/index.tsx'
+import { IconCheckCircleOutlineRegular, IconCloseFillRegular } from './icons/index.tsx'
 import css from './Toast.module.css'
 
 /** Full-opacity hold before the fade starts, when the owner names none. */
@@ -11,57 +14,67 @@ const HOLD_MS = 3000
 const FADE_MS = 1000
 
 /**
- * Transient top-center banner: slides in, holds at full opacity, fades out,
- * then reports done so the owner can unmount it. Re-showing the same text
- * restarts the cycle when the owner remounts the component (key it by a
- * per-show sequence). Rendered through a body portal so an owner inside a
- * transformed or filtered ancestor cannot trap the fixed banner in that
- * ancestor's box.
- * With unchanged holdMs, parent rerenders do not extend the lifetime.
- * Completion calls the latest onDone handler; fully faded actions receive no input.
- *
- * The hold is the owner's to set, because how long a banner has to stay
- * depends on how much there is to read: a one-line limit lands in the default
- * window, while a failure that names what broke does not. One value drives
- * both the unmount timer and the stylesheet's fade delay — the stylesheet
- * reads it as a custom property — so the two can no longer disagree and leave
- * the banner unmounting mid-fade.
- * @param props.text - resolved banner copy; the owner passes localized text.
- * @param props.icon - optional leading glyph (e.g. a warning icon); ignored
- * under `tone="success"`, which brings its own glyph.
- * @param props.tone - 'success' renders the design's circled green check as
- * the leading glyph; omitted, the icon seat keeps its warning tint.
- * @param props.actions - optional inline actions continuing the sentence:
- * each renders its plain-text `prefix` (a connective like 或) followed by its
- * localized `label` as blue clickable text, flowing after `text` as one
- * sentence. Each press is the owner's to handle (e.g. undo the reported
- * change, then unmount the toast). The banner surface stays click-through —
- * only the action text takes the pointer.
- * @param props.holdMs - full-opacity hold before the fade; defaults to 3000.
- * @param props.anchor - optional element whose horizontal center the banner
- * follows (e.g. the composer card, so the banner centers over the chat column
- * rather than the whole window); omitted, it centers on the viewport.
- * @param props.onDone - called once the fade completes; unmount the toast here.
- * @returns the floating banner.
+ * Render a notification through a body portal so transformed ancestors cannot trap it.
+ * Success uses a polite status announcement; other notices retain the alert role.
+ * The owner's hold controls both the expiry timer and the stylesheet's fade delay.
+ * Hold changes preserve elapsed active time instead of restarting either clock.
+ * Pointer hover and focus inside the notice pause both clocks, preserving the remaining
+ * lifetime rather than restarting it. Passive notices remain click-through; notices with
+ * actions or a localized close label accept pointer input so people can read and act.
+ * Parent rerenders do not extend the lifetime, and completion uses the latest callback once.
+ * @param props.text - resolved notification copy; the owner passes localized text.
+ * @param props.icon - optional leading glyph, ignored when success supplies its own check.
+ * @param props.tone - success adds a circled check and a polite status announcement.
+ * @param props.actions - localized inline labels, optional connective prefixes, and owner callbacks.
+ * @param props.closeLabel - optional localized accessible name enabling the close button.
+ * @param props.holdMs - full-opacity hold before the fade; defaults to 3000. Updates preserve elapsed active time.
+ * @param props.anchor - optional element whose horizontal center the notification follows.
+ * @param props.onDone - called once on dismissal or expiry; the owner unmounts the notification.
+ * @returns the floating notification.
  */
-export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, onDone }: {
+export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, closeLabel, onDone }: {
   text: string
   icon?: ReactNode
   tone?: 'success'
   anchor?: HTMLElement | null
   holdMs?: number
   actions?: readonly { label: string; prefix?: string; onClick: () => void }[]
+  closeLabel?: string
   onDone: () => void
 }) {
   const latestOnDone = useRef(onDone)
   useLayoutEffect(() => { latestOnDone.current = onDone }, [onDone])
+  const completed = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const elapsedMs = useRef(0)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const [pointerInside, setPointerInside] = useState(false)
+  const [focusInside, setFocusInside] = useState(false)
+  const paused = pointerInside || focusInside
+  const interactive = closeLabel !== undefined || (actions?.length ?? 0) > 0
+  useLayoutEffect(() => {
+    // Removing a focused action does not dispatch blur, so reconcile after child updates.
+    if (focusInside && !rootRef.current?.contains(document.activeElement)) setFocusInside(false)
+  })
+  const complete = useCallback(() => {
+    if (completed.current) return
+    completed.current = true
+    if (timer.current !== null) clearTimeout(timer.current)
+    timer.current = null
+    latestOnDone.current()
+  }, [])
   useEffect(() => {
-    const timer = setTimeout(() => { latestOnDone.current() }, holdMs + FADE_MS)
-    return () => { clearTimeout(timer) }
-  }, [holdMs])
-  // Anchor-centered placement re-measures on window resizes; the banner lives
-  // four seconds, so sub-window layout drift within that span stays out of
-  // scope.
+    if (paused || completed.current) return
+    const started = performance.now()
+    const remainingMs = Math.max(0, holdMs + FADE_MS - elapsedMs.current)
+    timer.current = setTimeout(complete, remainingMs)
+    return () => {
+      if (timer.current !== null) clearTimeout(timer.current)
+      timer.current = null
+      elapsedMs.current += performance.now() - started
+    }
+  }, [holdMs, paused, complete])
+  // Anchor geometry changes only on resize; ordinary parent renders leave the placement stable.
   const [left, setLeft] = useState<number | null>(null)
   useLayoutEffect(() => {
     if (anchor == null) return
@@ -75,15 +88,24 @@ export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, onD
   }, [anchor])
   return createPortal(
     <div
-      className={css.toast}
-      role="alert"
+      ref={rootRef}
+      className={[css.toast, interactive && css.interactive].filter(Boolean).join(' ')}
+      role={tone === 'success' ? 'status' : 'alert'}
+      aria-atomic="true"
+      onPointerEnter={event => { if (event.pointerType !== 'touch') setPointerInside(true) }}
+      onPointerLeave={event => { if (event.pointerType !== 'touch') setPointerInside(false) }}
+      onFocusCapture={() => { setFocusInside(true) }}
+      onBlurCapture={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false)
+      }}
       style={{
         ...left === null ? {} : { left },
+        animationPlayState: paused ? 'paused' : 'running',
         '--game-agent-toast-hold': `${String(holdMs)}ms`,
       } as CSSProperties}
     >
       {tone === 'success'
-        ? <span className={`${css.icon} ${css.success}`} aria-hidden><IconCheckCircleOutlineRegular /></span>
+        ? <span className={`${css.icon} ${css.success}`} aria-hidden><IconCheckCircleOutlineRegular size={18} /></span>
         : icon !== undefined && <span className={css.icon} aria-hidden>{icon}</span>}
       <span className={css.text}>
         {text}
@@ -96,6 +118,8 @@ export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, onD
           </Fragment>
         ))}
       </span>
+      {closeLabel !== undefined && <button type="button" className={css.close} aria-label={closeLabel}
+        title={closeLabel} onClick={complete}><IconCloseFillRegular size={14} /></button>}
     </div>,
     document.body,
   )

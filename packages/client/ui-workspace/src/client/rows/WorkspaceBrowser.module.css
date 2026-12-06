@@ -78,6 +78,11 @@
   color: var(--ui-alias-label-tertiary);
 }
 
+/* Authored flex display must not restore an empty rail toolbar's layout footprint. */
+.sectionHeader[hidden] {
+  display: none;
+}
+
 .root:not(.rail) .sectionHeader.searchSpacingMotion {
   transition:
     margin-right 180ms var(--ds-ease-in-out),

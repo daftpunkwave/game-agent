@@ -339,12 +339,12 @@
   width: 100%;
   min-width: 0;
   min-height: var(--ui-control-height);
-  padding: var(--ui-space-2) var(--ui-space-3);
+  padding: 6px var(--ui-space-3);
   border: 0.5px solid var(--ui-alias-border-l3);
-  border-radius: var(--ui-radius-sm);
+  border-radius: var(--ui-radius-md);
   background: var(--ui-alias-bg-layer-1);
   color: var(--ui-alias-label-primary);
-  font: inherit;
+  font: var(--ui-font-s-14);
   transition: border-color var(--ds-transition-duration-fast) var(--ds-ease-in-out);
 }
 

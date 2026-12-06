@@ -75,7 +75,7 @@ it('renders disabled, grouped and nested data actions and keeps feedback after m
   act(() => { store.actions.close(); store.actions.notify({ id: 1, text: 'Saved', success: true,
     action: { label: 'Show in Finder', onClick: reveal } }) })
   expect(view.queryByRole('menu')).toBeNull()
-  expect(view.getByRole('alert').textContent).toBe('SavedShow in Finder')
+  expect(view.getByRole('status').textContent).toBe('SavedShow in Finder')
   fireEvent.click(view.getByRole('button', { name: 'Show in Finder' }))
   expect(reveal).toHaveBeenCalledOnce()
   act(() => { store.actions.notify({ id: 2, text: 'Copy failed', success: false }) })

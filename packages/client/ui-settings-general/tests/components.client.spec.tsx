@@ -394,7 +394,7 @@ it('dismisses a successful channel toast after its display lifetime', async () =
   const view = render(<DesktopChannelToast openConfiguration={() => {}} {...kit} t={t}
     useChannel={bindSnapshotSelector(store)} dismiss={dismiss} />)
   try {
-    expect(screen.getByRole('alert').textContent).toBe('Update channel changed')
+    expect(screen.getByRole('status').textContent).toBe('Update channel changed')
     await act(async () => { await vi.advanceTimersByTimeAsync(4000) })
     expect(dismiss).toHaveBeenCalledWith(7)
   } finally { view.unmount(); vi.useRealTimers() }

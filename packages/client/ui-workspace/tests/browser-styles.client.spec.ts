@@ -90,6 +90,12 @@ describe('WorkspaceBrowser.module.css list', () => {
     expect(declarations('.searchExpanded')?.get('margin-inline')).toBe('0')
   })
 
+  it('removes a hidden toolbar from layout despite the authored flex display', () => {
+    expect(declarations('.sectionHeader')?.get('display')).toBe('flex')
+    expect(declarations('.sectionHeader[hidden]')?.get('display')).toBe('none')
+    expect(declarations('.rail .sectionHeader')?.get('margin-bottom')).toBe('12px')
+  })
+
   it('keeps 2px between rows and 4px between workspace groups', () => {
     expect(declarations('.flatList > * + *')?.get('margin-top')).toBe('2px')
     expect(declarations(".searchTree > [role='treeitem'] + [role='treeitem']")?.get('margin-top')).toBe('2px')

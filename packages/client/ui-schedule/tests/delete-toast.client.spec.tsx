@@ -70,7 +70,7 @@ describe('ScheduleDeleteToast', () => {
   it('shows the success banner for a confirmed deletion and dismisses once done', () => {
     vi.useFakeTimers()
     const { dismiss } = mount({ kind: 'deleted', seq: 1 })
-    expect(screen.getByRole('alert').textContent).toBe(en['toast.deleted'])
+    expect(screen.getByRole('status').textContent).toBe(en['toast.deleted'])
     act(() => { vi.runAllTimers() })
     expect(dismiss).toHaveBeenCalledOnce()
   })
@@ -83,12 +83,12 @@ describe('ScheduleDeleteToast', () => {
   it('states how many inactive tasks a bulk removal cleared, singular for one', () => {
     vi.useFakeTimers()
     const many = mount({ kind: 'cleared', count: 4, seq: 3 })
-    expect(screen.getByRole('alert').textContent).toBe(en['toast.cleared.other'].replace('{count}', '4'))
+    expect(screen.getByRole('status').textContent).toBe(en['toast.cleared.other'].replace('{count}', '4'))
     act(() => { vi.runAllTimers() })
     expect(many.dismiss).toHaveBeenCalledOnce()
     cleanup()
     mount({ kind: 'cleared', count: 1, seq: 4 })
-    expect(screen.getByRole('alert').textContent).toBe(en['toast.cleared.one'].replace('{count}', '1'))
+    expect(screen.getByRole('status').textContent).toBe(en['toast.cleared.one'].replace('{count}', '1'))
   })
 
   it('states that a bulk removal found nothing instead of a zero count', () => {
