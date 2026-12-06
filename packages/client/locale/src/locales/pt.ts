@@ -34,7 +34,7 @@ export const pt = {
   'collapse': 'Recolher',
   'expand': 'Expandir',
   'back': 'Voltar',
-  'brand.localBuild': 'game-agent',
+  'brand.localBuild': 'Game Agent',
   'workspace.defaultName': 'Ambiente de execução de NPC padrão',
   'unknown': 'Desconhecido',
   'none': 'Nenhum',

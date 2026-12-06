@@ -34,7 +34,7 @@ export const en = {
   'collapse': 'Collapse',
   'expand': 'Expand',
   'back': 'Back',
-  'brand.localBuild': 'game-agent',
+  'brand.localBuild': 'Game Agent',
   'workspace.defaultName': 'Default NPC runtime environment',
   'unknown': 'Unknown',
   'none': 'None',

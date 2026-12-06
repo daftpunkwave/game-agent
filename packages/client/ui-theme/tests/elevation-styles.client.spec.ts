@@ -208,7 +208,7 @@ describe('functional glass materials', () => {
       expect(value(token), token).toBe('none')
     }
     apply(platformCss.slice(contrast.start + 1, contrast.end))
-    for (const token of ['--ui-alias-label-secondary', '--ui-alias-label-tertiary', '--ui-alias-label-glass-secondary']) {
+    for (const token of ['--ui-alias-label-secondary', '--ui-alias-label-tertiary', '--ui-alias-label-glass-secondary', '--ui-alias-label-glass-tertiary']) {
       expect(value(token), token).toBe('var(--ui-alias-label-primary)')
     }
     expect(value('--ui-alias-border-l2')).toBe('color-mix(in srgb, var(--ui-alias-label-primary) 60%, transparent)')

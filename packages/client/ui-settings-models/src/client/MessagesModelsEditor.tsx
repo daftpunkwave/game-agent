@@ -6,7 +6,7 @@
  */
 
 import type { ReactNode } from 'react'
-import { AnimatedRows, IconPlusOutlineRegular } from '@game-agent/client-ui-primitives'
+import { AnimatedRows, Button, IconPlusOutlineRegular } from '@game-agent/client-ui-primitives'
 import type { en } from './locales.ts'
 import { ModelRow } from './ModelRow.tsx'
 import { useModelRows } from './useModelRows.ts'
@@ -205,14 +205,15 @@ export function MessagesModelsEditor(props: MessagesModelsEditorProps): ReactNod
         </div>
         {props.overridden
           ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               className={styles['linkButton']}
               disabled={props.disabled}
               onClick={reset}
             >
               {props.t('resetModels')}
-            </button>
+            </Button>
           )
           : null}
       </div>
@@ -242,15 +243,15 @@ export function MessagesModelsEditor(props: MessagesModelsEditorProps): ReactNod
           />
         ))}
       </AnimatedRows>
-      <button
-        type="button"
+      <Button
+        variant="outline"
         className={styles['addModelButton']}
+        icon={<IconPlusOutlineRegular size={14} />}
         disabled={props.disabled}
         onClick={() => { props.onChange([...props.models.map(model => ({ ...model })), { id: '' }]) }}
       >
-        <IconPlusOutlineRegular size={14} />
         {props.t('addModel')}
-      </button>
+      </Button>
     </section>
   )
 }

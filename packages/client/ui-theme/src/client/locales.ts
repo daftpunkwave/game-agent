@@ -2,12 +2,12 @@
 
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
-  'appearance.title': '外观',
+  'appearance.title': '界面外观',
   'appearance.light': '浅色',
   'appearance.dark': '深色',
   'appearance.system': '跟随系统',
-  'fontSize.text.title': '字号大小',
-  'fontSize.text.description': '仅影响会话内容的字号',
+  'fontSize.text.title': 'NPC 对话字号',
+  'fontSize.text.description': '调整 NPC 运行记录中的消息字号，不影响界面文字',
   'fontSize.text.increase': '增大字号',
   'fontSize.text.decrease': '减小字号',
   'fontSize.code.title': '代码字号',
@@ -34,12 +34,12 @@ export type ThemeKey = keyof typeof zh
 
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
-  'appearance.title': 'Appearance',
+  'appearance.title': 'Interface appearance',
   'appearance.light': 'Light',
   'appearance.dark': 'Dark',
   'appearance.system': 'System',
-  'fontSize.text.title': 'Font size',
-  'fontSize.text.description': 'Only affects conversation content',
+  'fontSize.text.title': 'NPC message font size',
+  'fontSize.text.description': 'Adjust messages in NPC run records without changing interface text',
   'fontSize.text.increase': 'Increase font size',
   'fontSize.text.decrease': 'Decrease font size',
   'fontSize.code.title': 'Code font size',

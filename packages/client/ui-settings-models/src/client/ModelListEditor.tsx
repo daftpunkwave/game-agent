@@ -325,18 +325,20 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
         </div>
         {props.overridden === true && props.onReset !== undefined
           ? (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               className={styles['linkButton']}
               disabled={disabled}
               onClick={() => { rowState.reset(); props.onReset?.() }}
             >
               {t('resetModels')}
-            </button>
+            </Button>
           )
           : null}
-        <button
-          type="button"
+        <Button
+          variant="outline"
+          size="sm"
           className={styles['linkButton']}
           disabled={disabled || busy || !askable || props.probeBlocked !== undefined}
           title={props.probeBlocked !== undefined
@@ -345,7 +347,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
           onClick={() => { void fetchModels() }}
         >
           {busy ? t('fetching') : t('fetchModels')}
-        </button>
+        </Button>
       </div>
       {models.length === 0 ? <p className={styles['modelEmpty']}>{t('modelsEmpty')}</p> : null}
       <AnimatedRows className={styles['modelList'] as string} rowKeys={rowState.rows.map(row => String(row.key))} ready resetKey="">
@@ -384,15 +386,15 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
           />
         ))}
       </AnimatedRows>
-      <button
-        type="button"
+      <Button
+        variant="outline"
         className={styles['addModelButton']}
+        icon={<IconPlusOutlineRegular size={14} />}
         disabled={disabled}
         onClick={() => { onChange([...models, { id: '' }]) }}
       >
-        <IconPlusOutlineRegular size={14} />
         {t('addModel')}
-      </button>
+      </Button>
       {failure !== undefined ? <p className={styles['error']}>{failure}</p> : null}
       <Modal
         open={candidates !== undefined}
@@ -405,7 +407,7 @@ export function ModelListEditor(props: ModelListEditorProps): ReactNode {
           <>
             <Button variant="outline" onClick={closePicker}>{t('cancel')}</Button>
             <Button
-              variant="outline"
+              variant="primary"
               disabled={emptiesList}
               title={emptiesList ? t('fetchKeepOne') : undefined}
               onClick={adoptPicked}

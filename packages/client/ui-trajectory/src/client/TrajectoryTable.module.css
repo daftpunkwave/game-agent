@@ -175,11 +175,17 @@
   outline: none;
   transition:
     background-color 120ms var(--ds-ease-in-out),
-    opacity 120ms var(--ds-ease-in-out);
+    color 120ms var(--ds-ease-in-out);
 }
 
+/* Range focus subdues context with readable ink, not opacity on every descendant. */
 .table tbody tr[data-timeline-focus='outside'] {
-  opacity: 0.24;
+  color: var(--ui-alias-label-tertiary);
+  background: var(--ui-alias-bg-layer-2);
+}
+
+.table tbody tr[data-timeline-focus='outside'] .toolCallNameTypeface {
+  color: var(--ui-alias-label-tertiary);
 }
 
 @media (hover: hover) {
@@ -476,7 +482,7 @@
 
 .content {
   padding-left: 4px !important;
-  color: var(--ui-alias-label-primary);
+  color: inherit;
 }
 
 .kindTag {

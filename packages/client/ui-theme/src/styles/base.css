@@ -68,6 +68,7 @@ body {
   --ui-alias-glass-highlight: transparent;
   --ui-alias-glass-shadow: transparent;
   --ui-alias-label-glass-secondary: var(--ui-alias-label-secondary);
+  --ui-alias-label-glass-tertiary: var(--ui-alias-label-tertiary);
   --ui-glass-backdrop-filter: none;
   --ui-glass-sheen: none;
   --ui-glass-inner-shadow: none;
