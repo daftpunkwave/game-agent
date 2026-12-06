@@ -72,10 +72,9 @@
   padding-top: calc(28px + var(--game-agent-frame-top-clearance, 0px));
 }
 
-/* The first-level page title, on the Plugins page's own `pageTitle` step
-   (20px/28px/500): this page and that page are sibling first-level entries, so
-   their titles share one size. The theme carries no size token for this step,
-   which is why every first-level page states the same literal. */
+/* Sibling first-level pages share the Plugins title's 20px/28px step and
+   theme-owned heading weight. The theme carries no size token for this step,
+   so both pages state the same size and line-height literals. */
 .pageHeading h1 {
   flex: 0 1 auto;
   min-width: 0;
@@ -83,7 +82,7 @@
   margin: 0;
   font-size: 20px;
   line-height: 28px;
-  font-weight: 500;
+  font-weight: var(--ui-font-weight-heading);
 }
 
 /* The Plugins toolbar: the heading's trailing group on its 16px gap. */

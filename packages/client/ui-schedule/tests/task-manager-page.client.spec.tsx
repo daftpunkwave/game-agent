@@ -2081,7 +2081,8 @@ describe('Mock detail metrics shared with the task list', () => {
       expect(oursStyle.fontWeight).toBe(theirsStyle.fontWeight)
       expect(oursStyle.fontSize).toBe('20px')
       expect(oursStyle.lineHeight).toBe('28px')
-      expect(oursStyle.fontWeight).toBe('500')
+      // jsdom retains the custom-property declaration; both titles must use the shared heading token.
+      expect(oursStyle.fontWeight).toBe('var(--ui-font-weight-heading)')
     } finally {
       sheet.remove()
       oursWrapper.remove()
