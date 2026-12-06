@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { IconPlusOutlineRegular, IconTrashOutlineRegular, Switch, Tooltip } from '@game-agent/client-ui-primitives'
+import { Button, IconPlusOutlineRegular, IconTrashOutlineRegular, Switch, Tooltip } from '@game-agent/client-ui-primitives'
 import type { MessagesModelDraft } from './MessagesModelsEditor.tsx'
 import { modelDrafts } from './MessagesModelsEditor.tsx'
 import type { ModelsKey } from './locales.ts'
@@ -256,15 +256,15 @@ export function ModelReasoningEfforts(props: ModelReasoningEffortsProps): ReactN
               : refused
                 ? <p className={styles['error']}>{t('modelReasoningValueRequired')}</p>
                 : missingLevel ? <p className={styles['error']}>{t('modelReasoningNeedsLevel')}</p> : null}
-            <button
-              type="button"
+            <Button
+              variant="outline"
               className={styles['addModelButton']}
+              icon={<IconPlusOutlineRegular size={14} />}
               disabled={disabled || levels.every(level => used.includes(level))}
               onClick={() => { addLevel(entries) }}
             >
-              <IconPlusOutlineRegular size={14} />
               {t('modelReasoningAdd')}
-            </button>
+            </Button>
           </>
         )}
     </div>

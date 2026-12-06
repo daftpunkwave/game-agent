@@ -163,6 +163,7 @@ describe('SettingsDocumentAction', () => {
       useSnapshot={bindSnapshotSelector(controller.store)}
     />)
     const action = await screen.findByRole('button', { name: 'Open configuration file' })
+    expect(action.className).toContain('control')
     fireEvent.click(action)
     await waitFor(() => { expect(openDocument).toHaveBeenCalledWith() })
   })

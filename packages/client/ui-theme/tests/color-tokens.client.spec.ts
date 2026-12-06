@@ -361,11 +361,18 @@ it('uses a defined error ink for a failed settings save', () => {
 it.each([
   ['ui-primitives/src/Button.module.css', '.primary'],
   ['ui-primitives/src/Checkbox.module.css', '.mark'],
-  ['ui-settings-models/src/client/ModelsSection.module.css', '.primaryButton'],
+  ['ui-settings-models/src/client/ModelsSection.tsx', '.primary'],
   ['ui-message-feedback/src/client/FeedbackDialog.module.css', '.chipActive'],
 ] as const)('pairs the primary fill in %s with its dedicated foreground', (suffix, selector) => {
-  const file = stylesheets.find(candidate => candidate.endsWith(`/packages/client/${suffix}`))
-  expect(file, suffix).toBeDefined()
+  // Models now delegates its primary paint to Button; assert the delegation as well as the shared ink.
+  const sharedButton = suffix.endsWith('.tsx')
+  if (sharedButton) {
+    const source = readFileSync(new URL(`../../${suffix}`, import.meta.url), 'utf8')
+    expect(source).toMatch(/<Button\s+variant="primary"/)
+  }
+  const owner = sharedButton ? 'ui-primitives/src/Button.module.css' : suffix
+  const file = stylesheets.find(candidate => candidate.endsWith(`/packages/client/${owner}`))
+  expect(file, owner).toBeDefined()
   const declarations = new Map(parseRules(readFileSync(file!, 'utf8')).filter(rule => rule.selectors.includes(selector)).flatMap(rule => rule.declarations))
   expect(declarations.get('color')).toBe('var(--ui-alias-button-primary-foreground)')
 })

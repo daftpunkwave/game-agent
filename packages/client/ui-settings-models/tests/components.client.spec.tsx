@@ -27,6 +27,7 @@ import { createModelsOperations } from '../src/client/operations.ts'
 import type { ModelsOperations } from '../src/client/operations.ts'
 import type { ProviderRow } from '../src/client/store.ts'
 import { en } from '../src/client/locales.ts'
+import { Button } from '@game-agent/client-ui-primitives'
 import { settingsSchema } from './settings-schema.client.ts'
 
 afterEach(cleanup)
@@ -362,6 +363,23 @@ async function mountMessagesCard(overrides: Parameters<typeof scriptedFace>[0] =
 }
 
 describe('ModelsSection', () => {
+  it('places provider creation in the heading with the shared NPC-preset primary button style', async () => {
+    const { view } = await mountSection()
+    const action = screen.getByRole('button', { name: en.add })
+    const header = action.closest('header')!
+    expect(header).not.toBeNull()
+    expect(within(header).getByRole('heading', { name: en.title })).toBeTruthy()
+    const reference = render(<Button variant="primary">Reference creation action</Button>)
+    const expected = screen.getByRole('button', { name: 'Reference creation action' })
+    for (const name of expected.classList) expect(action.classList.contains(name)).toBe(true)
+    reference.unmount()
+    const rows = view.container.querySelector('ul')!
+    fireEvent.click(action)
+    const field = await screen.findByRole('combobox', { name: en.provider })
+    expect(header.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
+    expect(field.compareDocumentPosition(rows) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
+  })
+
   it('starts Web provider creation with an empty custom API instead of adopting Messages automatically', async () => {
     const [messages] = wireNamespaces()
     const empty = { ...messages!, base: {}, user: {}, value: { apiKeyEnv: 'MODEL_API_KEY', models: [] } }
@@ -2087,14 +2105,18 @@ describe('ModelsSection', () => {
     // so cancelling it discarded the add card's draft while staying open itself.
     await mountFirstRun()
     expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(1)
+    const setupCard = screen.getByLabelText(en.keyInput).closest('li')!
     fireEvent.click(screen.getByText(en.add))
     await screen.findByLabelText(en.provider)
     expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(2)
+    const draftKey = within(screen.getByRole('tabpanel', { name: en.addCatalog })).getByLabelText<HTMLInputElement>(en.keyInput)
+    fireEvent.change(draftKey, { target: { value: 'unsaved-provider-key' } })
 
-    // The setup card is the first one on the page, above the add block.
-    fireEvent.click(screen.getAllByText(en.cancel)[0] as HTMLElement)
-    // The add card kept its draft…
+    // Address the setup card itself; creation now appears above the provider list.
+    fireEvent.click(within(setupCard).getByRole('button', { name: en.cancel }))
+    // The add card kept both its target and its uncommitted input…
     expect(screen.getByLabelText(en.provider)).toBeTruthy()
+    expect(screen.getByLabelText<HTMLInputElement>(en.keyInput).value).toBe('unsaved-provider-key')
     // …and the Messages API collapsed to an ordinary row carrying the missing-key dot.
     expect(screen.getAllByLabelText(en.keyInput)).toHaveLength(1)
     expect(screen.getAllByRole('img', { name: en.credentialMissing })

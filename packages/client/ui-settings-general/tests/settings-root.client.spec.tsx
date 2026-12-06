@@ -190,6 +190,23 @@ function openPanel() {
 }
 
 describe('SettingsRoot trigger', () => {
+  it.each([true, false])('portals the Settings tooltip outside clipped sidebar surfaces, wide: %s', wide => {
+    const { view } = mount({ wide })
+    const trigger = screen.getByRole('button', { name: 'Settings' })
+    act(() => {
+      fireEvent.keyDown(window, { key: 'Tab' })
+      trigger.focus()
+    })
+    const tooltip = screen.getByRole('tooltip', { hidden: true })
+    expect(tooltip.parentElement).toBe(document.body)
+    expect(view.container.contains(tooltip)).toBe(false)
+    expect(tooltip.getAttribute('data-portal')).toBe('true')
+    expect(tooltip.textContent).toBe('Settings')
+    fireEvent.click(trigger)
+    expect(screen.queryByRole('tooltip', { hidden: true })).toBeNull()
+    expect(screen.getByRole('dialog', { name: 'Settings Title' })).toBeTruthy()
+  })
+
   it('does not render cloud-style recovery controls for any local connection state', () => {
     vi.useFakeTimers()
     const mounted = mount({ dictionary: zh, connectionState: 'connecting' })

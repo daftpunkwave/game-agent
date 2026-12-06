@@ -67,15 +67,15 @@ function mount(mode: TranscriptViewMode = 'standard', dictionary: typeof en | ty
 describe('TranscriptViewRow', () => {
   it('explains the preference and shows Standard by default', () => {
     mount()
-    expect(screen.getByText('Work details')).toBeDefined()
-    expect(screen.getByText('Choose how much detail to show for tool calls')).toBeDefined()
+    expect(screen.getByText('NPC runtime steps')).toBeDefined()
+    expect(screen.getByText('Choose the tool-call detail shown in NPC run records')).toBeDefined()
     expect(screen.getByRole('button', { name: /Standard/ }).getAttribute('aria-expanded')).toBe('false')
   })
 
   it.each([
-    [en, 'Work details', 'When to Collapse Work Details',
-      'Choose when to automatically collapse work details', 'On completion', 'On next message'],
-    [zh, '工作步骤展示', '工作步骤收起时机', '选择何时自动收起工作步骤', '回答结束后', '下次有新消息时'],
+    [en, 'NPC runtime steps', 'When to collapse NPC runtime steps',
+      'Choose when to automatically collapse each NPC turn\'s steps', 'On completion', 'On next message'],
+    [zh, 'NPC运行步骤展示', 'NPC运行步骤收起时机', '选择自动收起 NPC 本轮运行步骤的时机', '回答结束后', '下次有新消息时'],
   ] as const)('selects either collapse timing independently with localized labels (%s)', (dictionary, detailTitle, title, description, completion, nextInput) => {
     const b = mount('standard', dictionary)
     const titleElement = screen.getByText(title)
@@ -98,11 +98,11 @@ describe('TranscriptViewRow', () => {
   })
 
   it.each([
-    [en, 'Replies After Collapse', 'Choose which assistant replies stay visible when work details collapse', 'All replies', 'Final answer only'],
-    [zh, '收起后显示的回复', '工作步骤收起后，保留哪些助手回复', '全部回复', '仅最终回答'],
+    [en, 'NPC replies after collapse', 'Choose which NPC replies remain visible after its steps collapse', 'All replies', 'Final answer only'],
+    [zh, '收起后保留的 NPC 回复', '选择运行步骤收起后仍可见的 NPC 回复', '全部回复', '仅最终回答'],
   ] as const)('selects which replies stay visible below collapse timing (%s)', (dictionary, title, description, all, final) => {
     const b = mount('standard', dictionary)
-    const timingTitle = dictionary === en ? 'When to Collapse Work Details' : '工作步骤收起时机'
+    const timingTitle = dictionary === en ? 'When to collapse NPC runtime steps' : 'NPC运行步骤收起时机'
     expect(screen.getByText(timingTitle).compareDocumentPosition(screen.getByText(title)) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
     expect(screen.getByText(description)).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: all }))
@@ -119,12 +119,12 @@ describe('TranscriptViewRow', () => {
 
   it('omits the folded-reply choice while Verbose never folds a Turn', () => {
     const b = mount('verbose')
-    expect(screen.queryByText('Replies After Collapse')).toBeNull()
+    expect(screen.queryByText('NPC replies after collapse')).toBeNull()
     expect(screen.getAllByRole('button')).toHaveLength(2)
     fireEvent.click(screen.getByRole('button', { name: 'Verbose' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Standard' }))
     expect(b.setTranscriptView).toHaveBeenLastCalledWith('standard')
-    expect(screen.getByText('Replies After Collapse')).toBeDefined()
+    expect(screen.getByText('NPC replies after collapse')).toBeDefined()
   })
 
   it('follows timing changes and closes its menu without changing either preference', () => {
@@ -182,8 +182,8 @@ describe('TranscriptViewRow', () => {
 
   it('shows all four work-detail values in Chinese', () => {
     const b = mount('compact', zh)
-    expect(screen.getByText('工作步骤展示')).toBeDefined()
-    expect(screen.getByText('选择希望看到多少工具调用细节')).toBeDefined()
+    expect(screen.getByText('NPC运行步骤展示')).toBeDefined()
+    expect(screen.getByText('选择 NPC 运行记录中工具调用的详细程度')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: '简洁' }))
     fireEvent.click(screen.getByRole('menuitem', { name: '标准' }))
     expect(b.setTranscriptView).toHaveBeenLastCalledWith('standard')
@@ -233,17 +233,17 @@ describe('LinkOpeningRow', () => {
       useBrowserAvailable={bindSnapshotSelector(browserAvailable)}
       setLinkOpening={vi.fn()}
     />)
-    expect(screen.queryByText('Open chat links in')).toBeNull()
+    expect(screen.queryByText('Open NPC record links in')).toBeNull()
     act(() => { browserAvailable.set(true) })
     expect(screen.getByRole('button', { name: 'Default Browser' })).toBeDefined()
     act(() => { browserAvailable.set(false) })
-    expect(screen.queryByText('Open chat links in')).toBeNull()
+    expect(screen.queryByText('Open NPC record links in')).toBeNull()
     expect(source.getSnapshot()).toBe('new-tab')
   })
 
   it.each([
-    [en, 'Open chat links in', 'Choose where to open web links', 'In-App Sidebar', 'Default Browser'],
-    [zh, '网页链接默认打开方式', '对话中网页链接的打开位置', '应用内侧边栏', '默认浏览器'],
+    [en, 'Open NPC record links in', 'Choose where to open web links from NPC run records', 'In-App Sidebar', 'Default Browser'],
+    [zh, '网页链接打开方式', '选择 NPC 运行记录中网页链接的打开位置', '应用内侧边栏', '默认浏览器'],
   ] as const)('selects either destination using localized labels (%s)', (dictionary, title, description, sidebar, newTab) => {
     const b = mount('compact', dictionary)
     const source = createSnapshotStore<LinkOpening>('sidebar')
@@ -277,7 +277,7 @@ describe('PerformanceUsageRow', () => {
       usePerformanceUsage={bindSnapshotSelector(source)}
       setPerformanceUsage={setPerformanceUsage}
     />)
-    expect(screen.getByText('Performance & usage')).toBeDefined()
+    expect(screen.getByText('Runtime performance & token usage')).toBeDefined()
     fireEvent.click(screen.getByRole('button', { name: 'Detailed' }))
     fireEvent.click(screen.getByRole('menuitem', { name: 'Compact' }))
     expect(setPerformanceUsage).toHaveBeenCalledWith('compact')

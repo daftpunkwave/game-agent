@@ -6,7 +6,7 @@
  */
 import { useId, useState } from 'react'
 import type { ObservableSnapshot } from '@game-agent/client-store'
-import { IconChevronDownOutlineRegular } from '@game-agent/client-ui-primitives'
+import { Button, IconChevronDownOutlineRegular } from '@game-agent/client-ui-primitives'
 import type { InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime } from '@game-agent/client-ui-slots'
 import css from './PluginsSection.module.css'
 
@@ -63,10 +63,9 @@ export function PluginsSection({ renderSlot, useItems, t }: PluginsSectionCompon
   if (open !== undefined) {
     return (
       <div className={css.detail} data-plugin-item-detail={open.id}>
-        <button type="button" className={css.crumb} onClick={() => { setOpenId(undefined) }}>
-          <IconChevronDownOutlineRegular className={css.crumbIcon} size={12} aria-hidden="true" />
-          <span>{t('plugins.back')}</span>
-        </button>
+        <Button variant="ghost" size="sm" className={css.crumb}
+          icon={<IconChevronDownOutlineRegular className={css.crumbIcon} size={12} aria-hidden="true" />}
+          onClick={() => { setOpenId(undefined) }}>{t('plugins.back')}</Button>
         <h3 className={css.detailTitle}>{open.label}</h3>
         <div className={css.detailDesc}>{renderSlot('plugins.item', { view: 'summary' }, { only: open.id })}</div>
         <section className={css.detailBody}>
