@@ -362,8 +362,8 @@ export function apply(ctx: Context, config: SyncedConfig<ConnectionConfig>): voi
   installConnection(ctx, {
     ...(transport === undefined ? {} : { transport }),
     onDiagnostic: (message, error) => {
-      if (error === undefined) console.warn(message)
-      else console.warn(message, error)
+      if (error === undefined) console.warn('%s', message)
+      else console.warn('%s', message, error)
     },
     recovery: resolveConnectionConfig(config.recovery.get()),
     ...(pageLocation === undefined ? {} : { location: pageLocation }),

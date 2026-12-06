@@ -42,6 +42,31 @@ describe('beforeConnect credential refresh', () => {
     }
   })
 
+  it('uses a fixed console format for dynamic connection diagnostics', async () => {
+    const source = new FakeGenerationSource()
+    const refreshError = new Error('credential rejected %s')
+    let controller: ConnectionController
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {
+      if (warnSpy.mock.calls.length === 2) controller.stop()
+    })
+    controller = new ConnectionController(source.source, {}, FAST, async () => {
+      throw refreshError
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(source.activeCount).toBe(1) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(warnSpy).toHaveBeenCalledTimes(2) })
+      expect(warnSpy.mock.calls).toEqual([
+        ['%s', '[connection] connection lost, retry #1'],
+        ['%s', '[connection] credential refresh failed:', refreshError],
+      ])
+    } finally {
+      controller.stop()
+      warnSpy.mockRestore()
+    }
+  })
+
   it('is not awaited before the first attempt and runs once before each retry, ahead of the carrier reconnect', async () => {
     const restore = quietWarnings()
     const source = new FakeGenerationSource()

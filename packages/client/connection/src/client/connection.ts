@@ -357,8 +357,8 @@ export class ConnectionController {
   private reportDiagnostic(message: string, error?: unknown): void {
     this.callSink(() => {
       if (this.sinks.onDiagnostic === undefined) {
-        if (error === undefined) console.warn(message)
-        else console.warn(message, error)
+        if (error === undefined) console.warn('%s', message)
+        else console.warn('%s', message, error)
       } else if (error === undefined) this.sinks.onDiagnostic(message)
       else this.sinks.onDiagnostic(message, error)
     })
