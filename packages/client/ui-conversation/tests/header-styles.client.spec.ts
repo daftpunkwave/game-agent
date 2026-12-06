@@ -5,6 +5,19 @@ import { describe, expect, it } from 'vitest'
 const css = readFileSync(new URL('../src/client/skeleton/ConversationRoot.module.css', import.meta.url), 'utf8')
 
 describe('conversation header geometry', () => {
+  it('aligns the creation typography and draft toolbar to the shared inset', () => {
+    const hero = readFileSync(new URL('../src/client/skeleton/HeroShell.module.css', import.meta.url), 'utf8')
+    const input = readFileSync(new URL('../src/client/skeleton/InputBar.module.css', import.meta.url), 'utf8')
+    const heading = hero.match(/\.headline\s*\{([^}]*)\}/)?.[1]
+    expect(heading).toContain('font-size: var(--ui-font-xl-24-font-size)')
+    expect(heading).toContain('line-height: var(--ui-font-xl-24-line-height)')
+    expect(heading).toContain('font-weight: var(--ui-font-weight-heading)')
+    expect(hero.match(/\.root\s*\{([^}]*)\}/)?.[1]).toContain('padding: 0 var(--game-agent-composer-side-clearance);')
+    expect(input).toContain('.hero .input {\n  min-height: 76px;\n  padding-inline-start: var(--ui-space-4);\n  padding-inline-end: var(--ui-space-3);')
+    expect(input).toContain('.hero .placeholder {\n  inset-inline-start: var(--ui-space-4);\n  inset-inline-end: var(--ui-space-3);')
+    expect(input).toContain('.hero .row {\n  padding: var(--ui-space-2) var(--ui-space-4) var(--ui-space-4);')
+  })
+
   it('removes the extra tab inset only in narrow Web windows', () => {
     const narrow = /@media \(max-width: 767px\) \{([\s\S]*?)\n\}/.exec(css)?.[1]
     expect(narrow).toContain(':global(html:not([data-platform])) .tabs')

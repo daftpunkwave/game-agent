@@ -272,8 +272,7 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: var(--ui-radius-pill);
-  corner-shape: round;
+  border-radius: var(--ui-radius-sm);
   background: var(--ui-alias-interactive-bg-hover);
   cursor: pointer;
   color: var(--ui-alias-label-primary);

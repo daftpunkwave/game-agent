@@ -332,7 +332,7 @@ describe('SidebarRoot shell', () => {
     />)
     vi.useFakeTimers()
 
-    const copiedToasts = () => screen.queryAllByRole('alert').map(toast => toast.textContent)
+    const copiedToasts = () => screen.queryAllByRole('status').map(toast => toast.textContent)
     await act(async () => { fireEvent.click(screen.getByText('game-agent')) })
     expect(writeText).toHaveBeenLastCalledWith('1.2.3-abcdef0')
     expect(copiedToasts()).toEqual(['Version copied'])

@@ -59,6 +59,6 @@ declare module '@game-agent/client-ui-slots' {
   }
   interface SlotFactoryMap {
     /** Shared Toast presentation; business registrations supply only display data and callbacks. */
-    'workspace.toast.content': { scope: 'root'; props: ToastOccurrence }
+    'workspace.toast.content': { scope: 'root'; locale: 'workspace'; props: ToastOccurrence }
   }
 }

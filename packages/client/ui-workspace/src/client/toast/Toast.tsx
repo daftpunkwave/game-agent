@@ -35,8 +35,8 @@ export function ArchiveToastEntry(props: ArchiveToastEntryProps) {
  * @param props - Localized display fields, display identity, and dismissal.
  * @returns One Toast, remounted only for a new display identity.
  */
-export function WorkspaceToast({ seq, text, tone, holdMs, actions, onDone }: WorkspaceToastProps) {
-  return <Toast key={seq} text={text} onDone={onDone}
+export function WorkspaceToast({ seq, text, tone, holdMs, actions, onDone, t }: WorkspaceToastProps) {
+  return <Toast key={seq} text={text} onDone={onDone} closeLabel={t('close')}
     {...tone === 'success' ? { tone: 'success' as const } : {}}
     {...tone === 'warning' ? { icon: <IconWarningOutlineRegular /> } : {}}
     {...holdMs === undefined ? {} : { holdMs }}

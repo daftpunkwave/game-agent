@@ -297,7 +297,9 @@ body {
   --ui-alias-state-warn-secondary: var(--ui-static-amber-400);
   --ui-alias-state-warn-tertiary: var(--ui-static-amber-100);
   --ui-alias-switch-thumb: var(--ui-static-neutral-bluish-00);
-  --ui-alias-toast-action: var(--ui-static-brand-400);
+  --ui-alias-toast-action: var(--ui-static-blue-300);
+  --ui-alias-toast-success: var(--ui-static-green-400);
+  --ui-alias-toast-warning: var(--ui-static-amber-400);
   --ui-alias-toast-bg: var(--ui-static-neutral-bluish-800);
   --ui-alias-toast-label: var(--ui-static-neutral-bluish-00);
   --ui-alias-tooltip-bg: var(--ui-static-neutral-bluish-850);
@@ -449,7 +451,7 @@ body[data-ds-dark-theme] {
   --ui-alias-state-warn-secondary: var(--ui-static-amber-400);
   --ui-alias-state-warn-tertiary: var(--ui-static-amber-900);
   --ui-alias-switch-thumb: var(--ui-static-neutral-bluish-400);
-  --ui-alias-toast-action: var(--ui-static-brand-400);
+  --ui-alias-toast-action: var(--ui-static-blue-300);
   --ui-alias-toast-bg: var(--ui-static-neutral-bluish-750);
   --ui-alias-toast-label: var(--ui-static-neutral-bluish-00);
   --ui-alias-turn-trigger-bg: var(--ui-alias-interactive-bg-hover);

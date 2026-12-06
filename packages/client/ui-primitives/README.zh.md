@@ -45,7 +45,7 @@ kind: "package-reference"
 | 导出 | 是什么 |
 |---|---|
 | `Button` | 可点击操作；`variant` 选择 `primary`、`ghost`、`outline` 或 `toolbar`。描边操作使用内侧细线。ref 指向原生按钮，供焦点控制与浮层锚定使用。各变体共享按下态和键盘焦点态；粗指针使用至少 44px 的点击区域。 |
-| `PickerTrigger` | 带标签的选择按钮，最小高度为 56px，支持前导图标、当前值以及 owner 控制的 `open` 和 `busy` 状态。ref 锚定 owner 的 `Menu`；方向键打开关闭的菜单，无障碍描述保留完整当前值。不带菜单的重新加载操作省略 `open`。选项与选择写入由功能包持有，不属于此原语。 |
+| `PickerTrigger` | 带标签的选择按钮，最小高度为 60px，支持前导图标、当前值以及 owner 控制的 `open` 和 `busy` 状态。ref 锚定 owner 的 `Menu`；方向键打开关闭的菜单，无障碍描述保留完整当前值。不带菜单的重新加载操作省略 `open`。选项与选择写入由功能包持有，不属于此原语。 |
 | `Switch` | 36×20 的双态开关。关闭态滑块读取 `--ui-alias-switch-thumb`，在两种主题下均保持亮色；开启态滑块与品牌色轨道形成对比。禁用控件使用半透明样式。`label` 必填，控件不可能在没有名称的情况下发布。可选的 `autoFocus` 与 `describedBy` 直接传给原生按钮。 |
 | `SegmentedControl` | 两段或更多等宽分段加一个滑动指示块的 tablist，用于在几种模式间切换一张卡片或面板；选中项由调用方持有，`label` 为列表命名。`id` 派生每个 tab 的 id（`<id>-<value>`）及其控制的面板 id（`<id>-<value>-panel`），面板由调用方渲染并用 `aria-labelledby` 指回 tab；分段可 `disabled` 并带 `title`，控件级 `disabled` 在当前面板有进行中的操作时锁住全部分段。 |
 | `Checkbox` | 带标签的原生复选框，支持受控状态、键盘交互和禁用样式；调用方提供本地化的 `label` 文本。`modalAutofocus` 将输入标记为所属 Modal 的初始焦点，本身不会移动焦点。 |
@@ -72,7 +72,7 @@ kind: "package-reference"
 | `DraggableImage` | 通过显式传递与反馈回调提供原图拖放。 |
 | `ImageLightbox` | 共享图片浮层，支持焦点恢复与 Esc 关闭。 |
 | `usePointerGrace` | 可取消的延迟关闭，让指针能够跨越触发控件与卡片间的空隙；卸载时清除待执行定时器。 |
-| `Toast` | 顶部居中的瞬时横幅，保持时长由所有者的 `holdMs` 决定。 |
+| `Toast` | 顶部居中的通知，保持时长由所有者的 `holdMs` 决定。成功反馈使用不打断阅读的 `status`，其他通知保留 `alert`。悬停或键盘聚焦时暂停剩余显示与淡出时间；修改 `holdMs` 时，定时器与 CSS 动画都保留已经过的活跃时间。可选的本地化 `closeLabel` 提供关闭入口；只有带操作或关闭按钮的通知才接收指针事件。操作和关闭控件保留键盘焦点反馈及 44px 触摸目标。 |
 | `SettingsForm`、`SettingsValueField`、`SettingsSecretField` | 插件设置页的框架与控件：框架以 `labels` 接收文案，只在按钮点击时保存，卸载即丢弃；值字段显示暂存文本以及已覆盖标签和重置；密文字段每次为空，请求浏览器不要自动填入已保存的密码，只报告是否已配置。 |
 | `SettingsFormModel`、`settingsNumberField`、`settingsTextField` | 这类页面背后基于设置 scope 的暂存编辑模型：草稿先暂存、保存时写入，字段是否被覆盖看用户层是否含有它，未落地的保存保留草稿。 |
 | `JsonTree`、`JsonBlock` | 只读 JSON 查看。 |

@@ -27,6 +27,16 @@ describe('Button styles', () => {
     expect(declarations('outline:hover:not(:disabled)')).not.toContain('box-shadow')
   })
 
+  it('uses one typography and spacing scale for regular and compact actions', () => {
+    const button = declarations('button')
+    expect(button).toContain('gap: var(--ui-space-2);')
+    expect(button).toContain('font-size: var(--ui-font-s-strong-14-font-size);')
+    expect(button).toContain('line-height: var(--ui-font-s-strong-14-line-height);')
+    expect(button).toContain('padding: 0 var(--ui-space-4);')
+    expect(declarations('sm')).toContain('font-size: var(--ui-font-xxs-12-font-size);')
+    expect(declarations('sm')).toContain('padding: 0 var(--ui-space-3);')
+  })
+
   it('keeps the shared medium and small control heights', () => {
     expect(declarations('md')).toContain('height: 36px;')
     expect(declarations('sm')).toContain('height: 28px;')

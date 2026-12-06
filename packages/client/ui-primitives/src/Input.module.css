@@ -5,7 +5,7 @@
   height: 32px;
   padding: 0 8px;
   border: 0.5px solid var(--ui-alias-border-l4);
-  border-radius: var(--ui-radius-md);
+  border-radius: var(--ui-radius-sm);
   background: var(--ui-alias-bg-layer-1);
 }
 
@@ -28,8 +28,9 @@
   border: none;
   outline: none;
   background: transparent;
-  font-size: 14px;
-  line-height: 22px;
+  font-family: var(--ui-font-family);
+  font-size: var(--ui-font-s-14-font-size);
+  line-height: var(--ui-font-s-14-line-height);
   color: var(--ui-alias-label-primary);
 }
 

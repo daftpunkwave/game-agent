@@ -3,8 +3,8 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 12px 0;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) 0;
 }
 
 .field + .field {
@@ -113,14 +113,14 @@
 }
 
 .input {
-  height: 34px;
-  padding: 0 12px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--ui-control-height);
+  padding: var(--ui-space-1) var(--ui-space-3);
   border: 0.5px solid var(--ui-alias-border-l4);
   border-radius: var(--ui-radius-md);
   background: var(--ui-alias-bg-layer-3);
-  font: inherit;
-  font-size: 13px;
-  line-height: 1.5;
+  font: var(--ui-font-s-14);
   color: var(--ui-alias-label-primary);
 }
 

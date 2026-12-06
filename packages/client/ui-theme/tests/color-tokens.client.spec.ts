@@ -213,6 +213,9 @@ it.each([
   if (browser) {
     expect(contrast(palette, '--ui-alias-state-business-primary', '--ui-specific-sidebar-nav-item-active-accent')).toBeGreaterThanOrEqual(4.5)
   }
+  for (const foreground of ['--ui-alias-toast-label', '--ui-alias-toast-action', '--ui-alias-toast-success', '--ui-alias-toast-warning']) {
+    expect(contrast(palette, foreground, '--ui-alias-toast-bg'), foreground).toBeGreaterThanOrEqual(4.5)
+  }
 })
 
 it.each([false, true])('keeps browser content labels legible on base and grouped surfaces, dark: %s', (dark) => {

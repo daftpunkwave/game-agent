@@ -2020,11 +2020,11 @@ describe('WorkspaceBrowser', () => {
     }
   })
 
-  it('rail state renders icon controls that request expansion', () => {
+  it.each([false, true])('rail search expands and focuses the wide input (directory flow: %s)', (directoryFlowAvailable) => {
     vi.useFakeTimers()
     try {
       const expandSidebar = vi.fn()
-      const b = mount({ wide: false, expandSidebar })
+      const b = mount({ wide: false, expandSidebar, useDirectoryFlow: hook(directoryFlowAvailable) })
       // No wide chrome in rail state.
       expect(screen.queryByText('NPC 运行环境')).toBeNull()
       expect(screen.queryByPlaceholderText('搜索 NPC 运行记录')).toBeNull()
@@ -2086,6 +2086,41 @@ describe('WorkspaceBrowser', () => {
     // Nothing to add with, so the header offers no dead button.
     expect(screen.queryByRole('button', { name: '添加运行环境' })).toBeNull()
     expect(screen.getByText('alpha')).toBeTruthy()
+  })
+
+  it.each([false, true])('hides the empty toolbar only in the rail (initial wide: %s)', (initialWide) => {
+    const b = mount({ wide: initialWide, useDirectoryFlow: hook(false) })
+    const header = b.view.container.querySelector<HTMLElement>('[data-sidebar-workspace-header]')!
+    const list = b.view.container.querySelector('[data-sidebar-list-area]')!
+    expect(header.hidden).toBe(!initialWide)
+    expect(screen.queryByRole('button', { name: t('workspace.add') })).toBeNull()
+    for (const wide of [!initialWide, initialWide]) {
+      rerender(b, { wide })
+      expect(b.view.container.querySelector('[data-sidebar-workspace-header]')).toBe(header)
+      expect(b.view.container.querySelector('[data-sidebar-list-area]')).toBe(list)
+      expect(header.hidden).toBe(!wide)
+      expect(screen.getByRole('button', { name: t('search.sessions.aria') }).closest('[hidden]')).toBeNull()
+      expect(screen.queryByRole('button', { name: t('workspace.add') })).toBeNull()
+    }
+  })
+
+  it('updates empty rail toolbar visibility without remounting its directory flow', () => {
+    const directoryFlow = createSnapshotStore(false)
+    const b = mount({ wide: false, useDirectoryFlow: bindSnapshotSelector(directoryFlow) })
+    const header = b.view.container.querySelector<HTMLElement>('[data-sidebar-workspace-header]')!
+    expect(header.hidden).toBe(true)
+    act(() => { directoryFlow.set(true) })
+    expect(header.hidden).toBe(false)
+    fireEvent.click(screen.getByRole('button', { name: t('workspace.add') }))
+    expect(screen.getByTestId('directory-flow').closest('[data-sidebar-workspace-header]')).toBe(header)
+    act(() => { directoryFlow.set(false) })
+    expect(header.hidden).toBe(true)
+    expect(screen.queryByRole('button', { name: t('workspace.add') })).toBeNull()
+    expect(screen.queryByTestId('directory-flow')).toBeNull()
+    act(() => { directoryFlow.set(true) })
+    expect(b.view.container.querySelector('[data-sidebar-workspace-header]')).toBe(header)
+    expect(header.hidden).toBe(false)
+    expect(screen.queryByTestId('directory-flow')).toBeNull()
   })
 
   it('uses the full expanded Workspace section when resolving a Workspace drop half', () => {

@@ -19,7 +19,7 @@ export function registerToasts(
     prefix: t('toast.archivedOr'), label: t('toast.archivedFilter'),
     onClick: () => { dismiss(); actions.showArchived() },
   })
-  ctx.slots.registerFactory({ name: 'workspace.toast.content', scope: 'root' }, WorkspaceToast)
+  ctx.slots.registerFactory({ name: 'workspace.toast.content', scope: 'root', locale: 'workspace' }, WorkspaceToast)
   ctx.slots.inject('workspace.toast', function* () {
     yield ctx.slots.register({
       name: 'workspace.toast', key: 'readingFailed', locale: 'workspace',

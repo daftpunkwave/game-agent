@@ -3,7 +3,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  padding: 0 var(--game-agent-composer-side-clearance) 8px;
+  padding: 0 var(--game-agent-composer-side-clearance);
 }
 
 .stack {
@@ -18,11 +18,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: var(--ui-space-3);
   color: var(--ui-alias-label-primary);
-  font-size: clamp(24px, 1.5rem + 0.4vw, 30px);
-  line-height: 1.3;
-  font-weight: 600;
+  font-size: var(--ui-font-xl-24-font-size);
+  line-height: var(--ui-font-xl-24-line-height);
+  font-weight: var(--ui-font-weight-heading);
   letter-spacing: -0.02em;
 }
 
@@ -40,10 +40,9 @@
 }
 
 .description {
-  margin: 8px 0 0;
+  margin: var(--ui-space-2) 0 0;
   color: var(--ui-alias-label-secondary);
-  font-size: 14px;
-  line-height: 22px;
+  font: var(--ui-font-s-14);
   overflow-wrap: anywhere;
 }
 

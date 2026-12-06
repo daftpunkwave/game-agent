@@ -48,7 +48,7 @@ describe('Session Markdown copy toast', () => {
   it('shows the success outcome and dismisses after the banner completes', () => {
     vi.useFakeTimers()
     const b = bench({ kind: 'success', seq: 1 })
-    expect(b.getByRole('alert').textContent).toBe('Session copied as Markdown.')
+    expect(b.getByRole('status').textContent).toBe('Session copied as Markdown.')
     act(() => { vi.advanceTimersByTime(4_000) })
     expect(b.dismiss).toHaveBeenCalledOnce()
   })
