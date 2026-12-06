@@ -6,7 +6,7 @@ export const PERMISSION_ACCESS_NS = 'permission.access'
 /** Simplified Chinese dictionary (the key-set source of truth). */
 export const zh = {
   'title': '默认权限模式',
-  'description': '设置新建 NPC 的默认操作权限',
+  'description': '设置新会话的默认操作权限',
   'loading': '加载中',
   'unavailable': '不可用',
   'preset.readOnly': '仅可查看',
@@ -25,7 +25,7 @@ export type PermissionSettingsKey = keyof typeof zh
 /** English dictionary, checked complete against the zh key set. */
 export const en = {
   'title': 'Default permission mode',
-  'description': 'Set the default action permissions for new NPCs',
+  'description': 'Set the default action permissions for new sessions',
   'loading': 'Loading',
   'unavailable': 'Unavailable',
   'preset.readOnly': 'Read Only',
