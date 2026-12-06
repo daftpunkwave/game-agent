@@ -72,9 +72,9 @@
   padding-top: calc(28px + var(--game-agent-frame-top-clearance, 0px));
 }
 
-/* Sibling first-level pages share the Plugins title's 20px/28px step and
+/* The task page shares the open plugin's detail-heading step (20px/28px) and
    theme-owned heading weight. The theme carries no size token for this step,
-   so both pages state the same size and line-height literals. */
+   so both headings state the same size and line-height literals. */
 .pageHeading h1 {
   flex: 0 1 auto;
   min-width: 0;

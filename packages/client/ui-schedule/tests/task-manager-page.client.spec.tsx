@@ -2053,11 +2053,11 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(stylesheet.match(/\.pageHeading h1\s*\{/g)).toHaveLength(1)
   })
 
-  it('sizes the page title exactly like the first-level Plugins page title', () => {
-    // Both pages are first-level sidebar entries, so their titles must resolve
-    // to one step. jsdom loads no CSS, so both sheets are installed under their
-    // Vite module names and the computed declarations are compared: the Plugins
-    // page owns `detailTitle`, and this page's heading has to keep matching it.
+  it('matches the task title to the open plugin detail heading typography', () => {
+    // PluginsSection renders detailTitle only after opening an individual
+    // plugin. Match that heading's typography without changing either heading's
+    // semantic level. jsdom loads no CSS, so install both sheets under their
+    // Vite module names before comparing computed declarations.
     const ourSheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
       .replaceAll('.pageHeading', `.${css.pageHeading}`)
     const pluginsSheet = readFileSync(
@@ -2070,7 +2070,7 @@ describe('Mock detail metrics shared with the task list', () => {
     oursWrapper.className = css.pageHeading as string
     const ours = document.createElement('h1')
     oursWrapper.append(ours)
-    const theirs = document.createElement('h1')
+    const theirs = document.createElement('h3')
     theirs.className = pluginsCss.detailTitle as string
     document.body.append(oursWrapper, theirs)
     try {
