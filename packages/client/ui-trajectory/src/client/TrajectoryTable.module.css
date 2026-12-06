@@ -184,6 +184,10 @@
   background: var(--ui-alias-bg-layer-2);
 }
 
+.table tbody tr[data-timeline-focus='outside'] .toolCallNameTypeface {
+  color: var(--ui-alias-label-tertiary);
+}
+
 @media (hover: hover) {
   .table tbody tr:not([data-collapsed-summary]):not([data-virtual-spacer]):not([data-history-load]):not([data-selected='true']):hover {
     background: var(--ui-alias-interactive-bg-hover);

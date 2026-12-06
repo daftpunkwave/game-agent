@@ -76,12 +76,7 @@
   padding-left: 3px;
   border: 0;
   outline: none;
-  background: linear-gradient(
-    to right,
-    var(--ui-alias-bg-layer-2) 0,
-    var(--ui-alias-bg-layer-2) 38%,
-    transparent 100%
-  );
+  background: transparent;
   color: var(--ui-alias-label-secondary);
   font: var(--ui-font-xs-13);
   line-height: 1;

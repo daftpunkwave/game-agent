@@ -331,6 +331,31 @@ it.each([
   expect(declarations.has('opacity')).toBe(false)
 })
 
+it('subdues outside-interval tool names without changing ordinary names or status ink', () => {
+  const file = stylesheets.find(candidate => candidate.endsWith('/ui-trajectory/src/client/TrajectoryTable.module.css'))!
+  const rules = parseRules(readFileSync(file, 'utf8'))
+  const outside = new Map(rules
+    .filter(rule => rule.selectors.join(', ') === ".table tbody tr[data-timeline-focus='outside'] .toolCallNameTypeface")
+    .flatMap(rule => rule.declarations))
+  expect(outside.get('color')).toBe('var(--ui-alias-label-tertiary)')
+  for (const [selector, token] of [
+    ['.toolCallNameTypeface', '--ui-alias-label-primary'],
+    ['.error', '--ui-alias-state-error-primary'],
+    ['.toolAmber', '--ui-alias-state-warn-label'],
+  ] as const) {
+    const declarations = new Map(rules.filter(rule => rule.selectors.includes(selector)).flatMap(rule => rule.declarations))
+    expect(declarations.get('color')).toBe(`var(${token})`)
+  }
+})
+
+it('keeps the earlier-history control backing transparent over short first timeline spans', () => {
+  const file = stylesheets.find(candidate => candidate.endsWith('/ui-trajectory/src/client/TrajectoryTimeline.module.css'))!
+  const rules = parseRules(readFileSync(file, 'utf8'))
+  const backgrounds = rules.filter(rule => rule.selectors.some(selector => selector.includes('.earlierHistory')))
+    .flatMap(rule => rule.declarations.filter(([property]) => property === 'background' || property === 'background-image'))
+  expect(backgrounds).toEqual([['background', 'transparent']])
+})
+
 it.each([
   ['.toastSuccess', '--ui-alias-toast-success'],
   ['.toastError', '--ui-alias-toast-warning'],
