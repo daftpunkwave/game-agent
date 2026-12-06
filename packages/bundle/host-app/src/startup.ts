@@ -67,7 +67,7 @@ export function hostCommand(profile: string, description: string): Command {
     .helpOption('-h, --help', 'show this help')
     .option('--host <host>', 'bind address: one concrete IPv4 or IPv6 literal of a local interface; wildcard addresses are rejected')
     .option('--port <port>', 'listen port; pass 0 to let the OS pick a free one')
-    .option('--public-url <url>', 'advertise this HTTP(S) root in the printed access URL; grants no trust')
+    .option('--public-url <url>', 'advertise this HTTP(S) root; path prefixes are unsupported by game-agent attach; grants no trust')
     .option('--trusted-host <authority...>', 'extra authority the /api trust fence accepts (host or host:port; repeatable)')
     .option('--tls-cert <file>', 'PEM server certificate chain; requires --tls-key')
     .option('--tls-key <file>', 'unencrypted PEM private key; requires --tls-cert')

@@ -60,6 +60,7 @@ describe('parseAccessUrl and redactToken', () => {
     ['ftp://h/?token=t', 'the access URL must use http or https'],
     ['http://127.0.0.1:3080/', 'the access URL carries no token; copy the whole line the host printed'],
     ['http://127.0.0.1:3080/?token=', 'the access URL carries no token; copy the whole line the host printed'],
+    ['https://games.example.com/agent/?token=t', 'the access URL must use the host root path; attach does not support path prefixes'],
   ])('rejects %j with exit code 2', (text, message) => {
     expect(() => parseAccessUrl(text)).toThrow(message)
     try { parseAccessUrl(text) } catch (error) { expect((error as AttachError).exitCode).toBe(2) }

@@ -6,6 +6,7 @@ import { Context } from '@game-agent/kernel'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   apply,
+  installConnection,
   type ClientConnectionRpc,
   type ClientTransportHooks,
   type ConnectionGenerationSource,
@@ -75,6 +76,31 @@ async function mount(recovery?: ConnectionRecoveryConfig): Promise<ConnectionHan
 }
 
 describe('connection client apply', () => {
+  it('routes installed connection diagnostics to the supplied sink', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const onDiagnostic = vi.fn<(message: string, error?: unknown) => void>()
+    const ctx = new Context()
+    installConnection(ctx, {
+      onDiagnostic,
+      recovery: { backoffBaseMs: 10, backoffFactor: 1, backoffMaxMs: 10 },
+    })
+    const handle = ctx.get('connection') as ConnectionHandle
+    const source = new GenerationProbe()
+    handle.registerGenerationSource(source.source)
+    const loop = handle.start({})
+    try {
+      await vi.waitFor(() => { expect(handle.generation.getSnapshot()?.host.home).toBe('/h') })
+      source.end()
+      await vi.waitFor(() => {
+        expect(onDiagnostic).toHaveBeenCalledWith('[connection] connection lost, retry #1')
+      })
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      loop.stop()
+      warnSpy.mockRestore()
+    }
+  })
+
   it('uses Host-synced timing when Gateway starts without overrides', async () => {
     vi.useFakeTimers()
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)

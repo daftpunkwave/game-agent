@@ -1,8 +1,9 @@
 /**
  * Responsibilities: Turn a host access URL into a connected Remote client.
- * Contracts: `parseAccessUrl` accepts the line a host prints (`http(s)://host:port/?token=...`) and rejects any other
- *   shape, including user info. Every request goes to the origin of that URL: `onHost` refuses a path that resolves
- *   elsewhere, so the token and the cookie never leave the host the person named. `connectToHost` exchanges the launch token at `/connect` for an API cookie, composes the client Connection
+ * Contracts: `parseAccessUrl` accepts the line a host prints (`http(s)://host:port/?token=...`) at the root path and
+ *   rejects any other shape, including user info and path prefixes. Every request goes to the origin of that URL:
+ *   `onHost` refuses a path that resolves elsewhere, so the token and the cookie never leave the host the person named.
+ *   `connectToHost` exchanges the launch token at `/connect` for an API cookie, composes the client Connection
  *   with that cookie on every HTTP call and WebSocket, mounts the session namespace, and exchanges the token again
  *   before every reconnect attempt. A `/connect` answer of 401 means the host restarted or the token is wrong: the
  *   first exchange throws `AttachError` with exit code 3, and a later one stops the Connection in its `rejected`
@@ -53,7 +54,7 @@ const DEFAULT_EXCHANGE_TIMEOUT_MS = 10_000
  * Parse a host access URL.
  * @param text - the URL a host printed or wrote to its access file.
  * @returns the origin and launch token.
- * @throws {AttachError} with exit code 2 when the text is not an HTTP(S) URL carrying a `token` parameter.
+ * @throws {AttachError} with exit code 2 when the text is not a root-path HTTP(S) URL carrying a `token` parameter.
  */
 export function parseAccessUrl(text: string): AccessUrl {
   let url: URL
@@ -65,6 +66,7 @@ export function parseAccessUrl(text: string): AccessUrl {
   if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new AttachError('the access URL must use http or https', 2)
   // A host prints `scheme://host:port/?token=...`; user info would be sent nowhere useful and only hides the target.
   if (url.username !== '' || url.password !== '') throw new AttachError('the access URL must not carry a user name or password', 2)
+  if (url.pathname !== '/') throw new AttachError('the access URL must use the host root path; attach does not support path prefixes', 2)
   const token = url.searchParams.get('token')
   if (token === null || token === '') throw new AttachError('the access URL carries no token; copy the whole line the host printed', 2)
   return { origin: url.origin, token }
@@ -141,6 +143,7 @@ export async function connectToHost(access: AccessUrl, options: ConnectOptions):
   const ctx = new Context()
   installConnection(ctx, {
     interactions: options.interactions,
+    onDiagnostic: () => undefined,
     ...options.recovery === undefined ? {} : { recovery: options.recovery },
     transport: {
       streamBaseUrl: base,

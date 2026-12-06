@@ -17,6 +17,31 @@ function quietWarnings(): () => void {
 }
 
 describe('beforeConnect credential refresh', () => {
+  it('routes reconnect and refresh failures to the diagnostic sink without writing to the console', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const source = new FakeGenerationSource()
+    const refreshError = new Error('host unreachable')
+    let controller: ConnectionController
+    const onDiagnostic = vi.fn<(message: string, error?: unknown) => void>(() => {
+      if (onDiagnostic.mock.calls.length === 2) controller.stop()
+    })
+    controller = new ConnectionController(source.source, { onDiagnostic }, FAST, async () => {
+      throw refreshError
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(source.activeCount).toBe(1) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(onDiagnostic).toHaveBeenCalledTimes(2) })
+      expect(onDiagnostic).toHaveBeenNthCalledWith(1, '[connection] connection lost, retry #1')
+      expect(onDiagnostic).toHaveBeenNthCalledWith(2, '[connection] credential refresh failed:', refreshError)
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      controller.stop()
+      warnSpy.mockRestore()
+    }
+  })
+
   it('is not awaited before the first attempt and runs once before each retry, ahead of the carrier reconnect', async () => {
     const restore = quietWarnings()
     const source = new FakeGenerationSource()

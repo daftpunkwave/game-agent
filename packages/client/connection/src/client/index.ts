@@ -145,6 +145,8 @@ export interface ConnectionLocation {
 export interface ConnectionInstallOptions {
   /** Forwarded-event participation; omission selects answer for a page and none otherwise. */
   readonly interactions?: ConnectionInteractions
+  /** Connection diagnostics; omission keeps `console.warn` behavior. */
+  readonly onDiagnostic?: (message: string, error?: unknown) => void
   /** Explicit physical carrier; omit for the browser HTTP + WebSocket carrier. */
   readonly transport?: ClientTransportHooks
   /** Reconnect timing overrides; omitted fields use controller defaults. */
@@ -321,6 +323,7 @@ export function installConnection(ctx: Context, options: ConnectionInstallOption
       const ownsGeneration = (): boolean => owner?.token === token
       const controller = new ConnectionController(source, {
         ...sinks,
+        ...options.onDiagnostic === undefined ? {} : { onDiagnostic: options.onDiagnostic },
         onConnected: (host) => {
           const nextGeneration = { id: ++generationId, host }
           publishGeneration(nextGeneration)
@@ -358,6 +361,10 @@ export function apply(ctx: Context, config: SyncedConfig<ConnectionConfig>): voi
   const transport = globals.__GAME_AGENT_TRANSPORT__
   installConnection(ctx, {
     ...(transport === undefined ? {} : { transport }),
+    onDiagnostic: (message, error) => {
+      if (error === undefined) console.warn(message)
+      else console.warn(message, error)
+    },
     recovery: resolveConnectionConfig(config.recovery.get()),
     ...(pageLocation === undefined ? {} : { location: pageLocation }),
   })
