@@ -356,6 +356,18 @@ it('keeps the earlier-history control backing transparent over short first timel
   expect(backgrounds).toEqual([['background', 'transparent']])
 })
 
+it.each([false, true])('outlines the earlier-history glyph on its surface without painting over first spans, dark: %s', (dark) => {
+  const file = stylesheets.find(candidate => candidate.endsWith('/ui-trajectory/src/client/TrajectoryTimeline.module.css'))!
+  const declarations = new Map(parseRules(readFileSync(file, 'utf8'))
+    .filter(rule => rule.selectors.join(', ') === '.earlierHistory').flatMap(rule => rule.declarations))
+  const halo = ['-1px 0', '1px 0', '0 -1px', '0 1px']
+    .map(offset => `${offset} 0 var(--ui-alias-bg-layer-2)`).join(', ')
+  expect(declarations.get('text-shadow')?.replace(/\s+/g, ' ')).toBe(halo)
+  expect(declarations.get('background')).toBe('transparent')
+  expect(declarations.has('opacity')).toBe(false)
+  expect(contrast(browserPalette(dark), '--ui-alias-label-secondary', '--ui-alias-bg-layer-2')).toBeGreaterThanOrEqual(4.5)
+})
+
 it.each([
   ['.toastSuccess', '--ui-alias-toast-success'],
   ['.toastError', '--ui-alias-toast-warning'],
