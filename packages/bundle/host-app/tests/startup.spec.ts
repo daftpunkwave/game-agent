@@ -136,7 +136,7 @@ describe('host command-line provider', () => {
     const { values, observed } = await bootProvider(['--help'])
     expect(observed.out).toContain('game-agent --profile host')
     expect(observed.out).toContain('--public-url')
-    expect(observed.out.replace(/\s+/g, ' ')).toContain('path prefixes are unsupported by game-agent attach')
+    expect(observed.out.replace(/\s+/g, ' ')).toContain('browser clients may use a path prefix, while game-agent attach requires the root path')
     expect(observed.out).toContain('--trusted-host')
     expect(observed.out).toContain('$GAME_AGENT_HOME/attach/host.url')
     expect(observed.out).not.toContain('--no-open')
