@@ -4,8 +4,8 @@
  *   hand on a passive connection). Each generation starts with a snapshot; events whose `seq` is at or below the
  *   highest delivered `seq` are skipped, and when the snapshot starts after a gap the missing events are paged back
  *   with `session/events` (at most `MAX_BACKFILL_EVENTS`; beyond that a `gap` is reported). `onEvent` receives events
- *   in `seq` order; `onAttached` fires once per generation with whether it is the first. A `session/not-found`
- *   failure throws `AttachError` with exit code 4. The returned handle stops following.
+ *   in `seq` order; `onAttached` fires once per generation, and optional `onSnapshot` fires after its records deliver.
+ *   A `session/not-found` failure throws `AttachError` with exit code 4. The returned handle stops following.
  * Constraints: Live assistant stream fragments are not requested: only committed events are delivered, so a retried
  *   attempt never shows. The follow is passive (`activate` is not set) and does not wake the Session.
  */
