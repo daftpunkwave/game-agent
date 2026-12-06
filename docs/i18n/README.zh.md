@@ -29,7 +29,7 @@
 **纳入范围**：
 
 - 根目录面向人类读者的项目文档：`README.md`、`CONTRIBUTING.md` 与 `SECURITY.md`。
-- `packages/`、`apps/`、`examples/`、`scripts/`、`.github/`、`.agents/`（下述明确排除项除外）与 `docs/` 下的所有 `README.md`。
+- `packages/`、`apps/`、`examples/`、`scripts/`、`.github/`、`.agents/`（下述明确排除项除外）与 `docs/` 下的所有 `README.md`，以及 `.github/WORKFLOWS.md`。
 - `docs/` 下除明确排除项之外的所有手写 Markdown 文档。
 
 **排除清单**（仅英文或本身即双语构造；不配对 `.zh.md` 与 `.i18n.yaml`）：

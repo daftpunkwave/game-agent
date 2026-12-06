@@ -60,6 +60,7 @@ function walk(root: string, dir: string, out: string[]): void {
 export function isPairingScopeCandidate(repoPath: string): boolean {
   return README_FILE.test(repoPath)
     || ROOT_PAIRED_FILE.test(repoPath)
+    || repoPath === '.github/WORKFLOWS.md'
     || repoPath.startsWith('docs/')
 }
 

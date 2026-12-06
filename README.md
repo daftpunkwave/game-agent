@@ -112,7 +112,7 @@ Visible game state is mirrored into the blackboard as `<view>.<field>` after cro
 | Applications | [apps/README.md](apps/README.md) | User-facing binaries and front ends ([apps/cli](apps/cli/README.md), [apps/web](apps/web/README.md)) |
 | Examples | [examples/README.md](examples/README.md) | Runnable behavior trees, visibility policies, and MCP configs |
 | Scripts | [scripts/README.md](scripts/README.md) | Build, boundary, header, notice, smoke, convention, and documentation gates |
-| GitHub automation | [.github/README.md](.github/README.md) | CI workflows, PR/issue templates, and license review configuration |
+| GitHub automation | [.github/WORKFLOWS.md](.github/WORKFLOWS.md) | CI workflows, PR/issue templates, and license review configuration |
 | Agent engineering rules | [.agents/README.md](.agents/README.md) | Engineering charter specifications and reusable documentation skills |
 
 See [docs/architecture.md](docs/architecture.md) for contracts between layers and [packages/README.md](packages/README.md) for the full 50-group, 270-package index.

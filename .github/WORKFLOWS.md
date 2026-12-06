@@ -1,6 +1,6 @@
 # GitHub Configuration (`.github/`)
 
-English | [中文](README.zh.md)
+English | [中文](WORKFLOWS.zh.md)
 
 This directory owns CI triggers, native certification approval, result reuse, and the required-check contract. Checker commands and file responsibilities live in [scripts/README.md](../scripts/README.md).
 

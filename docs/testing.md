@@ -41,7 +41,7 @@ Match local commands to the changed surface:
 
 ## Smoke verification
 
-`pnpm check:smoke` loads compiled `lib/` exports, package commands and CLI help under plain Node. `pnpm check:final-smoke` runs a fixed one-hour CLI simulation twice and asserts deterministic output, intent acceptance, the visibility whitelist and natural exit. Neither accepts source-resolution overrides; missing built outputs fail. Main receives certified outputs without rebuilding and uses the final smoke for runtime changes; [GitHub configuration](../.github/README.md) owns that workflow.
+`pnpm check:smoke` loads compiled `lib/` exports, package commands and CLI help under plain Node. `pnpm check:final-smoke` runs a fixed one-hour CLI simulation twice and asserts deterministic output, intent acceptance, the visibility whitelist and natural exit. Neither accepts source-resolution overrides; missing built outputs fail. Main receives certified outputs without rebuilding and uses the final smoke for runtime changes; [GitHub configuration](../.github/WORKFLOWS.md) owns that workflow.
 
 ## End-to-end suites
 
