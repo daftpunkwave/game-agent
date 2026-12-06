@@ -20,6 +20,7 @@
   font: var(--ui-font-s-14);
   box-shadow: var(--ui-shadow-lv3);
   transform: translateX(-50%);
+  /* Keeping the animation name on hold updates preserves elapsed active time in CSS too. */
   animation:
     game-agent-toast-in 160ms ease-out,
     game-agent-toast-fade 1000ms ease var(--game-agent-toast-hold, 3000ms) forwards;

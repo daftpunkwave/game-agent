@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, createEvent, fireEvent, render } from '@testing-library/react'
 import { Toast } from '../src/Toast.tsx'
 
 afterEach(cleanup)
@@ -19,6 +19,7 @@ describe('Toast', () => {
       const onDone = vi.fn()
       const view = render(<Toast text="Could not save" closeLabel="Dismiss notification" onDone={onDone} />)
       fireEvent.click(view.getByRole('button', { name: 'Dismiss notification' }))
+      expect(onDone).toHaveBeenCalledOnce()
       act(() => { vi.advanceTimersByTime(10_000) })
       expect(onDone).toHaveBeenCalledOnce()
     } finally {
@@ -38,6 +39,40 @@ describe('Toast', () => {
       act(() => { vi.advanceTimersByTime(10_000) })
       expect(onDone).not.toHaveBeenCalled()
       fireEvent.pointerLeave(banner)
+      expect(banner.style.animationPlayState).toBe('running')
+      act(() => { vi.advanceTimersByTime(2999) })
+      expect(onDone).not.toHaveBeenCalled()
+      act(() => { vi.advanceTimersByTime(1) })
+      expect(onDone).toHaveBeenCalledOnce()
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('ignores touch entry and exit while a mouse continues hovering over the notice', () => {
+    vi.useFakeTimers()
+    try {
+      const onDone = vi.fn()
+      const view = render(<Toast text="Saved" closeLabel="Dismiss notification" onDone={onDone} />)
+      const banner = view.getByRole('alert')
+      const pointer = (kind: 'pointerOver' | 'pointerOut', pointerType: 'mouse' | 'touch'): void => {
+        // jsdom lacks PointerEvent; preserve the public pointer type on its fallback event.
+        const event = createEvent[kind](banner, { relatedTarget: document.body })
+        Object.defineProperty(event, 'pointerType', { value: pointerType })
+        fireEvent(banner, event)
+      }
+      pointer('pointerOver', 'touch')
+      pointer('pointerOut', 'touch')
+      expect(banner.style.animationPlayState).toBe('running')
+      act(() => { vi.advanceTimersByTime(1000) })
+      pointer('pointerOver', 'mouse')
+      expect(banner.style.animationPlayState).toBe('paused')
+      pointer('pointerOver', 'touch')
+      pointer('pointerOut', 'touch')
+      expect(banner.style.animationPlayState).toBe('paused')
+      act(() => { vi.advanceTimersByTime(10_000) })
+      expect(onDone).not.toHaveBeenCalled()
+      pointer('pointerOut', 'mouse')
       expect(banner.style.animationPlayState).toBe('running')
       act(() => { vi.advanceTimersByTime(2999) })
       expect(onDone).not.toHaveBeenCalled()
@@ -214,6 +249,7 @@ describe('Toast', () => {
       const onDone = vi.fn()
       const view = render(<Toast text="Saved" holdMs={3000} closeLabel="Dismiss notification" onDone={onDone} />)
       fireEvent.click(view.getByRole('button', { name: 'Dismiss notification' }))
+      expect(onDone).toHaveBeenCalledOnce()
       view.rerender(<Toast text="Saved" holdMs={6000} closeLabel="Dismiss notification" onDone={onDone} />)
       act(() => { vi.advanceTimersByTime(10_000) })
       expect(onDone).toHaveBeenCalledOnce()

@@ -93,7 +93,7 @@ export function Toast({ text, icon, tone, anchor, holdMs = HOLD_MS, actions, clo
       role={tone === 'success' ? 'status' : 'alert'}
       aria-atomic="true"
       onPointerEnter={event => { if (event.pointerType !== 'touch') setPointerInside(true) }}
-      onPointerLeave={() => { setPointerInside(false) }}
+      onPointerLeave={event => { if (event.pointerType !== 'touch') setPointerInside(false) }}
       onFocusCapture={() => { setFocusInside(true) }}
       onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocusInside(false)
