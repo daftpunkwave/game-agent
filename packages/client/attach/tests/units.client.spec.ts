@@ -5,7 +5,7 @@
  * Constraints: Client test (`*.client.*`), compiled with the Node-hosted Client base.
  */
 import { describe, expect, it } from 'vitest'
-import { parseAttachArgs } from '../src/args.ts'
+import { ATTACH_USAGE, parseAttachArgs } from '../src/args.ts'
 import { onHost, parseAccessUrl, redactToken } from '../src/connect.ts'
 import { AttachError } from '../src/errors.ts'
 import { createWriter, textLines } from '../src/render.ts'
@@ -21,6 +21,10 @@ function usageError(argv: string[]): AttachError {
 }
 
 describe('parseAttachArgs', () => {
+  it('documents the root-path requirement for host access URLs', () => {
+    expect(ATTACH_USAGE).toContain('path prefixes are unsupported')
+  })
+
   it('parses a full command line with defaults filled in', () => {
     expect(parseAttachArgs(['http://127.0.0.1:3080/?token=t', '--last', '--json', '--exit-on-idle'])).toEqual({
       help: false, url: 'http://127.0.0.1:3080/?token=t', profile: 'host', reconnectTimeoutSeconds: 60,

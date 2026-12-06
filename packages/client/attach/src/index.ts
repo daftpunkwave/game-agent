@@ -91,17 +91,18 @@ async function chooseSession(host: HostConnection, args: AttachArgs): Promise<Se
   return latest.sessionId
 }
 
-/** A message a person sent: the text blocks of a `user/message` whose source is a user, not injected context. */
-function userText(event: SessionWireEvent): string | undefined {
+/** The text and prompt identity of a user-authored message, when the event carries one. */
+function userMessage(event: SessionWireEvent): { readonly text?: string; readonly requestId?: SessionRequestId } | undefined {
   if (event.type !== 'user/message') return undefined
-  const data = event.data as { source?: { kind?: unknown }; content?: unknown } | null
+  const data = event.data as { source?: { kind?: unknown; rpcId?: unknown }; content?: unknown } | null
   if (data?.source?.kind !== 'user' || !Array.isArray(data.content)) return undefined
+  const requestId = typeof data.source.rpcId === 'string' ? data.source.rpcId as SessionRequestId : undefined
   const text = data.content
     .map(block => block as { type?: unknown; text?: unknown } | null)
     .filter(block => block?.type === 'text' && typeof block.text === 'string')
     .map(block => block?.text as string)
     .join('')
-  return text === '' ? undefined : text
+  return { ...text === '' ? {} : { text }, ...requestId === undefined ? {} : { requestId } }
 }
 
 /**
@@ -147,11 +148,11 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   }
   io.signal?.addEventListener('abort', () => { finish(0) }, { once: true })
 
-  // Messages this client sent that have not yet appeared as a turn start; exit-on-idle waits for them.
-  let promptsInFlight = 0
+  // Request IDs stay pending until their durable user messages appear in the followed stream.
+  const promptsInFlight = new Set<SessionRequestId>()
   let turnRunning = false
   const queue = installInteractions(host.ctx, sessionId, write, { answer: args.answer })
-  const idle = (): boolean => !turnRunning && promptsInFlight === 0 && queue.pending().length === 0
+  const idle = (): boolean => !turnRunning && promptsInFlight.size === 0 && queue.pending().length === 0
 
   const follow = followSession(host.ctx, sessionId, {
     onAttached: ({ first, cursor, cwd }) => {
@@ -159,17 +160,20 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       write({ type: 'status', phase: first ? 'attached' : 'reconnected', cursor })
     },
     onEvent: (event) => {
-      const text = userText(event)
-      if (text !== undefined) write({ type: 'user', text })
+      const message = userMessage(event)
+      if (message?.requestId !== undefined) promptsInFlight.delete(message.requestId)
+      if (message?.text !== undefined) write({ type: 'user', text: message.text })
       for (const runEvent of projector.project(event)) {
         write(runEvent)
         if (runEvent.type !== 'status') continue
         if (runEvent.phase === 'turn_start') {
           turnRunning = true
-          promptsInFlight = 0
         } else if (runEvent.phase === 'turn_end') {
           turnRunning = false
-          if (args.exitOnIdle && idle()) finish(0)
+          if (args.exitOnIdle && idle()) {
+            const completed = (runEvent.reason as { readonly kind?: unknown } | null)?.kind === 'completed'
+            finish(completed ? 0 : 1)
+          }
         }
       }
     },
@@ -201,12 +205,13 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   })
 
   const send = async (mode: 'queue' | 'steer', text: string): Promise<void> => {
-    promptsInFlight += 1
+    const requestId = randomUUID() as SessionRequestId
+    promptsInFlight.add(requestId)
     const result = await host.ctx.remote.session.prompt({
-      requestId: randomUUID() as SessionRequestId, sessionId, mode, content: [{ type: 'text', text }],
+      requestId, sessionId, mode, content: [{ type: 'text', text }],
     })
     if (!result.ok) {
-      promptsInFlight = Math.max(0, promptsInFlight - 1)
+      promptsInFlight.delete(requestId)
       write({ type: 'error', message: `message not sent: ${result.error.message}` })
     }
   }
@@ -237,21 +242,20 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       case 'y':
       case 'n': {
         const target = ref ?? queue.pending().find(candidate => candidate.startsWith('a'))
-        if (target === undefined || !queue.answerApproval(target, command === 'y')) write({ type: 'error', message: `no pending approval ${target ?? ''}`.trim() })
+        if (target === undefined || !target.startsWith('a') || !queue.pending().includes(target)) break
+        if (!queue.answerApproval(target, command === 'y')) write({ type: 'error', message: `no pending approval ${target}` })
         return
       }
       case 'a': {
-        if (ref === undefined) {
-          write({ type: 'error', message: 'usage: a <ref> <answer>[; <answer>...]' })
-          return
-        }
+        if (ref === undefined || !ref.startsWith('q') || !queue.pending().includes(ref)) break
         const problem = queue.answerQuestion(ref, tail.slice(ref.length).split(';').map(part => part.trim()))
         if (problem !== undefined) write({ type: 'error', message: problem })
         return
       }
       default:
-        await send('queue', line)
+        break
     }
+    await send('queue', line)
   }
   const lines = createInterface({ input: io.stdin, terminal: false })
   let inputs = Promise.resolve()

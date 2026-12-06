@@ -39,7 +39,7 @@ game-agent attach --list --json              # list sessions for a script
 echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
 ```
 
-Typed lines send a message, or run a command: `/steer <text>`, `/cancel`, `y <ref>` and `n <ref>` for an approval, `a <ref> <answer>` for a question, `/pending`, and `/detach`. Exit codes: 0 done, 2 usage, 3 host unreachable or token rejected, 4 session not found, 5 disconnected longer than `--reconnect-timeout` (60 s by default). Programs can call `runAttach(args, io)` from [`src/index.ts`](src/index.ts) with their own streams.
+Typed lines send a message, or run a command: `/steer <text>`, `/cancel`, `y <ref>` and `n <ref>` for a pending approval (`y` or `n` alone answers the oldest approval), `a <ref> <answer>` for a pending question, `/pending`, and `/detach`. An answer shortcut runs as a command only when it targets a pending request; otherwise the full line is sent as a message. Exit codes: 0 done, 1 a waited-for turn did not complete with `--exit-on-idle` or an unexpected client failure, 2 usage, 3 host unreachable or token rejected, 4 session not found, 5 disconnected longer than `--reconnect-timeout` (60 s by default). Programs can call `runAttach(args, io)` from [`src/index.ts`](src/index.ts) with their own streams.
 
 -----
 
@@ -102,6 +102,7 @@ The first version covers one session at a time in a line-oriented terminal:
 - Subagent sessions are not followed separately; their parent shows their tool calls and results.
 - Live assistant output is not streamed: text appears when the step commits it, so a retried attempt never shows.
 - The host does not put its request identity on the wire, so a redelivered approval is matched to its earlier `ref` by tool name, call id, and reason; two identical pending requests share one match.
+- `game-agent attach` accepts host access URLs at the root path only; it rejects path-prefixed URLs advertised with `--public-url`.
 
 <a id="dev-note"></a>
 ### Dev Note

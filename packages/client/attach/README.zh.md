@@ -39,7 +39,7 @@ game-agent attach --list --json              # list sessions for a script
 echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
 ```
 
-输入的一行文字会作为消息发送，或执行命令：`/steer <text>`、`/cancel`、回答审批用 `y <ref>` 与 `n <ref>`、回答提问用 `a <ref> <answer>`、`/pending` 与 `/detach`。退出码：0 正常结束，2 用法错误，3 宿主不可达或令牌被拒，4 会话不存在，5 断线超过 `--reconnect-timeout`（默认 60 秒）。程序可以用自己的输入输出流调用 [`src/index.ts`](src/index.ts) 的 `runAttach(args, io)`。
+输入的一行文字会作为消息发送，或执行命令：`/steer <text>`、`/cancel`、对待决审批使用 `y <ref>` 与 `n <ref>`（单独输入 `y` 或 `n` 会回答最早的待决审批）、对待决提问使用 `a <ref> <answer>`、`/pending` 与 `/detach`。仅当答案快捷键指向当前待决请求时才作为命令；否则整行会作为消息发送。退出码：0 正常结束，1 在 `--exit-on-idle` 下等待的 turn 未完成或客户端发生意外错误，2 用法错误，3 宿主不可达或令牌被拒，4 会话不存在，5 断线超过 `--reconnect-timeout`（默认 60 秒）。程序可以用自己的输入输出流调用 [`src/index.ts`](src/index.ts) 的 `runAttach(args, io)`。
 
 -----
 
@@ -102,6 +102,7 @@ echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
 - 不单独跟随 subagent 会话；它们的工具调用与结果显示在父会话里。
 - 不流式显示助手的实时输出：文本在步骤提交时出现，因此被重试的尝试不会显示。
 - 宿主不在线上传递请求标识，重新下发的审批按工具名、调用 id 与原因匹配到之前的 `ref`；两个完全相同的待决请求会共用一次匹配。
+- `game-agent attach` 只接受位于宿主根路径的接入地址；由含路径前缀的 `--public-url` 广告的地址会被拒绝。
 
 <a id="dev-note"></a>
 ### 开发备注

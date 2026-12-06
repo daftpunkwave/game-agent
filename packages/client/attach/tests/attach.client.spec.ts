@@ -144,6 +144,44 @@ describe('game-agent attach against a running host profile', () => {
     expect(host.process.exitCode).toBeNull()
   }, HOST_READY_MS + RUN_MS)
 
+  it('waits for every queued message before exiting when idle', async () => {
+    const host = await bootHost({ sequence: ['success', 'success', 'success'], successText: 'queued message completed' })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('first\nsecond\nthird\n')
+
+    expect(await run.exited).toBe(0)
+    const events = parsed(run.lines)
+    expect(events.filter(event => event['type'] === 'status' && event['phase'] === 'turn_end')).toHaveLength(3)
+    expect(events.filter(event => event['type'] === 'user').map(event => event['text'])).toEqual(['first', 'second', 'third'])
+  }, HOST_READY_MS + RUN_MS)
+
+  it('returns a non-zero exit code when the turn fails', async () => {
+    const host = await bootHost({ sequence: ['auth_error'] })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('this turn fails\n')
+
+    const exitCode = await run.exited
+    const events = parsed(run.lines)
+    expect(events.at(-1)).toMatchObject({ type: 'status', phase: 'turn_end', reason: { kind: 'error' } })
+    expect(exitCode).toBe(1)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('sends ordinary lines beginning with answer shortcuts when no request is pending', async () => {
+    const host = await bootHost({ sequence: ['success', 'success', 'success', 'success'], successText: 'message received' })
+    const run = runAttach([host.tokenUrl, '--new', '--no-answer', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('y please continue\nn = 5 is fine\na quick question about the map\nhello\n')
+
+    expect(await run.exited).toBe(0)
+    const events = parsed(run.lines)
+    expect(events.filter(event => event['type'] === 'user').map(event => event['text'])).toEqual([
+      'y please continue', 'n = 5 is fine', 'a quick question about the map', 'hello',
+    ])
+    expect(events.filter(event => event['type'] === 'error')).toEqual([])
+  }, HOST_READY_MS + RUN_MS)
+
   it('shows a forwarded approval and runs the tool once the terminal approves it', async () => {
     const host = await bootHost({
       sequence: ['tool_call_success', 'success'],
