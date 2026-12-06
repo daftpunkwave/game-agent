@@ -29,7 +29,7 @@ Use `pnpm run verify:translation-pairing --list` to inspect pairing status acros
 **In scope**:
 
 - Root human-facing project documents: `README.md`, `CONTRIBUTING.md`, and `SECURITY.md`.
-- Every `README.md` across `packages/`, `apps/`, `examples/`, `scripts/`, `.github/`, `.agents/` (except explicit exclusions below), and `docs/`.
+- Every `README.md` across `packages/`, `apps/`, `examples/`, `scripts/`, `.github/`, `.agents/` (except explicit exclusions below), and `docs/`, plus `.github/WORKFLOWS.md`.
 - Every authored Markdown document under `docs/` outside the explicit exclusions below.
 
 **Excluded** (English-only or bilingual by construction; never paired with `.zh.md` or `.i18n.yaml`):

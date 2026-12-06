@@ -70,4 +70,4 @@ pnpm check:docs
 
 ## CI 工作流
 
-PR 必须通过 `hygiene`、`check (ubuntu-latest)`、`conventions` 和 `dependency-review`。check 汇总选定的快检和显式获批认证，适用的 Windows 验证在合并前完成，不在 main 重跑全量。main 接收匹配凭据并运行短最终冒烟。[GitHub 配置](../.github/README.zh.md) 负责原生审批、结果复用、覆盖率和缺失凭据处理；[质量门禁](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)负责执行约束。
+PR 必须通过 `hygiene`、`check (ubuntu-latest)`、`conventions` 和 `dependency-review`。check 汇总选定的快检和显式获批认证，适用的 Windows 验证在合并前完成，不在 main 重跑全量。main 接收匹配凭据并运行短最终冒烟。[GitHub 配置](../.github/WORKFLOWS.zh.md) 负责原生审批、结果复用、覆盖率和缺失凭据处理；[质量门禁](../.agents/rules/review/gates-and-triage.md#1-repository-defined-gates)负责执行约束。

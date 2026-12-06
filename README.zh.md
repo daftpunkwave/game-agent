@@ -112,7 +112,7 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 | 应用程序 | [apps/README.zh.md](apps/README.zh.md) | 面向用户的可执行程序与前端入口（[apps/cli](apps/cli/README.zh.md)、[apps/web](apps/web/README.zh.md)） |
 | 运行示例 | [examples/README.zh.md](examples/README.zh.md) | 可直接运行的行为树、可见性策略与 MCP 配置示例 |
 | 仓库脚本 | [scripts/README.zh.md](scripts/README.zh.md) | 构建、边界、文件头、许可声明、冒烟、提交规范与文档质量门禁 |
-| GitHub 自动化 | [.github/README.zh.md](.github/README.zh.md) | CI 工作流、PR／Issue 模板与依赖许可检查配置 |
+| GitHub 自动化 | [.github/WORKFLOWS.zh.md](.github/WORKFLOWS.zh.md) | CI 工作流、PR／Issue 模板与依赖许可检查配置 |
 | 智能体工程规范 | [.agents/README.zh.md](.agents/README.zh.md) | 工程宪章规范目录与可复用文档技能 |
 
 层间约定详见 [docs/architecture.zh.md](docs/architecture.zh.md)，全部 50 个分组、270 个工作区包索引详见 [packages/README.zh.md](packages/README.zh.md)。

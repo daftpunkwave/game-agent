@@ -33,7 +33,7 @@ All external outputs—user replies, commit messages, PR descriptions, issues, r
 
 Source code, identifiers, comments, file headers, default agent prompts, commit messages, pull request titles and descriptions, issues, and agent instructions (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `docs/AGENTS.md`, `packages/AGENTS.md`) are strictly **English-only**.
 - Do not introduce non-English text into source code, comments, commit metadata, or agent instructions unless explicitly implementing an `i18n` localization module or `locale/` resource bundle.
-- Human-facing documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`, `.github/README.md`, `.agents/README.md`) is maintained as **bilingual English and Simplified Chinese sibling pairs** (`<name>.md`, `<name>.zh.md`, `<name>.i18n.yaml`) under [docs/i18n/README.md](docs/i18n/README.md).
+- Human-facing documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`, `.github/WORKFLOWS.md`, `.agents/README.md`) is maintained as **bilingual English and Simplified Chinese sibling pairs** (`<name>.md`, `<name>.zh.md`, `<name>.i18n.yaml`) under [docs/i18n/README.md](docs/i18n/README.md).
 - Follow [docs/AGENTS.md](docs/AGENTS.md) when authoring or updating documentation, and follow [packages/AGENTS.md](packages/AGENTS.md) when changing or documenting workspace packages.
 
 ---
