@@ -1984,8 +1984,8 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(headerAction).toMatch(/padding:\s*0 12px;/)
     expect(headerAction).toMatch(/border-radius:\s*var\(--ui-radius-md\);/)
     const headingTitle = /\.pageHeading h1\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    // The first-level title step is the Plugins page's `pageTitle`, not the
-    // mock's larger page heading; the equality case below pins that pair.
+    // The task title shares the open plugin's detailTitle typography;
+    // the computed-style equality case below pins the 20px/28px pair.
     expect(headingTitle).toMatch(/font-size:\s*20px;/)
     expect(headingTitle).toMatch(/line-height:\s*28px;/)
     // The mock's `.list-tools` and `.tab`.
