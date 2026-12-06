@@ -29,7 +29,7 @@ kind: "package-reference"
 
 当需要通过 `/api` 向浏览器或外部鉴权客户端暴露宿主 RPC 与 HTTP Fetch 路由时，选用 `@game-agent/client-connection`。通常需配合 [`@game-agent/host-authentication-token`](../../host/authentication-token/README.zh.md) 等认证提供方完成 `Peer` 身份准入。
 
-在客户端侧，`./client` 入口为浏览器页面或 Node 客户端提供 `ctx.connection`：`installConnection(ctx, options)` 安装一元 Remote 方法的 HTTP 调用、WebSocket 工厂、可订阅的连接代次与恢复状态，以及带退避的重连循环。`ClientTransportHooks` 选择物理载体：Node 客户端传入 `fetch`、`createWebSocket` 与 `streamBaseUrl`，测试则传入 [`@game-agent/remote-mock`](../../test-support/remote-mock/README.zh.md) 这类已解码的 `rpc`。宿主会在 API 凭据所属的 socket 关闭时将其作废，因此 Node 客户端还要传入 `beforeConnect`：重连循环在每次重试前等待它，由它重新用启动令牌换取凭据；在其中抛出 `ConnectionRejectedError` 会让循环停在终止状态 `rejected`，其他失败则按退避重试。浏览器页面不传，因为其会话 cookie 不随 socket 断开而失效。可选的 `onDiagnostic` 回调会收到重连/就绪消息和凭据刷新错误；省略时仍使用 `console.warn`，浏览器 `apply` 会显式传入 `console.warn`。Node 客户端可以重定向或抑制这些诊断。客户端 `apply` 依据页面地址与宿主同步的 `recovery` 时序为所服务的页面安装载体。
+在客户端侧，`./client` 入口为浏览器页面或 Node 客户端提供 `ctx.connection`：`installConnection(ctx, options)` 安装一元 Remote 方法的 HTTP 调用、WebSocket 工厂、可订阅的连接代次与恢复状态，以及带退避的重连循环。`ClientTransportHooks` 选择物理载体：Node 客户端传入 `fetch`、`createWebSocket` 与 `streamBaseUrl`，测试则传入 [`@game-agent/remote-mock`](../../test-support/remote-mock/README.zh.md) 这类已解码的 `rpc`。宿主会在 API 凭据所属的 socket 关闭时将其作废，因此 Node 客户端还要传入 `beforeConnect`：重连循环在每次重试前等待它，由它重新用启动令牌换取凭据；在其中抛出 `ConnectionRejectedError` 会让循环停在终止状态 `rejected`，其他失败则按退避重试。浏览器页面不传，因为其会话 cookie 不随 socket 断开而失效。可选的 `onDiagnostic` 回调会收到重连/就绪消息和凭据刷新错误。省略该回调时 Connection 保持静默；浏览器 `apply` 会显式传入 `console.warn` 包装函数。Node 客户端可以提供自己的 sink 来格式化或抑制诊断。客户端 `apply` 依据页面地址与宿主同步的 `recovery` 时序为所服务的页面安装载体。
 
 ### 最小配置
 

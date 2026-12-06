@@ -86,7 +86,7 @@ export interface ConnectionSinks {
   onStateChange?: (state: ConnectionState) => void
   /** Start one fresh physical-carrier attempt before each logical retry. */
   onReconnectRequested?: () => void
-  /** Receive connection diagnostics; omission writes them to `console.warn`. */
+  /** Receive connection diagnostics; omission leaves them silent. */
   onDiagnostic?: (message: string, error?: unknown) => void
 }
 
@@ -236,6 +236,7 @@ export class ConnectionController {
           if (retryDelay.signal.aborted) continue
         }
         this.reportDiagnostic(`[connection] connection lost, retry #${String(attempt)}`)
+        if (!this.isRunning()) return
         if (this.beforeConnect !== undefined) {
           const outcome = await this.refreshCredential(this.beforeConnect)
           if (outcome === 'stopped') return
@@ -355,12 +356,11 @@ export class ConnectionController {
 
   /** Send diagnostics through the embedding client without affecting reconnect behavior. */
   private reportDiagnostic(message: string, error?: unknown): void {
+    const onDiagnostic = this.sinks.onDiagnostic
+    if (onDiagnostic === undefined) return
     this.callSink(() => {
-      if (this.sinks.onDiagnostic === undefined) {
-        if (error === undefined) console.warn('%s', message)
-        else console.warn('%s', message, error)
-      } else if (error === undefined) this.sinks.onDiagnostic(message)
-      else this.sinks.onDiagnostic(message, error)
+      if (error === undefined) onDiagnostic(message)
+      else onDiagnostic(message, error)
     })
   }
 

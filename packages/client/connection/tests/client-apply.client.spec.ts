@@ -115,6 +115,7 @@ describe('connection client apply', () => {
       await vi.advanceTimersByTimeAsync(20)
       expect(signals[0]?.aborted).toBe(true)
       expect(handle.state.getSnapshot()).toBe('connecting')
+      expect(warnSpy).toHaveBeenCalledWith('%s', '[connection] connection generation was not ready within 20ms; cancelling generation')
       await vi.advanceTimersByTimeAsync(10)
       expect(signals).toHaveLength(2)
     } finally {

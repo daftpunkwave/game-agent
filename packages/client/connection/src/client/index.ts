@@ -145,7 +145,7 @@ export interface ConnectionLocation {
 export interface ConnectionInstallOptions {
   /** Forwarded-event participation; omission selects answer for a page and none otherwise. */
   readonly interactions?: ConnectionInteractions
-  /** Connection diagnostics; omission keeps `console.warn` behavior. */
+  /** Connection diagnostics; omission suppresses diagnostic output. */
   readonly onDiagnostic?: (message: string, error?: unknown) => void
   /** Explicit physical carrier; omit for the browser HTTP + WebSocket carrier. */
   readonly transport?: ClientTransportHooks
