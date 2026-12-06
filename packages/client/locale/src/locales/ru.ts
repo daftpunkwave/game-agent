@@ -34,7 +34,7 @@ export const ru = {
   'collapse': 'Свернуть',
   'expand': 'Развернуть',
   'back': 'Назад',
-  'brand.localBuild': 'game-agent',
+  'brand.localBuild': 'Game Agent',
   'workspace.defaultName': 'Среда выполнения NPC по умолчанию',
   'unknown': 'Неизвестно',
   'none': 'Нет',

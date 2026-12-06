@@ -28,12 +28,13 @@
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root {
   background: transparent;
   --ui-alias-label-secondary: var(--ui-alias-label-glass-secondary);
-  --ui-alias-label-tertiary: var(--ui-alias-label-glass-secondary);
-  --ui-alias-label-caption: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-tertiary: var(--ui-alias-label-glass-tertiary);
+  --ui-alias-label-caption: var(--ui-alias-label-glass-tertiary);
 }
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) {
   --game-agent-sidebar-inline-padding: 12px;
+  --game-agent-sidebar-header-control-size: 32px;
 }
 
 :global([data-animating]:not([data-dragging])) .root {
@@ -266,6 +267,33 @@
   overflow: hidden;
 }
 
+/* Equal outer seats center the brand in the column rather than the space left by the toggle. */
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .logoRow {
+  display: grid;
+  grid-template-columns: var(--game-agent-sidebar-header-control-size) minmax(0, 1fr) var(--game-agent-sidebar-header-control-size);
+  gap: var(--ui-space-2);
+  height: 56px;
+  padding: var(--ui-space-2) var(--ui-space-1);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .brand {
+  grid-column: 2;
+  justify-content: center;
+  min-height: var(--game-agent-sidebar-header-control-size);
+  border-radius: var(--ui-radius-sm);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .brand:focus-visible {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .toggle {
+  grid-column: 3;
+  width: var(--game-agent-sidebar-header-control-size);
+  height: var(--game-agent-sidebar-header-control-size);
+}
+
 .collapsed .logoRow {
   height: 36px;
   padding: 0;
@@ -336,6 +364,11 @@
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .brandIdentity {
   gap: 8px;
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .brandName {
+  font-size: var(--ui-font-base-16-font-size);
+  letter-spacing: 0;
 }
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .fallbackBrandName {
@@ -651,6 +684,12 @@
   pointer-events: none;
 }
 
+/* Web scroll content ends before the footer. Its translucent frame backing must
+   remain continuous; an opaque edge fade would paint a stripe even over empty space. */
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .scrollFade {
+  display: none;
+}
+
 :global([data-platform='darwin']) .scrollFade,
 .collapsed .scrollFade,
 .collapsed .scrollArea::before,
@@ -813,7 +852,7 @@
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .panelRow {
   min-height: 36px;
   gap: 10px;
-  color: var(--ui-alias-label-secondary);
+  color: var(--ui-alias-label-primary);
   font-size: 13px;
 }
 
@@ -921,6 +960,16 @@
   display: flex;
   justify-content: center;
   width: auto;
+}
+
+@media (pointer: coarse) {
+  :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) {
+    --game-agent-sidebar-header-control-size: var(--ui-control-height-touch);
+  }
+
+  :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .logoRow {
+    height: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

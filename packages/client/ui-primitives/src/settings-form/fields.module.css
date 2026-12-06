@@ -92,24 +92,7 @@
 }
 
 .reset {
-  border: none;
-  background: none;
-  padding: 0;
-  font: inherit;
-  font-size: 12px;
-  line-height: 1.5;
   color: var(--ui-alias-label-secondary);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .reset:hover:not(:disabled) {
-    color: var(--ui-alias-label-primary);
-  }
-}
-
-.reset:disabled {
-  cursor: default;
 }
 
 .input {

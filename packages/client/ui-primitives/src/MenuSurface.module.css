@@ -19,8 +19,8 @@
 /* Auxiliary ink stays readable even when bright content passes below dark glass. */
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .surface {
   --ui-alias-label-secondary: var(--ui-alias-label-glass-secondary);
-  --ui-alias-label-tertiary: var(--ui-alias-label-glass-secondary);
-  --ui-alias-label-caption: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-tertiary: var(--ui-alias-label-glass-tertiary);
+  --ui-alias-label-caption: var(--ui-alias-label-glass-tertiary);
 }
 
 /* Filtering only the background keeps nested menus and fixed overlays free of

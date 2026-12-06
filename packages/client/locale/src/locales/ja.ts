@@ -34,7 +34,7 @@ export const ja = {
   'collapse': '折りたたむ',
   'expand': '展開',
   'back': '戻る',
-  'brand.localBuild': 'game-agent',
+  'brand.localBuild': 'Game Agent',
   'workspace.defaultName': '既定のNPC実行環境',
   'unknown': '不明',
   'none': 'なし',

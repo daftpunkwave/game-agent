@@ -23,6 +23,7 @@
 | `dist/assets/vendor-*.js` | 公式、代码高亮与 Markdown 解析栈，只在依赖变化时改变 |
 | `dist/assets/langs/` | 按需加载的高亮语法 |
 | `dist/assets/fonts/` | 品牌字体及其许可证，以及 KaTeX 字体（仅 WOFF2） |
+| `dist/favicon.svg` | 紧凑圆角底板上的双网关标记；文字色与底板色保持对比，并随系统外观交换，轮廓与应用内标记一致 |
 
 工作区包通过导出里的 `browser` 条件解析到各自 `lib/static/` 下的 tsdown 产物；插件本身不在这次构建里，运行时经 `/plugins/` 加载到页面。
 

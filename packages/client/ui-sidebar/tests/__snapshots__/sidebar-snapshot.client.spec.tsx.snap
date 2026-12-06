@@ -142,10 +142,9 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
               >
                 <svg
                   aria-hidden="true"
-                  data-content="1650be67"
-                  fill="none"
+                  data-content="71ca8d95"
                   height="24"
-                  viewBox="10 10 44 44"
+                  viewBox="0 0 256 256"
                   width="24"
                 />
               </span>
@@ -165,7 +164,7 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
                 <span
                   class="localBuildTitle"
                 >
-                  game-agent
+                  Game Agent
                 </span>
                 <span
                   class="buildVersion"
@@ -302,10 +301,9 @@ exports[`sidebar shell snapshots > renders the collapsed rail after the crossfad
           >
             <svg
               aria-hidden="true"
-              data-content="1650be67"
-              fill="none"
+              data-content="71ca8d95"
               height="24"
-              viewBox="10 10 44 44"
+              viewBox="0 0 256 256"
               width="24"
             />
           </div>
@@ -433,10 +431,9 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
               >
                 <svg
                   aria-hidden="true"
-                  data-content="1650be67"
-                  fill="none"
+                  data-content="71ca8d95"
                   height="24"
-                  viewBox="10 10 44 44"
+                  viewBox="0 0 256 256"
                   width="24"
                 />
               </span>
@@ -456,7 +453,7 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
                 <span
                   class="localBuildTitle"
                 >
-                  game-agent
+                  Game Agent
                 </span>
                 <span
                   class="buildVersion"
@@ -599,10 +596,9 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
               >
                 <svg
                   aria-hidden="true"
-                  data-content="1650be67"
-                  fill="none"
+                  data-content="71ca8d95"
                   height="24"
-                  viewBox="10 10 44 44"
+                  viewBox="0 0 256 256"
                   width="24"
                 />
               </span>
@@ -622,7 +618,7 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
                 <span
                   class="localBuildTitle"
                 >
-                  game-agent
+                  Game Agent
                 </span>
                 <span
                   class="buildVersion"

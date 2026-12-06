@@ -22,6 +22,7 @@ Run `pnpm build` from the repository root; its last step builds the browser plug
 | `dist/assets/vendor-*.js` | The math, highlighting, and Markdown parsing stack, which changes only when dependencies change |
 | `dist/assets/langs/` | Highlighting grammars loaded on demand |
 | `dist/assets/fonts/` | The brand font with its license, and the KaTeX fonts (WOFF2 only) |
+| `dist/favicon.svg` | Paired-gateway mark on a compact rounded tile; contrasting ink and tile swap with system appearance, using the same contours as the in-app mark |
 
 Workspace packages resolve through the `browser` condition of their exports, which points at their tsdown output under `lib/static/`; the plugins themselves are not in this build and reach the page at run time through `/plugins/`.
 

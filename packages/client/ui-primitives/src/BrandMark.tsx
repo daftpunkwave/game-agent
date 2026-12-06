@@ -1,18 +1,17 @@
 /**
- * The game-agent mark: the stroked G of the Web front end's favicon (`apps/web/public/favicon.svg`), drawn in
- * currentColor for in-app compositions. Its path data and viewBox are exported for consumers that compose their own
- * svg around the same geometry.
+ * Game Agent's paired-gateway mark: two filled channels around shared open space.
+ * The same contours serve the sidebar and Web favicon without a painted knockout.
  */
 import type { IconProps } from './icons/props.ts'
 
-/** The angular G stroke in the favicon's 64-unit canvas. */
-export const BRAND_MARK_PATH = 'M46 22l-7-7H25l-9 9v16l9 9h14l9-9v-7H34'
+/** Upper-left gateway contour on the shared 256-unit square canvas. */
+export const BRAND_MARK_PATH = 'M60 28H172L132 68H76C70.8 68 68 70.8 68 76V172L28 132V60C28 40 40 28 60 28Z'
 
-/** Stroke width of {@link BRAND_MARK_PATH}, in the same units. */
-export const BRAND_MARK_STROKE_WIDTH = 6
+/** Lower-right gateway contour, paired with the upper-left contour by a half turn. */
+export const BRAND_MARK_GLYPH = 'M196 228H84L124 188H180C185.2 188 188 185.2 188 180V84L228 124V196C228 216 216 228 196 228Z'
 
-/** A square viewBox cropped around the stroked G, so the mark fills its box like the other icons. */
-export const BRAND_MARK_VIEWBOX = '10 10 44 44'
+/** Square canvas shared with the favicon before its tile placement transform. */
+export const BRAND_MARK_VIEWBOX = '0 0 256 256'
 
 /**
  * Render the mark.
@@ -22,14 +21,8 @@ export const BRAND_MARK_VIEWBOX = '10 10 44 44'
  */
 export function BrandMark({ size = 24, className }: IconProps) {
   return (
-    <svg width={size} height={size} className={className} viewBox={BRAND_MARK_VIEWBOX} fill="none" aria-hidden="true">
-      <path
-        d={BRAND_MARK_PATH}
-        stroke="currentColor"
-        strokeWidth={BRAND_MARK_STROKE_WIDTH}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg width={size} height={size} className={className} viewBox={BRAND_MARK_VIEWBOX} aria-hidden="true">
+      <path d={`${BRAND_MARK_PATH} ${BRAND_MARK_GLYPH}`} fill="currentColor" fillRule="evenodd" />
     </svg>
   )
 }

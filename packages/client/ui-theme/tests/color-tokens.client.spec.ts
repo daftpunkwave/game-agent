@@ -183,7 +183,7 @@ it.each([false, true])('keeps functional glass ink legible over black and white 
     for (const material of ['--ui-alias-glass-sheet-fill', '--ui-alias-glass-sidebar-fill', '--ui-menu-surface-fill']) {
       const fill = paint(palette, material, backdrop)
       for (const background of [fill, paint(palette, '--ui-alias-glass-highlight', fill)]) {
-        for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-glass-secondary']) {
+        for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-glass-secondary', '--ui-alias-label-glass-tertiary']) {
           expect(contrastColors(color(palette, foreground), background), foreground + ' on ' + material).toBeGreaterThanOrEqual(4.5)
         }
       }
@@ -225,11 +225,137 @@ it.each([false, true])('keeps browser content labels legible on base and grouped
     selectors.add('html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme]')
   }
   const palette = new Map(paletteRules.filter(rule => selectors.has(rule.selectors.join(', '))).flatMap(rule => rule.declarations))
-  for (const background of ['--ui-alias-bg-base', '--ui-alias-bg-layer-1', '--ui-alias-bg-layer-2']) {
-    for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-secondary', '--ui-alias-label-tertiary']) {
+  for (const background of [
+    '--ui-alias-bg-base', '--ui-alias-bg-layer-1', '--ui-alias-bg-layer-2', '--ui-alias-bg-layer-3',
+    '--ui-alias-bg-module-platform', '--ui-alias-card-fill', '--ui-alias-interactive-bg-hover-solid',
+    '--ui-specific-sidebar-nav-item-active',
+  ]) {
+    for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-secondary', '--ui-alias-label-tertiary', '--ui-alias-label-caption']) {
       expect(contrast(palette, foreground, background), foreground + ' on ' + background).toBeGreaterThanOrEqual(4.5)
     }
   }
+})
+
+/** Default browser palette without borrowing increased-contrast overrides. */
+function browserPalette(dark: boolean): Map<string, string> {
+  const browser = 'html:not([data-platform], [data-windows-titlebar]) body'
+  const selectors = new Set(['body', browser])
+  if (dark) {
+    selectors.add('body[data-ds-dark-theme]')
+    selectors.add(browser + '[data-ds-dark-theme]')
+  }
+  return new Map(paletteRules.filter(rule => selectors.has(rule.selectors.join(', '))).flatMap(rule => rule.declarations))
+}
+
+it.each([false, true])('gives browser primary and secondary text at least 7:1 contrast without flattening hierarchy, dark: %s', (dark) => {
+  const palette = browserPalette(dark)
+  for (const background of ['--ui-alias-bg-base', '--ui-alias-bg-layer-1', '--ui-alias-bg-layer-2', '--ui-alias-bg-layer-3']) {
+    for (const foreground of ['--ui-alias-label-primary', '--ui-alias-label-secondary']) {
+      expect(contrast(palette, foreground, background), foreground + ' on ' + background).toBeGreaterThanOrEqual(7)
+    }
+  }
+  const labels = ['--ui-alias-label-primary', '--ui-alias-label-secondary', '--ui-alias-label-tertiary']
+    .map(token => luminance(color(palette, token)))
+  expect(dark ? labels[0]! > labels[1]! && labels[1]! > labels[2]!
+    : labels[0]! < labels[1]! && labels[1]! < labels[2]!).toBe(true)
+  expect(color(palette, '--ui-alias-label-caption')).toEqual(color(palette, '--ui-alias-label-tertiary'))
+})
+
+it.each([false, true])('keeps browser status copy readable on content and its tinted badge fills, dark: %s', (dark) => {
+  const palette = browserPalette(dark)
+  for (const [foreground, tint] of [
+    ['--ui-alias-state-success-primary', 0.10],
+    ['--ui-alias-state-warn-primary', 0.12],
+    ['--ui-alias-state-error-primary', 0.10],
+  ] as const) {
+    const ink = color(palette, foreground)
+    for (const surface of ['--ui-alias-bg-base', '--ui-alias-bg-layer-1', '--ui-alias-bg-layer-2', '--ui-alias-bg-layer-3']) {
+      const background = color(palette, surface)
+      const fill: Rgb = [
+        ink[0] * tint + background[0] * (1 - tint),
+        ink[1] * tint + background[1] * (1 - tint),
+        ink[2] * tint + background[2] * (1 - tint),
+      ]
+      expect(contrastColors(ink, fill), foreground + ' badge on ' + surface).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+  for (const [foreground, background] of [
+    ['--ui-alias-state-success-primary', '--ui-alias-state-success-tertiary'],
+    ['--ui-alias-state-warn-label', '--ui-alias-state-warn-tertiary'],
+  ]) {
+    expect(contrast(palette, foreground!, background!), foreground).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
+it.each([false, true])('keeps every browser syntax role readable on code and diff backgrounds, dark: %s', (dark) => {
+  const browser = 'html:not([data-platform], [data-windows-titlebar]) body'
+  const selectors = new Set([':root', browser])
+  if (dark) {
+    selectors.add('body[data-ds-dark-theme]')
+    selectors.add(browser + '[data-ds-dark-theme]')
+  }
+  const syntax = readFileSync(new URL('../src/styles/shiki.css', import.meta.url), 'utf8')
+  const palette = new Map([...browserPalette(dark), ...parseRules(syntax)
+    .filter(rule => selectors.has(rule.selectors.join(', '))).flatMap(rule => rule.declarations)])
+  for (const background of ['--ui-alias-markdown-code-block', '--ui-alias-file-diff-added-bg', '--ui-alias-file-diff-deleted-bg']) {
+    for (const foreground of ['--shiki-foreground', ...[
+      'constant', 'string', 'comment', 'keyword', 'parameter', 'function', 'string-expression', 'punctuation', 'link',
+    ].map(role => '--shiki-token-' + role)]) {
+      expect(contrast(palette, foreground, background), foreground + ' on ' + background).toBeGreaterThanOrEqual(4.5)
+    }
+  }
+})
+
+it.each([
+  ['ui-sidebar/src/client/SidebarRoot.module.css', '.root'],
+  ['ui-primitives/src/Modal.module.css', '.dialog'],
+  ['ui-primitives/src/MenuSurface.module.css', '.surface'],
+] as const)('retains two readable auxiliary text tiers on glass in %s', (suffix, selector) => {
+  const file = stylesheets.find(candidate => candidate.endsWith(`/packages/client/${suffix}`))!
+  const browser = ':global(:where(html:not([data-platform], [data-windows-titlebar]))) '
+  const declarations = new Map(parseRules(readFileSync(file, 'utf8'))
+    .filter(rule => rule.selectors.join(', ') === browser + selector).flatMap(rule => rule.declarations))
+  expect(declarations.get('--ui-alias-label-secondary')).toBe('var(--ui-alias-label-glass-secondary)')
+  expect(declarations.get('--ui-alias-label-tertiary')).toBe('var(--ui-alias-label-glass-tertiary)')
+  expect(declarations.get('--ui-alias-label-caption')).toBe('var(--ui-alias-label-glass-tertiary)')
+})
+
+it.each([
+  ['ui-trajectory/src/client/TrajectoryTimeline.module.css', '.earlierHistory', '--ui-alias-label-secondary'],
+  ['ui-trajectory/src/client/TrajectoryTable.module.css', ".table tbody tr[data-timeline-focus='outside']", '--ui-alias-label-tertiary'],
+] as const)('does not fade readable text a second time in %s', (suffix, selector, token) => {
+  const file = stylesheets.find(candidate => candidate.endsWith(`/packages/client/${suffix}`))!
+  const declarations = new Map(parseRules(readFileSync(file, 'utf8'))
+    .filter(rule => rule.selectors.join(', ') === selector).flatMap(rule => rule.declarations))
+  expect(declarations.get('color')).toBe(`var(${token})`)
+  expect(declarations.has('opacity')).toBe(false)
+})
+
+it.each([
+  ['.toastSuccess', '--ui-alias-toast-success'],
+  ['.toastError', '--ui-alias-toast-warning'],
+] as const)('pairs the shortcut feedback icon %s with the always-dark toast surface', (selector, token) => {
+  const file = stylesheets.find(candidate => candidate.endsWith('/ui-shortcuts/src/client/Reference.module.css'))!
+  const declarations = new Map(parseRules(readFileSync(file, 'utf8'))
+    .filter(rule => rule.selectors.join(', ') === selector).flatMap(rule => rule.declarations))
+  expect(declarations.get('color')).toBe(`var(${token})`)
+})
+
+it.each([false, true])('keeps browser filled danger actions readable without borrowing status text foregrounds, dark: %s', (dark) => {
+  const palette = browserPalette(dark)
+  expect(contrast(palette, '--ui-alias-button-danger-foreground', '--ui-alias-button-danger-fill')).toBeGreaterThanOrEqual(4.5)
+  const file = stylesheets.find(candidate => candidate.endsWith('/ui-attachment/src/FileCard.module.css'))!
+  const declarations = new Map(parseRules(readFileSync(file, 'utf8'))
+    .filter(rule => rule.selectors.join(', ') === '.removeFailed').flatMap(rule => rule.declarations))
+  expect(declarations.get('background')).toBe('var(--ui-alias-button-danger-fill)')
+  expect(declarations.get('color')).toBe('var(--ui-alias-button-danger-foreground)')
+})
+
+it('uses a defined error ink for a failed settings save', () => {
+  const file = stylesheets.find(candidate => candidate.endsWith('/ui-primitives/src/settings-form/SettingsForm.module.css'))!
+  const declarations = new Map(parseRules(readFileSync(file, 'utf8'))
+    .filter(rule => rule.selectors.join(', ') === '.failed').flatMap(rule => rule.declarations))
+  expect(declarations.get('color')).toBe('var(--ui-alias-state-error-primary)')
 })
 
 it.each([
