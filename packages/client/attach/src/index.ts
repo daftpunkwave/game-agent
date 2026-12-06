@@ -148,36 +148,130 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   }
   io.signal?.addEventListener('abort', () => { finish(0) }, { once: true })
 
-  // Request IDs stay pending until their durable user messages appear in the followed stream.
+  // Prompt IDs distinguish this client's pending work from input sent by other clients.
   const promptsInFlight = new Set<SessionRequestId>()
+  const reconciliationCandidates = new Set<SessionRequestId>()
+  let pendingInputLines = 0
+  let pendingSessionMessages = 0
   let turnRunning = false
+  let stateReconciliationPending = false
+  let snapshotCursor = -1
+  let runStartCursor = -1
+  let latestEventSeq = -1
+  let stateReadGeneration = 0
+  let snapshotComplete = false
+  let idleExitPending = false
+  let exitOnIdleFailure = false
+  let lastTurnCompleted: boolean | undefined
+  let currentTurnHasSubmittedPrompt = false
   const queue = installInteractions(host.ctx, sessionId, write, { answer: args.answer })
-  const idle = (): boolean => !turnRunning && promptsInFlight.size === 0 && queue.pending().length === 0
+  const idle = (): boolean => !turnRunning && !stateReconciliationPending && pendingInputLines === 0
+    && pendingSessionMessages === 0 && promptsInFlight.size === 0 && queue.pending().length === 0
+  const finishWhenIdle = (): void => {
+    if (!args.exitOnIdle || !snapshotComplete || !idleExitPending || !idle()) return
+    finish(exitOnIdleFailure || lastTurnCompleted !== true ? 1 : 0)
+  }
+  const failPrompt = (requestId: SessionRequestId): void => {
+    promptsInFlight.delete(requestId)
+    reconciliationCandidates.delete(requestId)
+    exitOnIdleFailure = true
+    idleExitPending = true
+  }
+  const reconcilePendingPrompts = async (): Promise<void> => {
+    if (!args.exitOnIdle || !snapshotComplete) return
+    const generation = ++stateReadGeneration
+    stateReconciliationPending = true
+    let retry = false
+    try {
+      const result = await host.ctx.remote.session.state({ sessionId })
+      if (generation !== stateReadGeneration) return
+      if (!result.ok) {
+        pendingSessionMessages = 0
+        exitOnIdleFailure = true
+        idleExitPending = true
+        const pending = [...reconciliationCandidates]
+        for (const requestId of pending) failPrompt(requestId)
+        write({ type: 'error', message: `could not confirm pending messages: ${result.error.message}` })
+        return
+      }
+      const state = result.value
+      if (!snapshotComplete || state.cursor < latestEventSeq || state.cursor < snapshotCursor) {
+        retry = true
+        return
+      }
+      turnRunning = state.running
+      pendingSessionMessages = state.queue?.length ?? 0
+      const queued = new Set(state.queue?.flatMap(item => item.rpcId === undefined ? [] : [item.rpcId]) ?? [])
+      for (const requestId of [...reconciliationCandidates]) {
+        if (!queued.has(requestId) && !state.running) failPrompt(requestId)
+      }
+    } catch (error: unknown) {
+      if (generation !== stateReadGeneration) return
+      pendingSessionMessages = 0
+      exitOnIdleFailure = true
+      idleExitPending = true
+      const pending = [...reconciliationCandidates]
+      for (const requestId of pending) failPrompt(requestId)
+      write({ type: 'error', message: `could not confirm pending messages: ${describe(error)}` })
+    } finally {
+      if (generation === stateReadGeneration) {
+        if (retry) {
+          void reconcilePendingPrompts()
+          return
+        }
+        stateReconciliationPending = false
+        finishWhenIdle()
+      }
+    }
+  }
 
   const follow = followSession(host.ctx, sessionId, {
     onAttached: ({ first, cursor, cwd }) => {
+      snapshotCursor = cursor
+      snapshotComplete = false
+      stateReadGeneration += 1
+      if (first) runStartCursor = cursor
       if (first) write({ type: 'session', sessionId, ...cwd === undefined ? {} : { cwd } })
       write({ type: 'status', phase: first ? 'attached' : 'reconnected', cursor })
     },
+    onSnapshot: () => {
+      snapshotComplete = true
+      void reconcilePendingPrompts()
+    },
     onEvent: (event) => {
+      latestEventSeq = Math.max(latestEventSeq, event.seq)
       const message = userMessage(event)
-      if (message?.requestId !== undefined) promptsInFlight.delete(message.requestId)
+      if (message?.requestId !== undefined && promptsInFlight.delete(message.requestId)) {
+        reconciliationCandidates.delete(message.requestId)
+        currentTurnHasSubmittedPrompt = true
+      }
       if (message?.text !== undefined) write({ type: 'user', text: message.text })
+      if (event.type === 'agent/inbox/spliced' && promptsInFlight.size > 0) {
+        void reconcilePendingPrompts()
+      }
+      const isSnapshotEvent = event.seq <= snapshotCursor
       for (const runEvent of projector.project(event)) {
         write(runEvent)
         if (runEvent.type !== 'status') continue
         if (runEvent.phase === 'turn_start') {
-          turnRunning = true
+          currentTurnHasSubmittedPrompt = false
+          if (!isSnapshotEvent) turnRunning = true
         } else if (runEvent.phase === 'turn_end') {
-          turnRunning = false
-          if (args.exitOnIdle && idle()) {
-            const completed = (runEvent.reason as { readonly kind?: unknown } | null)?.kind === 'completed'
-            finish(completed ? 0 : 1)
+          if (!isSnapshotEvent) turnRunning = false
+          if (event.seq > runStartCursor || currentTurnHasSubmittedPrompt) {
+            lastTurnCompleted = (runEvent.reason as { readonly kind?: unknown } | null)?.kind === 'completed'
+            idleExitPending = true
           }
+          currentTurnHasSubmittedPrompt = false
+          finishWhenIdle()
+          void reconcilePendingPrompts()
         }
       }
     },
-    onGap: (afterSeq, beforeSeq) => { write({ type: 'status', phase: 'gap', afterSeq, beforeSeq }) },
+    onGap: (afterSeq, beforeSeq) => {
+      snapshotComplete = false
+      write({ type: 'status', phase: 'gap', afterSeq, beforeSeq })
+    },
     onInterrupted: () => { write({ type: 'status', phase: 'reconnecting' }) },
   }, { supervised: args.answer })
   follow.done.then(() => { finish(0) }, (error: unknown) => {
@@ -206,13 +300,30 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
 
   const send = async (mode: 'queue' | 'steer', text: string): Promise<void> => {
     const requestId = randomUUID() as SessionRequestId
-    promptsInFlight.add(requestId)
-    const result = await host.ctx.remote.session.prompt({
-      requestId, sessionId, mode, content: [{ type: 'text', text }],
-    })
-    if (!result.ok) {
-      promptsInFlight.delete(requestId)
-      write({ type: 'error', message: `message not sent: ${result.error.message}` })
+    if (args.exitOnIdle) {
+      promptsInFlight.add(requestId)
+    }
+    try {
+      const result = await host.ctx.remote.session.prompt({
+        requestId, sessionId, mode, content: [{ type: 'text', text }],
+      })
+      if (!result.ok) {
+        failPrompt(requestId)
+        write({ type: 'error', message: `message not sent: ${result.error.message}` })
+        finishWhenIdle()
+      } else if (promptsInFlight.has(requestId)) {
+        reconciliationCandidates.add(requestId)
+        void reconcilePendingPrompts()
+      }
+    } catch (error: unknown) {
+      if (args.exitOnIdle && promptsInFlight.has(requestId)) {
+        reconciliationCandidates.add(requestId)
+        exitOnIdleFailure = true
+        idleExitPending = true
+        void reconcilePendingPrompts()
+      }
+      write({ type: 'error', message: `message not sent: ${describe(error)}` })
+      finishWhenIdle()
     }
   }
   const handleLine = async (raw: string): Promise<void> => {
@@ -260,7 +371,17 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   const lines = createInterface({ input: io.stdin, terminal: false })
   let inputs = Promise.resolve()
   lines.on('line', (line) => {
-    inputs = inputs.then(() => handleLine(line)).catch((error: unknown) => { write({ type: 'error', message: describe(error) }) })
+    pendingInputLines += 1
+    inputs = inputs.then(() => handleLine(line)).catch((error: unknown) => {
+      write({ type: 'error', message: describe(error) })
+      if (args.exitOnIdle) {
+        exitOnIdleFailure = true
+        idleExitPending = true
+      }
+    }).finally(() => {
+      pendingInputLines -= 1
+      finishWhenIdle()
+    })
   })
   lines.once('close', () => { if (io.interactive) void inputs.then(() => { finish(0) }) })
 

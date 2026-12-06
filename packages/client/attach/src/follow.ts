@@ -30,6 +30,8 @@ export interface FollowHandlers {
   onEvent(event: SessionWireEvent): void
   /** A generation opened: `first` for the first one; `cursor` is the log cut its snapshot covered. */
   onAttached(info: { readonly first: boolean; readonly cursor: number; readonly cwd?: string }): void
+  /** The opening snapshot's records have been delivered. */
+  onSnapshot?(): void
   /** Events between two `seq` values could not be paged back. */
   onGap(afterSeq: number, beforeSeq: number): void
   /** The current generation was lost and a replacement is being opened. */
@@ -111,6 +113,7 @@ export function followSession(ctx: Context, sessionId: SessionId, handlers: Foll
     if (!first && firstSeq !== undefined && firstSeq > delivered + 1) await backfill(firstSeq, frame.cursor, signal)
     handlers.onAttached({ first, cursor: frame.cursor, ...frame.header.cwd === undefined ? {} : { cwd: frame.header.cwd } })
     for (const event of events) deliver(event)
+    handlers.onSnapshot?.()
     // An empty snapshot after events were delivered still covers them up to its cursor.
   }
 
