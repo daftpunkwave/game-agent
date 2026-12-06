@@ -637,8 +637,8 @@
 }
 
 /* Both gaps scroll away; ordinary rows do not force overflow when they fit. The
-   trailing column keeps content 8px from the sidebar edge; this viewport draws no
-   scrollbar of its own. */
+   trailing column keeps content at the inherited inline inset from the sidebar
+   edge; this viewport draws no scrollbar of its own. */
 .scrollArea {
   flex: 1;
   min-height: 0;

@@ -92,7 +92,7 @@ root 作用域的 `sidebar.session.action` 是包裹新建会话行内容的 HOC
 
 原生拖拽期间滚轮滚动并不可靠，WebKit 和 Firefox 也不会自动滚动区块滚动容器，因此侧栏在拖拽期间自行滚动；在 Chromium 中，它与原生拖拽自动滚动叠加。当拖拽指针位于区块滚动容器可见部分（若未绑定滚动容器，则为视口）顶部或底部边缘 48px 以内时，二者按与滚轮滚动相同的顺序滚动，速度最高为每秒 1000px；越靠近边缘速度越快（线性增加），越过边缘后保持最大值。遇到 `drop`、`dragend`、移出视口的 `dragleave`，或 600ms 内没有 `dragover` 时，滚动停止。
 
-侧边栏根节点向 `sidebar.workspaces` 与 `sidebar.settings` 提供可继承的 CSS 属性：`--game-agent-sidebar-inline-padding: 8px`、`--game-agent-sidebar-row-padding: 12px`、`--game-agent-sidebar-label-gap: 6px` 和 `--game-agent-sidebar-paint-inset: 3px`。占用者使用这些值对齐展开态行；独立组合必须在祖先节点提供这些值。底色内缩不移动内容：行从左右内边距中减去该内缩值，并以等宽透明边框承载内缩。展开态视口隐藏自身滚动条；其尾部网格列使导航和区块与侧栏边缘保持 8px，区块的滚动容器把滚动条放在距该边缘 2px 处。
+侧边栏根节点向 `sidebar.workspaces` 与 `sidebar.settings` 提供可继承的 CSS 属性：`--game-agent-sidebar-inline-padding` 默认为 8px，Web 展开态为 12px；`--game-agent-sidebar-row-padding: 12px`、`--game-agent-sidebar-label-gap: 6px` 和 `--game-agent-sidebar-paint-inset: 3px` 保持共用。占用者使用这些值对齐展开态行；独立组合必须在祖先节点提供对应值。底色内缩不移动内容：行从左右内边距中减去该内缩值，并以等宽透明边框承载内缩。展开态视口隐藏自身滚动条；其尾部网格列使导航和区块与侧栏边缘默认保持 8px，Web 为 12px；区块的滚动容器仍将滚动条放在距该边缘 2px 处。
 
 ### slot 纪律
 
