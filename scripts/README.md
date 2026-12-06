@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-This directory contains build generators and verification entry points. Implementations under `check/` separate change planning, static policies, source tests, artifacts, and CI proof. Existing root script paths remain compatible. [GitHub configuration](../.github/README.md) owns triggers and approvals.
+This directory contains build generators and verification entry points. Implementations under `check/` separate change planning, static policies, source tests, artifacts, and CI proof. Existing root script paths remain compatible. [GitHub configuration](../.github/WORKFLOWS.md) owns triggers and approvals.
 
 ## Build and workspace gates
 

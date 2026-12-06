@@ -1,7 +1,7 @@
-# Bilingual-pair consistency record for .github/README.md (docs/i18n/README.md): per heading
+# Bilingual-pair consistency record for .github/WORKFLOWS.md (docs/i18n/README.md): per heading
 # section, a hash of its English and Chinese content outside fenced code blocks.
 # After editing either side, update the counterpart and re-record with:
-#   pnpm run verify:translation-pairing --write .github/README.md
+#   pnpm run verify:translation-pairing --write .github/WORKFLOWS.md
 /github-configuration-github:
   en: 267b8ec5b8d08af6
   zh: 9b5784f198341f8e

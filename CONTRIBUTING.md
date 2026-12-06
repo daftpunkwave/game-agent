@@ -7,7 +7,7 @@ Thank you for your interest in contributing to **game-agent**! All contributions
 ## 1. Language Policy
 
 - Source code, identifiers, comments, file headers, default prompts, commit messages, pull request titles and descriptions, issues, and agent instructions (`AGENTS.md`, `.agents/rules/`, `.agents/skills/`, `docs/AGENTS.md`, `packages/AGENTS.md`) are **English-only** (except explicit `locale/` bundles).
-- Human-facing documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`, `.github/README.md`, `.agents/README.md`) is maintained in aligned English and Simplified Chinese pairs under [docs/i18n/README.md](docs/i18n/README.md).
+- Human-facing documentation (`README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/`, `packages/**/README.md`, `apps/**/README.md`, `examples/**/README.md`, `scripts/README.md`, `.github/WORKFLOWS.md`, `.agents/README.md`) is maintained in aligned English and Simplified Chinese pairs under [docs/i18n/README.md](docs/i18n/README.md).
 
 ## 2. Technology Stack
 

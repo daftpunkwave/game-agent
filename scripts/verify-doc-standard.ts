@@ -23,7 +23,7 @@ const REQUIRED_DIRECTORY_READMES = [
   'examples/local-mcp-game/README.md',
   'examples/simulated-game-server/README.md',
   'scripts/README.md',
-  '.github/README.md',
+  '.github/WORKFLOWS.md',
   '.agents/README.md',
 ] as const
 
