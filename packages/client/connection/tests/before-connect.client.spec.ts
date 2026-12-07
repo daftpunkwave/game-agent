@@ -17,6 +17,44 @@ function quietWarnings(): () => void {
 }
 
 describe('beforeConnect credential refresh', () => {
+  it('pauses an automatic retry when its diagnostic callback takes the network offline', async () => {
+    vi.useFakeTimers()
+    const source = new FakeGenerationSource()
+    const beforeConnect = vi.fn<ConnectionBeforeConnect>(async () => undefined)
+    const states: ConnectionState[] = []
+    const onDiagnostic = vi.fn(() => {
+      if (onDiagnostic.mock.calls.length === 1) controller.setNetworkAvailable(false)
+    })
+    const controller = new ConnectionController(source.source, {
+      onDiagnostic,
+      onStateChange: state => states.push(state),
+    }, FAST, beforeConnect)
+    controller.start()
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(source.activeCount).toBe(1)
+      source.fail(new Error('socket dropped'))
+      await vi.advanceTimersByTimeAsync(80)
+      expect(onDiagnostic).toHaveBeenCalledOnce()
+      expect(beforeConnect).not.toHaveBeenCalled()
+      expect(source.activeCount).toBe(0)
+      expect(states).toEqual(['connected', 'connecting', 'disconnected'])
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(beforeConnect).not.toHaveBeenCalled()
+      expect(source.activeCount).toBe(0)
+
+      controller.setNetworkAvailable(true)
+      await vi.advanceTimersByTimeAsync(40)
+      expect(beforeConnect).toHaveBeenCalledOnce()
+      expect(source.activeCount).toBe(1)
+      expect(states.at(-1)).toBe('connected')
+    } finally {
+      controller.stop()
+      await vi.advanceTimersByTimeAsync(0)
+      vi.useRealTimers()
+    }
+  })
+
   it('does not refresh credentials when the retry diagnostic stops the controller', async () => {
     const source = new FakeGenerationSource()
     const beforeConnect = vi.fn<ConnectionBeforeConnect>(async () => undefined)

@@ -145,7 +145,10 @@ export interface ConnectionLocation {
 export interface ConnectionInstallOptions {
   /** Forwarded-event participation; omission selects answer for a page and none otherwise. */
   readonly interactions?: ConnectionInteractions
-  /** Connection diagnostics; omission suppresses diagnostic output. */
+  /**
+   * Connection diagnostics. When defined, overrides the sink passed to `start`.
+   * Omission is silent unless `start` supplies its own diagnostic sink.
+   */
   readonly onDiagnostic?: (message: string, error?: unknown) => void
   /** Explicit physical carrier; omit for the browser HTTP + WebSocket carrier. */
   readonly transport?: ClientTransportHooks
@@ -191,7 +194,8 @@ export interface ConnectionHandle {
   registerGenerationSource(source: ConnectionGenerationSource): () => void
   /**
    * Start the connect/reconnect loop with the consumer's state callbacks.
-   * API Gateway owns the loop; a second call throws.
+   * API Gateway owns the loop; a second call throws. An installation diagnostic
+   * callback, when defined, overrides `sinks.onDiagnostic`.
    * @param sinks - connection-state callbacks.
    * @param config - explicit timing overrides; omitted fields use Host bootstrap timing.
    * @returns lifecycle controls for the loop.

@@ -86,7 +86,7 @@ export interface ConnectionSinks {
   onStateChange?: (state: ConnectionState) => void
   /** Start one fresh physical-carrier attempt before each logical retry. */
   onReconnectRequested?: () => void
-  /** Receive connection diagnostics; omission leaves them silent. */
+  /** Receive diagnostics unless installation owns them; silent when both callbacks are omitted. */
   onDiagnostic?: (message: string, error?: unknown) => void
 }
 
@@ -237,6 +237,7 @@ export class ConnectionController {
         }
         this.reportDiagnostic(`[connection] connection lost, retry #${String(attempt)}`)
         if (!this.isRunning()) return
+        if (this.isRetryInterrupted(immediate)) continue
         if (this.beforeConnect !== undefined) {
           const outcome = await this.refreshCredential(this.beforeConnect)
           if (outcome === 'stopped') return

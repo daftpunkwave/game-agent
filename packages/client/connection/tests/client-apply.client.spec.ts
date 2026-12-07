@@ -101,6 +101,31 @@ describe('connection client apply', () => {
     }
   })
 
+  it.each([true, false])('defines diagnostic ownership when an installation sink is present: %s', async (installed) => {
+    vi.useFakeTimers()
+    const installationDiagnostic = vi.fn<(message: string, error?: unknown) => void>()
+    const startDiagnostic = vi.fn<(message: string, error?: unknown) => void>()
+    const ctx = new Context()
+    installConnection(ctx, installed ? { onDiagnostic: installationDiagnostic } : {})
+    const handle = ctx.get('connection') as ConnectionHandle
+    const source = installGeneration(handle)
+    const loop = handle.start({ onDiagnostic: startDiagnostic }, {
+      backoffBaseMs: 10, backoffMaxMs: 10,
+    })
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      source.end()
+      await vi.advanceTimersByTimeAsync(10)
+      const owner = installed ? installationDiagnostic : startDiagnostic
+      const inactive = installed ? startDiagnostic : installationDiagnostic
+      expect(owner).toHaveBeenCalledExactlyOnceWith('[connection] connection lost, retry #1')
+      expect(inactive).not.toHaveBeenCalled()
+    } finally {
+      loop.stop()
+      await vi.advanceTimersByTimeAsync(0)
+    }
+  })
+
   it('uses Host-synced timing when Gateway starts without overrides', async () => {
     vi.useFakeTimers()
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
