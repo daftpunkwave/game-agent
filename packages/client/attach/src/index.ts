@@ -155,6 +155,8 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   // Prompt IDs distinguish this client's pending work from input sent by other clients.
   const promptsInFlight = new Set<SessionRequestId>()
   const reconciliationCandidates = new Set<SessionRequestId>()
+  // Undefined preserves a claimed message whose turn identity was not delivered.
+  const submittedTurnsAwaitingEnd = new Set<number | undefined>()
   let pendingInputLines = 0
   let pendingSessionMessages = 0
   let turnRunning = false
@@ -163,16 +165,23 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   let runStartCursor = -1
   let latestEventSeq = -1
   let stateReadGeneration = 0
+  let stateReadInFlight = false
+  let stateRefreshRequested = false
+  let stateReadAbort: AbortController | undefined
   let stateRetryTimer: ReturnType<typeof setTimeout> | undefined
   let stateFailureTimer: ReturnType<typeof setTimeout> | undefined
+  let stateFailureReported = false
   let snapshotComplete = false
   let idleExitPending = false
   let exitOnIdleFailure = false
   let lastTurnCompleted: boolean | undefined
   let currentTurnHasSubmittedPrompt = false
+  let currentTurnNumber: number | undefined
+  let unidentifiedTurnGapped = false
   const queue = installInteractions(host.ctx, sessionId, write, { answer: args.answer })
   const idle = (): boolean => !turnRunning && !stateReconciliationPending && pendingInputLines === 0
-    && pendingSessionMessages === 0 && promptsInFlight.size === 0 && queue.pending().length === 0
+    && pendingSessionMessages === 0 && promptsInFlight.size === 0 && submittedTurnsAwaitingEnd.size === 0
+    && queue.pending().length === 0
   const finishWhenIdle = (): void => {
     if (!args.exitOnIdle || !snapshotComplete || !idleExitPending || !idle()) return
     finish(exitOnIdleFailure || lastTurnCompleted !== true ? 1 : 0)
@@ -183,6 +192,22 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     exitOnIdleFailure = true
     idleExitPending = true
   }
+  const failTurnConfirmation = (): void => {
+    if (!exitOnIdleFailure) write({ type: 'error', message: 'could not confirm submitted turn completion' })
+    submittedTurnsAwaitingEnd.clear()
+    unidentifiedTurnGapped = false
+    exitOnIdleFailure = true
+    idleExitPending = true
+  }
+  const armStateDeadline = (): void => {
+    if (stateFailureTimer !== undefined) return
+    stateFailureTimer = setTimeout(() => {
+      stateFailureTimer = undefined
+      stateReconciliationPending = false
+      write({ type: 'error', message: `could not confirm pending messages within ${String(args.reconnectTimeoutSeconds)} s` })
+      finish(1)
+    }, args.reconnectTimeoutSeconds * 1000)
+  }
   const retryStateFailure = (message: string, code?: string): boolean => {
     if (code === 'session/not-found' || code === 'gateway/bad-request'
       || code === 'gateway/arguments-invalid' || code === 'gateway/input-invalid') {
@@ -191,28 +216,32 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       finish(code === 'session/not-found' ? 4 : 1)
       return false
     }
-    if (stateFailureTimer === undefined) {
+    if (!stateFailureReported) {
+      stateFailureReported = true
       write({ type: 'error', message: `could not confirm pending messages: ${message}` })
-      stateFailureTimer = setTimeout(() => {
-        stateFailureTimer = undefined
-        stateReconciliationPending = false
-        write({ type: 'error', message: `could not confirm pending messages within ${String(args.reconnectTimeoutSeconds)} s` })
-        finish(1)
-      }, args.reconnectTimeoutSeconds * 1000)
     }
     return true
   }
   const reconcilePendingPrompts = async (): Promise<void> => {
     if (!args.exitOnIdle || !snapshotComplete || stop.signal.aborted) return
+    if (stateReadInFlight) {
+      stateRefreshRequested = true
+      return
+    }
     if (stateRetryTimer !== undefined) {
       clearTimeout(stateRetryTimer)
       stateRetryTimer = undefined
     }
     const generation = ++stateReadGeneration
+    const readAbort = new AbortController()
+    stateReadAbort = readAbort
+    stateReadInFlight = true
+    stateRefreshRequested = false
     stateReconciliationPending = true
+    armStateDeadline()
     let retry = false
     try {
-      const result = await host.ctx.remote.session.state({ sessionId }, stop.signal)
+      const result = await host.ctx.remote.session.state({ sessionId }, AbortSignal.any([stop.signal, readAbort.signal]))
       if (generation !== stateReadGeneration || stop.signal.aborted) return
       if (!result.ok) {
         retry = retryStateFailure(result.error.message, result.error.code)
@@ -222,6 +251,8 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         clearTimeout(stateFailureTimer)
         stateFailureTimer = undefined
       }
+      stateFailureReported = false
+      if (stateRefreshRequested) return
       const state = result.value
       // HTTP state can lead follow delivery; a stale sample can also miss newer queue changes.
       if (!snapshotComplete || state.cursor !== Math.max(latestEventSeq, snapshotCursor)) {
@@ -236,11 +267,16 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       for (const requestId of [...reconciliationCandidates]) {
         if (!queued.has(requestId) && !state.running) failPrompt(requestId)
       }
+      if (!state.running && submittedTurnsAwaitingEnd.size > 0) failTurnConfirmation()
     } catch (error: unknown) {
       if (generation !== stateReadGeneration || stop.signal.aborted) return
       retry = retryStateFailure(describe(error), remoteErrorOf(error)?.code)
     } finally {
-      if (generation === stateReadGeneration && !stop.signal.aborted) {
+      stateReadInFlight = false
+      stateReadAbort = undefined
+      if (!stop.signal.aborted && snapshotComplete && stateRefreshRequested) {
+        void reconcilePendingPrompts()
+      } else if (generation === stateReadGeneration && !stop.signal.aborted) {
         if (retry) {
           stateRetryTimer = setTimeout(() => {
             stateRetryTimer = undefined
@@ -259,6 +295,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       snapshotCursor = cursor
       snapshotComplete = false
       stateReadGeneration += 1
+      stateReadAbort?.abort(new Error('attach replaced the follow snapshot'))
       if (first) runStartCursor = cursor
       if (first) write({ type: 'session', sessionId, ...cwd === undefined ? {} : { cwd } })
       write({ type: 'status', phase: first ? 'attached' : 'reconnected', cursor })
@@ -273,6 +310,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       if (message?.requestId !== undefined && promptsInFlight.delete(message.requestId)) {
         reconciliationCandidates.delete(message.requestId)
         currentTurnHasSubmittedPrompt = true
+        submittedTurnsAwaitingEnd.add(currentTurnNumber)
       }
       if (message?.text !== undefined) write({ type: 'user', text: message.text })
       if (event.type === 'agent/inbox/spliced') {
@@ -283,9 +321,15 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         write(runEvent)
         if (runEvent.type !== 'status') continue
         if (runEvent.phase === 'turn_start') {
+          // Follow cannot deliver a missing older end after this later start.
+          if (submittedTurnsAwaitingEnd.size > 0) failTurnConfirmation()
           currentTurnHasSubmittedPrompt = false
+          currentTurnNumber = typeof runEvent.turn === 'number' ? runEvent.turn : undefined
           if (!isSnapshotEvent) turnRunning = true
         } else if (runEvent.phase === 'turn_end') {
+          if (typeof runEvent.turn === 'number') submittedTurnsAwaitingEnd.delete(runEvent.turn)
+          if (!unidentifiedTurnGapped) submittedTurnsAwaitingEnd.delete(undefined)
+          currentTurnNumber = undefined
           if (!isSnapshotEvent) turnRunning = false
           if (event.seq > runStartCursor || currentTurnHasSubmittedPrompt) {
             lastTurnCompleted = (runEvent.reason as { readonly kind?: unknown } | null)?.kind === 'completed'
@@ -299,6 +343,8 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     },
     onGap: (afterSeq, beforeSeq) => {
       snapshotComplete = false
+      currentTurnNumber = undefined
+      if (submittedTurnsAwaitingEnd.has(undefined)) unidentifiedTurnGapped = true
       write({ type: 'status', phase: 'gap', afterSeq, beforeSeq })
     },
     onInterrupted: () => { write({ type: 'status', phase: 'reconnecting' }) },
@@ -407,6 +453,11 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   const lines = createInterface({ input: io.stdin, terminal: false })
   let inputs = Promise.resolve()
   lines.on('line', (line) => {
+    if (stop.signal.aborted) return
+    if (line.trim().split(/\s+/, 1)[0] === '/detach') {
+      finish(0)
+      return
+    }
     pendingInputLines += 1
     inputs = inputs.then(() => handleLine(line)).catch((error: unknown) => {
       if (stop.signal.aborted) return
