@@ -4,8 +4,8 @@
 export const en = {
   nav: 'Models',
   messagesAccount: 'Messages account',
-  title: 'Models',
-  intro: 'Configure provider endpoints, API keys, and models.',
+  title: 'Model configuration',
+  intro: 'Connect model providers and configure their endpoints, API keys, and available models.',
   edit: 'Edit',
   editProvider: 'Edit {provider}',
   remove: 'Delete',
@@ -184,8 +184,8 @@ export type ModelsKey = keyof typeof en
 export const zh: { [Key in keyof typeof en]: string } = {
   nav: '模型',
   messagesAccount: 'Messages 账号',
-  title: '模型',
-  intro: '配置提供商的 API 地址、密钥和可用模型。',
+  title: '模型配置',
+  intro: '连接模型提供商，配置 API 地址、密钥与可用模型。',
   edit: '编辑',
   editProvider: '编辑 {provider}',
   remove: '删除',

@@ -76,22 +76,22 @@
   padding-left: 3px;
   border: 0;
   outline: none;
-  background: linear-gradient(
-    to right,
-    var(--ui-alias-bg-layer-2) 0,
-    var(--ui-alias-bg-layer-2) 38%,
-    transparent 100%
-  );
+  background: transparent;
   color: var(--ui-alias-label-secondary);
+  /* A glyph-only halo separates matching span ink without covering the track edge. */
+  text-shadow:
+    -1px 0 0 var(--ui-alias-bg-layer-2),
+    1px 0 0 var(--ui-alias-bg-layer-2),
+    0 -1px 0 var(--ui-alias-bg-layer-2),
+    0 1px 0 var(--ui-alias-bg-layer-2);
   font: var(--ui-font-xs-13);
   line-height: 1;
-  opacity: 0.72;
   cursor: pointer;
 }
 
 @media (hover: hover) {
   .earlierHistory:hover {
-    opacity: 1;
+    color: var(--ui-alias-label-primary);
   }
 }
 

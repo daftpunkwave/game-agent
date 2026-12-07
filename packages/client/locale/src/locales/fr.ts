@@ -34,7 +34,7 @@ export const fr = {
   'collapse': 'Réduire',
   'expand': 'Développer',
   'back': 'Retour',
-  'brand.localBuild': 'game-agent',
+  'brand.localBuild': 'Game Agent',
   'workspace.defaultName': 'Environnement d’exécution de PNJ par défaut',
   'unknown': 'Inconnu',
   'none': 'Aucun',

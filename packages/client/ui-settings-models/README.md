@@ -25,7 +25,7 @@ English | [中文](README.zh.md)
 <a id="use-this-package"></a>
 ## Use this package
 
-The section title and introduction form one group above the provider list. Providers use unboxed rows with shared separators, while an open editor retains an inset form surface. The add action is a standard button below the rows, not a dashed card placeholder. Expanded model fields separate adjacent field groups more than labels from their controls, and model-list actions follow the shared control-radius scale.
+The section title and introduction form one group above the provider list, with **Add model provider** at the trailing edge. The action wraps below the heading when space is narrow and opens its card immediately above the list. Creation and save actions use the same shared primary Button as NPC preset creation; cancel, reset, and row actions retain coordinated outline, ghost, and destructive treatments. Providers use unboxed rows with shared separators, while an open editor retains an inset form surface. Expanded model fields separate adjacent field groups more than labels from their controls.
 
 Saving credentials or a custom provider preserves the selected model. The user can select an available model from the composer.
 

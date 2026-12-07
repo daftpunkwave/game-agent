@@ -14,7 +14,7 @@ const css = readFileSync(fileURLToPath(new URL('../src/client/SidebarRoot.module
 function declarations(selector: string): Map<string, string> | undefined {
   const withoutComments = css.replace(/\/\*[\s\S]*?\*\//g, ' ')
   for (const [, selectorList = '', body = ''] of withoutComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (!selectorList.split(',').map(value => value.trim()).includes(selector)) continue
+    if (selectorList.trim() !== selector && !selectorList.split(',').map(value => value.trim()).includes(selector)) continue
     const found = new Map<string, string>()
     for (const part of body.split(';')) {
       const colon = part.indexOf(':')
@@ -108,6 +108,26 @@ describe('SidebarRoot.module.css', () => {
     expect(declarations('.root:not(.collapsed) .scrollArea::-webkit-scrollbar')?.get('display')).toBe('none')
   })
 
+  it('keeps browser sidebar material continuous above Settings without an opaque scroll fade', () => {
+    const browser = ':global(:where(html:not([data-platform], [data-windows-titlebar])))'
+    expect(declarations(browser + ' .scrollFade')?.get('display')).toBe('none')
+    expect(declarations(browser + ' .root')?.get('background')).toBe('transparent')
+    expect(declarations('.footArea')?.has('background')).toBe(false)
+    expect(declarations('.scrollArea')?.get('overflow-y')).toBe('auto')
+    expect(declarations('.scrollFade')?.get('background')).toBe(
+      'linear-gradient(to bottom, transparent, var(--ui-specific-sidebar-fill))',
+    )
+  })
+
+  it.each(['', 'data-platform="darwin"', 'data-platform="win32"', 'data-windows-titlebar=""'])(
+    'limits the unpainted scroll edge to browser sidebars, html attributes: %s', attributes => {
+      const dom = new JSDOM(`<html ${attributes}><body><div class="root"><div class="scrollRegion"><span class="scrollFade"></span></div><div class="footArea">Settings</div></div></body></html>`)
+      const selector = ':where(html:not([data-platform], [data-windows-titlebar])) .scrollFade'
+      expect(dom.window.document.querySelectorAll(selector)).toHaveLength(attributes === '' ? 1 : 0)
+      dom.window.close()
+    },
+  )
+
   it('keeps the reviewed expanded spacing separate from rail and caption controls', () => {
     expect(declarations('.logoRow')?.get('padding')).toBe('8px 0 8px 8px')
     expect(declarations('.logoRow')?.get('margin-bottom')).toBe('0')
@@ -193,6 +213,42 @@ describe('SidebarRoot.module.css', () => {
     expect(declarations('.brandName')?.get('font-size')).toBe('18px')
     expect(declarations('.fallbackBrandName')?.get('font-size')).toBe('17px')
     expect(declarations('.fallbackBrandName')?.get('white-space')).toBe('nowrap')
+  })
+
+  it('centers the browser brand between symmetric control seats without changing rail or native geometry', () => {
+    const browser = ':global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed)'
+    const row = declarations(browser + ' .logoRow')
+    expect(declarations(browser)?.get('--game-agent-sidebar-header-control-size')).toBe('32px')
+    expect(row?.get('display')).toBe('grid')
+    expect(row?.get('grid-template-columns')).toBe('var(--game-agent-sidebar-header-control-size) minmax(0, 1fr) var(--game-agent-sidebar-header-control-size)')
+    expect(row?.get('gap')).toBe('var(--ui-space-2)')
+    expect(row?.get('height')).toBe('56px')
+    expect(row?.get('padding')).toBe('var(--ui-space-2) var(--ui-space-1)')
+    const brand = declarations(browser + ' .brand')
+    expect(brand?.get('grid-column')).toBe('2')
+    expect(brand?.get('justify-content')).toBe('center')
+    expect(brand?.get('min-height')).toBe('var(--game-agent-sidebar-header-control-size)')
+    const toggle = declarations(browser + ' .toggle')
+    expect(toggle?.get('grid-column')).toBe('3')
+    expect(toggle?.get('width')).toBe('var(--game-agent-sidebar-header-control-size)')
+    expect(toggle?.get('height')).toBe('var(--game-agent-sidebar-header-control-size)')
+    expect(declarations('.logoRow')?.get('display')).toBe('flex')
+    expect(declarations('.collapsed .logoRow')?.get('height')).toBe('36px')
+  })
+
+  it('uses primary browser navigation ink while leaving auxiliary content distinct', () => {
+    const browser = ':global(:where(html:not([data-platform], [data-windows-titlebar]))) '
+    const row = declarations(browser + '.root:not(.collapsed) .panelRow')
+    expect(row?.get('color')).toBe('var(--ui-alias-label-primary)')
+    expect(declarations(browser + '.brandName')?.get('font-size')).toBe('var(--ui-font-base-16-font-size)')
+    expect(declarations(browser + '.brandName')?.get('letter-spacing')).toBe('0')
+    expect(declarations('.panelTrailing')?.get('color')).toBe('var(--ui-alias-label-tertiary)')
+  })
+
+  it('keeps the centered browser header usable with a coarse pointer', () => {
+    const touch = css.match(/@media \(pointer: coarse\) \{([\s\S]*?)\n\}/u)?.[1] ?? ''
+    expect(touch).toContain('--game-agent-sidebar-header-control-size: var(--ui-control-height-touch)')
+    expect(touch).toContain('height: auto')
   })
 
   it('lays panel trailing content out after the title like a Session row, reserving no room without content', () => {

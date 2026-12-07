@@ -7,7 +7,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { allowAllAccess, bindSnapshotSelector, RemoteError } from '@game-agent/client-test-runtime'
 import type { SettingsNamespaceView } from '@game-agent/api-remotes/client'
 import { PermissionRow, type PermissionRowProps } from '../src/client/PermissionRow.tsx'
-import { zh } from '../src/client/locales.ts'
+import { en, zh } from '../src/client/locales.ts'
 import { SettingsDescribeMirror } from '@game-agent/client-ui-settings/src/client/settings-mirror.ts'
 import { PermissionPresetSettingsController } from '../src/client/settings-store.ts'
 
@@ -68,19 +68,39 @@ const runtime = {
   useContextMenu: contextMenuHook(),
 }
 
-function mount(controller: PermissionPresetSettingsController) {
+function mount(controller: PermissionPresetSettingsController, translate: PermissionRowProps['t'] = t) {
   return render(
     <PermissionRow
       {...runtime}
       load={() => controller.load()}
       select={preset => controller.select(preset)}
       usePermission={bindSnapshotSelector(controller.store)}
-      t={t}
+      t={translate}
     />,
   )
 }
 
 describe('PermissionRow', () => {
+  it.each([
+    { language: 'Chinese', dictionary: zh },
+    { language: 'English', dictionary: en },
+  ])('describes future-session defaults in $language without changing the selected preset', async ({ dictionary }) => {
+    expect(en.description).toBe('Set the default action permissions for new sessions')
+    const mutate = vi.fn()
+    const controller = derivedController({
+      settings: {
+        describe: () => Promise.resolve(ok({ writable: true, hasDocument: false, namespaces: [view('read-only')] })),
+        mutate,
+      },
+    })
+    const copy: Record<string, string> = dictionary
+    mount(controller, key => copy[key] ?? key)
+    expect((await screen.findByText(dictionary.description)).textContent).toBe(dictionary.description)
+    expect(screen.getByText(dictionary.title).textContent).toBe(dictionary.title)
+    expect((await screen.findByRole('button', { name: dictionary['preset.readOnly'] })).hasAttribute('disabled')).toBe(false)
+    expect(mutate).not.toHaveBeenCalled()
+  })
+
   it('loads the descriptor, opens the menu, and selects a new default', async () => {
     const mutate = vi.fn(() => Promise.resolve(ok(view('workspace-write', 1))))
     const controller = derivedController({

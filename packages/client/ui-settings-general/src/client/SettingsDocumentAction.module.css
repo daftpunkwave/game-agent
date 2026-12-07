@@ -5,6 +5,30 @@
   gap: 8px;
 }
 
+/* This secondary Web action shares the close control's geometry, without another outlined box. */
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .action .control {
+  height: 32px;
+  padding: 0 var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  box-shadow: none;
+  color: var(--ui-alias-label-secondary);
+  font-size: var(--ui-font-xs-13-font-size);
+  line-height: var(--ui-font-xs-13-line-height);
+}
+
+@media (hover: hover) {
+  :global(:where(html:not([data-platform], [data-windows-titlebar]))) .action .control:hover:not(:disabled) {
+    color: var(--ui-alias-label-primary);
+  }
+}
+
+@media (pointer: coarse) {
+  :global(:where(html:not([data-platform], [data-windows-titlebar]))) .action .control {
+    height: auto;
+    min-height: var(--ui-control-height-touch);
+  }
+}
+
 .error {
   max-width: 180px;
   overflow: hidden;

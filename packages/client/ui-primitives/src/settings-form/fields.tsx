@@ -7,6 +7,7 @@
  */
 
 import { useState, type ReactNode } from 'react'
+import { Button } from '../Button.tsx'
 import { IconInfoOutlineRegular } from '../icons/index.tsx'
 import { Tag } from '../Tag.tsx'
 import css from './fields.module.css'
@@ -80,14 +81,8 @@ export function SettingsValueField(props: Omit<SettingsFieldProps, 'hint'> & {
           ? (
             <span className={css.badges}>
               <Tag tone="neutral">{props.overriddenLabel}</Tag>
-              <button
-                type="button"
-                className={css.reset}
-                disabled={props.disabled}
-                onClick={props.onReset}
-              >
-                {props.resetLabel}
-              </button>
+              <Button variant="ghost" size="sm" className={css.reset}
+                disabled={props.disabled} onClick={props.onReset}>{props.resetLabel}</Button>
             </span>
           )
           : null}

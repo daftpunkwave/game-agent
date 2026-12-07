@@ -41,7 +41,7 @@ Vitest 通过独立的 `forks` 工作进程池运行两条测试车道：
 
 ## 冒烟校验
 
-`pnpm check:smoke` 在纯 Node 中加载编译 `lib/` 导出、包命令及 CLI 帮助。`pnpm check:final-smoke` 两次运行固定的一小时 CLI 模拟，断言确定性输出、意图接受、可见字段白名单及自然退出。两者都不接受源码解析覆盖，缺少构建产物则失败。main 接收已认证产物而不重新构建，并针对运行时变更执行最终冒烟；该工作流由 [GitHub 配置](../.github/README.zh.md) 负责。
+`pnpm check:smoke` 在纯 Node 中加载编译 `lib/` 导出、包命令及 CLI 帮助。`pnpm check:final-smoke` 两次运行固定的一小时 CLI 模拟，断言确定性输出、意图接受、可见字段白名单及自然退出。两者都不接受源码解析覆盖，缺少构建产物则失败。main 接收已认证产物而不重新构建，并针对运行时变更执行最终冒烟；该工作流由 [GitHub 配置](../.github/WORKFLOWS.zh.md) 负责。
 
 ## 端到端套件
 
