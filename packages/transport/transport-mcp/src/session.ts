@@ -1,6 +1,6 @@
 /**
  * Responsibilities: Open an MCP client session (Streamable HTTP or stdio) and expose it through a narrow, SDK-free interface.
- * Contracts: `McpSession` lists tools and calls them with cancellation and a timeout; results are mapped to plain objects.
+ * Contracts: `McpSession` lists tools and calls them with cancellation, a timeout, and optional request metadata; results are mapped to plain objects.
  * Constraints: This file is the only place that imports the MCP SDK, so SDK types never leak into the adapter or the runtime.
  */
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'

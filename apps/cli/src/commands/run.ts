@@ -1,7 +1,7 @@
 /**
- * Responsibilities: `game-agent run --config <file>`: run one agent against a real game over MCP with an OpenAI-compatible model, hosted by the kernel app layer.
- * Contracts: The config file names the tree, visibility policy, MCP endpoint, model endpoint, and the environment variable holding the API key; trace lines stream to stdout and optionally to a JSON Lines file.
- * Constraints: The API key is read from the environment only and never printed. Stops cleanly on SIGINT or SIGTERM.
+ * Responsibilities: `game-agent run --config <file>`: run one agent against a real game over MCP with an optional OpenAI-compatible model, hosted by the kernel app layer.
+ * Contracts: The config names the tree, visibility policy, MCP endpoint, optional environment-backed game headers, and optional model endpoint and API key; traces stream to stdout and optionally to a JSON Lines file.
+ * Constraints: Model API keys and game header values come from the environment and are never printed. Stops cleanly on SIGINT or SIGTERM.
  */
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'

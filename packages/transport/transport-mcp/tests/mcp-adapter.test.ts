@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify action listing, receipt mapping, snapshots, status queries, and pull-based events of the MCP adapter.
+ * Responsibilities: Verify action listing, receipt and idempotency mapping, snapshots, status queries, and bounded pull-based events of the MCP adapter.
  * Contracts: Uses an in-test `McpSession` double; the real SDK is never contacted.
  * Constraints: Deterministic clock injected through configuration.
  */
@@ -8,7 +8,7 @@ import type { JsonObject, RawGameEvent } from '@game-agent/contracts'
 import { ManualClock } from '@game-agent/ports'
 import { McpTransportAdapter, type McpSession, type McpToolResult, type McpTransportConfig } from '../src/index.ts'
 
-function fakeSession(handlers: Record<string, (args: JsonObject) => McpToolResult>): McpSession & { calls: { name: string; args: JsonObject; meta?: JsonObject }[] } {
+function fakeSession(handlers: Record<string, (args: JsonObject) => McpToolResult | Promise<McpToolResult>>): McpSession & { calls: { name: string; args: JsonObject; meta?: JsonObject }[] } {
   const calls: { name: string; args: JsonObject; meta?: JsonObject }[] = []
   return {
     calls,
@@ -54,8 +54,16 @@ describe('McpTransportAdapter', () => {
   })
 
   it('rejects resource-consuming tool names that the server does not expose', async () => {
-    const adapter = await adapterFor(fakeSession({ get_state: () => ({ isError: false, text: '' }), water: () => ({ isError: false, text: 'ok' }) }))
+    const session = fakeSession({ get_state: () => ({ isError: false, text: '' }), water: () => ({ isError: false, text: 'ok' }) })
+    let closed = false
+    const originalClose = session.close.bind(session)
+    session.close = async () => {
+      closed = true
+      await originalClose()
+    }
+    const adapter = await adapterFor(session)
     await expect(adapter.listActions()).rejects.toThrow('buy')
+    expect(closed).toBe(true)
   })
 
   it('sends the intent idempotency key and declares server support only when configured', async () => {
@@ -163,5 +171,46 @@ describe('McpTransportAdapter', () => {
     await expect(adapter.poll()).rejects.toThrow('reported more events without advancing its cursor')
     expect(adapter.hasPendingEvents()).toBe(false)
     expect(session.calls.map((call) => call.args)).toEqual([{ cursor: null }, { cursor: 1 }])
+  })
+
+  it('compares opaque object cursors without depending on property order', async () => {
+    let pollCount = 0
+    const adapter = await adapterFor(
+      fakeSession({
+        poll_events: () => {
+          pollCount += 1
+          return pollCount === 1
+            ? { isError: false, text: '', structured: { cursor: { page: 1, token: 'cursor' }, events: [], hasMore: false } }
+            : { isError: false, text: '', structured: { cursor: { token: 'cursor', page: 1 }, events: [], hasMore: true } }
+        },
+      }),
+    )
+    adapter.subscribe(() => {})
+    await adapter.poll()
+    await expect(adapter.poll()).rejects.toThrow('reported more events without advancing its cursor')
+    expect(pollCount).toBe(2)
+  })
+
+  it('coalesces overlapping polls so an older response cannot regress the cursor', async () => {
+    let releasePage: ((result: McpToolResult) => void) | undefined
+    const session = fakeSession({
+      poll_events: () =>
+        new Promise<McpToolResult>((resolve) => {
+          releasePage = resolve
+        }),
+    })
+    const adapter = await adapterFor(session)
+    const received: RawGameEvent[] = []
+    adapter.subscribe((event) => received.push(event))
+
+    const firstPoll = adapter.poll()
+    const overlappingPoll = adapter.poll()
+    expect(session.calls.map((call) => call.args)).toEqual([{ cursor: null }])
+    expect(releasePage).toBeDefined()
+    releasePage?.({ isError: false, text: '', structured: { cursor: 1, events: [{ eventId: 'e1', type: 'chat', fields: {} }], hasMore: false } })
+    await Promise.all([firstPoll, overlappingPoll])
+
+    expect(session.calls).toHaveLength(1)
+    expect(received.map((event) => event.eventId)).toEqual(['e1'])
   })
 })

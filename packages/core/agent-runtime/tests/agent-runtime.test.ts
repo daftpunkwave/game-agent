@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify the end-to-end agent loop against the simulated game: rule branches, accepted-then-settled commands, AI node proposals, and visibility of the blackboard mirror.
+ * Responsibilities: Verify the agent loop against the simulated game, including rule branches, settled commands, AI proposals, visible fields, and wake-ups for pending transport events.
  * Contracts: Uses ManualClock, SeededRng, SequentialIds, ScriptedModelAdapter, and SimulatedGameTransport.
  * Constraints: Deterministic; `settle()` is awaited after each step so asynchronous work completes before assertions.
  */

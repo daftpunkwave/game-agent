@@ -34,7 +34,7 @@
 
 ## Run 配置
 
-- `game.headers` 将 HTTP 头名称映射到 `{ "env": "VAR", "prefix": "Bearer " }`；值从环境变量读取，绝不写入输出或轨迹。缺少变量时启动失败，错误只指出变量名。
+- `game.headers` 将 HTTP 头名称映射到 `{ "env": "VAR", "prefix": "Bearer " }`；值从环境变量读取，绝不写入输出或轨迹。缺少变量时启动失败，错误只指出变量名。请求头会发送到 `game.url`，因此应使用可信的游戏服务端地址。
 - `game.resourceConsumingTools` 列出可能消耗资源的动作工具；游戏必须公开所有列出的工具。
 - `game.honorsIdempotencyKey` 声明服务端会对 MCP `_meta` 中的键去重；适配器不会自动重试指令。
 - `game.maxPagesPerPoll` 限制单次事件轮询读取的页数（默认 `10`）；若仍有后续页，适配器会唤醒 runtime 再执行一步。

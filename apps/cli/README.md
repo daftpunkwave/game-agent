@@ -32,7 +32,7 @@ Common `simulate` options include `--hours` (default `8`), `--step-minutes` (def
 
 ## Run configuration
 
-- `game.headers` maps HTTP header names to `{ "env": "VAR", "prefix": "Bearer " }`; values come from environment variables and are never written to output or traces. A missing variable fails startup and names only the variable.
+- `game.headers` maps HTTP header names to `{ "env": "VAR", "prefix": "Bearer " }`; values come from environment variables and are never written to output or traces. A missing variable fails startup and names only the variable. These headers go to `game.url`, so use a trusted game-server URL.
 - `game.resourceConsumingTools` lists action tools that may spend resources; every listed tool must be exposed by the game.
 - `game.honorsIdempotencyKey` declares that the server deduplicates the key sent in MCP `_meta`; the adapter does not retry commands automatically.
 - `game.maxPagesPerPoll` limits pages read in one event poll (default `10`); if more pages remain, the adapter wakes the runtime for another step.

@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Keep `examples/simulated-game-server` runnable: its tree validates against the server's actions, its agent configs point at the server's endpoints and reserved tools, and the tree drives an agent that settles an upgrade.
+ * Responsibilities: Keep `examples/simulated-game-server` runnable: its tree validates against server actions, its configs authenticate with environment-backed headers and mark resource-consuming tools, and the tree settles an upgrade.
  * Contracts: Reads the example files from the repository; runs the agent against an in-process server with a ManualClock.
  * Constraints: No external network and no model.
  */

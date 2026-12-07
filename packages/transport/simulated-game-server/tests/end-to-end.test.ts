@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify that the unchanged agent runtime reaches the simulated game server through the MCP transport adapter: several accounts, delayed settlement, event cursors across reconnects, idempotent resends, account isolation, AI nodes, and credential failures.
+ * Responsibilities: Verify the agent runtime over MCP: untrusted chat ingress, bounded event backlogs, delayed settlement, idempotent resends, account isolation, AI nodes, and credential failures.
  * Contracts: The server listens on a free loopback port; agents connect with the real MCP client. Both sides share one ManualClock, and the server's timers are driven by `server.tick()`.
  * Constraints: No external network and no real model (AI nodes use ScriptedModelAdapter); every server is closed after its test.
  */

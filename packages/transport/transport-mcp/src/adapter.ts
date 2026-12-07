@@ -2,7 +2,7 @@
  * Responsibilities: Implement the `TransportAdapter` port on top of an MCP session, for games and game-server bridges that expose MCP tools.
  * Contracts: Every listed tool except the reserved snapshot, events, and status tools becomes an action. Receipts follow the structured-content convention
  *   `{ receipt: 'accepted' | 'rejected' | 'completed', correlationId?, expectedSettleAt?, reason?, outcome? }`; without it, success text is a completed outcome.
- * Constraints: MCP is one access protocol among several. Event delivery is optional and pull-based through `eventsTool`; the adapter never resends commands.
+ * Constraints: MCP is one access protocol among several. Event delivery is optional and pull-based through `eventsTool`; polls are coalesced and commands are never retried.
  */
 import type {
   ActionSpec,
@@ -54,6 +54,20 @@ function asNumber(value: JsonValue | undefined): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
+function sameJsonValue(left: JsonValue, right: JsonValue): boolean {
+  if (left === right) return true
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false
+    return left.every((value, index) => sameJsonValue(value, right[index]!))
+  }
+  if (isJsonObject(left) || isJsonObject(right)) {
+    if (!isJsonObject(left) || !isJsonObject(right)) return false
+    const keys = Object.keys(left)
+    return keys.length === Object.keys(right).length && keys.every((key) => Object.hasOwn(right, key) && sameJsonValue(left[key]!, right[key]!))
+  }
+  return false
+}
+
 function asPlayerText(value: JsonValue | undefined): readonly PlayerText[] | undefined {
   if (!Array.isArray(value)) return undefined
   return value.flatMap((item) => {
@@ -77,6 +91,7 @@ export class McpTransportAdapter implements TransportAdapter {
   private readonly listeners = new Set<(event: RawGameEvent) => void>()
   private eventCursor: JsonValue = null
   private pendingEvents = false
+  private pollInFlight: Promise<void> | undefined
 
   constructor(config: McpTransportConfig, connect: McpSessionFactory = connectMcpSession) {
     const maxPagesPerPoll = config.maxPagesPerPoll ?? DEFAULT_MAX_PAGES_PER_POLL
@@ -110,6 +125,7 @@ export class McpTransportAdapter implements TransportAdapter {
     const actionNames = new Set(actions.map((tool) => tool.name))
     const missing = [...consuming].filter((name) => !actionNames.has(name))
     if (missing.length > 0) {
+      await this.close()
       throw new GameAgentError('Configured resource-consuming tools are not exposed by the MCP server: ' + missing.join(', '), 'MCP_RESOURCE_TOOL_NOT_FOUND')
     }
     return actions.map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.inputSchema, consumesResources: consuming.has(tool.name) }))
@@ -173,6 +189,20 @@ export class McpTransportAdapter implements TransportAdapter {
   }
 
   async poll(signal?: AbortSignal): Promise<void> {
+    if (this.pollInFlight !== undefined) {
+      await this.pollInFlight
+      return
+    }
+    const currentPoll = this.pollPages(signal)
+    this.pollInFlight = currentPoll
+    try {
+      await currentPoll
+    } finally {
+      if (this.pollInFlight === currentPoll) this.pollInFlight = undefined
+    }
+  }
+
+  private async pollPages(signal?: AbortSignal): Promise<void> {
     this.pendingEvents = false
     if (this.config.eventsTool === undefined || this.listeners.size === 0) return
     const maxPagesPerPoll = this.config.maxPagesPerPoll ?? DEFAULT_MAX_PAGES_PER_POLL
@@ -183,7 +213,7 @@ export class McpTransportAdapter implements TransportAdapter {
       if (result.isError || !isJsonObject(structured)) return
       const nextCursor = 'cursor' in structured ? structured['cursor'] ?? null : previousCursor
       const hasMore = structured['hasMore'] === true
-      if (hasMore && JSON.stringify(nextCursor) === JSON.stringify(previousCursor)) {
+      if (hasMore && sameJsonValue(nextCursor, previousCursor)) {
         throw new GameAgentError('The MCP events tool reported more events without advancing its cursor', 'MCP_EVENT_CURSOR_STALLED')
       }
       const events = Array.isArray(structured['events']) ? structured['events'] : []
