@@ -5,6 +5,8 @@
  */
 import { PassThrough } from 'node:stream'
 import type { SessionQueuedItem, SessionRequestId, SessionState, SessionWireEvent } from '@game-agent/api-session-controller/types'
+import { carrierFailure } from '@game-agent/api-remote-gateway/client'
+import { RemoteError } from '@game-agent/typert-protocol'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -121,6 +123,47 @@ describe('attach prompt admission failures', () => {
     await expect(task).resolves.toBe(1)
     expect(run.stdout()).toContain('message submission not confirmed: prompt transport failed')
   })
+
+  it('exits nonzero when a carrier failure is confirmed not to have admitted the prompt', async () => {
+    const run = prepareRun(async () => carrierFailure('session/prompt', new Error('connection lost')))
+    const task = runAttach(run.args, run.io)
+    run.input.end('send this message\n')
+
+    await expect(task).resolves.toBe(1)
+  })
+
+  it('retains confirmed admission failure even when a later waited-for turn completes', async () => {
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    let submissions = 0
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const prompt = vi.fn(async (request: { requestId: SessionRequestId }) => {
+      submissions += 1
+      if (submissions === 1) {
+        return { ok: false, error: new RemoteError('gateway/bad-request', 'prompt rejected', {}) }
+      }
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return { ok: true, value: {} }
+    })
+    const run = prepareRun(prompt, state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('rejected prompt\naccepted prompt\n')
+      await vi.waitFor(() => { expect(prompt).toHaveBeenCalledTimes(2) })
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      value = sessionState(3)
+      finishTurn(run, requestId)
+      await expect(task).resolves.toBe(1)
+      expect(run.stdout()).toContain('message not sent: prompt rejected')
+      expect(run.stdout()).toContain('"kind":"completed"')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
 })
 
 describe('attach pending-state reconciliation', () => {
@@ -161,8 +204,18 @@ describe('attach pending-state reconciliation', () => {
     }
   })
 
-  it.each(['echo-first', 'rpc-failure-first'] as const)('uses the confirmed turn outcome after an ambiguous prompt RPC: %s', async (order) => {
+  it.each([
+    ['throw', 'echo-first'],
+    ['throw', 'rpc-failure-first'],
+    ['carrier-result', 'echo-first'],
+    ['carrier-result', 'rpc-failure-first'],
+  ] as const)('uses the confirmed turn outcome after an ambiguous prompt RPC: %s/%s', async (failure, order) => {
     const reply = Promise.withResolvers<unknown>()
+    const loseReply = (): void => {
+      const error = new Error('prompt reply lost')
+      if (failure === 'throw') reply.reject(error)
+      else reply.resolve(carrierFailure('session/prompt', error))
+    }
     let value = sessionState()
     let requestId = '' as SessionRequestId
     const state = vi.fn(async () => ({ ok: true, value }))
@@ -181,9 +234,9 @@ describe('attach pending-state reconciliation', () => {
         value = sessionState(3)
         finishTurn(run, requestId)
         await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
-        reply.reject(new Error('prompt reply lost'))
+        loseReply()
       } else {
-        reply.reject(new Error('prompt reply lost'))
+        loseReply()
         await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
         value = sessionState(3)
         finishTurn(run, requestId)

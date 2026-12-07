@@ -313,13 +313,17 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       const result = await host.ctx.remote.session.prompt({
         requestId, sessionId, mode, content: [{ type: 'text', text }],
       })
-      if (!result.ok) {
+      // gateway/internal also represents lost carrier outcomes, so it cannot prove rejection.
+      if (!result.ok && result.error.code !== 'gateway/internal') {
         failPrompt(requestId)
         write({ type: 'error', message: `message not sent: ${result.error.message}` })
         finishWhenIdle()
-      } else if (promptsInFlight.has(requestId)) {
-        reconciliationCandidates.add(requestId)
-        void reconcilePendingPrompts()
+      } else {
+        if (!result.ok) write({ type: 'error', message: `message submission not confirmed: ${result.error.message}` })
+        if (promptsInFlight.has(requestId)) {
+          reconciliationCandidates.add(requestId)
+          void reconcilePendingPrompts()
+        }
       }
     } catch (error: unknown) {
       // A lost RPC response does not prove rejection; durable events and state settle admission.
