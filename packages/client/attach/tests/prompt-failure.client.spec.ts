@@ -5,7 +5,7 @@
  */
 import { PassThrough } from 'node:stream'
 import type { SessionQueuedItem, SessionRequestId, SessionState, SessionWireEvent } from '@game-agent/api-session-controller/types'
-import { carrierFailure } from '@game-agent/api-remote-gateway/client'
+import { cancelledFailure, carrierFailure } from '@game-agent/api-remote-gateway/client'
 import { RemoteError } from '@game-agent/typert-protocol'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -35,8 +35,9 @@ function queuedMessage(requestId: SessionRequestId): SessionQueuedItem {
 }
 
 function prepareRun(
-  prompt: (request: { readonly requestId: SessionRequestId }) => Promise<unknown>,
+  prompt: (request: { readonly requestId: SessionRequestId }, signal?: AbortSignal) => Promise<unknown>,
   state: (request: { readonly sessionId: string }, signal?: AbortSignal) => Promise<unknown> = async () => ({ ok: true, value: sessionState() }),
+  cancel: (request: { readonly sessionId: string }) => Promise<unknown> = async () => ({ ok: true, value: {} }),
 ): {
   readonly args: AttachArgs
   readonly io: AttachIo
@@ -51,7 +52,7 @@ function prepareRun(
   const input = new PassThrough()
   const abort = new AbortController()
   const host = {
-    ctx: { remote: { session: { prompt, state } } },
+    ctx: { remote: { session: { prompt, state, cancel } } },
     connection: { state: { getSnapshot: () => 'connected', subscribe: () => () => undefined } },
     close: async () => undefined,
   }
@@ -124,7 +125,7 @@ describe('attach prompt admission failures', () => {
     expect(run.stdout()).toContain('message submission not confirmed: prompt transport failed')
   })
 
-  it('exits nonzero when a carrier failure is confirmed not to have admitted the prompt', async () => {
+  it('exits nonzero when reconciliation finds a carrier-failed prompt absent', async () => {
     const run = prepareRun(async () => carrierFailure('session/prompt', new Error('connection lost')))
     const task = runAttach(run.args, run.io)
     run.input.end('send this message\n')
@@ -252,6 +253,400 @@ describe('attach pending-state reconciliation', () => {
     }
   })
 
+  it('can observe the next completed Session turn without submitting a local prompt', async () => {
+    let value = sessionState()
+    const prompt = vi.fn(async () => ({ ok: true, value: {} }))
+    const run = prepareRun(prompt, async () => ({ ok: true, value }))
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(mocks.followSession).toHaveBeenCalledOnce() })
+      value = sessionState(3)
+      finishTurn(run, 'another-client' as SessionRequestId)
+      await expect(task).resolves.toBe(0)
+      expect(prompt).not.toHaveBeenCalled()
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('keeps a claimed prompt pending while the Host is running before its durable echo', async () => {
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true)
+      return { ok: true, value: {} }
+    }, state)
+    let settled: number | undefined
+    const task = runAttach(run.args, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      expect(settled).toBeUndefined()
+      value = sessionState(3)
+      finishTurn(run, requestId)
+      await expect(task).resolves.toBe(0)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('reports unconfirmed completion nonzero after an unrecoverable follow gap', async () => {
+    let value = sessionState()
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      value = sessionState(0, true, [queuedMessage(request.requestId)])
+      return { ok: true, value: {} }
+    }, state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      value = sessionState(2_001)
+      run.handlers().onGap(0, 2_000)
+      run.handlers().onAttached({ first: false, cursor: 2_001 })
+      run.handlers().onEvent({ type: 'turn/end', seq: 2_001, time: 0, data: { turn: 1, reason: { kind: 'completed' } } })
+      run.handlers().onSnapshot?.()
+      await expect(task).resolves.toBe(1)
+      expect(run.stdout()).toContain('"phase":"gap"')
+      expect(run.stdout()).toContain('"kind":"completed"')
+      expect(run.stdout()).not.toContain('message not sent')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('still completes a queued local prompt when an earlier unrelated history range was gapped', async () => {
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return { ok: true, value: {} }
+    }, state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      value = sessionState(2_001, true, [queuedMessage(requestId)])
+      run.handlers().onGap(0, 2_000)
+      run.handlers().onAttached({ first: false, cursor: 2_001 })
+      run.handlers().onSnapshot?.()
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(3) })
+      value = sessionState(2_004)
+      const events: SessionWireEvent[] = [
+        { type: 'turn/start', seq: 2_002, time: 0, data: { turn: 2 } },
+        { type: 'user/message', seq: 2_003, time: 0, data: { source: { kind: 'user', rpcId: requestId }, content: [] } },
+        { type: 'turn/end', seq: 2_004, time: 0, data: { turn: 2, reason: { kind: 'completed' } } },
+      ]
+      for (const event of events) run.handlers().onEvent(event)
+      await expect(task).resolves.toBe(0)
+      expect(run.stdout()).toContain('"phase":"gap"')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('confirms post-turn idle even when the last cached queue was already empty', async () => {
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return { ok: true, value: {} }
+    }, state)
+    let settled: number | undefined
+    const task = runAttach(run.args, run.io).then(code => { settled = code; return code })
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      const events: SessionWireEvent[] = [
+        { type: 'turn/start', seq: 1, time: 0, data: { turn: 1 } },
+        { type: 'user/message', seq: 2, time: 0, data: { source: { kind: 'user', rpcId: requestId }, content: [] } },
+      ]
+      for (const event of events) run.handlers().onEvent(event)
+      value = sessionState(2, true)
+      run.handlers().onAttached({ first: false, cursor: 2 })
+      run.handlers().onSnapshot?.()
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(3) })
+
+      value = sessionState(3, true)
+      run.handlers().onEvent({ type: 'turn/end', seq: 3, time: 0, data: { turn: 1, reason: { kind: 'completed' } } })
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(4) })
+      expect(settled).toBeUndefined()
+      value = sessionState(3)
+      await vi.waitFor(() => { expect(settled).toBe(0) }, { timeout: 2_000 })
+      await expect(task).resolves.toBe(0)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('observes foreign queue insertions even when the cached count and local request set are empty', async () => {
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const foreign = queuedMessage('foreign-prompt' as SessionRequestId)
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return { ok: true, value: {} }
+    }, state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      run.handlers().onEvent({ type: 'turn/start', seq: 1, time: 0, data: { turn: 1 } })
+      run.handlers().onEvent({ type: 'user/message', seq: 2, time: 0, data: { source: { kind: 'user', rpcId: requestId }, content: [] } })
+      value = sessionState(2, true)
+      run.handlers().onAttached({ first: false, cursor: 2 })
+      run.handlers().onSnapshot?.()
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(3) })
+
+      value = sessionState(3, true, [foreign])
+      run.handlers().onEvent({ type: 'agent/inbox/spliced', seq: 3, time: 0, data: {} })
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(4) })
+      value = sessionState(4, false, [foreign])
+      run.handlers().onEvent({ type: 'turn/end', seq: 4, time: 0, data: { turn: 1, reason: { kind: 'error' } } })
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(5) })
+      value = sessionState(5)
+      run.handlers().onEvent({ type: 'agent/inbox/spliced', seq: 5, time: 0, data: {} })
+      await expect(task).resolves.toBe(1)
+      expect(state).toHaveBeenCalledTimes(6)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it.each([
+    { code: 'session/not-found', exitCode: 4 },
+    { code: 'gateway/bad-request', exitCode: 1 },
+    { code: 'gateway/arguments-invalid', exitCode: 1 },
+    { code: 'gateway/input-invalid', exitCode: 1 },
+  ])('terminates a non-retryable state failure: $code', async ({ code, exitCode }) => {
+    vi.useFakeTimers()
+    const state = vi.fn(async () => ({ ok: false, error: { code, message: 'state refused' } }))
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    let settled: number | undefined
+    const task = runAttach(run.args, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(state).toHaveBeenCalledOnce()
+      expect(settled).toBe(exitCode)
+      await expect(task).resolves.toBe(exitCode)
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('terminates a thrown Remote state rejection without scheduling retries', async () => {
+    vi.useFakeTimers()
+    const state = vi.fn(async () => { throw new RemoteError('gateway/bad-request', 'state refused', {}) })
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(1)
+      expect(state).toHaveBeenCalledOnce()
+      expect(run.stdout()).toContain('could not confirm pending messages: state refused')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('ignores a returned cancellation from an in-flight state read after detach', async () => {
+    vi.useFakeTimers()
+    const pending = Promise.withResolvers<unknown>()
+    const state = vi.fn((_request: { sessionId: string }, signal?: AbortSignal) => {
+      signal?.addEventListener('abort', () => {
+        pending.resolve(cancelledFailure('session/state', new Error('attach detached')))
+      }, { once: true })
+      return pending.promise
+    })
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(state).toHaveBeenCalledOnce()
+      run.stop()
+      await expect(task).resolves.toBe(0)
+      expect(run.stdout()).not.toContain('could not confirm pending messages')
+      expect(vi.getTimerCount()).toBe(0)
+      await vi.advanceTimersByTimeAsync(10_000)
+      expect(state).toHaveBeenCalledOnce()
+    } finally {
+      pending.resolve({ ok: true, value: sessionState() })
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('expires an outage even when the next state read never returns', async () => {
+    vi.useFakeTimers()
+    const pending = Promise.withResolvers<unknown>()
+    const state = vi.fn((_request: { sessionId: string }, signal?: AbortSignal) => {
+      signal?.addEventListener('abort', () => {
+        pending.resolve(cancelledFailure('session/state', new Error('state outage expired')))
+      }, { once: true })
+      return pending.promise
+    }).mockResolvedValueOnce(carrierFailure('session/state', new Error('state unavailable')))
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    let settled: number | undefined
+    const task = runAttach({ ...run.args, reconnectTimeoutSeconds: 1 }, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(500)
+      expect(state).toHaveBeenCalledTimes(2)
+      expect(settled).toBeUndefined()
+      expect(state.mock.calls[1]?.[1]?.aborted).toBe(false)
+      await vi.advanceTimersByTimeAsync(499)
+      expect(settled).toBeUndefined()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(settled).toBe(1)
+      await expect(task).resolves.toBe(1)
+      expect(state.mock.calls[1]?.[1]?.aborted).toBe(true)
+      expect(run.stdout()).toContain('within 1 s')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      pending.resolve({ ok: true, value: sessionState() })
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('clears the independent outage deadline after a successful state read', async () => {
+    vi.useFakeTimers()
+    let value = sessionState()
+    const state = vi.fn<() => Promise<unknown>>(async () => ({ ok: true, value }))
+      .mockResolvedValueOnce(carrierFailure('session/state', new Error('temporary outage')))
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    let settled: number | undefined
+    const task = runAttach({ ...run.args, reconnectTimeoutSeconds: 1 }, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(500)
+      expect(state).toHaveBeenCalledTimes(2)
+      expect(vi.getTimerCount()).toBe(0)
+      await vi.advanceTimersByTimeAsync(2_000)
+      expect(settled).toBeUndefined()
+      value = sessionState(3)
+      finishTurn(run, 'another-client' as SessionRequestId)
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(0)
+      expect(run.stdout()).not.toContain('within 1 s')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([
+    ['prompt', 'session/not-found', 4],
+    ['prompt', 'gateway/bad-request', 1],
+    ['cancel', 'session/not-found', 4],
+    ['cancel', 'gateway/bad-request', 1],
+  ] as const)('settles terminal state failure with a pending %s RPC: %s', async (inputKind, code, exitCode) => {
+    vi.useFakeTimers()
+    const stateReply = Promise.withResolvers<unknown>()
+    const inputReply = Promise.withResolvers<unknown>()
+    const prompt = vi.fn((_request: { requestId: SessionRequestId }, signal?: AbortSignal) => {
+      signal?.addEventListener('abort', () => {
+        inputReply.resolve(cancelledFailure('session/prompt', new Error('attach stopped')))
+      }, { once: true })
+      return inputReply.promise
+    })
+    const cancel = vi.fn((_request: { sessionId: string }) => inputReply.promise)
+    const state = vi.fn(() => stateReply.promise)
+    const run = prepareRun(prompt, state, cancel)
+    let settled: number | undefined
+    const task = runAttach(run.args, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(state).toHaveBeenCalledOnce()
+      run.input.write(inputKind === 'prompt' ? 'message in flight\nbuffered message\n' : '/cancel\nbuffered message\n')
+      await vi.advanceTimersByTimeAsync(0)
+      if (inputKind === 'prompt') expect(prompt).toHaveBeenCalledOnce()
+      else expect(cancel).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session-1' })
+      stateReply.resolve({ ok: false, error: { code, message: 'state refused' } })
+      await vi.advanceTimersByTimeAsync(0)
+      expect(settled).toBe(exitCode)
+      await expect(task).resolves.toBe(exitCode)
+      if (inputKind === 'prompt') expect(prompt.mock.calls[0]?.[1]?.aborted).toBe(true)
+      inputReply.resolve(carrierFailure('session/cancel', new Error('late response')))
+      await vi.advanceTimersByTimeAsync(0)
+      if (inputKind === 'prompt') expect(prompt).toHaveBeenCalledOnce()
+      else expect(prompt).not.toHaveBeenCalled()
+      expect(run.stdout()).not.toContain('message not sent')
+      expect(run.stdout()).not.toContain('message submission not confirmed')
+      expect(run.stdout()).not.toContain('cancel failed')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      stateReply.resolve({ ok: true, value: sessionState() })
+      inputReply.resolve({ ok: true, value: {} })
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('bounds repeated uncertain state failures and reports the outage without flooding output', async () => {
+    vi.useFakeTimers()
+    const state = vi.fn(async () => carrierFailure('session/state', new Error('state unavailable')))
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    let settled: number | undefined
+    const task = runAttach({ ...run.args, reconnectTimeoutSeconds: 1 }, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(1_000)
+      expect(settled).toBe(1)
+      await expect(task).resolves.toBe(1)
+      expect(state).toHaveBeenCalledTimes(2)
+      expect(vi.getTimerCount()).toBe(0)
+      const errors = run.stdout().trim().split('\n')
+        .map(line => JSON.parse(line) as Record<string, unknown>)
+        .filter(event => event['type'] === 'error')
+      expect(errors).toHaveLength(2)
+      expect(errors.at(-1)?.['message']).toContain('within 1 s')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
   it('rechecks a busy state at the final turn cursor until the Host becomes idle', async () => {
     let value = sessionState()
     let requestId = '' as SessionRequestId
@@ -366,7 +761,7 @@ describe('attach pending-state reconciliation', () => {
     try {
       await vi.advanceTimersByTimeAsync(0)
       expect(state).toHaveBeenCalledOnce()
-      expect(vi.getTimerCount()).toBe(1)
+      expect(vi.getTimerCount()).toBe(2)
       expect(state.mock.calls[0]?.[1]?.aborted).toBe(false)
 
       run.stop()

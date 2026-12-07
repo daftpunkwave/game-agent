@@ -19,6 +19,7 @@ import type { SessionRequestId, SessionSummary, SessionWireEvent } from '@game-a
 import { resolveGameAgentHome } from '@game-agent/home-paths'
 import type { SessionId } from '@game-agent/session/types'
 import { createRunEventProjector } from '@game-agent/session-run-events'
+import { remoteErrorOf } from '@game-agent/typert-protocol'
 import type { AttachArgs } from './args.ts'
 import { connectToHost, parseAccessUrl, redactToken, type AccessUrl, type HostConnection } from './connect.ts'
 import { AttachError } from './errors.ts'
@@ -163,6 +164,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   let latestEventSeq = -1
   let stateReadGeneration = 0
   let stateRetryTimer: ReturnType<typeof setTimeout> | undefined
+  let stateFailureTimer: ReturnType<typeof setTimeout> | undefined
   let snapshotComplete = false
   let idleExitPending = false
   let exitOnIdleFailure = false
@@ -181,6 +183,25 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     exitOnIdleFailure = true
     idleExitPending = true
   }
+  const retryStateFailure = (message: string, code?: string): boolean => {
+    if (code === 'session/not-found' || code === 'gateway/bad-request'
+      || code === 'gateway/arguments-invalid' || code === 'gateway/input-invalid') {
+      stateReconciliationPending = false
+      write({ type: 'error', message: `could not confirm pending messages: ${message}` })
+      finish(code === 'session/not-found' ? 4 : 1)
+      return false
+    }
+    if (stateFailureTimer === undefined) {
+      write({ type: 'error', message: `could not confirm pending messages: ${message}` })
+      stateFailureTimer = setTimeout(() => {
+        stateFailureTimer = undefined
+        stateReconciliationPending = false
+        write({ type: 'error', message: `could not confirm pending messages within ${String(args.reconnectTimeoutSeconds)} s` })
+        finish(1)
+      }, args.reconnectTimeoutSeconds * 1000)
+    }
+    return true
+  }
   const reconcilePendingPrompts = async (): Promise<void> => {
     if (!args.exitOnIdle || !snapshotComplete || stop.signal.aborted) return
     if (stateRetryTimer !== undefined) {
@@ -194,9 +215,12 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       const result = await host.ctx.remote.session.state({ sessionId }, stop.signal)
       if (generation !== stateReadGeneration || stop.signal.aborted) return
       if (!result.ok) {
-        retry = true
-        write({ type: 'error', message: `could not confirm pending messages: ${result.error.message}` })
+        retry = retryStateFailure(result.error.message, result.error.code)
         return
+      }
+      if (stateFailureTimer !== undefined) {
+        clearTimeout(stateFailureTimer)
+        stateFailureTimer = undefined
       }
       const state = result.value
       // HTTP state can lead follow delivery; a stale sample can also miss newer queue changes.
@@ -214,8 +238,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       }
     } catch (error: unknown) {
       if (generation !== stateReadGeneration || stop.signal.aborted) return
-      retry = true
-      write({ type: 'error', message: `could not confirm pending messages: ${describe(error)}` })
+      retry = retryStateFailure(describe(error), remoteErrorOf(error)?.code)
     } finally {
       if (generation === stateReadGeneration && !stop.signal.aborted) {
         if (retry) {
@@ -252,7 +275,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         currentTurnHasSubmittedPrompt = true
       }
       if (message?.text !== undefined) write({ type: 'user', text: message.text })
-      if (event.type === 'agent/inbox/spliced' && (promptsInFlight.size > 0 || pendingSessionMessages > 0)) {
+      if (event.type === 'agent/inbox/spliced') {
         void reconcilePendingPrompts()
       }
       const isSnapshotEvent = event.seq <= snapshotCursor
@@ -269,8 +292,8 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
             idleExitPending = true
           }
           currentTurnHasSubmittedPrompt = false
-          finishWhenIdle()
           void reconcilePendingPrompts()
+          finishWhenIdle()
         }
       }
     },
@@ -312,7 +335,8 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     try {
       const result = await host.ctx.remote.session.prompt({
         requestId, sessionId, mode, content: [{ type: 'text', text }],
-      })
+      }, stop.signal)
+      if (stop.signal.aborted) return
       // gateway/internal also represents lost carrier outcomes, so it cannot prove rejection.
       if (!result.ok && result.error.code !== 'gateway/internal') {
         failPrompt(requestId)
@@ -326,6 +350,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         }
       }
     } catch (error: unknown) {
+      if (stop.signal.aborted) return
       // A lost RPC response does not prove rejection; durable events and state settle admission.
       if (args.exitOnIdle && promptsInFlight.has(requestId)) {
         reconciliationCandidates.add(requestId)
@@ -336,6 +361,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     }
   }
   const handleLine = async (raw: string): Promise<void> => {
+    if (stop.signal.aborted) return
     const line = raw.trim()
     if (line === '') return
     const [command = '', ref] = line.split(/\s+/)
@@ -346,6 +372,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         return
       case '/cancel': {
         const result = await host.ctx.remote.session.cancel({ sessionId })
+        if (stop.signal.aborted) return
         if (!result.ok) write({ type: 'error', message: `cancel failed: ${result.error.message}` })
         return
       }
@@ -382,6 +409,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   lines.on('line', (line) => {
     pendingInputLines += 1
     inputs = inputs.then(() => handleLine(line)).catch((error: unknown) => {
+      if (stop.signal.aborted) return
       write({ type: 'error', message: describe(error) })
       if (args.exitOnIdle) {
         exitOnIdleFailure = true
@@ -400,10 +428,12 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   })
   stateReadGeneration += 1
   if (stateRetryTimer !== undefined) clearTimeout(stateRetryTimer)
+  if (stateFailureTimer !== undefined) clearTimeout(stateFailureTimer)
   if (lostTimer !== undefined) clearTimeout(lostTimer)
   unwatch()
   lines.close()
-  await inputs.catch(() => undefined)
+  // Non-cancellable input RPCs may still be pending; late results cannot delay detach.
+  void inputs.catch(() => undefined)
   queue.dispose()
   await follow.stop()
   return exitCode

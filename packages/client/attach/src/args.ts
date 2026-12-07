@@ -44,7 +44,7 @@ options:
   --no-answer              observe only; leave approvals and questions to other clients
   --exit-on-idle           exit once a turn ends with nothing pending (for scripts)
   --profile <name>         access file to read (default: host)
-  --reconnect-timeout <s>  give up after this many seconds without the host (default: 60)
+  --reconnect-timeout <s>  bound disconnections and continuous state-read failures (default: 60)
   -h, --help               show this help
 
 input lines:
