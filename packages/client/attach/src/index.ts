@@ -205,7 +205,9 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         return
       }
       turnRunning = state.running
-      pendingSessionMessages = state.queue?.length ?? 0
+      // A final turn record can precede Host idle convergence without another follow event.
+      retry = state.running && idleExitPending
+      pendingSessionMessages = state.queue?.filter(item => item.placement !== 'context').length ?? 0
       const queued = new Set(state.queue?.flatMap(item => item.rpcId === undefined ? [] : [item.rpcId]) ?? [])
       for (const requestId of [...reconciliationCandidates]) {
         if (!queued.has(requestId) && !state.running) failPrompt(requestId)
@@ -320,13 +322,12 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         void reconcilePendingPrompts()
       }
     } catch (error: unknown) {
+      // A lost RPC response does not prove rejection; durable events and state settle admission.
       if (args.exitOnIdle && promptsInFlight.has(requestId)) {
         reconciliationCandidates.add(requestId)
-        exitOnIdleFailure = true
-        idleExitPending = true
         void reconcilePendingPrompts()
       }
-      write({ type: 'error', message: `message not sent: ${describe(error)}` })
+      write({ type: 'error', message: `message submission not confirmed: ${describe(error)}` })
       finishWhenIdle()
     }
   }

@@ -84,14 +84,15 @@ function prepareRun(
   }
 }
 
-function finishTurn(run: ReturnType<typeof prepareRun>, requestId: SessionRequestId, reason = 'completed'): void {
+function finishTurn(run: ReturnType<typeof prepareRun>, requestId: SessionRequestId, reason = 'completed', afterSeq = 0): void {
+  const turn = afterSeq / 3 + 1
   const events: SessionWireEvent[] = [
-    { type: 'turn/start', seq: 1, time: 0, data: { turn: 1 } },
+    { type: 'turn/start', seq: afterSeq + 1, time: 0, data: { turn } },
     {
-      type: 'user/message', seq: 2, time: 0,
+      type: 'user/message', seq: afterSeq + 2, time: 0,
       data: { source: { kind: 'user', rpcId: requestId }, content: [{ type: 'text', text: 'accepted message' }] },
     },
-    { type: 'turn/end', seq: 3, time: 0, data: { turn: 1, reason: { kind: reason } } },
+    { type: 'turn/end', seq: afterSeq + 3, time: 0, data: { turn, reason: { kind: reason } } },
   ]
   for (const event of events) run.handlers().onEvent(event)
 }
@@ -118,7 +119,7 @@ describe('attach prompt admission failures', () => {
     run.input.end('send this message\n')
 
     await expect(task).resolves.toBe(1)
-    expect(run.stdout()).toContain('message not sent: prompt transport failed')
+    expect(run.stdout()).toContain('message submission not confirmed: prompt transport failed')
   })
 })
 
@@ -154,6 +155,148 @@ describe('attach pending-state reconciliation', () => {
       expect(run.stdout()).toContain('"phase":"turn_end"')
       expect(run.stdout()).toContain('"kind":"completed"')
     } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it.each(['echo-first', 'rpc-failure-first'] as const)('uses the confirmed turn outcome after an ambiguous prompt RPC: %s', async (order) => {
+    const reply = Promise.withResolvers<unknown>()
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const prompt = vi.fn((request: { requestId: SessionRequestId }) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return reply.promise
+    })
+    const run = prepareRun(prompt, state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(prompt).toHaveBeenCalledOnce() })
+      if (order === 'echo-first') {
+        value = sessionState(3)
+        finishTurn(run, requestId)
+        await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+        reply.reject(new Error('prompt reply lost'))
+      } else {
+        reply.reject(new Error('prompt reply lost'))
+        await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+        value = sessionState(3)
+        finishTurn(run, requestId)
+      }
+      await expect(task).resolves.toBe(0)
+      expect(prompt).toHaveBeenCalledOnce()
+      expect(run.stdout()).toContain('"kind":"completed"')
+    } finally {
+      reply.resolve({ ok: true, value: {} })
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('rechecks a busy state at the final turn cursor until the Host becomes idle', async () => {
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return { ok: true, value: {} }
+    }, state)
+    let settled: number | undefined
+    const task = runAttach(run.args, run.io).then(code => { settled = code; return code })
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      value = sessionState(3, true)
+      finishTurn(run, requestId)
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(3) })
+      expect(settled).toBeUndefined()
+
+      value = sessionState(3)
+      await vi.waitFor(() => { expect(settled).toBe(0) }, { timeout: 2_000 })
+      await expect(task).resolves.toBe(0)
+      expect(state).toHaveBeenCalledTimes(4)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('does not let non-waking context block exit after an unsuccessful turn', async () => {
+    const parkedContext: SessionQueuedItem = {
+      id: 'context-1' as SessionQueuedItem['id'], placement: 'context', content: [],
+    }
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId), parkedContext])
+      return { ok: true, value: {} }
+    }, state)
+    let settled: number | undefined
+    const task = runAttach(run.args, run.io).then(code => { settled = code; return code })
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('send this message\n')
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(2) })
+      value = sessionState(3, false, [parkedContext])
+      finishTurn(run, requestId, 'error')
+      await vi.waitFor(() => { expect(settled).toBe(1) })
+      await expect(task).resolves.toBe(1)
+      expect(run.stdout()).toContain('"kind":"error"')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+    }
+  })
+
+  it('uses the last waited-for turn rather than aggregating earlier unsuccessful turns', async () => {
+    const firstReply = Promise.withResolvers<unknown>()
+    const requestIds: SessionRequestId[] = []
+    let value = sessionState()
+    const state = vi.fn(async () => ({ ok: true, value }))
+    const prompt = vi.fn((request: { requestId: SessionRequestId }) => {
+      requestIds.push(request.requestId)
+      value = sessionState(requestIds.length === 1 ? 0 : 3, true, [queuedMessage(request.requestId)])
+      return requestIds.length === 1 ? firstReply.promise : Promise.resolve({ ok: true, value: {} })
+    })
+    const run = prepareRun(prompt, state)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledOnce() })
+      run.input.write('first message\nsecond message\n')
+      await vi.waitFor(() => { expect(prompt).toHaveBeenCalledOnce() })
+      const first = requestIds[0]
+      if (first === undefined) throw new Error('first prompt was not submitted')
+      value = sessionState(3)
+      finishTurn(run, first, 'error')
+      firstReply.resolve({ ok: true, value: {} })
+      await vi.waitFor(() => { expect(prompt).toHaveBeenCalledTimes(2) })
+      await vi.waitFor(() => { expect(state).toHaveBeenCalledTimes(3) })
+      const second = requestIds[1]
+      if (second === undefined) throw new Error('second prompt was not submitted')
+      value = sessionState(6)
+      finishTurn(run, second, 'completed', 3)
+      await expect(task).resolves.toBe(0)
+      const endings = run.stdout().trim().split('\n')
+        .map(line => JSON.parse(line) as Record<string, unknown>)
+        .filter(event => event['phase'] === 'turn_end')
+      expect(endings).toMatchObject([
+        { turn: 1, reason: { kind: 'error' } },
+        { turn: 2, reason: { kind: 'completed' } },
+      ])
+    } finally {
+      firstReply.resolve({ ok: true, value: {} })
       run.stop()
       run.input.end()
       await task
@@ -277,10 +420,10 @@ describe('attach pending-state reconciliation', () => {
     }
   })
 
-  it('refreshes a cached foreign queue after this client has no unclaimed prompts', async () => {
+  it.each(['queued', 'steering'] as const)('refreshes cached foreign %s prompts after this client has no unclaimed prompts', async (placement) => {
     let value = sessionState()
     let requestId = '' as SessionRequestId
-    const foreignMessage = queuedMessage('other-client' as SessionRequestId)
+    const foreignMessage: SessionQueuedItem = { ...queuedMessage('other-client' as SessionRequestId), placement }
     const state = vi.fn(async () => ({ ok: true, value }))
     const run = prepareRun(async (request) => {
       requestId = request.requestId
