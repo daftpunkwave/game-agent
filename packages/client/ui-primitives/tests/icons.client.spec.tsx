@@ -283,22 +283,63 @@ describe('product icon set', () => {
 })
 
 describe('BrandMark', () => {
-  it('draws the favicon G as one round-capped currentColor stroke in a square box', () => {
-    const { container } = render(<primitives.BrandMark size={20} />)
-    const svg = container.querySelector('svg')!
-    expect([svg.getAttribute('width'), svg.getAttribute('height')]).toEqual(['20', '20'])
-    expect(svg.getAttribute('viewBox')).toBe(primitives.BRAND_MARK_VIEWBOX)
-    expect(svg.getAttribute('aria-hidden')).toBe('true')
-    const paths = container.querySelectorAll('path')
-    expect(paths).toHaveLength(1)
-    expect(paths[0]!.getAttribute('d')).toBe(primitives.BRAND_MARK_PATH)
-    expect(paths[0]!.getAttribute('stroke')).toBe('currentColor')
-    expect(paths[0]!.getAttribute('stroke-linecap')).toBe('round')
+  it('draws the approved paired-gateway contours with open central space', () => {
+    expect(primitives.BRAND_MARK_PATH).toBe('M60 28H172L132 68H76C70.8 68 68 70.8 68 76V172L28 132V60C28 40 40 28 60 28Z')
+    expect(primitives.BRAND_MARK_GLYPH).toBe('M196 228H84L124 188H180C185.2 188 188 185.2 188 180V84L228 124V196C228 216 216 228 196 228Z')
+    expect(primitives.BRAND_MARK_VIEWBOX).toBe('0 0 256 256')
   })
 
-  it('uses the same geometry as the Web front end favicon', () => {
-    const favicon = readFileSync(resolve(import.meta.dirname, '../../../../apps/web/public/favicon.svg'), 'utf8')
-    expect(favicon).toContain(`d="${primitives.BRAND_MARK_PATH}"`)
-    expect(favicon).toContain(`stroke-width="${primitives.BRAND_MARK_STROKE_WIDTH}"`)
+  it.each([16, 20, 24, 32])('preserves the square %ipx box, inherited ink and transparent space', size => {
+    const { container } = render(<primitives.BrandMark size={size} className="brand-placement" />)
+    const svg = container.querySelector('svg')!
+    expect([svg.getAttribute('width'), svg.getAttribute('height')]).toEqual([String(size), String(size)])
+    expect(svg.getAttribute('class')).toBe('brand-placement')
+    expect(svg.getAttribute('viewBox')).toBe(primitives.BRAND_MARK_VIEWBOX)
+    expect(svg.getAttribute('aria-hidden')).toBe('true')
+    const paths = svg.querySelectorAll('path')
+    expect(paths).toHaveLength(1)
+    const contour = paths[0]!
+    expect(contour.getAttribute('d')).toBe(`${primitives.BRAND_MARK_PATH} ${primitives.BRAND_MARK_GLYPH}`)
+    expect(contour.getAttribute('fill')).toBe('currentColor')
+    expect(contour.getAttribute('fill-rule')).toBe('evenodd')
+    expect(svg.querySelector('[id], [stroke], rect, mask, clipPath, filter, text, image')).toBeNull()
+  })
+
+  it('uses the same contours in a centered compact Web favicon tile', () => {
+    const source = readFileSync(resolve(import.meta.dirname, '../../../../apps/web/public/favicon.svg'), 'utf8')
+    const favicon = new DOMParser().parseFromString(source, 'image/svg+xml')
+    expect(favicon.querySelector('parsererror')).toBeNull()
+    const paths = favicon.querySelectorAll('path')
+    expect(paths).toHaveLength(1)
+    const contour = paths[0]!
+    expect(contour.getAttribute('d')).toBe(`${primitives.BRAND_MARK_PATH} ${primitives.BRAND_MARK_GLYPH}`)
+    expect(contour.getAttribute('fill')).toBe('currentColor')
+    expect(contour.getAttribute('fill-rule')).toBe('evenodd')
+    expect(favicon.documentElement.getAttribute('viewBox')).toBe(primitives.BRAND_MARK_VIEWBOX)
+    expect(favicon.querySelector('g')?.getAttribute('transform')).toBe('translate(12.8 11.2) scale(0.9)')
+    const tile = favicon.querySelector('rect')!
+    expect(['x', 'y', 'width', 'height', 'rx'].map(key => tile.getAttribute(key))).toEqual(['8', '8', '240', '240', '56'])
+    expect(favicon.querySelector('[id], [stroke], mask, clipPath, filter, text, image')).toBeNull()
+  })
+
+  it('keeps the favicon mark distinct from its tile in both system appearances', () => {
+    const source = readFileSync(resolve(import.meta.dirname, '../../../../apps/web/public/favicon.svg'), 'utf8')
+    const css = new DOMParser().parseFromString(source, 'image/svg+xml').querySelector('style')!.textContent!
+    expect(css).toContain('@media (prefers-color-scheme: dark)')
+    const inks = [...css.matchAll(/:root\s*\{\s*color:\s*(#[\da-f]{6})\s*;/gi)].map(match => match[1]!)
+    const tiles = [...css.matchAll(/\.tile\s*\{\s*fill:\s*(#[\da-f]{6})\s*;/gi)].map(match => match[1]!)
+    expect(inks).toEqual(['#f5f5f7', '#1d1d1f'])
+    expect(tiles).toEqual(['#1d1d1f', '#f5f5f7'])
+    expect(css).toMatch(/\.mark\s*\{\s*fill:\s*currentColor\s*;/)
+    const luminance = (hex: string) => {
+      const channels = hex.slice(1).match(/.{2}/g)!.map(value => Number.parseInt(value, 16) / 255)
+      const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+      return linear[0]! * 0.2126 + linear[1]! * 0.7152 + linear[2]! * 0.0722
+    }
+    for (let index = 0; index < 2; index++) {
+      const ink = luminance(inks[index]!)
+      const tile = luminance(tiles[index]!)
+      expect((Math.max(ink, tile) + 0.05) / (Math.min(ink, tile) + 0.05)).toBeGreaterThanOrEqual(7)
+    }
   })
 })

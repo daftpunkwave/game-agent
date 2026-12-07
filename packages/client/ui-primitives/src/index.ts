@@ -55,7 +55,7 @@ export { RiskConfirmation } from './RiskConfirmation.tsx'
 export type { RiskConfirmationProps } from './RiskConfirmation.tsx'
 export { ConnectionIndicator } from './ConnectionIndicator.tsx'
 export type { ConnectionIndicatorState } from './ConnectionIndicator.tsx'
-export { BrandMark, BRAND_MARK_PATH, BRAND_MARK_STROKE_WIDTH, BRAND_MARK_VIEWBOX } from './BrandMark.tsx'
+export { BrandMark, BRAND_MARK_PATH, BRAND_MARK_GLYPH, BRAND_MARK_VIEWBOX } from './BrandMark.tsx'
 export {
   PermissionIconAutoReviewMedium, PermissionIconAutoReviewRegular,
   PermissionIconFullAccessMedium, PermissionIconFullAccessRegular,

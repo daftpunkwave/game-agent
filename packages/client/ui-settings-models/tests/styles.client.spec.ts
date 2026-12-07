@@ -43,6 +43,18 @@ describe('ModelsSection theme styles', () => {
     expect(css).not.toMatch(/var\(--(?:surface|text-|border|accent-strong)/)
   })
 
+  it('wraps the heading action at narrow widths without duplicating the shared Button paint', () => {
+    expect(block('.sectionHeader')).toContain('flex-wrap: wrap;')
+    expect(block('.sectionHeader')).toContain('justify-content: space-between;')
+    expect(block('.sectionHeading')).toContain('min-width: 0;')
+    expect(block('.sectionHeading')).toContain('flex: 1 1 16rem;')
+    expect(block('.addActions')).toContain('margin-inline-start: auto;')
+    expect(css).not.toMatch(/\.(?:primaryButton|secondaryButton|addButton)\s*[,\{]/)
+    expect(block('.addModelButton')).not.toMatch(/border:|border-radius:|font-size:|height:|background:/)
+    expect(block('.dangerButton')).toContain('color: var(--ui-alias-state-error-primary)')
+    expect(block('.editorActions')).toContain('flex-wrap: wrap;')
+  })
+
   it('closes every block, so no rule is swallowed by the one above it', () => {
     // A missing `}` on an `@media` block is not a parse error: every rule after
     // it silently becomes conditional, and the whole fetch dialog once painted

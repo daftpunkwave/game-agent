@@ -125,8 +125,8 @@
   --game-agent-scrollbar-thumb-hover: var(--ui-alias-scrollbar-hover-l2);
 }
 
-/* One glass backing serves the rail and toolbar. Content stays opaque, and the
-   filter never establishes a containing block around fixed child popovers. */
+/* The inert glass backing remains beneath navigation. Browser header and content
+   paint one opaque ground without trapping fixed child popovers in a filter. */
 .panel::before {
   content: '';
   position: absolute;
@@ -253,6 +253,12 @@
   box-sizing: border-box;
 }
 
+/* A continuous right-column ground avoids a bright, empty glass strip above dark content. */
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .header {
+  background: var(--ui-alias-bg-layer-2);
+  gap: var(--ui-space-3);
+}
+
 .actions {
   min-width: 0;
   display: flex;
@@ -278,10 +284,24 @@
   color: var(--ui-alias-label-primary);
 }
 
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .header .close {
+  background: transparent;
+  color: var(--ui-alias-label-secondary);
+}
+
 @media (hover: hover) {
   .close:hover {
     background-color: var(--ui-alias-interactive-bg-active);
   }
+
+  :global(:where(html:not([data-platform], [data-windows-titlebar]))) .header .close:hover {
+    background-color: var(--ui-alias-interactive-bg-hover);
+    color: var(--ui-alias-label-primary);
+  }
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .header .close:active {
+  background-color: var(--ui-alias-interactive-bg-active);
 }
 
 /* Contributed sections share one inset and a stable, contained scroll region. */
@@ -324,6 +344,7 @@
 
   :global(html:not([data-windows-titlebar]):not([data-platform='darwin'])) .navTitle {
     padding: var(--ui-space-4);
+    background: var(--ui-alias-bg-layer-2);
     border-inline-end: 0;
     overflow: hidden;
     white-space: nowrap;

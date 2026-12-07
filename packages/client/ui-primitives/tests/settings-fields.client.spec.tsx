@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { SettingsSecretField, SettingsValueField } from '../src/settings-form/fields.tsx'
+import { Button } from '../src/Button.tsx'
 
 afterEach(cleanup)
 
@@ -47,6 +48,15 @@ describe('SettingsValueField', () => {
 
     expect(screen.getByText('Overridden')).toBeTruthy()
     expect(onReset).toHaveBeenCalledOnce()
+  })
+
+  it('uses the shared compact ghost action for resetting an override', () => {
+    render(<SettingsValueField {...frame} overridden text="9000" onEdit={vi.fn()} onReset={vi.fn()} />)
+    const reset = screen.getByRole('button', { name: frame.resetLabel })
+    const reference = render(<Button variant="ghost" size="sm">Reference auxiliary action</Button>)
+    const button = screen.getByRole('button', { name: 'Reference auxiliary action' })
+    for (const name of button.classList) expect(reset.classList.contains(name)).toBe(true)
+    reference.unmount()
   })
 
   it('replaces the hint with the reason an invalid draft cannot be saved', () => {

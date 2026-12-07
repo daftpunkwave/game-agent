@@ -3,8 +3,8 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write scripts/README.md
 /repository-scripts-gates-scripts:
-  en: e3ebbcfe518cb8fe
-  zh: ac7a3b180020b5ac
+  en: 43d08bf8edc67d3b
+  zh: ad5f23ce7e952e8a
 /repository-scripts-gates-scripts/build-and-workspace-gates:
   en: 4b7d1db67408e8a4
   zh: 4b19b26293569be8

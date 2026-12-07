@@ -5,6 +5,7 @@ import { stubConfigForm, type StubConfigForm } from '@game-agent/client-test-run
 import type { LocaleSettings, LocaleSnapshot } from '@game-agent/client-locale/client'
 import { zh, en, ja } from '../src/locales/settings.ts'
 import { FALLBACK_LOCALE, LocaleRuntime } from '@game-agent/client-locale/client'
+import * as common from '../src/locales/index.ts'
 const make = (host?: StubConfigForm<LocaleSettings>): {
   ctx: Context
   svc: LocaleRuntime
@@ -26,6 +27,10 @@ const make = (host?: StubConfigForm<LocaleSettings>): {
 const stubLanguages = (...tags: string[]): void => {
   vi.stubGlobal('navigator', { languages: tags, language: tags[0] ?? '' })
 }
+
+it.each(['zh', 'en', 'ja', 'es', 'fr', 'de', 'ru', 'pt'] as const)('keeps the sidebar product name Game Agent in the %s dictionary', (locale) => {
+  expect(common[locale]['brand.localBuild']).toBe('Game Agent')
+})
 
 describe('LocaleRuntime', () => {
   beforeEach(() => {

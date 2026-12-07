@@ -56,7 +56,7 @@ packages/
 apps/README.md, apps/cli/README.md
 examples/README.md, examples/*/README.md
 scripts/README.md
-.github/README.md
+.github/WORKFLOWS.md
 .agents/README.md
 ```
 

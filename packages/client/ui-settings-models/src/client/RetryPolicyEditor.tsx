@@ -10,7 +10,7 @@
 
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Checkbox } from '@game-agent/client-ui-primitives'
+import { Button, Checkbox } from '@game-agent/client-ui-primitives'
 import type { SettingsSchemaOperations } from './schema-operations.ts'
 import type { ModelsKey } from './locales.ts'
 import styles from './ModelsSection.module.css'
@@ -354,14 +354,9 @@ export function RetryPolicyEditor(props: RetryPolicyEditorProps): ReactNode {
               add()
             }}
           />
-          <button
-            type="button"
-            className={styles['secondaryButton']}
-            disabled={disabled || draftCode.length === 0}
-            onClick={add}
-          >
+          <Button variant="outline" size="sm" disabled={disabled || draftCode.length === 0} onClick={add}>
             {t('retryCodeAdd')}
-          </button>
+          </Button>
         </div>
       </fieldset>
     )

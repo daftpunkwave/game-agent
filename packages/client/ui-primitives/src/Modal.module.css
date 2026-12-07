@@ -50,8 +50,8 @@
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .dialog {
   --ui-alias-label-secondary: var(--ui-alias-label-glass-secondary);
-  --ui-alias-label-tertiary: var(--ui-alias-label-glass-secondary);
-  --ui-alias-label-caption: var(--ui-alias-label-glass-secondary);
+  --ui-alias-label-tertiary: var(--ui-alias-label-glass-tertiary);
+  --ui-alias-label-caption: var(--ui-alias-label-glass-tertiary);
 }
 
 /* Keep the material below dialog content so fixed child controls remain rooted

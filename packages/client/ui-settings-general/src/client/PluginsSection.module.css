@@ -94,16 +94,8 @@
 }
 
 .crumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  padding: 0;
-  background: none;
-  color: var(--ui-alias-label-tertiary);
-  font: inherit;
-  font-size: 12.5px;
-  cursor: pointer;
+  margin-left: calc(-1 * var(--ui-space-3));
+  color: var(--ui-alias-label-secondary);
 }
 
 .crumbIcon {
@@ -114,7 +106,7 @@
   margin: 20px 0 0;
   font-size: 20px;
   line-height: 28px;
-  font-weight: 500;
+  font-weight: var(--ui-font-weight-heading);
 }
 
 .detailDesc {

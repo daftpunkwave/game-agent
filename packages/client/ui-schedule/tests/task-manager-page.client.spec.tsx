@@ -1984,8 +1984,8 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(headerAction).toMatch(/padding:\s*0 12px;/)
     expect(headerAction).toMatch(/border-radius:\s*var\(--ui-radius-md\);/)
     const headingTitle = /\.pageHeading h1\s*\{([^}]*)\}/.exec(stylesheet)?.[1] ?? ''
-    // The first-level title step is the Plugins page's `pageTitle`, not the
-    // mock's larger page heading; the equality case below pins that pair.
+    // The task title shares the open plugin's detailTitle typography;
+    // the computed-style equality case below pins the 20px/28px pair.
     expect(headingTitle).toMatch(/font-size:\s*20px;/)
     expect(headingTitle).toMatch(/line-height:\s*28px;/)
     // The mock's `.list-tools` and `.tab`.
@@ -2053,11 +2053,11 @@ describe('Mock detail metrics shared with the task list', () => {
     expect(stylesheet.match(/\.pageHeading h1\s*\{/g)).toHaveLength(1)
   })
 
-  it('sizes the page title exactly like the first-level Plugins page title', () => {
-    // Both pages are first-level sidebar entries, so their titles must resolve
-    // to one step. jsdom loads no CSS, so both sheets are installed under their
-    // Vite module names and the computed declarations are compared: the Plugins
-    // page owns `detailTitle`, and this page's heading has to keep matching it.
+  it('matches the task title to the open plugin detail heading typography', () => {
+    // PluginsSection renders detailTitle only after opening an individual
+    // plugin. Match that heading's typography without changing either heading's
+    // semantic level. jsdom loads no CSS, so install both sheets under their
+    // Vite module names before comparing computed declarations.
     const ourSheet = readFileSync(resolve(import.meta.dirname, '../src/client/TaskManagerPage.module.css'), 'utf8')
       .replaceAll('.pageHeading', `.${css.pageHeading}`)
     const pluginsSheet = readFileSync(
@@ -2070,7 +2070,7 @@ describe('Mock detail metrics shared with the task list', () => {
     oursWrapper.className = css.pageHeading as string
     const ours = document.createElement('h1')
     oursWrapper.append(ours)
-    const theirs = document.createElement('h1')
+    const theirs = document.createElement('h3')
     theirs.className = pluginsCss.detailTitle as string
     document.body.append(oursWrapper, theirs)
     try {
@@ -2081,7 +2081,8 @@ describe('Mock detail metrics shared with the task list', () => {
       expect(oursStyle.fontWeight).toBe(theirsStyle.fontWeight)
       expect(oursStyle.fontSize).toBe('20px')
       expect(oursStyle.lineHeight).toBe('28px')
-      expect(oursStyle.fontWeight).toBe('500')
+      // jsdom retains the custom-property declaration; both titles must use the shared heading token.
+      expect(oursStyle.fontWeight).toBe('var(--ui-font-weight-heading)')
     } finally {
       sheet.remove()
       oursWrapper.remove()

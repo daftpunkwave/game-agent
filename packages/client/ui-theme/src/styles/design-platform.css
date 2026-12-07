@@ -203,6 +203,8 @@ body {
   --ui-alias-brand-primary: var(--ui-static-neutral-bluish-1000);
   --ui-alias-brand-text: var(--ui-static-neutral-bluish-1000);
   --ui-alias-button-contrast-fill: var(--ui-static-neutral-bluish-700);
+  --ui-alias-button-danger-fill: var(--ui-alias-state-error-primary);
+  --ui-alias-button-danger-foreground: var(--ui-alias-label-on-color);
   --ui-alias-button-elevated-fill: var(--ui-static-neutral-bluish-00);
   --ui-alias-button-floating-fill: var(--ui-static-neutral-bluish-00);
   --ui-alias-button-floating-hover: var(--ui-static-neutral-bluish-75);
@@ -500,8 +502,8 @@ html:not([data-platform], [data-windows-titlebar]) body {
   --ui-alias-interactive-bg-hover: rgb(29 29 31 / 5%);
   --ui-alias-interactive-bg-hover-solid: #e8e8ed;
   --ui-alias-label-primary: #1d1d1f;
-  --ui-alias-label-secondary: #626269;
-  --ui-alias-label-tertiary: #6e6e73;
+  --ui-alias-label-secondary: #4b4b52;
+  --ui-alias-label-tertiary: #5c5c65;
   --ui-alias-label-caption: var(--ui-alias-label-tertiary);
   --ui-alias-label-primary-bluish: var(--ui-alias-state-business-primary);
   --ui-alias-link: var(--ui-alias-state-business-primary);
@@ -511,6 +513,13 @@ html:not([data-platform], [data-windows-titlebar]) body {
   --ui-alias-trajectory-accent: var(--ui-alias-state-business-primary);
   --ui-alias-state-business-primary: #0066cc;
   --ui-alias-state-business-tertiary: #e8f0fc;
+  /* Status text also appears in small badges; keep its hue without using pale signal ink. */
+  --ui-alias-state-success-primary: #126b35;
+  --ui-alias-state-success-secondary: var(--ui-alias-state-success-primary);
+  --ui-alias-state-warn-primary: #805000;
+  --ui-alias-state-warn-label: var(--ui-alias-state-warn-primary);
+  --ui-alias-state-error-primary: #b42318;
+  --ui-alias-state-error-secondary: var(--ui-alias-state-error-primary);
   --ui-specific-bubble: var(--ui-alias-state-business-tertiary);
   --ui-specific-bubble-highlight: #d4e4fa;
   --ui-specific-input-major: var(--ui-alias-bg-layer-2);
@@ -524,7 +533,8 @@ html:not([data-platform], [data-windows-titlebar]) body {
   --ui-alias-menu-group-header-fill: #f5f5f7;
   --ui-alias-glass-highlight: rgb(255 255 255 / 42%);
   --ui-alias-glass-shadow: rgb(29 29 31 / 8%);
-  --ui-alias-label-glass-secondary: #525259;
+  --ui-alias-label-glass-secondary: #414148;
+  --ui-alias-label-glass-tertiary: #4b4b52;
 }
 
 html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
@@ -540,12 +550,16 @@ html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
   --ui-alias-interactive-bg-hover: rgb(245 245 247 / 6%);
   --ui-alias-interactive-bg-hover-solid: #38383b;
   --ui-alias-label-primary: #f5f5f7;
-  --ui-alias-label-secondary: #b8b8c0;
-  --ui-alias-label-tertiary: #a1a1aa;
+  --ui-alias-label-secondary: #cdcdd4;
+  --ui-alias-label-tertiary: #b2b2bc;
   --ui-alias-chart-messages: #90bfff;
   --ui-alias-chart-tools: #8895ad;
   --ui-alias-state-business-primary: #90bfff;
   --ui-alias-state-business-tertiary: #253650;
+  --ui-alias-state-success-primary: #65d995;
+  --ui-alias-state-warn-primary: #f2c078;
+  --ui-alias-state-error-primary: #ff968c;
+  --ui-alias-button-danger-foreground: var(--ui-alias-label-primary-foreground);
   --ui-specific-bubble-highlight: #344568;
   --ui-specific-sidebar-fill: #222224;
   --ui-specific-sidebar-nav-item-active: #303846;
@@ -553,7 +567,8 @@ html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
   --ui-alias-menu-group-header-fill: #2c2c2e;
   --ui-alias-glass-highlight: rgb(245 245 247 / 10%);
   --ui-alias-glass-shadow: rgb(0 0 0 / 18%);
-  --ui-alias-label-glass-secondary: #d6d6dd;
+  --ui-alias-label-glass-secondary: #e1e1e8;
+  --ui-alias-label-glass-tertiary: #d6d6dd;
 }
 
 /* Web approximations of a regular functional-layer material, not native refraction.
@@ -585,6 +600,7 @@ html:not([data-platform], [data-windows-titlebar]) body[data-ds-dark-theme] {
     --ui-alias-label-secondary: var(--ui-alias-label-primary);
     --ui-alias-label-tertiary: var(--ui-alias-label-primary);
     --ui-alias-label-glass-secondary: var(--ui-alias-label-primary);
+    --ui-alias-label-glass-tertiary: var(--ui-alias-label-primary);
     --ui-alias-border-l2: color-mix(in srgb, var(--ui-alias-label-primary) 60%, transparent);
     --ui-alias-border-l3: var(--ui-alias-border-l2);
   }

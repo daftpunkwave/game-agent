@@ -25,7 +25,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { CredentialInfo, LlmNativeAuth, SettingsNamespaceView, SettingsPathOpView } from '@game-agent/api-remotes/client'
 import type { JsonValue } from '@game-agent/util-values'
-import { Tooltip } from '@game-agent/client-ui-primitives'
+import { Button, Tooltip } from '@game-agent/client-ui-primitives'
 import {
   MessagesModelsEditor, modelDrafts, validateMessagesModels,
 } from './MessagesModelsEditor.tsx'
@@ -540,9 +540,9 @@ export function ProviderEditor(props: ProviderEditorProps): ReactNode {
               }}
             />
             {canDetach && keyDraft === undefined && (
-              <button type="button" className={styles['linkButton']} disabled={disabled} onClick={stageDetach}>
+              <Button variant="ghost" size="sm" className={styles['linkButton']} disabled={disabled} onClick={stageDetach}>
                 {t('keyDetach')}
-              </button>
+              </Button>
             )}
             {credentialHint === undefined ? null : <p id={`${props.provider}-credential-hint`} className={styles[keyRemoval !== undefined || missingRefs ? 'notice' : keyText.length > 0 || detectedRef === undefined ? 'advancedHint' : 'savedNotice']}>{credentialHint}</p>}
             {/* A key the protocol requires is a requirement still to meet, not a fault. */}

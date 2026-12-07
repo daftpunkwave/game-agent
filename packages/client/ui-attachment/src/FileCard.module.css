@@ -134,8 +134,8 @@
 }
 
 .removeFailed {
-  background: var(--ui-alias-state-error-primary);
-  color: var(--ui-alias-label-on-color);
+  background: var(--ui-alias-button-danger-fill);
+  color: var(--ui-alias-button-danger-foreground);
   opacity: 1;
 }
 

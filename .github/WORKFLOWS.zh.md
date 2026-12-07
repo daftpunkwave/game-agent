@@ -1,6 +1,6 @@
 # GitHub 自动化配置（`.github/`）
 
-[English](README.md) | 中文
+[English](WORKFLOWS.md) | 中文
 
 本目录负责 CI 触发规则、原生认证审批、结果复用及必需检查契约。检查命令与文件职责见 [scripts/README.md](../scripts/README.zh.md)。
 

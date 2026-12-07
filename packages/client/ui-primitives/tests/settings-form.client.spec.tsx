@@ -4,6 +4,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { SettingsForm } from '../src/settings-form/SettingsForm.tsx'
+import { Button } from '../src/Button.tsx'
 import type { SettingsFormShell } from '../src/settings-form/form-model.ts'
 
 afterEach(cleanup)
@@ -34,6 +35,15 @@ it('says the namespace is not served in place of the controls', () => {
 
   expect(screen.getByRole('status').textContent).toBe(labels.unavailable)
   expect(screen.queryByLabelText('Field')).toBeNull()
+})
+
+it('uses the same shared primary action as NPC preset creation', () => {
+  renderForm({ dirty: true })
+  const save = screen.getByRole('button', { name: labels.save })
+  const reference = render(<Button variant="primary">Reference creation action</Button>)
+  const button = screen.getByRole('button', { name: 'Reference creation action' })
+  for (const name of button.classList) expect(save.classList.contains(name)).toBe(true)
+  reference.unmount()
 })
 
 it('keeps the save inert until something is staged, then saves on click', () => {

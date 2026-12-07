@@ -7,7 +7,7 @@
 ## 1. 语言规范
 
 - 源代码、标识符、代码注释、文件头声明、默认提示词、提交信息、PR（Pull Request）标题与描述、Issue 以及 agent（智能体）执行指令（`AGENTS.md`、`.agents/rules/`、`.agents/skills/`、`docs/AGENTS.md`、`packages/AGENTS.md`）严格保持**仅英文**（显式声明的 `locale/` 资源包除外）。
-- 面向人类读者的文档（`README.md`、`CONTRIBUTING.md`、`SECURITY.md`、`docs/`、`packages/**/README.md`、`apps/**/README.md`、`examples/**/README.md`、`scripts/README.md`、`.github/README.md`、`.agents/README.md`）依据 [docs/i18n/README.zh.md](docs/i18n/README.zh.md) 以英文与简体中文一一配对维护。
+- 面向人类读者的文档（`README.md`、`CONTRIBUTING.md`、`SECURITY.md`、`docs/`、`packages/**/README.md`、`apps/**/README.md`、`examples/**/README.md`、`scripts/README.md`、`.github/WORKFLOWS.md`、`.agents/README.md`）依据 [docs/i18n/README.zh.md](docs/i18n/README.zh.md) 以英文与简体中文一一配对维护。
 
 ## 2. 技术栈
 
