@@ -594,10 +594,12 @@ describe('attach pending-state reconciliation', () => {
     let value = sessionState()
     let active = 0
     let maximumActive = 0
+    let reads = 0
     const state = vi.fn<() => Promise<unknown>>(() => {
+      reads += 1
       active += 1
       maximumActive = Math.max(maximumActive, active)
-      const result = state.mock.calls.length === 1 ? first.promise : Promise.resolve({ ok: true, value })
+      const result = reads === 1 ? first.promise : Promise.resolve({ ok: true, value })
       return result.finally(() => { active -= 1 })
     })
     const run = prepareRun(async () => ({ ok: true, value: {} }), state)
