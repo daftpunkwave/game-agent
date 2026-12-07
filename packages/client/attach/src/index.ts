@@ -31,6 +31,9 @@ export { AttachError, type AttachExitCode } from './errors.ts'
 export { parseAccessUrl, redactToken } from './connect.ts'
 export type { AttachEvent } from './render.ts'
 
+/** Pace idempotent state reads while the Host or the durable follow delivery catches up. */
+const STATE_RECONCILIATION_RETRY_MS = 500
+
 /** Everything the run touches outside itself. */
 export interface AttachIo {
   readonly stdin: Readable
@@ -159,6 +162,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   let runStartCursor = -1
   let latestEventSeq = -1
   let stateReadGeneration = 0
+  let stateRetryTimer: ReturnType<typeof setTimeout> | undefined
   let snapshotComplete = false
   let idleExitPending = false
   let exitOnIdleFailure = false
@@ -178,24 +182,25 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     idleExitPending = true
   }
   const reconcilePendingPrompts = async (): Promise<void> => {
-    if (!args.exitOnIdle || !snapshotComplete) return
+    if (!args.exitOnIdle || !snapshotComplete || stop.signal.aborted) return
+    if (stateRetryTimer !== undefined) {
+      clearTimeout(stateRetryTimer)
+      stateRetryTimer = undefined
+    }
     const generation = ++stateReadGeneration
     stateReconciliationPending = true
     let retry = false
     try {
-      const result = await host.ctx.remote.session.state({ sessionId })
-      if (generation !== stateReadGeneration) return
+      const result = await host.ctx.remote.session.state({ sessionId }, stop.signal)
+      if (generation !== stateReadGeneration || stop.signal.aborted) return
       if (!result.ok) {
-        pendingSessionMessages = 0
-        exitOnIdleFailure = true
-        idleExitPending = true
-        const pending = [...reconciliationCandidates]
-        for (const requestId of pending) failPrompt(requestId)
+        retry = true
         write({ type: 'error', message: `could not confirm pending messages: ${result.error.message}` })
         return
       }
       const state = result.value
-      if (!snapshotComplete || state.cursor < latestEventSeq || state.cursor < snapshotCursor) {
+      // HTTP state can lead follow delivery; a stale sample can also miss newer queue changes.
+      if (!snapshotComplete || state.cursor !== Math.max(latestEventSeq, snapshotCursor)) {
         retry = true
         return
       }
@@ -206,21 +211,20 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         if (!queued.has(requestId) && !state.running) failPrompt(requestId)
       }
     } catch (error: unknown) {
-      if (generation !== stateReadGeneration) return
-      pendingSessionMessages = 0
-      exitOnIdleFailure = true
-      idleExitPending = true
-      const pending = [...reconciliationCandidates]
-      for (const requestId of pending) failPrompt(requestId)
+      if (generation !== stateReadGeneration || stop.signal.aborted) return
+      retry = true
       write({ type: 'error', message: `could not confirm pending messages: ${describe(error)}` })
     } finally {
-      if (generation === stateReadGeneration) {
+      if (generation === stateReadGeneration && !stop.signal.aborted) {
         if (retry) {
-          void reconcilePendingPrompts()
-          return
+          stateRetryTimer = setTimeout(() => {
+            stateRetryTimer = undefined
+            void reconcilePendingPrompts()
+          }, STATE_RECONCILIATION_RETRY_MS)
+        } else {
+          stateReconciliationPending = false
+          finishWhenIdle()
         }
-        stateReconciliationPending = false
-        finishWhenIdle()
       }
     }
   }
@@ -246,7 +250,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         currentTurnHasSubmittedPrompt = true
       }
       if (message?.text !== undefined) write({ type: 'user', text: message.text })
-      if (event.type === 'agent/inbox/spliced' && promptsInFlight.size > 0) {
+      if (event.type === 'agent/inbox/spliced' && (promptsInFlight.size > 0 || pendingSessionMessages > 0)) {
         void reconcilePendingPrompts()
       }
       const isSnapshotEvent = event.seq <= snapshotCursor
@@ -389,6 +393,8 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     if (stop.signal.aborted) resolve()
     else stop.signal.addEventListener('abort', () => { resolve() }, { once: true })
   })
+  stateReadGeneration += 1
+  if (stateRetryTimer !== undefined) clearTimeout(stateRetryTimer)
   if (lostTimer !== undefined) clearTimeout(lostTimer)
   unwatch()
   lines.close()

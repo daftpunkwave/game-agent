@@ -55,6 +55,8 @@ echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
 
 客户端在 `/connect` 用启动令牌换取 API cookie，再把 `@game-agent/client-connection` 与 `@game-agent/api-remote-gateway/client` 组装起来。宿主会在 socket 关闭时作废这个 cookie，所以 Connection 的 `beforeConnect` 钩子在每次重连前重新换一次令牌；在钩子里得到 401 时，Connection 停在 `rejected` 状态，客户端以退出码 3 退出。跟随使用 `session/follow`，由可跨连接代重开的 `$stream` 管理：每一代以快照开头，事件按 `seq` 只交付一次，长时间断线留下的缺口用 `session/events` 往回补页（最多 1,000 条事件，超过则打印 `gap` 状态）。事件由 `@game-agent/session-run-events` 投影，与 headless 的 `--json` 事件流使用同一投影。
 
+启用 `--exit-on-idle` 时，状态读取失败不会移除已经接收的提示词 ID；客户端会重试状态读取，而不重新发送消息。仅当跟随流覆盖采样状态的游标后，才将缺失提示词判定为失败；延迟的完成事件会在退出前交付。其他客户端移除队列项时，也会刷新缓存的待处理数量。
+
 审批与提问之所以能送达，是因为客户端只为所跟随的会话注册了客户端 `agent` Context 适配器；其他会话的请求解析不到 Context，交给别的客户端或宿主处理。客户端从不自行决定：请求一直待决，直到用户回答，或宿主撤回它（另一个客户端先回答了，或宿主的时限到点处理了）。断线不等于驳回请求；重连后宿主会重新下发，并沿用之前的 `ref`。
 
 ### 源码映射
