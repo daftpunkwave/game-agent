@@ -158,6 +158,9 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   // Undefined preserves a claimed message whose turn identity was not delivered.
   const submittedTurnsAwaitingEnd = new Set<number | undefined>()
   let pendingInputLines = 0
+  let inputLineRunning = false
+  let detachRequested = false
+  let detachTimer: ReturnType<typeof setTimeout> | undefined
   let pendingSessionMessages = 0
   let turnRunning = false
   let stateReconciliationPending = false
@@ -183,7 +186,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     && pendingSessionMessages === 0 && promptsInFlight.size === 0 && submittedTurnsAwaitingEnd.size === 0
     && queue.pending().length === 0
   const finishWhenIdle = (): void => {
-    if (!args.exitOnIdle || !snapshotComplete || !idleExitPending || !idle()) return
+    if (detachRequested || !args.exitOnIdle || !snapshotComplete || !idleExitPending || !idle()) return
     finish(exitOnIdleFailure || lastTurnCompleted !== true ? 1 : 0)
   }
   const failPrompt = (requestId: SessionRequestId): void => {
@@ -198,6 +201,11 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     unidentifiedTurnGapped = false
     exitOnIdleFailure = true
     idleExitPending = true
+  }
+  const clearStateDeadline = (): void => {
+    if (stateFailureTimer !== undefined) clearTimeout(stateFailureTimer)
+    stateFailureTimer = undefined
+    stateFailureReported = false
   }
   const armStateDeadline = (): void => {
     if (stateFailureTimer !== undefined) return
@@ -223,7 +231,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     return true
   }
   const reconcilePendingPrompts = async (): Promise<void> => {
-    if (!args.exitOnIdle || !snapshotComplete || stop.signal.aborted) return
+    if (!args.exitOnIdle || !snapshotComplete || detachRequested || stop.signal.aborted) return
     if (stateReadInFlight) {
       stateRefreshRequested = true
       return
@@ -247,11 +255,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
         retry = retryStateFailure(result.error.message, result.error.code)
         return
       }
-      if (stateFailureTimer !== undefined) {
-        clearTimeout(stateFailureTimer)
-        stateFailureTimer = undefined
-      }
-      stateFailureReported = false
+      clearStateDeadline()
       if (stateRefreshRequested) return
       const state = result.value
       // HTTP state can lead follow delivery; a stale sample can also miss newer queue changes.
@@ -274,6 +278,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     } finally {
       stateReadInFlight = false
       stateReadAbort = undefined
+      if (generation !== stateReadGeneration && !stop.signal.aborted) clearStateDeadline()
       if (!stop.signal.aborted && snapshotComplete && stateRefreshRequested) {
         void reconcilePendingPrompts()
       } else if (generation === stateReadGeneration && !stop.signal.aborted) {
@@ -295,6 +300,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       snapshotCursor = cursor
       snapshotComplete = false
       stateReadGeneration += 1
+      if (!stateReadInFlight) clearStateDeadline()
       stateReadAbort?.abort(new Error('attach replaced the follow snapshot'))
       if (first) runStartCursor = cursor
       if (first) write({ type: 'session', sessionId, ...cwd === undefined ? {} : { cwd } })
@@ -326,6 +332,13 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
           currentTurnHasSubmittedPrompt = false
           currentTurnNumber = typeof runEvent.turn === 'number' ? runEvent.turn : undefined
           if (!isSnapshotEvent) turnRunning = true
+        } else if ((runEvent.phase === 'step_start' || runEvent.phase === 'step_end')
+          && currentTurnNumber === undefined && typeof runEvent.turn === 'number') {
+          const stepTurn = runEvent.turn
+          const olderProof = [...submittedTurnsAwaitingEnd].some(turn => turn !== undefined && turn !== stepTurn)
+          if (olderProof || unidentifiedTurnGapped) failTurnConfirmation()
+          else if (submittedTurnsAwaitingEnd.delete(undefined)) submittedTurnsAwaitingEnd.add(stepTurn)
+          currentTurnNumber = stepTurn
         } else if (runEvent.phase === 'turn_end') {
           if (typeof runEvent.turn === 'number') submittedTurnsAwaitingEnd.delete(runEvent.turn)
           if (!unidentifiedTurnGapped) submittedTurnsAwaitingEnd.delete(undefined)
@@ -413,9 +426,6 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
     const [command = '', ref] = line.split(/\s+/)
     const tail = line.slice(command.length).trim()
     switch (command) {
-      case '/detach':
-        finish(0)
-        return
       case '/cancel': {
         const result = await host.ctx.remote.session.cancel({ sessionId })
         if (stop.signal.aborted) return
@@ -452,14 +462,53 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   }
   const lines = createInterface({ input: io.stdin, terminal: false })
   let inputs = Promise.resolve()
-  lines.on('line', (line) => {
-    if (stop.signal.aborted) return
-    if (line.trim().split(/\s+/, 1)[0] === '/detach') {
+  const requestDetach = (): void => {
+    detachRequested = true
+    stateReadGeneration += 1
+    clearStateDeadline()
+    stateReadAbort?.abort(new Error('attach requested detach'))
+    if (stateRetryTimer !== undefined) {
+      clearTimeout(stateRetryTimer)
+      stateRetryTimer = undefined
+    }
+    if (inputLineRunning) {
+      const queued = pendingInputLines - 1
+      if (queued > 0) {
+        write({ type: 'error', message: `detached before ${String(queued)} earlier input line(s) could run` })
+        finish(1)
+      } else {
+        write({ type: 'error', message: 'detached with an input request still in flight; its outcome is unconfirmed' })
+        finish(0)
+      }
+      return
+    }
+    if (pendingInputLines === 0) {
       finish(0)
       return
     }
+    detachTimer = setTimeout(() => {
+      write({ type: 'error', message: `detach timed out with ${String(pendingInputLines)} earlier input line(s) unfinished` })
+      finish(1)
+    }, args.reconnectTimeoutSeconds * 1000)
+    void inputs.then(() => { finish(0) }, () => { finish(1) })
+  }
+  lines.on('line', (line) => {
+    if (stop.signal.aborted || detachRequested) return
+    const trimmed = line.trim()
+    if (trimmed === '') return
+    if (trimmed.split(/\s+/, 1)[0] === '/detach') {
+      requestDetach()
+      return
+    }
     pendingInputLines += 1
-    inputs = inputs.then(() => handleLine(line)).catch((error: unknown) => {
+    inputs = inputs.then(async () => {
+      inputLineRunning = true
+      try {
+        await handleLine(line)
+      } finally {
+        inputLineRunning = false
+      }
+    }).catch((error: unknown) => {
       if (stop.signal.aborted) return
       write({ type: 'error', message: describe(error) })
       if (args.exitOnIdle) {
@@ -480,6 +529,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   stateReadGeneration += 1
   if (stateRetryTimer !== undefined) clearTimeout(stateRetryTimer)
   if (stateFailureTimer !== undefined) clearTimeout(stateFailureTimer)
+  if (detachTimer !== undefined) clearTimeout(detachTimer)
   if (lostTimer !== undefined) clearTimeout(lostTimer)
   unwatch()
   lines.close()

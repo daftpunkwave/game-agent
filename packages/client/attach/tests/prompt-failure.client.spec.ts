@@ -38,6 +38,7 @@ function prepareRun(
   prompt: (request: { readonly requestId: SessionRequestId }, signal?: AbortSignal) => Promise<unknown>,
   state: (request: { readonly sessionId: string }, signal?: AbortSignal) => Promise<unknown> = async () => ({ ok: true, value: sessionState() }),
   cancel: (request: { readonly sessionId: string }) => Promise<unknown> = async () => ({ ok: true, value: {} }),
+  initialSnapshot = true,
 ): {
   readonly args: AttachArgs
   readonly io: AttachIo
@@ -59,8 +60,10 @@ function prepareRun(
   mocks.connectToHost.mockResolvedValue(host)
   mocks.followSession.mockImplementation((_ctx: unknown, _sessionId: unknown, handlers: FollowHandlers) => {
     followHandlers = handlers
-    handlers.onAttached({ first: true, cursor: 0 })
-    handlers.onSnapshot?.()
+    if (initialSnapshot) {
+      handlers.onAttached({ first: true, cursor: 0 })
+      handlers.onSnapshot?.()
+    }
     return { done: new Promise<void>(() => undefined), stop: async () => undefined }
   })
   mocks.installInteractions.mockReturnValue({
@@ -511,6 +514,289 @@ describe('attach pending-state reconciliation', () => {
     }
   })
 
+  it('gives a replacement snapshot read its own full deadline after retirement', async () => {
+    vi.useFakeTimers()
+    const retired = Promise.withResolvers<unknown>()
+    const fresh = Promise.withResolvers<unknown>()
+    let value = sessionState()
+    const state = vi.fn<(request: { sessionId: string }, signal?: AbortSignal) => Promise<unknown>>(async () => ({ ok: true, value }))
+      .mockImplementationOnce((_request, signal) => {
+        signal?.addEventListener('abort', () => {
+          retired.resolve(cancelledFailure('session/state', new Error('snapshot replaced')))
+        }, { once: true })
+        return retired.promise
+      })
+      .mockImplementationOnce(() => fresh.promise)
+    const run = prepareRun(async () => ({ ok: true, value: {} }), state)
+    let settled: number | undefined
+    const task = runAttach({ ...run.args, reconnectTimeoutSeconds: 1 }, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(900)
+      run.handlers().onAttached({ first: false, cursor: 0 })
+      run.handlers().onSnapshot?.()
+      await vi.advanceTimersByTimeAsync(0)
+      expect(state).toHaveBeenCalledTimes(2)
+      await vi.advanceTimersByTimeAsync(150)
+      expect(settled).toBeUndefined()
+      fresh.resolve({ ok: true, value })
+      await vi.advanceTimersByTimeAsync(0)
+      value = sessionState(3)
+      finishTurn(run, 'another-client' as SessionRequestId)
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(0)
+      expect(run.stdout()).not.toContain('within 1 s')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      retired.resolve({ ok: true, value })
+      fresh.resolve({ ok: true, value })
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([true, false])('uses a numbered step start to match a claimed turn end after a gap: %s', async (matchingEnd) => {
+    vi.useFakeTimers()
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const run = prepareRun(async (request) => {
+      requestId = request.requestId
+      value = sessionState(0, true, [queuedMessage(requestId)])
+      return { ok: true, value: {} }
+    }, async () => ({ ok: true, value }))
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.write('local work\n')
+      await vi.advanceTimersByTimeAsync(0)
+      value = sessionState(2_002, true)
+      run.handlers().onGap(0, 2_001)
+      run.handlers().onAttached({ first: false, cursor: 2_002 })
+      run.handlers().onEvent({ type: 'step/start', seq: 2_001, time: 0, data: { turn: 2, step: 1 } })
+      run.handlers().onEvent({ type: 'user/message', seq: 2_002, time: 0, data: { source: { kind: 'user', rpcId: requestId }, content: [] } })
+      run.handlers().onSnapshot?.()
+      await vi.advanceTimersByTimeAsync(0)
+      value = sessionState(4_001)
+      run.handlers().onGap(2_002, 4_001)
+      run.handlers().onAttached({ first: false, cursor: 4_001 })
+      run.handlers().onEvent({ type: 'turn/end', seq: 4_001, time: 0, data: { turn: matchingEnd ? 2 : 3, reason: { kind: 'completed' } } })
+      run.handlers().onSnapshot?.()
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(matchingEnd ? 0 : 1)
+      if (matchingEnd) expect(run.stdout()).not.toContain('could not confirm submitted turn completion')
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it.each(['prompt', 'cancel'] as const)('starts earlier same-chunk %s input before detaching', async (inputKind) => {
+    vi.useFakeTimers()
+    const prompt = vi.fn(async () => ({ ok: true, value: {} }))
+    const cancel = vi.fn(async () => ({ ok: true, value: {} }))
+    const run = prepareRun(prompt, async () => ({ ok: true, value: sessionState() }), cancel)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.end(inputKind === 'prompt' ? 'send this\n/detach\n' : '/cancel\n/detach\n')
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(0)
+      if (inputKind === 'prompt') expect(prompt).toHaveBeenCalledOnce()
+      else expect(cancel).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session-1' })
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      run.stop()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('drains multiple earlier same-chunk messages in order before detaching', async () => {
+    vi.useFakeTimers()
+    const messages: string[] = []
+    const prompt = vi.fn(async (request: { requestId: SessionRequestId; content?: readonly { text?: string }[] }) => {
+      messages.push(request.content?.[0]?.text ?? '')
+      return { ok: true, value: {} }
+    })
+    const run = prepareRun(prompt)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.end('first\nsecond\n/detach\n')
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(0)
+      expect(messages).toEqual(['first', 'second'])
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      run.stop()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it.each(['prompt', 'cancel'] as const)('bounds earlier same-chunk %s input when detach cannot drain it', async (inputKind) => {
+    vi.useFakeTimers()
+    const pending = Promise.withResolvers<unknown>()
+    const prompt = vi.fn((_request: { requestId: SessionRequestId }, signal?: AbortSignal) => {
+      signal?.addEventListener('abort', () => {
+        pending.resolve(cancelledFailure('session/prompt', new Error('detach grace expired')))
+      }, { once: true })
+      return pending.promise
+    })
+    const cancel = vi.fn((_request: { sessionId: string }) => pending.promise)
+    const run = prepareRun(prompt, async () => ({ ok: true, value: sessionState() }), cancel)
+    let settled: number | undefined
+    const task = runAttach({ ...run.args, reconnectTimeoutSeconds: 1 }, run.io).then(result => { settled = result; return result })
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.end(inputKind === 'prompt' ? 'send this\n/detach\n' : '/cancel\n/detach\n')
+      await vi.advanceTimersByTimeAsync(999)
+      expect(settled).toBeUndefined()
+      await vi.advanceTimersByTimeAsync(1)
+      expect(settled).toBe(1)
+      await expect(task).resolves.toBe(1)
+      expect(run.stdout()).toContain('detach timed out')
+      if (inputKind === 'prompt') expect(prompt).toHaveBeenCalledOnce()
+      else expect(cancel).toHaveBeenCalledExactlyOnceWith({ sessionId: 'session-1' })
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      pending.resolve({ ok: true, value: {} })
+      run.stop()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it('reports queued input discarded by an immediate detach during a running RPC', async () => {
+    vi.useFakeTimers()
+    const pending = Promise.withResolvers<unknown>()
+    const prompt = vi.fn((_request: { requestId: SessionRequestId }, signal?: AbortSignal) => {
+      signal?.addEventListener('abort', () => {
+        pending.resolve(cancelledFailure('session/prompt', new Error('detached')))
+      }, { once: true })
+      return pending.promise
+    })
+    const run = prepareRun(prompt)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.write('started\nqueued\n')
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.write('/detach\n')
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(1)
+      expect(prompt).toHaveBeenCalledOnce()
+      expect(run.stdout()).toContain('earlier input line')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      pending.resolve({ ok: true, value: {} })
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it.each(['prompt', 'cancel'] as const)('ignores queued whitespace when detaching a running %s RPC', async (inputKind) => {
+    vi.useFakeTimers()
+    const pending = Promise.withResolvers<unknown>()
+    const prompt = vi.fn((_request: { requestId: SessionRequestId }, signal?: AbortSignal) => {
+      signal?.addEventListener('abort', () => {
+        pending.resolve(cancelledFailure('session/prompt', new Error('detached')))
+      }, { once: true })
+      return pending.promise
+    })
+    const cancel = vi.fn((_request: { sessionId: string }) => pending.promise)
+    const run = prepareRun(prompt, async () => ({ ok: true, value: sessionState() }), cancel)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.write(inputKind === 'prompt' ? 'started\n' : '/cancel\n')
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.write(' \t\n/detach\n')
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(0)
+      expect(run.stdout()).not.toContain('earlier input line')
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      pending.resolve({ ok: true, value: {} })
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
+  it.each([
+    { matchingEnd: true, gapBeforeStep: false, stepEndOnly: false, exitCode: 0 },
+    { matchingEnd: false, gapBeforeStep: false, stepEndOnly: false, exitCode: 1 },
+    { matchingEnd: true, gapBeforeStep: true, stepEndOnly: false, exitCode: 1 },
+    { matchingEnd: true, gapBeforeStep: false, stepEndOnly: true, exitCode: 0 },
+  ])('promotes a continuously identified claim without crossing a prior gap: $matchingEnd/$gapBeforeStep/$stepEndOnly', async ({ matchingEnd, gapBeforeStep, stepEndOnly, exitCode }) => {
+    vi.useFakeTimers()
+    let value = sessionState()
+    let requestId = '' as SessionRequestId
+    const prompt = vi.fn(async (request: { requestId: SessionRequestId }) => {
+      requestId = request.requestId
+      return { ok: true, value: {} }
+    })
+    const run = prepareRun(prompt, async () => ({ ok: true, value }), async () => ({ ok: true, value: {} }), false)
+    const task = runAttach(run.args, run.io)
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      run.input.write('/steer local work before the opening snapshot\n')
+      await vi.advanceTimersByTimeAsync(0)
+      expect(prompt).toHaveBeenCalledOnce()
+      const cursor = gapBeforeStep ? 145 : stepEndOnly ? 149 : 200
+      value = sessionState(cursor, true)
+      run.handlers().onAttached({ first: true, cursor })
+      // The message-aligned suffix retains twenty append messages but crops the opening turn/step.
+      for (let seq = 100; seq <= cursor; seq += 1) {
+        let event: SessionWireEvent = { type: 'agent/inbox/spliced', seq, time: 0, data: {} }
+        if (seq === 100) {
+          event = { type: 'user/message', seq, time: 0, surfaceOp: 'append', data: { source: { kind: 'user', rpcId: requestId }, content: [] } }
+        } else if (seq >= 101 && seq <= 118) {
+          event = { type: 'user/message', seq, time: 0, surfaceOp: 'append', data: { source: { kind: 'user', rpcId: `foreign-${String(seq)}` }, content: [] } }
+        } else if (seq === 145) {
+          event = { type: 'assistant/message', seq, time: 0, surfaceOp: 'append', data: { message: { role: 'assistant', content: [] } } }
+        } else if (seq === 149) {
+          event = { type: 'step/end', seq, time: 0, data: { turn: 2, step: 1 } }
+        } else if (seq === 150) {
+          event = { type: 'step/start', seq, time: 0, data: { turn: 2, step: 2 } }
+        }
+        run.handlers().onEvent(event)
+      }
+      run.handlers().onSnapshot?.()
+      await vi.advanceTimersByTimeAsync(0)
+      let lastCursor = cursor
+      if (gapBeforeStep) {
+        value = sessionState(1_000, true)
+        run.handlers().onGap(cursor, 1_000)
+        run.handlers().onAttached({ first: false, cursor: 1_000 })
+        run.handlers().onEvent({ type: 'step/start', seq: 1_000, time: 0, data: { turn: 2, step: 3 } })
+        run.handlers().onSnapshot?.()
+        await vi.advanceTimersByTimeAsync(0)
+        lastCursor = 1_000
+      }
+      value = sessionState(3_001)
+      run.handlers().onGap(lastCursor, 3_001)
+      run.handlers().onAttached({ first: false, cursor: 3_001 })
+      run.handlers().onEvent({ type: 'turn/end', seq: 3_001, time: 0, data: { turn: matchingEnd ? 2 : 3, reason: { kind: 'completed' } } })
+      run.handlers().onSnapshot?.()
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(task).resolves.toBe(exitCode)
+      expect(vi.getTimerCount()).toBe(0)
+    } finally {
+      run.stop()
+      run.input.end()
+      await task
+      vi.useRealTimers()
+    }
+  })
+
   it('expires the first post-turn state read even without a preceding failure', async () => {
     vi.useFakeTimers()
     const pending = Promise.withResolvers<unknown>()
@@ -708,7 +994,7 @@ describe('attach pending-state reconciliation', () => {
     }
   })
 
-  it('folds missing claimed turns at later boundaries while the Host stays running', async () => {
+  it.each(['turn/start', 'step/start'] as const)('folds missing claimed turns at later %s boundaries while the Host stays running', async (boundary) => {
     vi.useFakeTimers()
     let value = sessionState()
     const requestIds: SessionRequestId[] = []
@@ -739,7 +1025,7 @@ describe('attach pending-state reconciliation', () => {
         value = sessionState(start + 1, true)
         run.handlers().onGap(previousCursor, start)
         run.handlers().onAttached({ first: false, cursor: start + 1 })
-        run.handlers().onEvent({ type: 'turn/start', seq: start, time: 0, data: { turn } })
+        run.handlers().onEvent({ type: boundary, seq: start, time: 0, data: boundary === 'step/start' ? { turn, step: 1 } : { turn } })
         run.handlers().onEvent({ type: 'user/message', seq: start + 1, time: 0, data: { source: { kind: 'user', rpcId: requestId }, content: [] } })
         run.handlers().onSnapshot?.()
         await vi.advanceTimersByTimeAsync(0)
