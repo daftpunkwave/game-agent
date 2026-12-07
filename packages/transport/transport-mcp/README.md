@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/transport-mcp` implements `TransportAdapter` over a Model Context Protocol (MCP) client session for games and local mod bridges exposing MCP tools. Callers pass an `McpTransportConfig` selecting a `streamable-http` or `stdio` connection, reserved tool names for snapshots, events, and command status, and optional resource-consuming tool markers. The adapter converts remaining MCP tools into `ActionSpec` definitions, normalizes structured or text tool receipts, and optionally pulls events by cursor. It never retries commands automatically because MCP servers do not enforce idempotency keys.
+`@game-agent/transport-mcp` implements `TransportAdapter` over a Model Context Protocol (MCP) client session for games and local mod bridges exposing MCP tools. Callers pass an `McpTransportConfig` selecting a `streamable-http` or `stdio` connection, reserved tool names for snapshots, events, and command status, and optional resource-consuming tool markers. The adapter converts remaining MCP tools into `ActionSpec` definitions, normalizes structured or text tool receipts, and optionally pulls events by cursor. It forwards each intent's idempotency key and declares server support only when configured; it never retries commands automatically.
 
 ## Table of Contents
 
@@ -45,6 +45,8 @@ const adapter = new McpTransportAdapter({
   eventsTool: 'poll_events',
   statusTool: 'command_status',
   resourceConsumingTools: ['buy'],
+  honorsIdempotencyKey: true,
+  maxPagesPerPoll: 10,
   callTimeoutMs: 5000,
 })
 
@@ -67,10 +69,11 @@ See [`src/index.ts`](src/index.ts), [`src/adapter.ts`](src/adapter.ts), and [`sr
 
 ### Design notes
 
-- **Tool-to-action projection**: `listActions()` filters out `snapshotTool`, `eventsTool`, and `statusTool`, converts remaining tools into `ActionSpec` values, and sets `consumesResources: true` for names listed in `resourceConsumingTools`.
-- **Capabilities declaration**: `capabilities` sets `honorsIdempotencyKey: false`, `deliversEvents: config.eventsTool !== undefined`, and `canPauseGameTime: config.canPauseGameTime ?? false`.
+- **Tool-to-action projection**: `listActions()` filters out `snapshotTool`, `eventsTool`, and `statusTool`, converts remaining tools into `ActionSpec` values, and sets `consumesResources: true` for names listed in `resourceConsumingTools`. It fails during startup if a configured action is not exposed.
+- **Idempotent calls**: `send()` places `GameIntent.idempotencyKey` in `_meta["game-agent/idempotencyKey"]`; `honorsIdempotencyKey` is false by default and declares that the server deduplicates the key. The adapter never retries automatically.
+- **Capabilities declaration**: `capabilities` sets `honorsIdempotencyKey` from configuration, `deliversEvents: config.eventsTool !== undefined`, and `canPauseGameTime: config.canPauseGameTime ?? false`.
 - **Receipt normalization**: `send()` checks `structuredContent.receipt` (`'accepted'` requiring string `correlationId`, `'rejected'`, or `'completed'`) and falls back to `isError` (`'rejected'`) or plain text (`'completed'`); `'accepted'` without `correlationId` throws `GameAgentError` (`'MCP_RECEIPT_INVALID'`).
-- **Pull-based events and status**: `poll()` queries `eventsTool` with `{ cursor: eventCursor }` only when at least one subscriber exists, forwards normalized `RawGameEvent` records with `eventId` and `type`, and updates `eventCursor`; `queryCommand()` calls `statusTool` with `{ correlationId }` or returns `{ kind: 'unknown' }`.
+- **Pull-based events and status**: `poll()` follows `hasMore` for at most `maxPagesPerPoll` pages (default `10`), maps valid `playerText` entries, and updates `eventCursor`. If pages remain, the runtime is woken to step again; `queryCommand()` calls `statusTool` with `{ correlationId }` or returns `{ kind: 'unknown' }`.
 
 ### Source map
 
@@ -108,9 +111,8 @@ None directly; action definitions discovered via `listActions()` enter model too
 
 Current boundaries verified in [`src/adapter.ts`](src/adapter.ts) and [`src/session.ts`](src/session.ts):
 
-- `capabilities.honorsIdempotencyKey` is unconditionally `false`, so resource-consuming actions cannot be auto-retried after mid-flight send errors.
+- Commands are never retried automatically, even when `honorsIdempotencyKey` is enabled; the key lets a server safely deduplicate a repeated call if a separate retry policy is added.
 - Event delivery relies strictly on cursor-based `poll()` calls against `eventsTool`; MCP server push notifications are ignored because they carry no durable replay guarantee.
-- `toRawEvent()` does not populate `RawGameEvent.playerText`; player chat isolation requires an adapter or bridge extension mapping chat fields explicitly.
 - `eventCursor` starts as `null` in memory on each adapter instance and is not persisted across process restarts.
 
 <a id="dev-note"></a>

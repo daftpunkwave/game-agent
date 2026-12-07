@@ -8,14 +8,14 @@ English | [中文](transport.zh.md)
 
 | Package | Protocol | Capabilities | Intended Use |
 |---|---|---|---|
-| [`@game-agent/transport-mcp`](../../packages/transport/transport-mcp/README.md) | Streamable-HTTP MCP (`McpTransportAdapter`) | `honorsIdempotencyKey: false`, `deliversEvents: boolean`, configurable `canPauseGameTime` | Local game mods and game-server bridges exposing MCP tools |
+| [`@game-agent/transport-mcp`](../../packages/transport/transport-mcp/README.md) | Streamable-HTTP MCP (`McpTransportAdapter`) | configurable `honorsIdempotencyKey` (default false), `deliversEvents: boolean`, configurable `canPauseGameTime` | Local game mods and game-server bridges exposing MCP tools |
 | [`@game-agent/transport-simulated`](../../packages/transport/transport-simulated/README.md) | In-memory farm simulation (`SimulatedGameTransport`) | `honorsIdempotencyKey: true`, `deliversEvents: true`, `canPauseGameTime: false` | Deterministic accelerated simulations and gateway/tree integration tests |
 
 ## `McpTransportAdapter` conventions
 
-- **Action projection**: Every MCP tool returned by `listTools` becomes an `ActionSpec` except the reserved `snapshotTool`, `eventsTool`, and `statusTool`. Tools listed in `resourceConsumingTools` are marked `consumesResources: true`.
-- **Structured receipts**: Tool calls inspect structured content `{ receipt: 'accepted' | 'rejected' | 'completed', correlationId?, expectedSettleAt?, reason?, outcome? }` and fall back to treating plain success text as `completed`.
-- **Pull-based events**: When `eventsTool` is configured, `poll()` fetches `{ events, cursor }` incrementally using the stored cursor without blocking push subscribers.
+- **Action projection**: Every MCP tool returned by `listTools` becomes an `ActionSpec` except the reserved `snapshotTool`, `eventsTool`, and `statusTool`. Tools listed in `resourceConsumingTools` are marked `consumesResources: true`; a configured name the game does not expose fails startup.
+- **Structured receipts**: Tool calls inspect structured content `{ receipt: 'accepted' | 'rejected' | 'completed', correlationId?, expectedSettleAt?, reason?, outcome? }` and fall back to treating plain success text as `completed`. The intent idempotency key is sent in MCP `_meta`.
+- **Pull-based events**: When `eventsTool` is configured, `poll()` follows `hasMore` up to `maxPagesPerPoll` (default `10`), maps valid `playerText`, and updates the stored cursor. More pages left at the limit wake the runtime for another step.
 
 ## `SimulatedGameTransport` conventions
 

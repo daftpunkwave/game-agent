@@ -5,7 +5,7 @@
  */
 import { deepEqual, equal, throws } from 'node:assert/strict'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, dirname, isAbsolute, join, relative } from 'node:path'
 import { test } from 'node:test'
@@ -352,6 +352,7 @@ test('repository tools reject non-executable POSIX candidates', { skip: process.
 
 test('repository tools reject project and dependency directory aliases and canonicalize installed aliases', (context) => {
   const f = toolFixture()
+  const aliases: string[] = []
   try {
     const project = dirname(toolCandidate(join(f.root, 'packages/core/a/bin')))
     const dependency = dirname(toolCandidate(join(f.scratch, 'dependencies/node_modules/tool-bin')))
@@ -363,11 +364,16 @@ test('repository tools reject project and dependency directory aliases and canon
     const dependencyInstalledAlias = join(f.scratch, 'dependencies/node_modules/installed-alias')
     try {
       const type = process.platform === 'win32' ? 'junction' : 'dir'
-      symlinkSync(project, projectAlias, type)
-      symlinkSync(dependency, dependencyAlias, type)
-      symlinkSync(f.installed, installedAlias, type)
-      symlinkSync(f.installed, projectInstalledAlias, type)
-      symlinkSync(f.installed, dependencyInstalledAlias, type)
+      for (const [target, alias] of [
+        [project, projectAlias],
+        [dependency, dependencyAlias],
+        [f.installed, installedAlias],
+        [f.installed, projectInstalledAlias],
+        [f.installed, dependencyInstalledAlias],
+      ] as const) {
+        symlinkSync(target, alias, type)
+        aliases.push(alias)
+      }
     } catch (error) {
       if (!['EPERM', 'EACCES', 'ENOSYS', 'ENOTSUP'].includes((error as NodeJS.ErrnoException).code ?? '')) throw error
       context.skip(`Directory symlinks are unavailable: ${(error as NodeJS.ErrnoException).code}`)
@@ -377,7 +383,10 @@ test('repository tools reject project and dependency directory aliases and canon
     throws(() => repositoryTool('git', f.root, [projectAlias, dependencyAlias].join(delimiter)), /No installed git executable/)
     throws(() => repositoryTool('git', f.root, [projectInstalledAlias, dependencyInstalledAlias].join(delimiter)), /No installed git executable/)
     throws(() => repositoryTool('git', project, project), /No installed git executable/)
-  } finally { rmSync(f.scratch, { recursive: true, force: true }) }
+  } finally {
+    for (const alias of aliases) unlinkSync(alias)
+    rmSync(f.scratch, { recursive: true, force: true })
+  }
 })
 
 test('repository tools reject project and dependency executable symlinks and select a canonical installed target', (context) => {

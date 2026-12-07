@@ -11,12 +11,13 @@ import type {
   GameIntent,
   JsonObject,
   JsonValue,
+  PlayerText,
   RawGameEvent,
   RawSnapshot,
   TransportAdapter,
   TransportCapabilities,
 } from '@game-agent/contracts'
-import { isJsonObject } from '@game-agent/contracts'
+import { isJsonObject, MCP_IDEMPOTENCY_META_KEY } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 import { systemClock, type Clock } from '@game-agent/ports'
 import { connectMcpSession, type McpConnection, type McpSession, type McpSessionFactory } from './session.ts'
@@ -34,6 +35,10 @@ export interface McpTransportConfig {
   readonly statusTool?: string
   /** Tools that spend resources; duplicates of these must never be retried blindly. */
   readonly resourceConsumingTools?: readonly string[]
+  /** Whether the server deduplicates commands carrying their idempotency key. */
+  readonly honorsIdempotencyKey?: boolean
+  /** Maximum event pages to read in one poll; defaults to 10. */
+  readonly maxPagesPerPoll?: number
   readonly callTimeoutMs: number
   /** Whether the game pauses its clock while the agent thinks (true for some local mods). */
   readonly canPauseGameTime?: boolean
@@ -49,6 +54,19 @@ function asNumber(value: JsonValue | undefined): number | undefined {
   return typeof value === 'number' && Number.isFinite(value) ? value : undefined
 }
 
+function asPlayerText(value: JsonValue | undefined): readonly PlayerText[] | undefined {
+  if (!Array.isArray(value)) return undefined
+  return value.flatMap((item) => {
+    if (!isJsonObject(item)) return []
+    const speaker = asString(item['speaker'])
+    const channel = asString(item['channel'])
+    const text = asString(item['text'])
+    return speaker === undefined || channel === undefined || text === undefined ? [] : [{ speaker, channel, text }]
+  })
+}
+
+const DEFAULT_MAX_PAGES_PER_POLL = 10
+
 /** Transport adapter speaking MCP. */
 export class McpTransportAdapter implements TransportAdapter {
   readonly name = 'mcp'
@@ -58,12 +76,17 @@ export class McpTransportAdapter implements TransportAdapter {
   private session: McpSession | undefined
   private readonly listeners = new Set<(event: RawGameEvent) => void>()
   private eventCursor: JsonValue = null
+  private pendingEvents = false
 
   constructor(config: McpTransportConfig, connect: McpSessionFactory = connectMcpSession) {
+    const maxPagesPerPoll = config.maxPagesPerPoll ?? DEFAULT_MAX_PAGES_PER_POLL
+    if (!Number.isInteger(maxPagesPerPoll) || maxPagesPerPoll < 1) {
+      throw new GameAgentError('maxPagesPerPoll must be a positive integer', 'MCP_CONFIG_INVALID')
+    }
     this.config = config
     this.openSession = connect
     this.capabilities = {
-      honorsIdempotencyKey: false,
+      honorsIdempotencyKey: config.honorsIdempotencyKey ?? false,
       deliversEvents: config.eventsTool !== undefined,
       canPauseGameTime: config.canPauseGameTime ?? false,
     }
@@ -83,13 +106,17 @@ export class McpTransportAdapter implements TransportAdapter {
     const reserved = new Set([this.config.snapshotTool, this.config.eventsTool, this.config.statusTool].filter((name) => name !== undefined))
     const consuming = new Set(this.config.resourceConsumingTools ?? [])
     const tools = await this.require().listTools(signal)
-    return tools
-      .filter((tool) => !reserved.has(tool.name))
-      .map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.inputSchema, consumesResources: consuming.has(tool.name) }))
+    const actions = tools.filter((tool) => !reserved.has(tool.name))
+    const actionNames = new Set(actions.map((tool) => tool.name))
+    const missing = [...consuming].filter((name) => !actionNames.has(name))
+    if (missing.length > 0) {
+      throw new GameAgentError('Configured resource-consuming tools are not exposed by the MCP server: ' + missing.join(', '), 'MCP_RESOURCE_TOOL_NOT_FOUND')
+    }
+    return actions.map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.inputSchema, consumesResources: consuming.has(tool.name) }))
   }
 
   async send(intent: GameIntent, signal?: AbortSignal): Promise<CommandReceipt> {
-    const result = await this.require().callTool(intent.action, intent.args, this.config.callTimeoutMs, signal)
+    const result = await this.require().callTool(intent.action, intent.args, this.config.callTimeoutMs, signal, { [MCP_IDEMPOTENCY_META_KEY]: intent.idempotencyKey })
     const structured = result.structured as JsonValue | undefined
     if (isJsonObject(structured) && typeof structured['receipt'] === 'string') {
       const kind = structured['receipt']
@@ -146,16 +173,35 @@ export class McpTransportAdapter implements TransportAdapter {
   }
 
   async poll(signal?: AbortSignal): Promise<void> {
+    this.pendingEvents = false
     if (this.config.eventsTool === undefined || this.listeners.size === 0) return
-    const result = await this.require().callTool(this.config.eventsTool, { cursor: this.eventCursor }, this.config.callTimeoutMs, signal)
-    const structured = result.structured as JsonValue | undefined
-    if (result.isError || !isJsonObject(structured)) return
-    const events = Array.isArray(structured['events']) ? structured['events'] : []
-    for (const item of events) {
-      const event = this.toRawEvent(item)
-      if (event !== undefined) for (const listener of this.listeners) listener(event)
+    const maxPagesPerPoll = this.config.maxPagesPerPoll ?? DEFAULT_MAX_PAGES_PER_POLL
+    for (let pageIndex = 0; pageIndex < maxPagesPerPoll; pageIndex += 1) {
+      const previousCursor = this.eventCursor
+      const result = await this.require().callTool(this.config.eventsTool, { cursor: previousCursor }, this.config.callTimeoutMs, signal)
+      const structured = result.structured as JsonValue | undefined
+      if (result.isError || !isJsonObject(structured)) return
+      const nextCursor = 'cursor' in structured ? structured['cursor'] ?? null : previousCursor
+      const hasMore = structured['hasMore'] === true
+      if (hasMore && JSON.stringify(nextCursor) === JSON.stringify(previousCursor)) {
+        throw new GameAgentError('The MCP events tool reported more events without advancing its cursor', 'MCP_EVENT_CURSOR_STALLED')
+      }
+      const events = Array.isArray(structured['events']) ? structured['events'] : []
+      for (const item of events) {
+        const event = this.toRawEvent(item)
+        if (event !== undefined) for (const listener of this.listeners) listener(event)
+      }
+      if ('cursor' in structured) this.eventCursor = nextCursor
+      if (!hasMore) return
+      if (pageIndex === maxPagesPerPoll - 1) {
+        this.pendingEvents = true
+        return
+      }
     }
-    if ('cursor' in structured) this.eventCursor = structured['cursor'] ?? null
+  }
+
+  hasPendingEvents(): boolean {
+    return this.pendingEvents
   }
 
   private toRawEvent(item: JsonValue): RawGameEvent | undefined {
@@ -165,6 +211,7 @@ export class McpTransportAdapter implements TransportAdapter {
     if (eventId === undefined || type === undefined) return undefined
     const correlationId = asString(item['correlationId'])
     const settlement = item['settlement'] === 'succeeded' || item['settlement'] === 'failed' ? item['settlement'] : undefined
+    const playerText = asPlayerText(item['playerText'])
     return {
       eventId,
       agentId: this.config.agentId,
@@ -173,6 +220,7 @@ export class McpTransportAdapter implements TransportAdapter {
       fields: isJsonObject(item['fields']) ? item['fields'] : {},
       ...(correlationId === undefined ? {} : { correlationId }),
       ...(settlement === undefined ? {} : { settlement }),
+      ...(playerText === undefined ? {} : { playerText }),
     }
   }
 

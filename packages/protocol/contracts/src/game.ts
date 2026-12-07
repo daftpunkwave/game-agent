@@ -1,7 +1,7 @@
 /**
  * Responsibilities: Define the vocabulary exchanged between a game and the agent runtime: intents, receipts, events, snapshots, and the transport port.
  * Contracts: A receipt is never a result; `accepted` commands settle later through events that carry the same correlation id.
- * Constraints: Type-only module; transports implement `TransportAdapter` and must not leak transport-specific types through it.
+ * Constraints: Shared contracts and wire constants only; transports implement `TransportAdapter` without leaking transport-specific types through it.
  */
 import type { JsonObject, JsonObjectSchema, JsonValue } from './json.ts'
 
@@ -19,6 +19,9 @@ export interface GameIntent {
   /** Deterministic key; only useful when the transport declares `honorsIdempotencyKey`. */
   readonly idempotencyKey: string
 }
+
+/** MCP tools/call metadata key used to carry a game intent's idempotency key. */
+export const MCP_IDEMPOTENCY_META_KEY = 'game-agent/idempotencyKey'
 
 /** Immediate answer of the game to a command. */
 export type CommandReceipt =
@@ -100,4 +103,6 @@ export interface TransportAdapter {
   queryCommand?(correlationId: string, signal?: AbortSignal): Promise<CommandStatus>
   /** Pull pending events for transports without server push; the runtime calls it once per step. */
   poll?(signal?: AbortSignal): Promise<void>
+  /** Whether the last bounded poll left more events for the next step. */
+  hasPendingEvents?(): boolean
 }

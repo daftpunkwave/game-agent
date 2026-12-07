@@ -19,7 +19,7 @@ TransportAdapter ◀──GameIntent── EgressGateway ◀──ProposedComman
 
 | 能力字段 | 含义 | 运行时影响 |
 |---|---|---|
-| `honorsIdempotencyKey` | 服务端按幂等键对指令去重 | 不支持时，凡是消耗资源的指令都绝不自动重发 |
+| `honorsIdempotencyKey` | 服务端按幂等键对指令去重 | MCP 适配器会发送该键；指令不会自动重试 |
 | `deliversEvents` | 服务端主动事件可抵达适配器 | 不支持时，agent 仅通过快照与指令状态查询获取变化 |
 | `canPauseGameTime` | agent 决策期间可暂停游戏时钟 | 仅限本地模组；在线游戏必须依靠规则层应对时敏反应 |
 
@@ -30,7 +30,7 @@ TransportAdapter ◀──GameIntent── EgressGateway ◀──ProposedComman
 
 ### 通过 MCP 提供游戏
 
-`mcp-game-server` 是同一套约定的服务端一侧。游戏实现与协议无关的 `GameService` 端口（动作、可带幂等键的指令、快照、游标之后的事件、指令状态）；绑定层为每个 HTTP 请求服务一个已认证账号。除保留的 `get_state`、`poll_events` 与 `command_status` 外，列出的每个工具都是一个动作。每个请求新建一个无状态 MCP 服务实例，因此客户端重连不需要服务端会话，发送上次的事件游标即可续读。客户端可以在 `_meta["game-agent/idempotencyKey"]` 中发送幂等键；MCP 传输适配器目前还不发送。
+`mcp-game-server` 是同一套约定的服务端一侧。游戏实现与协议无关的 `GameService` 端口（动作、可带幂等键的指令、快照、游标之后的事件、指令状态）；绑定层为每个 HTTP 请求服务一个已认证账号。除保留的 `get_state`、`poll_events` 与 `command_status` 外，列出的每个工具都是一个动作。每个请求新建一个无状态 MCP 服务实例，因此客户端重连不需要服务端会话，发送上次的事件游标即可续读。MCP 传输适配器会将 `GameIntent.idempotencyKey` 放入 `_meta["game-agent/idempotencyKey"]`；只有为确实会去重的游戏配置后，才会声明服务端支持。
 
 `simulated-game-server`（`game-agent sim-server`）以这种方式在回环端口上提供与协议无关的 `simulated-game`，所以 `game-agent run --config examples/simulated-game-server/agent.json` 无需改代码即可游玩：
 
@@ -41,7 +41,7 @@ TransportAdapter ◀──GameIntent── EgressGateway ◀──ProposedComman
 | 账号数据（记忆、人格、skill） | `GET /service/accounts/{id}/data`、`GET\|PUT\|DELETE /service/accounts/{id}/data/{namespace}/{key}` | 服务凭据 |
 | 时钟（倍率、暂停、单步） | `GET\|POST /control/clock` | 控制凭据（可选） |
 
-- **账号。** 账号目录归服务端所有；agent 只持有服务凭据，以 `Authorization: Bearer` 发送，或因 `run` 配置只能写 URL 而以 `?key=` 发送。回执、事件、快照与状态都注明账号，一个账号的关联 id 在另一个账号下读作 `unknown`。
+- **账号。** 账号目录归服务端所有；agent 只持有服务凭据，通过环境变量驱动的 `game.headers` 项发送 `Authorization: Bearer` 请求头，或由不支持请求头的客户端以 `?key=` 发送。回执、事件、快照与状态都注明账号，一个账号的关联 id 在另一个账号下读作 `unknown`。
 - **时间。** 游戏时间在服务端时钟之上按可配置倍率运行，可以暂停与单步推进。回执与事件按共享时钟报告时间（游戏时间放在 `gameTime` 字段），因此不知道游戏在加速的 agent 也能算出正确的截止时间。
 - **可见性。** 快照只含玩家看得到的内容；来袭强度只给粗略档位。`--hidden-view` 额外提供明确标注的 `intel` 视图，用于测试可选裁剪。聊天文本只出现在 `playerText` 中，绝不进入事件字段。
 - **账号数据。** 每条带修订号；`expectedRevision` 使写入成为比较并设置（0 表示“必须不存在”）。数据存在内存中，或在使用 `--data-dir` 时每个账号一个原子替换的文件。

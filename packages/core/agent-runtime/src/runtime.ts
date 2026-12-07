@@ -1,6 +1,7 @@
 /**
  * Responsibilities: Run one agent as a headless game client: connect the transport, route events through ingress, tick the behavior tree, start bounded decisions, and send commands through egress.
- * Contracts: `step()` performs one cycle (poll, reconcile, observe, tick) and reports when it next needs to run; `settle()` awaits all in-flight work for deterministic simulations.
+ * Contracts: `step()` performs one cycle (poll, reconcile, observe, tick) and reports when it next needs to run.
+ *   A bounded transport with pending events triggers another step; `settle()` awaits in-flight work for deterministic simulations.
  * Constraints: Cognition (tree and model) reads only cropped observations and inbox events. Commands are never retried; in-doubt intents fail their node and stay open for review.
  */
 import { ConditionRegistry, TreeRunner, type DecisionSpec, type HandleStatus, type TreeDefinition, type TreeHost } from '@game-agent/behavior-tree'
@@ -131,6 +132,7 @@ export class AgentRuntime {
   /** Run one cycle: poll, reconcile overdue intents, observe, and tick the tree. */
   async step(signal?: AbortSignal): Promise<StepResult> {
     await this.options.transport.poll?.(signal)
+    if (this.options.transport.hasPendingEvents?.()) this.requestWake()
     await this.reconcileOverdue(signal)
     if (this.options.observeEveryStep ?? true) await this.refreshObservation(signal)
     const result = this.runner.tick()

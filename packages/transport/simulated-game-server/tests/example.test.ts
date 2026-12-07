@@ -35,10 +35,15 @@ describe('examples/simulated-game-server', () => {
     expect(validation.ok ? [] : validation.problems).toEqual([])
     for (const [file, accountId] of [['agent.json', 'account-1'], ['agent-2.json', 'account-2']] as const) {
       const config = await readJson(file)
-      const game = config['game'] as Record<string, string>
+      const game = config['game'] as Record<string, unknown>
       expect(config['agentId']).toBe(accountId)
-      expect(new URL(game['url'] as string).pathname).toBe(`/accounts/${accountId}/mcp`)
+      const endpoint = new URL(game['url'] as string)
+      expect(endpoint.pathname).toBe('/accounts/' + accountId + '/mcp')
+      expect(endpoint.searchParams.has('key')).toBe(false)
       expect([game['snapshotTool'], game['eventsTool'], game['statusTool']]).toEqual(['get_state', 'poll_events', 'command_status'])
+      expect(game['headers']).toEqual({ authorization: { env: 'GAME_AGENT_SIM_SERVICE_KEY', prefix: 'Bearer ' } })
+      expect(game['resourceConsumingTools']).toEqual(['upgrade', 'train'])
+      expect(game['honorsIdempotencyKey']).toBe(true)
       expect(config).not.toHaveProperty('model')
     }
   })
@@ -56,10 +61,29 @@ describe('examples/simulated-game-server', () => {
     servers.push(server)
     const validation = validateTreeDefinition(await readJson('tree.json'))
     if (!validation.ok) throw new Error('example tree is invalid')
+    const config = await readJson('agent.json')
+    const game = config['game'] as Record<string, unknown>
+    const configuredHeaders = game['headers'] as Record<string, { env: string; prefix?: string }>
     const trace = new MemoryTraceSink(500)
+    const transport = new McpTransportAdapter({
+      connection: {
+        kind: 'streamable-http',
+        url: server.accountUrl('account-1'),
+        headers: { authorization: (configuredHeaders['authorization']?.prefix ?? '') + credential },
+      },
+      agentId: 'account-1',
+      snapshotTool: 'get_state',
+      eventsTool: 'poll_events',
+      statusTool: 'command_status',
+      resourceConsumingTools: game['resourceConsumingTools'] as string[],
+      honorsIdempotencyKey: game['honorsIdempotencyKey'] as boolean,
+      maxPagesPerPoll: game['maxPagesPerPoll'] as number,
+      callTimeoutMs: 10_000,
+      clock,
+    })
     const runtime = new AgentRuntime({
       agentId: 'account-1',
-      transport: new McpTransportAdapter({ connection: { kind: 'streamable-http', url: `${server.accountUrl('account-1')}?key=${credential}` }, agentId: 'account-1', snapshotTool: 'get_state', eventsTool: 'poll_events', statusTool: 'command_status', callTimeoutMs: 10_000, clock }),
+      transport,
       tree: validation.tree,
       visibility: (await readJson('visibility.json')) as unknown as VisibilityPolicy,
       quota: { dailyTotal: 100 },
@@ -71,6 +95,8 @@ describe('examples/simulated-game-server', () => {
       trace,
     })
     await runtime.start()
+    const actions = await transport.listActions()
+    expect(actions.filter((action) => action.consumesResources).map((action) => action.name).sort()).toEqual(['train', 'upgrade'])
     // account-1 starts with 150 wood: the first session upgrades the farm to level 2 (40 wood, ten minutes), the
     // session after it settles upgrades to level 3 (80 wood, twenty minutes), and the remaining 30 wood is below
     // the tree's threshold, so later sessions gather. Like the agent host, step when work finished, at the tree's

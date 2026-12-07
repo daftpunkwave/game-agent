@@ -5,4 +5,5 @@
  */
 export * from './json.ts'
 export type * from './game.ts'
+export { MCP_IDEMPOTENCY_META_KEY } from './game.ts'
 export type * from './agent.ts'
