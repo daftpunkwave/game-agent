@@ -86,6 +86,8 @@ export interface ConnectionSinks {
   onStateChange?: (state: ConnectionState) => void
   /** Start one fresh physical-carrier attempt before each logical retry. */
   onReconnectRequested?: () => void
+  /** Receive diagnostics unless installation owns them; silent when both callbacks are omitted. */
+  onDiagnostic?: (message: string, error?: unknown) => void
 }
 
 /**
@@ -233,7 +235,9 @@ export class ConnectionController {
           if (!this.isRunning()) return
           if (retryDelay.signal.aborted) continue
         }
-        console.warn(`[connection] connection lost, retry #${String(attempt)}`)
+        this.reportDiagnostic(`[connection] connection lost, retry #${String(attempt)}`)
+        if (!this.isRunning()) return
+        if (this.isRetryInterrupted(immediate)) continue
         if (this.beforeConnect !== undefined) {
           const outcome = await this.refreshCredential(this.beforeConnect)
           if (outcome === 'stopped') return
@@ -295,7 +299,7 @@ export class ConnectionController {
 
       try {
         const host = await Promise.race([
-          waitForReady(ready, this.config, ac.signal),
+          waitForReady(ready, this.config, ac.signal, message => { this.reportDiagnostic(message) }),
           sourceLost,
         ])
         if (ac.signal.aborted) throw new Error('generation aborted during readiness handshake')
@@ -343,12 +347,22 @@ export class ConnectionController {
     if (!failed) return 'ready'
     if (failure instanceof ConnectionRejectedError) {
       this.running = false
-      console.warn(`[connection] credential rejected; stopping: ${failure.message}`)
+      this.reportDiagnostic(`[connection] credential rejected; stopping: ${failure.message}`)
       this.emitState('rejected')
       return 'stopped'
     }
-    console.warn('[connection] credential refresh failed:', failure)
+    this.reportDiagnostic('[connection] credential refresh failed:', failure)
     return 'failed'
+  }
+
+  /** Send diagnostics through the embedding client without affecting reconnect behavior. */
+  private reportDiagnostic(message: string, error?: unknown): void {
+    const onDiagnostic = this.sinks.onDiagnostic
+    if (onDiagnostic === undefined) return
+    this.callSink(() => {
+      if (error === undefined) onDiagnostic(message)
+      else onDiagnostic(message, error)
+    })
   }
 
   /** Deduplicated state emission (sink isolation applies). */
@@ -373,15 +387,16 @@ function waitForReady<T>(
   ready: Promise<T>,
   config: Required<ConnectionRecoveryConfig>,
   signal: AbortSignal,
+  reportDiagnostic: (message: string) => void,
 ): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     let settled = false
     const warning = setTimeout(() => {
-      console.warn(`[connection] generation is still not ready after ${String(config.generationReadyWarnMs)}ms`)
+      reportDiagnostic(`[connection] generation is still not ready after ${String(config.generationReadyWarnMs)}ms`)
     }, config.generationReadyWarnMs)
     const timeout = setTimeout(() => {
       const error = new Error(`connection generation was not ready within ${String(config.generationReadyTimeoutMs)}ms`)
-      console.warn(`[connection] ${error.message}; cancelling generation`)
+      reportDiagnostic(`[connection] ${error.message}; cancelling generation`)
       finish({ error })
     }, config.generationReadyTimeoutMs)
     const aborted = (): void => {

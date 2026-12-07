@@ -17,6 +17,87 @@ function quietWarnings(): () => void {
 }
 
 describe('beforeConnect credential refresh', () => {
+  it('pauses an automatic retry when its diagnostic callback takes the network offline', async () => {
+    vi.useFakeTimers()
+    const source = new FakeGenerationSource()
+    const beforeConnect = vi.fn<ConnectionBeforeConnect>(async () => undefined)
+    const states: ConnectionState[] = []
+    const onDiagnostic = vi.fn(() => {
+      if (onDiagnostic.mock.calls.length === 1) controller.setNetworkAvailable(false)
+    })
+    const controller = new ConnectionController(source.source, {
+      onDiagnostic,
+      onStateChange: state => states.push(state),
+    }, FAST, beforeConnect)
+    controller.start()
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      expect(source.activeCount).toBe(1)
+      source.fail(new Error('socket dropped'))
+      await vi.advanceTimersByTimeAsync(80)
+      expect(onDiagnostic).toHaveBeenCalledOnce()
+      expect(beforeConnect).not.toHaveBeenCalled()
+      expect(source.activeCount).toBe(0)
+      expect(states).toEqual(['connected', 'connecting', 'disconnected'])
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(beforeConnect).not.toHaveBeenCalled()
+      expect(source.activeCount).toBe(0)
+
+      controller.setNetworkAvailable(true)
+      await vi.advanceTimersByTimeAsync(40)
+      expect(beforeConnect).toHaveBeenCalledOnce()
+      expect(source.activeCount).toBe(1)
+      expect(states.at(-1)).toBe('connected')
+    } finally {
+      controller.stop()
+      await vi.advanceTimersByTimeAsync(0)
+      vi.useRealTimers()
+    }
+  })
+
+  it('does not refresh credentials when the retry diagnostic stops the controller', async () => {
+    const source = new FakeGenerationSource()
+    const beforeConnect = vi.fn<ConnectionBeforeConnect>(async () => undefined)
+    let controller: ConnectionController
+    const onDiagnostic = vi.fn(() => { controller.stop() })
+    controller = new ConnectionController(source.source, { onDiagnostic }, FAST, beforeConnect)
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(source.activeCount).toBe(1) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(onDiagnostic).toHaveBeenCalledOnce() })
+      await vi.waitFor(() => { expect(source.activeCount).toBe(0) })
+      expect(beforeConnect).not.toHaveBeenCalled()
+    } finally {
+      controller.stop()
+    }
+  })
+
+  it('routes reconnect and refresh failures to the diagnostic sink without writing to the console', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const source = new FakeGenerationSource()
+    const refreshError = new Error('host unreachable')
+    let controller: ConnectionController
+    const onDiagnostic = vi.fn<(message: string, error?: unknown) => void>(() => {
+      if (onDiagnostic.mock.calls.length === 2) controller.stop()
+    })
+    controller = new ConnectionController(source.source, { onDiagnostic }, FAST, async () => {
+      throw refreshError
+    })
+    controller.start()
+    try {
+      await vi.waitFor(() => { expect(source.activeCount).toBe(1) })
+      source.fail(new Error('socket dropped'))
+      await vi.waitFor(() => { expect(onDiagnostic).toHaveBeenCalledTimes(2) })
+      expect(onDiagnostic).toHaveBeenNthCalledWith(1, '[connection] connection lost, retry #1')
+      expect(onDiagnostic).toHaveBeenNthCalledWith(2, '[connection] credential refresh failed:', refreshError)
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      controller.stop()
+      warnSpy.mockRestore()
+    }
+  })
+
   it('is not awaited before the first attempt and runs once before each retry, ahead of the carrier reconnect', async () => {
     const restore = quietWarnings()
     const source = new FakeGenerationSource()
@@ -42,7 +123,7 @@ describe('beforeConnect credential refresh', () => {
   })
 
   it('retries with backoff when the refresh fails for an ordinary reason, without opening an attempt', async () => {
-    const restore = quietWarnings()
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const source = new FakeGenerationSource()
     const states: ConnectionState[] = []
     let refreshes = 0
@@ -62,9 +143,10 @@ describe('beforeConnect credential refresh', () => {
       expect(refreshes).toBe(3)
       expect(carrierAttempts).toBe(1)
       expect(states).toEqual(['connected', 'connecting', 'connected'])
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       controller.stop()
-      restore()
+      warnSpy.mockRestore()
     }
   })
 

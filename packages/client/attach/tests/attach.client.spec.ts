@@ -16,7 +16,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
-import { afterEach, describe, expect, it } from 'vitest'
+import type { SessionId } from '@game-agent/session/types'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { connectToHost, parseAccessUrl } from '../src/connect.ts'
 
 const FIXTURE = fileURLToPath(new URL('./host-profile.host.ts', import.meta.url))
 const PACKAGE_DIR = fileURLToPath(new URL('..', import.meta.url))
@@ -142,6 +144,92 @@ describe('game-agent attach against a running host profile', () => {
     expect(run.stderr()).toBe('')
     // The host keeps running after the client leaves.
     expect(host.process.exitCode).toBeNull()
+  }, HOST_READY_MS + RUN_MS)
+
+  it('waits for every queued message before exiting when idle', async () => {
+    const host = await bootHost({ sequence: ['success', 'success', 'success'], successText: 'queued message completed' })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    run.child.stdin.write('first\nsecond\nthird\n')
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+
+    expect(await run.exited).toBe(0)
+    const events = parsed(run.lines)
+    expect(events.filter(event => event['type'] === 'status' && event['phase'] === 'turn_end')).toHaveLength(3)
+    expect(events.filter(event => event['type'] === 'user').map(event => event['text'])).toEqual(['first', 'second', 'third'])
+  }, HOST_READY_MS + RUN_MS)
+
+  it('does not wait forever when a queued message is removed before its turn', async () => {
+    const host = await bootHost({
+      sequence: ['slow_success'], successText: 'x'.repeat(100), chunkSize: 1, chunkDelayMs: 15,
+    })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('first turn\n')
+    await run.waitFor(line => line.includes('"phase":"turn_start"'))
+
+    const control = await connectToHost(parseAccessUrl(host.tokenUrl), { interactions: 'none' })
+    cleanups.push(() => control.close())
+    const session = parsed(run.lines).find(event => event['type'] === 'session')
+    if (typeof session?.['sessionId'] !== 'string') throw new Error('attach emitted no Session ID')
+    const sessionId = session['sessionId'] as SessionId
+    run.child.stdin.write('removed before its turn\n')
+
+    await vi.waitFor(async () => {
+      const state = await control.ctx.remote.session.state({ sessionId })
+      if (!state.ok) throw state.error
+      expect(state.value.queue?.some(item => item.content.some(block => JSON.stringify(block).includes('removed before its turn')))).toBe(true)
+    })
+    const state = await control.ctx.remote.session.state({ sessionId })
+    if (!state.ok) throw state.error
+    const queued = state.value.queue?.find(item => item.content.some(block => JSON.stringify(block).includes('removed before its turn')))
+    if (queued === undefined) throw new Error('queued test message disappeared before removal')
+    const removed = await control.ctx.remote.session.updateQueue({ sessionId, itemId: queued.id, action: { kind: 'remove' } })
+    expect(removed.ok).toBe(true)
+
+    await vi.waitFor(() => { expect(run.child.exitCode).not.toBeNull() }, { timeout: 5_000 })
+    expect(await run.exited).toBe(1)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('returns a non-zero exit code when the turn fails', async () => {
+    const host = await bootHost({ sequence: ['auth_error'] })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('this turn fails\n')
+
+    const exitCode = await run.exited
+    const events = parsed(run.lines)
+    expect(events.at(-1)).toMatchObject({ type: 'status', phase: 'turn_end', reason: { kind: 'error' } })
+    expect(exitCode).toBe(1)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('does not use a failed turn from before attach as the waited-for turn result', async () => {
+    const host = await bootHost({ sequence: ['auth_error'] })
+    const first = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await first.waitFor(line => line.includes('"phase":"attached"'))
+    first.child.stdin.write('this earlier turn fails\n')
+    expect(await first.exited).toBe(1)
+    const session = parsed(first.lines).find(event => event['type'] === 'session')
+    if (typeof session?.['sessionId'] !== 'string') throw new Error('attach emitted no Session ID')
+
+    const replay = runAttach([host.tokenUrl, '--session', session['sessionId'], '--json', '--exit-on-idle'])
+    replay.child.stdin.on('error', () => undefined)
+    await replay.waitFor(line => line.includes('"phase":"attached"'))
+    replay.child.stdin.write('/detach\n')
+    expect(await replay.exited).toBe(0)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('sends ordinary lines beginning with answer shortcuts when no request is pending', async () => {
+    const host = await bootHost({ sequence: ['success', 'success', 'success', 'success'], successText: 'message received' })
+    const run = runAttach([host.tokenUrl, '--new', '--no-answer', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('y please continue\nn = 5 is fine\na quick question about the map\nhello\n')
+
+    expect(await run.exited).toBe(0)
+    const events = parsed(run.lines)
+    expect(events.filter(event => event['type'] === 'user').map(event => event['text'])).toEqual([
+      'y please continue', 'n = 5 is fine', 'a quick question about the map', 'hello',
+    ])
+    expect(events.filter(event => event['type'] === 'error')).toEqual([])
   }, HOST_READY_MS + RUN_MS)
 
   it('shows a forwarded approval and runs the tool once the terminal approves it', async () => {

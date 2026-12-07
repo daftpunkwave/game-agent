@@ -4,8 +4,8 @@
  *   hand on a passive connection). Each generation starts with a snapshot; events whose `seq` is at or below the
  *   highest delivered `seq` are skipped, and when the snapshot starts after a gap the missing events are paged back
  *   with `session/events` (at most `MAX_BACKFILL_EVENTS`; beyond that a `gap` is reported). `onEvent` receives events
- *   in `seq` order; `onAttached` fires once per generation with whether it is the first. A `session/not-found`
- *   failure throws `AttachError` with exit code 4. The returned handle stops following.
+ *   in `seq` order; `onAttached` fires once per generation, and optional `onSnapshot` fires after its records deliver.
+ *   A `session/not-found` failure throws `AttachError` with exit code 4. The returned handle stops following.
  * Constraints: Live assistant stream fragments are not requested: only committed events are delivered, so a retried
  *   attempt never shows. The follow is passive (`activate` is not set) and does not wake the Session.
  */
@@ -30,6 +30,8 @@ export interface FollowHandlers {
   onEvent(event: SessionWireEvent): void
   /** A generation opened: `first` for the first one; `cursor` is the log cut its snapshot covered. */
   onAttached(info: { readonly first: boolean; readonly cursor: number; readonly cwd?: string }): void
+  /** The opening snapshot's records have been delivered. */
+  onSnapshot?(): void
   /** Events between two `seq` values could not be paged back. */
   onGap(afterSeq: number, beforeSeq: number): void
   /** The current generation was lost and a replacement is being opened. */
@@ -111,6 +113,7 @@ export function followSession(ctx: Context, sessionId: SessionId, handlers: Foll
     if (!first && firstSeq !== undefined && firstSeq > delivered + 1) await backfill(firstSeq, frame.cursor, signal)
     handlers.onAttached({ first, cursor: frame.cursor, ...frame.header.cwd === undefined ? {} : { cwd: frame.header.cwd } })
     for (const event of events) deliver(event)
+    handlers.onSnapshot?.()
     // An empty snapshot after events were delivered still covers them up to its cursor.
   }
 

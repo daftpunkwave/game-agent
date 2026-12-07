@@ -33,6 +33,7 @@ send it messages, and answer its approvals and questions.
 
 The host's access URL comes from <url>, then GAME_AGENT_ATTACH_URL, then the
 access file the host writes ($GAME_AGENT_HOME/attach/<profile>.url).
+game-agent attach requires the host root path; path prefixes are unsupported.
 
 options:
   --list                   list the sessions on the host and exit
@@ -43,19 +44,21 @@ options:
   --no-answer              observe only; leave approvals and questions to other clients
   --exit-on-idle           exit once a turn ends with nothing pending (for scripts)
   --profile <name>         access file to read (default: host)
-  --reconnect-timeout <s>  give up after this many seconds without the host (default: 60)
+  --reconnect-timeout <s>  bound connection/state waits and queued-input detach grace (default: 60)
   -h, --help               show this help
 
 input lines:
   <text>             send a message (queued while the session is busy)
   /steer <text>      steer the current turn
   /cancel            cancel the current turn
-  y <ref> | n <ref>  approve or reject an approval (y alone answers the oldest)
+  y <ref> | n <ref>  approve or reject an approval (y/n alone answers the oldest)
   a <ref> <answer>   answer a question: option numbers or text, ';' between parts
   /pending           list pending approvals and questions
   /detach            disconnect; the host and session keep running
+  unmatched y/n/a lines are sent as messages
 
-exit codes: 0 done, 2 usage, 3 host unreachable or token rejected,
+exit codes: 0 done, 1 waited-for turn did not complete with --exit-on-idle or unexpected failure, 2 usage,
+3 host unreachable or token rejected,
 4 session not found, 5 disconnected longer than --reconnect-timeout
 `
 

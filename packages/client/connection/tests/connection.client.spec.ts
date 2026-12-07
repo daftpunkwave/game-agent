@@ -74,8 +74,7 @@ describe('connection lifecycle', () => {
       }
 
       expect(reconnectRequested).toHaveBeenCalledTimes(6)
-      expect(warnSpy).toHaveBeenCalledTimes(6)
-      expect(warnSpy).toHaveBeenLastCalledWith('[connection] connection lost, retry #6')
+      expect(warnSpy).not.toHaveBeenCalled()
       expect(states).toEqual(['connecting'])
       await vi.advanceTimersByTimeAsync(60_000)
       expect(calls).toBe(19)
@@ -211,8 +210,7 @@ describe('connection lifecycle', () => {
         'connecting',
         'connected',
       ])
-      expect(warnSpy).toHaveBeenCalledOnce()
-      expect(warnSpy).toHaveBeenCalledWith('[connection] connection lost, retry #1')
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       controller.stop()
       randomSpy.mockRestore()
@@ -289,9 +287,7 @@ describe('connection lifecycle', () => {
     try {
       await vi.advanceTimersByTimeAsync(0)
       expect(calls).toBe(2)
-      expect(warnSpy.mock.calls.map(([message]) => String(message))).toEqual([
-        '[connection] connection lost, retry #1',
-      ])
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       controller.stop()
       randomSpy.mockRestore()
@@ -405,11 +401,7 @@ describe('connection lifecycle', () => {
       expect(calls).toBe(4)
       expect(states.at(-1)).toBe('connecting')
       expect(reconnectRequested).toHaveBeenCalledTimes(3)
-      expect(warnSpy.mock.calls.map(([message]) => String(message))).toEqual([
-        '[connection] connection lost, retry #1',
-        '[connection] connection lost, retry #2',
-        '[connection] connection lost, retry #1',
-      ])
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       controller.stop()
       randomSpy.mockRestore()
@@ -606,13 +598,13 @@ describe('connection lifecycle', () => {
       await vi.advanceTimersByTimeAsync(20)
       expect(connected).toBe(0)
       expect(source.activeCount).toBe(1)
-      expect(warnSpy).toHaveBeenCalledWith('[connection] generation is still not ready after 20ms')
+      expect(warnSpy).not.toHaveBeenCalled()
       source.releaseReady()
       await vi.advanceTimersByTimeAsync(100)
       expect(connected).toBe(1)
       expect(source.activeCount).toBe(1)
       expect(vi.getTimerCount()).toBe(0)
-      expect(warnSpy).toHaveBeenCalledTimes(1)
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       controller.stop()
       warnSpy.mockRestore()
@@ -646,16 +638,12 @@ describe('connection lifecycle', () => {
       await vi.advanceTimersByTimeAsync(100)
       expect(signals[0]?.aborted).toBe(true)
       expect(signals[0]?.reason).toMatchObject({ message: 'connection generation was not ready within 100ms' })
-      const warnings = generationReadyWarnMs <= 100
-        ? [[`[connection] generation is still not ready after ${String(generationReadyWarnMs)}ms`]]
-        : []
-      warnings.push(['[connection] connection generation was not ready within 100ms; cancelling generation'])
-      expect(warnSpy.mock.calls).toEqual(warnings)
+      expect(warnSpy).not.toHaveBeenCalled()
       report[0]!({ home: '/stale' })
       await vi.advanceTimersByTimeAsync(1_000)
       expect(signals).toHaveLength(1)
       expect(connected).not.toHaveBeenCalled()
-      expect(warnSpy.mock.calls).toEqual(warnings)
+      expect(warnSpy).not.toHaveBeenCalled()
       cleanup.resolve(undefined)
       await vi.advanceTimersByTimeAsync(5)
       expect(signals).toHaveLength(2)
@@ -695,8 +683,7 @@ describe('connection lifecycle', () => {
       expect(source.activeCount).toBe(action === 'stop' ? 0 : 1)
       expect(connected).toHaveBeenCalledTimes(action === 'stop' ? 0 : 1)
       expect(vi.getTimerCount()).toBe(0)
-      expect(warnSpy.mock.calls.some(([message]) => String(message).includes('still not ready'))).toBe(false)
-      expect(warnSpy.mock.calls.some(([message]) => String(message).includes('cancelling generation'))).toBe(false)
+      expect(warnSpy).not.toHaveBeenCalled()
     } finally {
       controller.stop()
       await vi.advanceTimersByTimeAsync(0)

@@ -6,6 +6,7 @@ import { Context } from '@game-agent/kernel'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   apply,
+  installConnection,
   type ClientConnectionRpc,
   type ClientTransportHooks,
   type ConnectionGenerationSource,
@@ -75,6 +76,56 @@ async function mount(recovery?: ConnectionRecoveryConfig): Promise<ConnectionHan
 }
 
 describe('connection client apply', () => {
+  it('routes installed connection diagnostics to the supplied sink', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const onDiagnostic = vi.fn<(message: string, error?: unknown) => void>()
+    const ctx = new Context()
+    installConnection(ctx, {
+      onDiagnostic,
+      recovery: { backoffBaseMs: 10, backoffFactor: 1, backoffMaxMs: 10 },
+    })
+    const handle = ctx.get('connection') as ConnectionHandle
+    const source = new GenerationProbe()
+    handle.registerGenerationSource(source.source)
+    const loop = handle.start({})
+    try {
+      await vi.waitFor(() => { expect(handle.generation.getSnapshot()?.host.home).toBe('/h') })
+      source.end()
+      await vi.waitFor(() => {
+        expect(onDiagnostic).toHaveBeenCalledWith('[connection] connection lost, retry #1')
+      })
+      expect(warnSpy).not.toHaveBeenCalled()
+    } finally {
+      loop.stop()
+      warnSpy.mockRestore()
+    }
+  })
+
+  it.each([true, false])('defines diagnostic ownership when an installation sink is present: %s', async (installed) => {
+    vi.useFakeTimers()
+    const installationDiagnostic = vi.fn<(message: string, error?: unknown) => void>()
+    const startDiagnostic = vi.fn<(message: string, error?: unknown) => void>()
+    const ctx = new Context()
+    installConnection(ctx, installed ? { onDiagnostic: installationDiagnostic } : {})
+    const handle = ctx.get('connection') as ConnectionHandle
+    const source = installGeneration(handle)
+    const loop = handle.start({ onDiagnostic: startDiagnostic }, {
+      backoffBaseMs: 10, backoffMaxMs: 10,
+    })
+    try {
+      await vi.advanceTimersByTimeAsync(0)
+      source.end()
+      await vi.advanceTimersByTimeAsync(10)
+      const owner = installed ? installationDiagnostic : startDiagnostic
+      const inactive = installed ? startDiagnostic : installationDiagnostic
+      expect(owner).toHaveBeenCalledExactlyOnceWith('[connection] connection lost, retry #1')
+      expect(inactive).not.toHaveBeenCalled()
+    } finally {
+      loop.stop()
+      await vi.advanceTimersByTimeAsync(0)
+    }
+  })
+
   it('uses Host-synced timing when Gateway starts without overrides', async () => {
     vi.useFakeTimers()
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
@@ -89,6 +140,7 @@ describe('connection client apply', () => {
       await vi.advanceTimersByTimeAsync(20)
       expect(signals[0]?.aborted).toBe(true)
       expect(handle.state.getSnapshot()).toBe('connecting')
+      expect(warnSpy).toHaveBeenCalledWith('%s', '[connection] connection generation was not ready within 20ms; cancelling generation')
       await vi.advanceTimersByTimeAsync(10)
       expect(signals).toHaveLength(2)
     } finally {
