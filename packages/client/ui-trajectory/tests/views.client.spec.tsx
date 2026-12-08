@@ -715,7 +715,7 @@ describe('tab switching in ConversationRoot', () => {
     const b = await bench()
     mount(b)
     fireEvent.click(screen.getByRole('tab', { name: 'Execution trace' }))
-    const plot = screen.getByLabelText('时间线概览；水平拖动可聚焦事件')
+    const plot = screen.getByRole('group', { name: /时间线概览/ })
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
       toJSON: () => ({}),
@@ -743,11 +743,80 @@ describe('tab switching in ConversationRoot', () => {
       .toBe('outside')
   })
 
+  it('selects, adjusts, and clears a timeline range with keyboard input', async () => {
+    const b = await bench()
+    const view = mount(b)
+    fireEvent.click(screen.getByRole('tab', { name: 'Execution trace' }))
+    const plot = screen.getByRole('group', { name: /时间线概览/ })
+    const status = plot.querySelector<HTMLElement>('[aria-live="polite"]')
+    fireEvent.focus(plot)
+
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    fireEvent.keyDown(plot, { key: ' ' })
+    const startAnnouncement = status?.textContent
+    fireEvent.keyDown(plot, { key: ' ', repeat: true })
+    fireEvent.keyDown(plot, { key: 'Enter', repeat: true })
+    expect(status?.textContent).toBe(startAnnouncement)
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    fireEvent.keyDown(plot, { key: ' ' })
+
+    const selectedIndexes = () => Array.from(
+      view.container.querySelectorAll<HTMLElement>(
+        '[data-timeline-span][data-selected="true"]',
+      ),
+      span => Number(span.dataset.timelineRecordIndex),
+    ).sort((left, right) => left - right)
+    const keyboardSelection = selectedIndexes()
+    const keyboardRangeStyle = view.container.querySelector<HTMLElement>(
+      '[style*="--trajectory-selection-left"]',
+    )?.style
+    const rangeStartX = Number.parseFloat(
+      keyboardRangeStyle?.getPropertyValue('--trajectory-selection-left') ?? '0',
+    )
+    const rangeWidth = Number.parseFloat(
+      keyboardRangeStyle?.getPropertyValue('--trajectory-selection-width') ?? '0',
+    )
+    expect(status?.textContent).toContain('已选范围')
+    expect(keyboardRangeStyle).not.toBeUndefined()
+    expect(view.container.querySelector('tr[data-timeline-focus]')).not.toBeNull()
+
+    fireEvent.keyDown(plot, { key: 'Escape' })
+    expect(status?.textContent).toBe('已清除范围')
+    expect(view.container.querySelector('tr[data-timeline-focus]')).toBeNull()
+
+    vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
+      toJSON: () => ({}),
+    })
+    fireEvent.pointerDown(plot, { button: 0, clientX: rangeStartX, pointerId: 1 })
+    fireEvent.pointerMove(plot, { clientX: rangeStartX + rangeWidth, pointerId: 1 })
+    fireEvent.pointerUp(plot, { clientX: rangeStartX + rangeWidth, pointerId: 1 })
+    expect(selectedIndexes()).toEqual(keyboardSelection)
+
+    fireEvent.focus(plot)
+    fireEvent.keyDown(plot, { key: ' ' })
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    fireEvent.keyDown(plot, { key: ' ' })
+    const adjustedSelection = selectedIndexes()
+    expect(adjustedSelection).not.toEqual(keyboardSelection)
+
+    fireEvent.keyDown(plot, { key: ' ' })
+    fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    fireEvent.blur(plot)
+    expect(selectedIndexes()).toEqual(adjustedSelection)
+    expect(status?.textContent).toContain('已选范围')
+
+    fireEvent.focus(plot)
+    fireEvent.keyDown(plot, { key: 'Escape' })
+    expect(status?.textContent).toBe('已清除范围')
+    expect(view.container.querySelector('tr[data-timeline-focus]')).toBeNull()
+  })
+
   it('clicking a timeline block clears the range, selects the record, and opens its inspector', async () => {
     const b = await bench()
     const view = mount(b)
     fireEvent.click(screen.getByRole('tab', { name: 'Execution trace' }))
-    const plot = screen.getByLabelText('时间线概览；水平拖动可聚焦事件')
+    const plot = screen.getByRole('group', { name: /时间线概览/ })
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
       toJSON: () => ({}),
@@ -889,7 +958,7 @@ describe('timeline projection', () => {
 
     const boundary = screen.getByLabelText('Load earlier history')
     expect(boundary.getAttribute('data-earlier-history')).not.toBeNull()
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
     fireEvent.pointerMove(plot, { clientX: 50, pointerId: 1 })
     expect(view.container.querySelector('[data-timeline-hover-line]')).toBeTruthy()
     fireEvent.pointerEnter(boundary)
@@ -925,7 +994,7 @@ describe('timeline projection', () => {
         onRangeChange={vi.fn()}
       />,
     )
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 44, y: 0, left: 44, top: 0, right: 144, bottom: 50, width: 100, height: 50,
       toJSON: () => ({}),
@@ -992,7 +1061,7 @@ describe('timeline projection', () => {
         onRangeChange={onRangeChange}
       />,
     )
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
     expect(screen.getByLabelText('Load earlier history')).toBeTruthy()
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
@@ -1023,7 +1092,7 @@ describe('timeline projection', () => {
         onRangeChange={onRangeChange}
       />,
     )
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
 
     fireEvent.pointerDown(plot, { button: 2, clientX: 50, pointerId: 1 })
     expect(fireEvent.contextMenu(plot)).toBe(false)
@@ -1042,7 +1111,7 @@ describe('timeline projection', () => {
         onRangeChange={onRangeChange}
       />,
     )
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
       toJSON: () => ({}),
@@ -1072,7 +1141,7 @@ describe('timeline projection', () => {
         onRangeChange={onRangeChange}
       />,
     )
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
       toJSON: () => ({}),
@@ -1122,7 +1191,7 @@ describe('timeline projection', () => {
         onRangeChange={onRangeChange}
       />,
     )
-    const plot = screen.getByLabelText('Timeline overview; drag horizontally to focus events')
+    const plot = screen.getByRole('group', { name: /Timeline overview/ })
     vi.spyOn(plot, 'getBoundingClientRect').mockReturnValue({
       x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
       toJSON: () => ({}),

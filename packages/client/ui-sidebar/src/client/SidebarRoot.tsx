@@ -23,7 +23,8 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import clsx from 'clsx'
 import {
   BrandMark, IconAppsAddOutlineRegular, IconNewChatOutlineMedium, IconNewChatOutlineRegular,
-  IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop, Menu, ShortcutKeys, Toast,
+  IconCopyOutlineRegular, IconPanelLeftOutlineRegular, IconPinFillRegular, focusWithoutRing, isBehindModal, isDarwinDesktop,
+  Menu, ShortcutKeys, Toast,
   Tooltip, useModalLayer, writeClipboard,
 } from '@game-agent/client-ui-primitives'
 import type { InjectFace, PropsRenderFactories, PropsRenderSlots, PropsRuntime } from '@game-agent/client-ui-slots'
@@ -238,7 +239,8 @@ export function SidebarRoot({
 
   const buildVersion = localBuildVersion()
   // The local-build fallbacks copy the badge text; the brand button below
-  // skips New Session for clicks inside them. The click still bubbles, so
+  // skips New Session for clicks inside them. A separate button exposes the
+  // same copy action to keyboard users. The click still bubbles, so
   // document-level outside-click listeners see it.
   // Each successful copy bumps the key so a repeated copy replays the toast.
   const [copiedToast, setCopiedToast] = useState<number | null>(null)
@@ -327,22 +329,44 @@ export function SidebarRoot({
               </span>
             </span>
           )
-          return darwinDesktop || !canStartSession
-            ? <span className={clsx(css.brand, css.wide)}>{identity}</span>
-            : (
-              <button
-                type="button"
-                className={clsx(css.brand, css.wide)}
-                aria-label={t('session.new.label')}
-                aria-keyshortcuts={newShortcut?.aria}
-                onClick={(event) => {
-                  if ((event.target as Element).closest('[data-copy-version]') !== null) return
-                  openNewSession()
-                }}
-              >
-                {identity}
-              </button>
-            )
+          return (
+            <span className={css.brandControls}>
+              {darwinDesktop || !canStartSession
+                ? <span className={clsx(css.brand, css.wide)}>{identity}</span>
+                : (
+                  <button
+                    type="button"
+                    className={clsx(css.brand, css.wide)}
+                    aria-label={t('session.new.label')}
+                    aria-keyshortcuts={newShortcut?.aria}
+                    onClick={(event) => {
+                      if ((event.target as Element).closest('[data-copy-version]') !== null) return
+                      openNewSession()
+                    }}
+                  >
+                    {identity}
+                  </button>
+                )}
+              {buildVersion !== undefined && (
+                <Tooltip
+                  label={t('version.copy', { version: buildVersion })}
+                  delayMs={500}
+                  side={captionTooltipSide}
+                  portal={drawer}
+                >
+                  <button
+                    type="button"
+                    className={clsx(css.iconButton, css.copyVersionAction)}
+                    aria-label={t('version.copy', { version: buildVersion })}
+                    aria-keyshortcuts="Enter Space"
+                    onClick={copyVersion(buildVersion)}
+                  >
+                    <IconCopyOutlineRegular size={14} />
+                  </button>
+                </Tooltip>
+              )}
+            </span>
+          )
         })()}
         {!darwinDesktop && toggle}
       </div>

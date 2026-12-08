@@ -314,6 +314,7 @@ describe('SidebarRoot shell', () => {
       .mockResolvedValueOnce(undefined)
       .mockRejectedValueOnce(new Error('denied'))
       .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce(undefined)
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     const startSession = vi.fn()
     const trackEntryClick = vi.fn<SidebarRootComponentProps['trackEntryClick']>()
@@ -346,6 +347,16 @@ describe('SidebarRoot shell', () => {
     await act(async () => { fireEvent.click(screen.getByText('1.2.3-abcdef0')) })
     expect(copiedToasts()).toEqual([])
 
+    const keyboardCopy = screen.getByRole('button', { name: 'Copy version 1.2.3-abcdef0' })
+    expect(keyboardCopy.tagName).toBe('BUTTON')
+    expect(keyboardCopy.getAttribute('aria-keyshortcuts')).toBe('Enter Space')
+    keyboardCopy.focus()
+    expect(document.activeElement).toBe(keyboardCopy)
+    // A native button supplies Enter/Space activation in browsers.
+    await act(async () => { fireEvent.click(keyboardCopy) })
+    expect(writeText).toHaveBeenLastCalledWith('1.2.3-abcdef0')
+    expect(startSession).not.toHaveBeenCalled()
+
     // The fallback mark copies too, and its click still reaches document.
     const documentClick = vi.fn()
     document.addEventListener('click', documentClick)
@@ -353,7 +364,7 @@ describe('SidebarRoot shell', () => {
     await act(async () => { fireEvent.click(mark) })
     document.removeEventListener('click', documentClick)
     expect(documentClick).toHaveBeenCalledOnce()
-    expect(writeText).toHaveBeenCalledTimes(3)
+    expect(writeText).toHaveBeenCalledTimes(4)
     expect(copiedToasts()).toEqual(['Version copied'])
     expect(startSession).not.toHaveBeenCalled()
     // Copying the version is not a New Session click.
