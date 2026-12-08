@@ -357,15 +357,41 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
   const activeRange = draft ?? range
   const clampToDomain = (time: number): number =>
     Math.min(domainStart + domainDuration, Math.max(domainStart, time))
+  const formatKeyboardTime = (time: number): string => mode === 'sequence'
+    ? t('timeline.operationPosition', {
+      position: String(Number((time - model!.start).toFixed(2))),
+    })
+    : formatTimelineOffset(time - model!.start, t)
   const formatKeyboardRange = (nextRange: TrajectoryTimeRange): string =>
     t('timeline.selectedRange', {
-      start: formatTimelineOffset(nextRange.start - model!.start, t),
-      end: formatTimelineOffset(nextRange.end - model!.start, t),
+      start: formatKeyboardTime(nextRange.start),
+      end: formatKeyboardTime(nextRange.end),
     })
   const formatKeyboardPosition = (time: number): string =>
     t('timeline.keyboardPosition', {
-      time: formatTimelineOffset(time - domainStart, t),
+      time: formatKeyboardTime(time),
     })
+  useEffect(() => {
+    if (trackRef.current !== document.activeElement) return
+    const cursor = keyboardTimeRef.current
+    const anchor = keyboardAnchorRef.current
+    if (cursor === null && anchor === null) return
+    const nextCursor = clampToDomain(cursor ?? anchor!)
+    const nextAnchor = anchor === null ? null : clampToDomain(anchor)
+    keyboardTimeRef.current = nextCursor
+    if (nextAnchor !== null) keyboardAnchorRef.current = nextAnchor
+    setHover({
+      fraction: (nextCursor - domainStart) / domainDuration,
+      recordIndex: null,
+    })
+    if (nextAnchor !== null) {
+      const nextRange = orderedRange(nextAnchor, nextCursor)
+      setDraft(nextRange)
+      setKeyboardAnnouncement(formatKeyboardRange(nextRange))
+    } else {
+      setKeyboardAnnouncement(formatKeyboardPosition(nextCursor))
+    }
+  }, [domainDuration, domainStart, model, t])
   useEffect(() => {
     const root = rootRef.current
     if (root === null) return
@@ -439,9 +465,9 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
     return Number.isFinite(index) ? index : null
   }
 
-  const commit = (nextRange: TrajectoryTimeRange) => {
+  const commit = (nextRange: TrajectoryTimeRange, keyboardEndpoint = nextRange.end) => {
     keyboardAnchorRef.current = null
-    keyboardTimeRef.current = nextRange.end
+    keyboardTimeRef.current = keyboardEndpoint
     setKeyboardAnnouncement(formatKeyboardRange(nextRange))
     onRangeChange(nextRange)
   }
@@ -451,6 +477,15 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
     setDraft(null)
     setKeyboardAnnouncement(t('timeline.rangeCleared'))
     onRangeChange(null)
+  }
+
+  const cancelKeyboardDraft = () => {
+    const cursor = keyboardTimeRef.current ?? domainStart
+    keyboardAnchorRef.current = null
+    setDraft(null)
+    setKeyboardAnnouncement(range === null
+      ? formatKeyboardPosition(cursor)
+      : formatKeyboardRange(range))
   }
 
   const moveKeyboardCursor = (time: number) => {
@@ -469,7 +504,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
   }
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (keyboardAnchorRef.current !== null) setDraft(null)
+    if (keyboardAnchorRef.current !== null) cancelKeyboardDraft()
     keyboardAnchorRef.current = null
     if (event.button === 2) {
       panRef.current = {
@@ -641,20 +676,26 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
       keyboardAnchorRef.current = cursor
       setDraft({ start: cursor, end: cursor })
       setKeyboardAnnouncement(t('timeline.rangeStarted', {
-        time: formatTimelineOffset(cursor - domainStart, t),
+        time: formatKeyboardTime(cursor),
       }))
       return
     }
 
     const selected = orderedRange(anchor, cursor)
     const committedRange = selected.end - selected.start < minimumSelectionDuration
-      ? centeredRange(cursor, minimumSelectionDuration, model.start, model.end)
+      ? centeredRange(
+        cursor,
+        minimumSelectionDuration,
+        domainStart,
+        domainStart + domainDuration,
+      )
       : selected
     setDraft(null)
-    commit(committedRange)
+    commit(committedRange, cursor)
   }
 
   const onPointerCancel = () => {
+    if (keyboardAnchorRef.current !== null) cancelKeyboardDraft()
     keyboardAnchorRef.current = null
     dragRef.current = null
     panRef.current = null
@@ -690,12 +731,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
           }}
           onBlur={() => {
             if (keyboardAnchorRef.current === null) return
-            keyboardAnchorRef.current = null
-            setDraft(null)
-            const cursor = keyboardTimeRef.current ?? domainStart
-            setKeyboardAnnouncement(range === null
-              ? formatKeyboardPosition(cursor)
-              : formatKeyboardRange(range))
+            cancelKeyboardDraft()
           }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}

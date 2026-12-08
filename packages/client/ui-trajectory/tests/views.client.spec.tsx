@@ -749,7 +749,7 @@ describe('tab switching in ConversationRoot', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Execution trace' }))
     const plot = screen.getByRole('group', { name: /时间线概览/ })
     const status = plot.querySelector<HTMLElement>('[aria-live="polite"]')
-    fireEvent.focus(plot)
+    plot.focus()
 
     fireEvent.keyDown(plot, { key: 'ArrowRight' })
     fireEvent.keyDown(plot, { key: ' ' })
@@ -793,20 +793,21 @@ describe('tab switching in ConversationRoot', () => {
     fireEvent.pointerUp(plot, { clientX: rangeStartX + rangeWidth, pointerId: 1 })
     expect(selectedIndexes()).toEqual(keyboardSelection)
 
-    fireEvent.focus(plot)
+    plot.focus()
     fireEvent.keyDown(plot, { key: ' ' })
     fireEvent.keyDown(plot, { key: 'ArrowRight' })
     fireEvent.keyDown(plot, { key: ' ' })
     const adjustedSelection = selectedIndexes()
     expect(adjustedSelection).not.toEqual(keyboardSelection)
+    const committedAnnouncement = status?.textContent
 
     fireEvent.keyDown(plot, { key: ' ' })
     fireEvent.keyDown(plot, { key: 'ArrowRight' })
+    expect(status?.textContent).not.toBe(committedAnnouncement)
     fireEvent.blur(plot)
-    expect(selectedIndexes()).toEqual(adjustedSelection)
-    expect(status?.textContent).toContain('已选范围')
+    expect(status?.textContent).toBe(committedAnnouncement)
 
-    fireEvent.focus(plot)
+    plot.focus()
     fireEvent.keyDown(plot, { key: 'Escape' })
     expect(status?.textContent).toBe('已清除范围')
     expect(view.container.querySelector('tr[data-timeline-focus]')).toBeNull()
@@ -891,6 +892,87 @@ describe('timeline projection', () => {
       })),
     }],
   }] satisfies readonly TrajectoryTurnModel[]
+
+  it('keeps reverse keyboard endpoints and sequence announcements in operation positions', () => {
+    const onRangeChange = vi.fn()
+    render(
+      <TrajectoryTimeline
+        turns={longTurns}
+        mode="sequence"
+        range={null}
+        onRangeChange={onRangeChange}
+      />,
+    )
+    const overview = screen.getByRole('group', { name: /Timeline overview/ })
+    const status = overview.querySelector<HTMLElement>('[aria-live="polite"]')
+    overview.focus()
+
+    fireEvent.keyDown(overview, { key: 'ArrowRight' })
+    fireEvent.keyDown(overview, { key: ' ' })
+    fireEvent.keyDown(overview, { key: 'ArrowLeft' })
+    fireEvent.keyDown(overview, { key: ' ' })
+    expect(onRangeChange).toHaveBeenLastCalledWith({ start: 0, end: 1 })
+    expect(status?.textContent)
+      .toBe('Selected range: Operation position 0 to Operation position 1')
+
+    fireEvent.keyDown(overview, { key: 'ArrowRight' })
+    expect(status?.textContent).toBe('Position: Operation position 1')
+    fireEvent.keyDown(overview, { key: ' ' })
+    fireEvent.pointerCancel(overview)
+    expect(status?.textContent).toBe('Position: Operation position 1')
+  })
+
+  it('clamps pending and minimum keyboard ranges to the visible zoomed domain', () => {
+    const onRangeChange = vi.fn()
+    const view = render(
+      <TrajectoryTimeline
+        turns={longTurns}
+        mode="sequence"
+        range={null}
+        onRangeChange={onRangeChange}
+      />,
+    )
+    const overview = screen.getByRole('group', { name: /Timeline overview/ })
+    vi.spyOn(overview, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 0, left: 0, top: 0, right: 100, bottom: 72, width: 100, height: 72,
+      toJSON: () => ({}),
+    })
+
+    fireEvent.wheel(overview, { clientX: 50, deltaY: -100 })
+    fireEvent.pointerDown(overview, { button: 2, clientX: 100, pointerId: 1 })
+    fireEvent.pointerMove(overview, { clientX: 0, pointerId: 1 })
+    fireEvent.pointerUp(overview, { clientX: 0, pointerId: 1 })
+    overview.focus()
+    fireEvent.keyDown(overview, { key: 'End' })
+    fireEvent.keyDown(overview, { key: ' ' })
+    fireEvent.keyDown(overview, { key: 'ArrowLeft' })
+
+    fireEvent.wheel(overview, { clientX: 50, deltaY: -1_000 })
+    const status = overview.querySelector<HTMLElement>('[aria-live="polite"]')
+    const selection = view.container.querySelector<HTMLElement>(
+      '[style*="--trajectory-selection-left"]',
+    )?.style
+    expect(status?.textContent).toMatch(/^Selected range:/)
+    expect(status?.textContent).not.toMatch(/ms/)
+    expect(Number.parseFloat(selection?.getPropertyValue('--trajectory-selection-left') ?? '-1'))
+      .toBeCloseTo(100, 2)
+    expect(Number.parseFloat(selection?.getPropertyValue('--trajectory-selection-width') ?? '-1'))
+      .toBeCloseTo(0, 2)
+
+    const domain = view.container.querySelector<HTMLElement>('[data-timeline-domain]')!
+    const domainLeft = Number.parseFloat(domain.style.getPropertyValue('--trajectory-domain-left'))
+    const domainWidth = Number.parseFloat(domain.style.getPropertyValue('--trajectory-domain-width'))
+    const model = deriveTrajectoryTimeline(longTurns, 'sequence')!
+    const visibleDuration = (model.end - model.start) * 100 / domainWidth
+    const visibleStart = model.start - domainLeft / 100 * visibleDuration
+    const visibleEnd = visibleStart + visibleDuration
+    fireEvent.keyDown(overview, { key: ' ' })
+
+    const committed = onRangeChange.mock.lastCall?.[0] as { start: number; end: number } | undefined
+    expect(committed).toBeDefined()
+    expect(committed?.start).toBeGreaterThanOrEqual(visibleStart - 0.01)
+    expect(committed?.end).toBeLessThanOrEqual(visibleEnd + 0.01)
+  })
 
   it('splits assistant time into recorded TTFT and decoding proportions with a delayed tooltip', () => {
     vi.useFakeTimers()

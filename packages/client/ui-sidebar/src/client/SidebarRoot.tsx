@@ -242,11 +242,17 @@ export function SidebarRoot({
   // skips New Session for clicks inside them. A separate button exposes the
   // same copy action to keyboard users. The click still bubbles, so
   // document-level outside-click listeners see it.
-  // Each successful copy bumps the key so a repeated copy replays the toast.
-  const [copiedToast, setCopiedToast] = useState<number | null>(null)
+  // Each copy result bumps the key so repeated feedback replays its toast.
+  const [versionCopyToast, setVersionCopyToast] = useState<{
+    sequence: number
+    copied: boolean
+  } | null>(null)
   const copyVersion = (version: string) => (): void => {
-    void writeClipboard(version).then((ok) => {
-      if (ok) setCopiedToast(seq => (seq ?? 0) + 1)
+    void writeClipboard(version).then((copied) => {
+      setVersionCopyToast(current => ({
+        sequence: (current?.sequence ?? 0) + 1,
+        copied,
+      }))
     })
   }
 
@@ -453,9 +459,18 @@ export function SidebarRoot({
         <span className={css.scrollFade} aria-hidden="true" />
       </div>
 
-      {copiedToast !== null && (
-        <Toast key={copiedToast} tone="success" text={t('version.copied')} closeLabel={t('close')}
-          onDone={() => { setCopiedToast(null) }} />
+      {versionCopyToast !== null && (
+        <Toast
+          key={versionCopyToast.sequence}
+          {...(versionCopyToast.copied ? { tone: 'success' as const } : {})}
+          text={t(versionCopyToast.copied ? 'version.copied' : 'version.copyFailed')}
+          closeLabel={t('close')}
+          onDone={() => {
+            setVersionCopyToast(current => current?.sequence === versionCopyToast.sequence
+              ? null
+              : current)
+          }}
+        />
       )}
 
       {/* Footer actions stack above Settings in both sidebar widths. */}
