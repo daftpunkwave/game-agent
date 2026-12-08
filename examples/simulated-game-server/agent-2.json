@@ -3,10 +3,16 @@
   "tree": "./tree.json",
   "visibility": "./visibility.json",
   "game": {
-    "url": "http://127.0.0.1:18090/accounts/account-2/mcp?key=local-dev-service-key-0001",
+    "url": "http://127.0.0.1:18090/accounts/account-2/mcp",
     "snapshotTool": "get_state",
     "eventsTool": "poll_events",
     "statusTool": "command_status",
+    "headers": {
+      "authorization": { "env": "GAME_AGENT_SIM_SERVICE_KEY", "prefix": "Bearer " }
+    },
+    "resourceConsumingTools": ["upgrade", "train"],
+    "honorsIdempotencyKey": true,
+    "maxPagesPerPoll": 10,
     "callTimeoutMs": 30000
   },
   "quota": { "dailyTotal": 2000 },

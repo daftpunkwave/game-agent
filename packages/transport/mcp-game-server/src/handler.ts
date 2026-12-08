@@ -4,7 +4,7 @@
  * Constraints: This file is the only place that imports the MCP server SDK, so SDK types never reach the service or the HTTP layer. Stateless per request: every HTTP request gets a fresh MCP server instance, so reconnecting clients need no server-side session.
  */
 import { Server, createMcpHandler, type McpHttpHandler } from '@modelcontextprotocol/server'
-import { isJsonObject, type ActionSpec, type CommandStatus, type JsonObject, type JsonValue } from '@game-agent/contracts'
+import { isJsonObject, MCP_IDEMPOTENCY_META_KEY, type ActionSpec, type CommandStatus, type JsonObject, type JsonValue } from '@game-agent/contracts'
 import type { GameService } from './game-service.ts'
 
 /** Names of the reserved tools; they must match the agent's transport configuration. */
@@ -17,7 +17,7 @@ export interface ReservedToolNames {
 export const DEFAULT_RESERVED_TOOLS: ReservedToolNames = { snapshot: 'get_state', events: 'poll_events', status: 'command_status' }
 
 /** `_meta` key carrying an idempotency key on `tools/call`. */
-export const IDEMPOTENCY_META_KEY = 'game-agent/idempotencyKey'
+export const IDEMPOTENCY_META_KEY = MCP_IDEMPOTENCY_META_KEY
 
 /** Settings of the MCP binding. */
 export interface McpGameHandlerOptions {

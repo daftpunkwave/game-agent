@@ -8,14 +8,14 @@
 
 | 包名 | 协议 | 能力声明 | 适用场景 |
 |---|---|---|---|
-| [`@game-agent/transport-mcp`](../../packages/transport/transport-mcp/README.zh.md) | Streamable-HTTP MCP（`McpTransportAdapter`） | `honorsIdempotencyKey: false`、`deliversEvents: boolean`、`canPauseGameTime` 可配 | 暴露 MCP 工具的本地游戏模组与游戏服务桥接器 |
+| [`@game-agent/transport-mcp`](../../packages/transport/transport-mcp/README.zh.md) | Streamable-HTTP MCP（`McpTransportAdapter`） | `honorsIdempotencyKey` 可配（默认 false）、`deliversEvents: boolean`、`canPauseGameTime` 可配 | 暴露 MCP 工具的本地游戏模组与游戏服务桥接器 |
 | [`@game-agent/transport-simulated`](../../packages/transport/transport-simulated/README.zh.md) | 内存农场模拟（`SimulatedGameTransport`） | `honorsIdempotencyKey: true`、`deliversEvents: true`、`canPauseGameTime: false` | 确定性加速模拟运行与网关/行为树集成测试 |
 
 ## `McpTransportAdapter` 约定
 
-- **动作映射**：`listTools` 返回的 MCP 工具除保留的 `snapshotTool`、`eventsTool` 与 `statusTool` 外，全部投影为 `ActionSpec`；列在 `resourceConsumingTools` 中的工具会标记 `consumesResources: true`。
-- **结构化回执**：发送动作后会检查 `{ receipt: 'accepted' | 'rejected' | 'completed', correlationId?, expectedSettleAt?, reason?, outcome? }` 结构化载荷；未返回该字段的成功响应按纯文本 `completed` 处理。
-- **拉取式事件**：配置 `eventsTool` 后，`poll()` 按已保存游标增量拉取 `{ events, cursor }` 并通知本地订阅者。
+- **动作映射**：`listTools` 返回的 MCP 工具除保留的 `snapshotTool`、`eventsTool` 与 `statusTool` 外，全部投影为 `ActionSpec`；列在 `resourceConsumingTools` 中的工具会标记 `consumesResources: true`。若游戏未公开配置的工具，启动会失败。
+- **结构化回执**：发送动作后会检查 `{ receipt: 'accepted' | 'rejected' | 'completed', correlationId?, expectedSettleAt?, reason?, outcome? }` 结构化载荷；未返回该字段的成功响应按纯文本 `completed` 处理。MCP `_meta` 中会发送意图幂等键。
+- **拉取式事件**：配置 `eventsTool` 后，`poll()` 最多按 `maxPagesPerPoll`（默认 `10`）页数读取 `hasMore`，映射有效的 `playerText` 并更新游标。若达到上限后仍有后续页，runtime 会再次执行。
 
 ## `SimulatedGameTransport` 约定
 

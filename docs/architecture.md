@@ -19,7 +19,7 @@ TransportAdapter ◀──GameIntent── EgressGateway ◀──ProposedComman
 
 | Capability | Meaning | Runtime consequence |
 |---|---|---|
-| `honorsIdempotencyKey` | The server deduplicates commands by key | Without it, nothing that spends resources is ever resent |
+| `honorsIdempotencyKey` | The server deduplicates commands by key | The MCP adapter sends the key; commands are not retried automatically |
 | `deliversEvents` | Server-initiated events reach the adapter | Without it, the agent learns only from snapshots and command queries |
 | `canPauseGameTime` | The game clock can stop while the agent decides | Local mods only; online games must rely on rules for time-critical reactions |
 
@@ -30,7 +30,7 @@ Implemented adapters:
 
 ### Serving a game over MCP
 
-`mcp-game-server` is the server side of the same convention. A game implements the protocol-free `GameService` port (actions, commands with an optional idempotency key, snapshots, events after a cursor, command status); the binding serves it to one authenticated account per HTTP request. Every listed tool except the reserved `get_state`, `poll_events`, and `command_status` is an action. Each request builds a fresh, stateless MCP server instance, so a client that reconnects needs no server-side session and resumes by sending its last event cursor. A client may send an idempotency key in `_meta["game-agent/idempotencyKey"]`; the MCP transport adapter does not send one yet.
+`mcp-game-server` is the server side of the same convention. A game implements the protocol-free `GameService` port (actions, commands with an optional idempotency key, snapshots, events after a cursor, command status); the binding serves it to one authenticated account per HTTP request. Every listed tool except the reserved `get_state`, `poll_events`, and `command_status` is an action. Each request builds a fresh, stateless MCP server instance, so a client that reconnects needs no server-side session and resumes by sending its last event cursor. The MCP transport adapter sends `GameIntent.idempotencyKey` in `_meta["game-agent/idempotencyKey"]` and declares server support only when configured for a game that deduplicates it.
 
 `simulated-game-server` (`game-agent sim-server`) serves the protocol-free `simulated-game` this way on a loopback port, so `game-agent run --config examples/simulated-game-server/agent.json` plays it without code changes:
 
@@ -41,7 +41,7 @@ Implemented adapters:
 | Account data (memories, persona, skills) | `GET /service/accounts/{id}/data`, `GET\|PUT\|DELETE /service/accounts/{id}/data/{namespace}/{key}` | service |
 | Clock (rate, pause, step) | `GET\|POST /control/clock` | control (optional) |
 
-- **Accounts.** The server owns the account directory; the agent holds only the service credential, sent as `Authorization: Bearer` or, because `run` configurations carry only a URL, as `?key=`. Receipts, events, snapshots, and statuses name the account, and correlation ids of one account read as `unknown` from another.
+- **Accounts.** The server owns the account directory; the agent holds only the service credential, sent as an `Authorization: Bearer` header from an environment-backed `game.headers` entry or as `?key=` for clients that cannot set headers. Receipts, events, snapshots, and statuses name the account, and correlation ids of one account read as `unknown` from another.
 - **Time.** Game time runs at a configurable rate over the server's clock, can pause, and can step. Receipts and events report times on the shared clock (game times stay in `gameTime` fields), so agents that do not know the game runs faster still compute correct deadlines.
 - **Visibility.** Snapshots hold only what a player sees; raid strength is a coarse size. `--hidden-view` adds an explicitly labelled `intel` view for testing optional cropping. Chat text appears only in `playerText`, never in event fields.
 - **Account data.** Entries carry revisions; `expectedRevision` makes writes compare-and-set (0 means "must not exist"). Data lives in memory or, with `--data-dir`, in one atomically replaced file per account.

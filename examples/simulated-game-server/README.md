@@ -8,14 +8,14 @@ This example plays the simulated multi-account game served by `game-agent sim-se
 
 | File | Role |
 |---|---|
-| [`agent.json`](agent.json) | Agent `account-1`: endpoint `http://127.0.0.1:18090/accounts/account-1/mcp?key=...`, reserved tools `get_state`, `poll_events`, `command_status`, `quota`, `jitter`, and `trace` output |
+| [`agent.json`](agent.json) | Agent `account-1`: MCP endpoint, service credential from `GAME_AGENT_SIM_SERVICE_KEY`, resource-consuming tools, quota, jitter, and trace output |
 | [`agent-2.json`](agent-2.json) | The same for `account-2` |
 | [`tree.json`](tree.json) | One session every two minutes: raise a shield when a raid is coming, upgrade the farm when idle with at least 80 wood, otherwise gather wood |
 | [`visibility.json`](visibility.json) | Whitelists the `clock`, `city`, `army`, and `threats` fields the tree reads, and the settlement, raid, and chat event fields |
 
 ## Run
 
-The `?key=` value in the configs is a development key for a server that listens on loopback only; `game-agent run` configurations carry only a URL, so the credential travels in the query.
+The server credential comes from `GAME_AGENT_SIM_SERVICE_KEY` and is sent as an `Authorization: Bearer` header. The config stores only the environment variable name.
 
 ```sh
 export GAME_AGENT_SIM_SERVICE_KEY=local-dev-service-key-0001

@@ -1,22 +1,22 @@
 /**
- * Responsibilities: Verify action listing, receipt mapping, snapshots, status queries, and pull-based events of the MCP adapter.
+ * Responsibilities: Verify action listing, receipt and idempotency mapping, snapshots, status queries, and bounded pull-based events of the MCP adapter.
  * Contracts: Uses an in-test `McpSession` double; the real SDK is never contacted.
  * Constraints: Deterministic clock injected through configuration.
  */
 import { describe, expect, it } from 'vitest'
 import type { JsonObject, RawGameEvent } from '@game-agent/contracts'
 import { ManualClock } from '@game-agent/ports'
-import { McpTransportAdapter, type McpSession, type McpToolResult } from '../src/index.ts'
+import { McpTransportAdapter, type McpSession, type McpToolResult, type McpTransportConfig } from '../src/index.ts'
 
-function fakeSession(handlers: Record<string, (args: JsonObject) => McpToolResult>): McpSession & { calls: { name: string; args: JsonObject }[] } {
-  const calls: { name: string; args: JsonObject }[] = []
+function fakeSession(handlers: Record<string, (args: JsonObject) => McpToolResult | Promise<McpToolResult>>): McpSession & { calls: { name: string; args: JsonObject; meta?: JsonObject }[] } {
+  const calls: { name: string; args: JsonObject; meta?: JsonObject }[] = []
   return {
     calls,
     async listTools() {
       return Object.keys(handlers).map((name) => ({ name, description: `${name} tool`, inputSchema: { type: 'object' as const } }))
     },
-    async callTool(name, args) {
-      calls.push({ name, args })
+    async callTool(name, args, _timeoutMs, _signal, meta) {
+      calls.push({ name, args, ...(meta === undefined ? {} : { meta }) })
       const handler = handlers[name]
       if (handler === undefined) return { isError: true, text: `no tool ${name}` }
       return handler(args)
@@ -27,7 +27,7 @@ function fakeSession(handlers: Record<string, (args: JsonObject) => McpToolResul
 
 const intent = (action: string) => ({ intentId: 'i1', agentId: 'farmer', action, args: {}, source: 'tree' as const, issuedAt: 0, idempotencyKey: 'farmer:i1' })
 
-async function adapterFor(session: McpSession) {
+async function adapterFor(session: McpSession, overrides: Partial<McpTransportConfig> = {}) {
   const adapter = new McpTransportAdapter(
     {
       connection: { kind: 'streamable-http', url: 'http://127.0.0.1:18080/mcp' },
@@ -38,6 +38,7 @@ async function adapterFor(session: McpSession) {
       resourceConsumingTools: ['buy'],
       callTimeoutMs: 1000,
       clock: new ManualClock(42),
+      ...overrides,
     },
     async () => session,
   )
@@ -50,6 +51,28 @@ describe('McpTransportAdapter', () => {
     const adapter = await adapterFor(fakeSession({ get_state: () => ({ isError: false, text: '' }), poll_events: () => ({ isError: false, text: '' }), command_status: () => ({ isError: false, text: '' }), water: () => ({ isError: false, text: 'ok' }), buy: () => ({ isError: false, text: 'ok' }) }))
     const actions = await adapter.listActions()
     expect(actions.map((action) => `${action.name}:${action.consumesResources}`)).toEqual(['water:false', 'buy:true'])
+  })
+
+  it('rejects resource-consuming tool names that the server does not expose', async () => {
+    const session = fakeSession({ get_state: () => ({ isError: false, text: '' }), water: () => ({ isError: false, text: 'ok' }) })
+    let closed = false
+    const originalClose = session.close.bind(session)
+    session.close = async () => {
+      closed = true
+      await originalClose()
+    }
+    const adapter = await adapterFor(session)
+    await expect(adapter.listActions()).rejects.toThrow('buy')
+    expect(closed).toBe(true)
+  })
+
+  it('sends the intent idempotency key and declares server support only when configured', async () => {
+    const session = fakeSession({ buy: () => ({ isError: false, text: 'ok' }) })
+    const adapter = await adapterFor(session, { honorsIdempotencyKey: true })
+    expect(adapter.capabilities.honorsIdempotencyKey).toBe(true)
+    await adapter.send(intent('buy'))
+    expect(session.calls[0]).toMatchObject({ meta: { 'game-agent/idempotencyKey': 'farmer:i1' } })
+    expect((await adapterFor(fakeSession({ buy: () => ({ isError: false, text: 'ok' }) }))).capabilities.honorsIdempotencyKey).toBe(false)
   })
 
   it('maps structured receipts, plain text, and tool errors', async () => {
@@ -81,7 +104,17 @@ describe('McpTransportAdapter', () => {
     const session = fakeSession({
       poll_events: (args) =>
         args['cursor'] === null
-          ? { isError: false, text: '', structured: { cursor: 7, events: [{ eventId: 'e1', type: 'attacked', fields: { by: 'p2' } }, { bad: true }] } }
+          ? {
+              isError: false,
+              text: '',
+              structured: {
+                cursor: 7,
+                events: [
+                  { eventId: 'e1', type: 'attacked', fields: { by: 'p2' }, playerText: [{ speaker: 'p2', channel: 'world', text: 'Help' }, { speaker: 2, channel: 'world', text: 'bad' }, null] },
+                  { bad: true },
+                ],
+              },
+            }
           : { isError: false, text: '', structured: { cursor: 7, events: [] } },
     })
     const adapter = await adapterFor(session)
@@ -89,7 +122,95 @@ describe('McpTransportAdapter', () => {
     adapter.subscribe((event) => received.push(event))
     await adapter.poll()
     await adapter.poll()
-    expect(received).toEqual([{ eventId: 'e1', agentId: 'farmer', type: 'attacked', occurredAt: 42, fields: { by: 'p2' } }])
+    expect(received).toEqual([
+      {
+        eventId: 'e1',
+        agentId: 'farmer',
+        type: 'attacked',
+        occurredAt: 42,
+        fields: { by: 'p2' },
+        playerText: [{ speaker: 'p2', channel: 'world', text: 'Help' }],
+      },
+    ])
     expect(session.calls.map((call) => call.args)).toEqual([{ cursor: null }, { cursor: 7 }])
+  })
+
+  it('drains event pages to the configured bound and reports pending pages', async () => {
+    const session = fakeSession({
+      poll_events: (args) => {
+        if (args['cursor'] === null) return { isError: false, text: '', structured: { cursor: 1, events: [{ eventId: 'e1', type: 'chat', fields: {} }], hasMore: true } }
+        if (args['cursor'] === 1) return { isError: false, text: '', structured: { cursor: 2, events: [{ eventId: 'e2', type: 'chat', fields: {} }], hasMore: true } }
+        return { isError: false, text: '', structured: { cursor: 3, events: [{ eventId: 'e3', type: 'chat', fields: {} }], hasMore: false } }
+      },
+    })
+    const adapter = await adapterFor(session, { maxPagesPerPoll: 2 })
+    const received: RawGameEvent[] = []
+    adapter.subscribe((event) => received.push(event))
+
+    await adapter.poll()
+    expect(received.map((event) => event.eventId)).toEqual(['e1', 'e2'])
+    expect(adapter.hasPendingEvents()).toBe(true)
+    await adapter.poll()
+    expect(received.map((event) => event.eventId)).toEqual(['e1', 'e2', 'e3'])
+    expect(adapter.hasPendingEvents()).toBe(false)
+  })
+
+  it('rejects more events when a later page omits its cursor', async () => {
+    let pollCount = 0
+    const session = fakeSession({
+      poll_events: () => {
+        pollCount += 1
+        return pollCount === 1
+          ? { isError: false, text: '', structured: { cursor: 1, events: [], hasMore: false } }
+          : { isError: false, text: '', structured: { events: [], hasMore: true } }
+      },
+    })
+    const adapter = await adapterFor(session, { maxPagesPerPoll: 1 })
+    adapter.subscribe(() => {})
+    await adapter.poll()
+    await expect(adapter.poll()).rejects.toThrow('reported more events without advancing its cursor')
+    expect(adapter.hasPendingEvents()).toBe(false)
+    expect(session.calls.map((call) => call.args)).toEqual([{ cursor: null }, { cursor: 1 }])
+  })
+
+  it('compares opaque object cursors without depending on property order', async () => {
+    let pollCount = 0
+    const adapter = await adapterFor(
+      fakeSession({
+        poll_events: () => {
+          pollCount += 1
+          return pollCount === 1
+            ? { isError: false, text: '', structured: { cursor: { page: 1, token: 'cursor' }, events: [], hasMore: false } }
+            : { isError: false, text: '', structured: { cursor: { token: 'cursor', page: 1 }, events: [], hasMore: true } }
+        },
+      }),
+    )
+    adapter.subscribe(() => {})
+    await adapter.poll()
+    await expect(adapter.poll()).rejects.toThrow('reported more events without advancing its cursor')
+    expect(pollCount).toBe(2)
+  })
+
+  it('coalesces overlapping polls so an older response cannot regress the cursor', async () => {
+    let releasePage: ((result: McpToolResult) => void) | undefined
+    const session = fakeSession({
+      poll_events: () =>
+        new Promise<McpToolResult>((resolve) => {
+          releasePage = resolve
+        }),
+    })
+    const adapter = await adapterFor(session)
+    const received: RawGameEvent[] = []
+    adapter.subscribe((event) => received.push(event))
+
+    const firstPoll = adapter.poll()
+    const overlappingPoll = adapter.poll()
+    expect(session.calls.map((call) => call.args)).toEqual([{ cursor: null }])
+    expect(releasePage).toBeDefined()
+    releasePage?.({ isError: false, text: '', structured: { cursor: 1, events: [{ eventId: 'e1', type: 'chat', fields: {} }], hasMore: false } })
+    await Promise.all([firstPoll, overlappingPoll])
+
+    expect(session.calls).toHaveLength(1)
+    expect(received.map((event) => event.eventId)).toEqual(['e1'])
   })
 })

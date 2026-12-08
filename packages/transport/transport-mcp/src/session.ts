@@ -1,6 +1,6 @@
 /**
  * Responsibilities: Open an MCP client session (Streamable HTTP or stdio) and expose it through a narrow, SDK-free interface.
- * Contracts: `McpSession` lists tools and calls them with cancellation and a timeout; results are mapped to plain objects.
+ * Contracts: `McpSession` lists tools and calls them with cancellation, a timeout, and optional request metadata; results are mapped to plain objects.
  * Constraints: This file is the only place that imports the MCP SDK, so SDK types never leak into the adapter or the runtime.
  */
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client'
@@ -29,7 +29,7 @@ export interface McpToolResult {
 /** Narrow session interface used by the transport adapter. */
 export interface McpSession {
   listTools(signal?: AbortSignal): Promise<readonly McpToolInfo[]>
-  callTool(name: string, args: JsonObject, timeoutMs: number, signal?: AbortSignal): Promise<McpToolResult>
+  callTool(name: string, args: JsonObject, timeoutMs: number, signal?: AbortSignal, meta?: JsonObject): Promise<McpToolResult>
   close(): Promise<void>
 }
 
@@ -57,8 +57,11 @@ export const connectMcpSession: McpSessionFactory = async (connection, signal) =
         inputSchema: tool.inputSchema as unknown as JsonObjectSchema,
       }))
     },
-    async callTool(name, args, timeoutMs, callSignal) {
-      const result = await client.callTool({ name, arguments: args }, { timeout: timeoutMs, ...(callSignal === undefined ? {} : { signal: callSignal }) })
+    async callTool(name, args, timeoutMs, callSignal, meta) {
+      const result = await client.callTool(
+        { name, arguments: args, ...(meta === undefined ? {} : { _meta: meta }) },
+        { timeout: timeoutMs, ...(callSignal === undefined ? {} : { signal: callSignal }) },
+      )
       const content = Array.isArray(result.content) ? result.content : []
       const text = content
         .filter((part): part is { type: 'text'; text: string } => part.type === 'text' && typeof (part as { text?: unknown }).text === 'string')

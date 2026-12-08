@@ -60,7 +60,7 @@ const response = await handler.handle(request, 'account-1')
 - **按请求无状态**：每个 HTTP 请求新建一个底层 MCP `Server`，绑定以 `authInfo.clientId` 传入的账号。客户端重连不需要服务端会话，发送上次的事件游标即可续读。
 - **工具投影**：`tools/list` 先返回保留工具，再返回该账号的动作；与保留工具同名的动作被丢弃。动作参数 schema 即 `ActionSpec` 的 `JsonObjectSchema`。
 - **结果**：每个结果都带 `accountId`，同时含文本与结构化内容。动作调用返回服务的回执；`poll_events` 返回服务的事件页并为每条事件加上 `accountId`；`command_status` 把 `CommandStatus` 映射为 `{ status, expectedSettleAt?, outcome?, reason? }`。
-- **幂等**：调用的 `_meta["game-agent/idempotencyKey"]` 若是非空字符串，就传给 `GameService.execute`；去重由服务负责。
+- **幂等**：调用的 `_meta["game-agent/idempotencyKey"]` 若是非空字符串，就传给 `GameService.execute`；共享键由 `@game-agent/contracts` 导出，去重由服务负责。
 
 ### 源码导航
 
@@ -97,7 +97,6 @@ const response = await handler.handle(request, 'account-1')
 ## 已知限制与延期工作
 
 - 只提供工具；不提供 MCP 资源、提示词与服务端通知，因为 agent 按游标拉取事件。
-- `@game-agent/transport-mcp` 目前不发送 `_meta["game-agent/idempotencyKey"]`，因此只有自行设置该字段的客户端能用上幂等重发。
 - 处理器信任调用方传入的账号 id；认证、传输安全与限流由 HTTP 宿主负责。
 
 <a id="dev-note"></a>

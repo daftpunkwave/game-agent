@@ -60,7 +60,7 @@ The handler wraps `createMcpHandler` from `@modelcontextprotocol/server`; this p
 - **Stateless per request**: every HTTP request builds a fresh low-level MCP `Server` bound to the account passed as `authInfo.clientId`. Reconnecting clients need no server-side session and resume by sending their last event cursor.
 - **Tool projection**: `tools/list` returns the reserved tools first, then the account's actions; actions whose names collide with a reserved tool are dropped. Action parameter schemas are the `JsonObjectSchema` values of `ActionSpec`.
 - **Results**: every result carries `accountId` and both text and structured content. Action calls return the service receipt; `poll_events` returns the service page with `accountId` added to each event; `command_status` maps `CommandStatus` to `{ status, expectedSettleAt?, outcome?, reason? }`.
-- **Idempotency**: a non-empty string in the call's `_meta["game-agent/idempotencyKey"]` is passed to `GameService.execute`; deduplication is the service's job.
+- **Idempotency**: a non-empty string in the call's `_meta["game-agent/idempotencyKey"]` is passed to `GameService.execute`; the shared key is exported by `@game-agent/contracts`, and deduplication is the service's job.
 
 ### Source map
 
@@ -97,7 +97,6 @@ None directly; a game whose action list is stable across requests keeps the tool
 ## Known Limitations and Deferred Work
 
 - Only tools are served; MCP resources, prompts, and server notifications are not, because agents pull events by cursor.
-- `@game-agent/transport-mcp` does not yet send `_meta["game-agent/idempotencyKey"]`, so idempotent resends are available only to clients that set it themselves.
 - The handler trusts the account id its caller passes; authentication, transport security, and rate limits belong to the HTTP host.
 
 <a id="dev-note"></a>

@@ -8,14 +8,14 @@
 
 | 文件 | 职责 |
 |---|---|
-| [`agent.json`](agent.json) | agent `account-1`：端点 `http://127.0.0.1:18090/accounts/account-1/mcp?key=...`、保留工具 `get_state`、`poll_events`、`command_status`，以及 `quota`、`jitter` 与 `trace` 输出 |
+| [`agent.json`](agent.json) | agent `account-1`：MCP 端点、来自 `GAME_AGENT_SIM_SERVICE_KEY` 的服务凭据、消耗资源的工具、quota、jitter 与 trace 输出 |
 | [`agent-2.json`](agent-2.json) | `account-2` 的同样配置 |
 | [`tree.json`](tree.json) | 每两分钟一轮：有来袭时开启护盾；空闲且木材不少于 80 时升级农田；否则采集木材 |
 | [`visibility.json`](visibility.json) | 白名单放行行为树读取的 `clock`、`city`、`army` 与 `threats` 字段，以及结算、来袭与聊天事件字段 |
 
 ## 运行
 
-配置中的 `?key=` 是开发用凭据，服务端只监听回环地址；`game-agent run` 的配置只能写 URL，因此凭据放在查询参数里。
+服务凭据从 `GAME_AGENT_SIM_SERVICE_KEY` 读取，并通过 `Authorization: Bearer` 请求头发送。配置文件只保存环境变量名称。
 
 ```sh
 export GAME_AGENT_SIM_SERVICE_KEY=local-dev-service-key-0001

@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@game-agent/transport-mcp` 基于 Model Context Protocol（MCP）客户端会话实现 `TransportAdapter`，用于连接暴露 MCP 工具的游戏或本地模组桥接服务。调用方传入 `McpTransportConfig`，配置 `streamable-http` 或 `stdio` 连接、用于快照、事件与指令状态的保留工具名，以及可选的消耗资源工具列表。适配器（adapter）将剩余 MCP 工具映射为 `ActionSpec` 定义、归一化结构化或纯文本回执，并按游标（cursor）拉取事件。由于 MCP 服务端不保证幂等键（idempotency key），适配器从不自动重发指令。
+`@game-agent/transport-mcp` 基于 Model Context Protocol（MCP）客户端会话实现 `TransportAdapter`，用于连接暴露 MCP 工具的游戏或本地模组桥接服务。调用方传入 `McpTransportConfig`，配置 `streamable-http` 或 `stdio` 连接、用于快照、事件与指令状态的保留工具名，以及可选的消耗资源工具列表。适配器（adapter）将剩余 MCP 工具映射为 `ActionSpec` 定义、归一化结构化或纯文本回执，并按游标（cursor）拉取事件。它会转发每条指令的幂等键，并且仅在配置时声明服务端支持；它不会自动重发指令。
 
 ## 目录
 
@@ -45,6 +45,8 @@ const adapter = new McpTransportAdapter({
   eventsTool: 'poll_events',
   statusTool: 'command_status',
   resourceConsumingTools: ['buy'],
+  honorsIdempotencyKey: true,
+  maxPagesPerPoll: 10,
   callTimeoutMs: 5000,
 })
 
@@ -67,10 +69,11 @@ const snapshot = await adapter.snapshot('farmer')
 
 ### 设计要点
 
-- **工具到动作的投影**：`listActions()` 过滤掉 `snapshotTool`、`eventsTool` 与 `statusTool`，将剩余工具转换为 `ActionSpec`，并为出现在 `resourceConsumingTools` 中的工具标记 `consumesResources: true`。
-- **能力声明**：`capabilities` 声明 `honorsIdempotencyKey: false`、`deliversEvents: config.eventsTool !== undefined` 以及 `canPauseGameTime: config.canPauseGameTime ?? false`。
+- **工具到动作的投影**：`listActions()` 过滤掉 `snapshotTool`、`eventsTool` 与 `statusTool`，将剩余工具转换为 `ActionSpec`，并为出现在 `resourceConsumingTools` 中的工具标记 `consumesResources: true`。若配置的动作未被服务端公开，启动时会失败。
+- **幂等调用**：`send()` 将 `GameIntent.idempotencyKey` 放入 `_meta["game-agent/idempotencyKey"]`；`honorsIdempotencyKey` 默认是 false，只有服务端会去重时才应开启。适配器不会自动重发指令。
+- **能力声明**：`capabilities` 根据配置设置 `honorsIdempotencyKey`，`deliversEvents: config.eventsTool !== undefined` 以及 `canPauseGameTime: config.canPauseGameTime ?? false`。
 - **回执归一化**：`send()` 优先解析 `structuredContent.receipt`（`'accepted'` 必须附带字符串 `correlationId`，其余为 `'rejected'` 或 `'completed'`），否则按 `isError` 回退为 `'rejected'` 或以纯文本作为 `'completed'`；`'accepted'` 缺少 `correlationId` 时抛出 `GameAgentError`（`'MCP_RECEIPT_INVALID'`）。
-- **拉取式事件与状态查询**：仅当存在订阅者时，`poll()` 才携带 `{ cursor: eventCursor }` 调用 `eventsTool`，将包含 `eventId` 与 `type` 的条目转为 `RawGameEvent` 转发并更新 `eventCursor`；`queryCommand()` 调用 `statusTool`（传入 `{ correlationId }`），未配置或非对象结果时返回 `{ kind: 'unknown' }`。
+- **拉取式事件与状态查询**：`poll()` 最多按 `maxPagesPerPoll`（默认 `10`）页数读取 `hasMore`，映射有效的 `playerText` 条目并更新 `eventCursor`。若仍有后续页，runtime 会被唤醒并再次执行；`queryCommand()` 调用 `statusTool`（传入 `{ correlationId }`），未配置或非对象结果时返回 `{ kind: 'unknown' }`。
 
 ### 源码导航
 
@@ -108,9 +111,8 @@ const snapshot = await adapter.snapshot('farmer')
 
 经 [`src/adapter.ts`](src/adapter.ts) 与 [`src/session.ts`](src/session.ts) 源码验证的当前限制如下：
 
-- `capabilities.honorsIdempotencyKey` 固定为 `false`，因此消耗资源的动作在发送过程中出现异常时无法自动重试。
+- 即使开启 `honorsIdempotencyKey`，适配器也不会自动重试指令；若以后增加独立重试策略，幂等键可让服务端安全去重。
 - 事件投递仅依赖通过 `eventsTool` 进行游标轮询（`poll()`）；由于 MCP 服务端推送通知缺少载荷与断流重放保障，本适配器不订阅推送通知。
-- `toRawEvent()` 不会填充 `RawGameEvent.playerText`；若需隔离玩家发言文本，需要扩展适配器或桥接层以显式映射聊天字段。
 - `eventCursor` 在每个适配器实例内存中以 `null` 起步，不会跨进程重启持久化。
 
 <a id="dev-note"></a>

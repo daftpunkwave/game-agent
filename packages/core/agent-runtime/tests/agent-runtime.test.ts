@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify the end-to-end agent loop against the simulated game: rule branches, accepted-then-settled commands, AI node proposals, and visibility of the blackboard mirror.
+ * Responsibilities: Verify the agent loop against the simulated game, including rule branches, settled commands, AI proposals, visible fields, and wake-ups for pending transport events.
  * Contracts: Uses ManualClock, SeededRng, SequentialIds, ScriptedModelAdapter, and SimulatedGameTransport.
  * Constraints: Deterministic; `settle()` is awaited after each step so asynchronous work completes before assertions.
  */
@@ -114,5 +114,19 @@ describe('AgentRuntime', () => {
     expect((await runtime.step()).status).toBe('failure')
     expect(runtime.status().decisions).toBe(0)
     expect(trace.records().some((record) => record.name === 'node.failure' && record.detail['reason'] === 'no model is configured for decision nodes')).toBe(true)
+  })
+
+  it('wakes the scheduler when a bounded transport leaves events pending', async () => {
+    const { runtime, transport } = createRuntime()
+    ;(transport as SimulatedGameTransport & { hasPendingEvents: () => boolean }).hasPendingEvents = () => true
+    let wakeCount = 0
+    runtime.onWake(() => {
+      wakeCount += 1
+    })
+    await runtime.start()
+    await runtime.step()
+    expect(wakeCount).toBe(1)
+    await runtime.settle()
+    await runtime.stop()
   })
 })

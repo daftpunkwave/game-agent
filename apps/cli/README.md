@@ -30,6 +30,13 @@ Use `game-agent` to validate or inspect `game-agent.tree/v1` behavior trees, run
 
 Common `simulate` options include `--hours` (default `8`), `--step-minutes` (default `1`), `--upgrade-minutes` (default `30`), `--seed` (default `1`), `--category`, `--tag`, `--trace <out.jsonl>`, and `--json`. `sim-server` options are `--port` (default `18090`), `--rate` (game milliseconds per real millisecond, default `1`), `--accounts <file>`, `--data-dir <dir>`, and `--hidden-view`; see [`examples/simulated-game-server`](../../examples/simulated-game-server/README.md).
 
+## Run configuration
+
+- `game.headers` maps HTTP header names to `{ "env": "VAR", "prefix": "Bearer " }`; values come from environment variables and are never written to output or traces. A missing variable fails startup and names only the variable. These headers go to `game.url`, so use a trusted game-server URL.
+- `game.resourceConsumingTools` lists action tools that may spend resources; every listed tool must be exposed by the game.
+- `game.honorsIdempotencyKey` declares that the server deduplicates the key sent in MCP `_meta`; the adapter does not retry commands automatically.
+- `game.maxPagesPerPoll` limits pages read in one event poll (default `10`); if more pages remain, the adapter wakes the runtime for another step.
+
 ## Profile launcher mode
 
 When the first argument is one of `--profile`, `--from-default-profile`, `--patch`, `--dump-config`, `--dump-default-config`, `--dump-config-schema`, `-V`, or `--version`, `src/main.ts` delegates to `runLauncher` (`src/launcher.ts`) on demand.
