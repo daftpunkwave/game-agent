@@ -118,6 +118,10 @@ describe('text rendering', () => {
     expect(textLines({ ...approval, state: 'answered', outcome: 'rejected' })).toEqual(['  approval [a1] rejected'])
     expect(textLines({ ...approval, state: 'withdrawn' })).toEqual(["  approval [a1] settled elsewhere or by the host's deadline"])
     expect(textLines({ ...approval, state: 'interrupted' })).toEqual(['  approval [a1] waits for the connection to return'])
+    expect(textLines({ type: 'approval', id: 'approval-1234', state: 'asked', tool: 'write', reason: 'outside the workspace' }))
+      .toEqual(['? approval [approval]  write: outside the workspace   awaiting decision'])
+    expect(textLines({ type: 'approval', id: 'approval-1234', state: 'decided', outcome: 'unavailable' }))
+      .toEqual(['  approval [approval] unavailable'])
     expect(textLines({
       type: 'question', ref: 'q1', state: 'pending',
       questions: [{ id: 'pm', question: 'Package manager?', options: ['pnpm (Recommended)', 'npm'], multiSelect: false }],

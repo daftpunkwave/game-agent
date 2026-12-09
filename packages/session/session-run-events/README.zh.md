@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@game-agent/session-run-events` 把持久会话事件转换为运行事件，即 `game-agent --profile headless --json` 输出的逐行事件词汇：`status` 边界（`turn_start`、`step_start`、带累计用量的 `step_end`、`turn_end`）、来自已提交助手消息的 `thinking` 与 `text`、`tool_call` 以及 `tool_result`。`createRunEventProjector` 按结构读取每个事件，因此宿主内存中的事件与 `session/follow` 下发的线上事件投影结果相同；`boundJsonLine` 按单个字符串与整行的字节上限序列化一个运行事件。
+`@game-agent/session-run-events` 把持久会话事件转换为运行事件，即 `game-agent --profile headless --json` 输出的逐行事件词汇：`status` 边界、已提交的 `thinking` 与 `text`、`tool_call`、`tool_result` 以及审批审计事件对。`createRunEventProjector` 按结构读取每个事件，因此宿主内存中的事件与 `session/follow` 下发的线上事件投影结果相同；`boundJsonLine` 按单个字符串与整行的字节上限序列化一个运行事件。所有字段与 attach 专有事件见[运行事件 JSON 参考](../../../docs/subsystems/run-events.zh.md)。
 
 ## 目录
 
@@ -74,6 +74,7 @@ for (const runEvent of projector.project(event)) stdout.write(`${boundJsonLine(r
 - [`session/`](../README.zh.md) — 会话持久化、投影与格式包组概览。
 - [`@game-agent/headless`](../../bundle/headless/README.zh.md) — 用本包投影本次 Agent 事件的 `--json` 事件流。
 - [`@game-agent/api-session-controller`](../../api/session-controller/README.zh.md) — `session/follow`，远程客户端投影的线上事件来源。
+- [运行事件 JSON 参考](../../../docs/subsystems/run-events.zh.md) — 事件字段与输出上限。
 
 -----
 
@@ -92,7 +93,7 @@ for (const runEvent of projector.project(event)) stdout.write(`${boundJsonLine(r
 
 投影只覆盖当前运行事件流会报告的事件：
 
-- 只投影 `turn/*`、`step/*`、`assistant/*`、`tool/call` 与 `tool/result`；用户消息、审批与提问由各输出方自行处理。
+- 用户消息与提问由各输出方自行处理；审批审计事件会被投影，回答端客户端则可将其与转发请求配对。
 - 一个投影器保存一个会话当前步骤的用量，跟随多个会话的输出方需要为每个会话各建一个投影器。
 
 <a id="dev-note"></a>

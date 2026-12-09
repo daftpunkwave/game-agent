@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/session-run-events` turns durable Session events into run events, the newline-delimited vocabulary of `game-agent --profile headless --json`: `status` boundaries (`turn_start`, `step_start`, `step_end` with summed usage, `turn_end`), `thinking` and `text` from committed assistant messages, `tool_call`, and `tool_result`. `createRunEventProjector` reads each event structurally, so an in-memory event and a wire event from `session/follow` project the same way, and `boundJsonLine` serializes one run event under the per-string and per-line byte caps.
+`@game-agent/session-run-events` turns durable Session events into run events, the newline-delimited vocabulary of `game-agent --profile headless --json`: `status` boundaries, committed `thinking` and `text`, `tool_call`, `tool_result`, and the approval audit pair. `createRunEventProjector` reads each event structurally, so an in-memory event and a wire event from `session/follow` project the same way, and `boundJsonLine` serializes one run event under the per-string and per-line byte caps. See the [run-event JSON reference](../../../docs/subsystems/run-events.md) for every field and attach-only event.
 
 ## Table of Contents
 
@@ -74,6 +74,7 @@ Every projected event is a commit point: text and reasoning come only from commi
 - [`session/`](../README.md) — group overview of persistence, projection, and format packages.
 - [`@game-agent/headless`](../../bundle/headless/README.md) — the `--json` stream that projects its Agent's events with this package.
 - [`@game-agent/api-session-controller`](../../api/session-controller/README.md) — `session/follow`, the wire event source a remote client projects.
+- [Run-event JSON reference](../../../docs/subsystems/run-events.md) — event fields and output bounds.
 
 -----
 
@@ -92,7 +93,7 @@ This library reads committed events for output only and has zero effect on model
 
 The projection covers the events a run stream reports today:
 
-- Only `turn/*`, `step/*`, `assistant/*`, `tool/call`, and `tool/result` project; user messages, approvals, and questions are left to each writer.
+- User messages and questions are left to each writer; approval audit events are projected, while an answering client may join them to its forwarded request.
 - A projector holds the usage of one Session's current step, so a writer that follows several Sessions needs one projector per Session.
 
 <a id="dev-note"></a>

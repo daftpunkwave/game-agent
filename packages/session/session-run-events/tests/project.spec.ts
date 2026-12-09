@@ -57,7 +57,29 @@ describe('run-event projection', () => {
     const projector = createRunEventProjector()
     expect(projector.project(wire('assistant/attempt', { turn: 1, step: 1, stream: [] }))).toEqual([])
     expect(projector.project(wire('user/message', { message: { role: 'user', content: [{ type: 'text', text: 'hi' }] } }))).toEqual([])
-    expect(projector.project(wire('approval/asked', { id: 'a1', toolName: 'write' }))).toEqual([])
+    expect(projector.project(wire('unknown/event', {}))).toEqual([])
+  })
+
+  it('projects approval audit requests and decisions with their stable identity', () => {
+    const projector = createRunEventProjector()
+    expect(projector.project(wire('approval/asked', {
+      id: 'approval-1', toolName: 'write', callId: 'call-1', reason: 'outside workspace', ignored: true,
+    }))).toEqual([{
+      type: 'approval', id: 'approval-1', state: 'asked', tool: 'write', callId: 'call-1', reason: 'outside workspace',
+    }])
+    expect(projector.project(wire('approval/decided', { id: 'approval-1', outcome: 'unavailable' }))).toEqual([{
+      type: 'approval', id: 'approval-1', state: 'decided', outcome: 'unavailable',
+    }])
+    expect(projector.project(wire('approval/decided', { id: 'approval-2', outcome: 'allowed-once' }))).toEqual([{
+      type: 'approval', id: 'approval-2', state: 'decided', outcome: 'allowed-once',
+    }])
+  })
+
+  it('skips malformed approval audit payloads without throwing', () => {
+    const projector = createRunEventProjector()
+    expect(projector.project(wire('approval/asked', { id: '', toolName: 'write' }))).toEqual([])
+    expect(projector.project(wire('approval/asked', { id: 'a1', toolName: null }))).toEqual([])
+    expect(projector.project(wire('approval/decided', { id: 'a1', outcome: 'unknown' }))).toEqual([])
   })
 
   it('parses tool arguments as the executor does', () => {

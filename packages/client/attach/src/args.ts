@@ -38,7 +38,7 @@ game-agent attach requires the host root path; path prefixes are unsupported.
 options:
   --list                   list the sessions on the host and exit
   --session <id>           follow this session
-  --last                   follow the most recently updated session
+  --last                   follow the newest nonblank session with an available agent and current format
   --new                    create a session and follow it
   --json                   print one JSON event per line (the --profile headless --json vocabulary)
   --no-answer              observe only; leave approvals and questions to other clients

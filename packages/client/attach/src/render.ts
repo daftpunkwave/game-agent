@@ -9,9 +9,12 @@
  */
 import { boundJsonLine, type RunEvent } from '@game-agent/session-run-events'
 
+type ApprovalAuditEvent = Extract<RunEvent, { readonly type: 'approval' }>
+
 /** A pending or settled approval as the terminal shows it. */
 export interface ApprovalView {
   readonly type: 'approval'
+  readonly requestId?: string
   /** Short handle the user types to answer, such as `a1`. */
   readonly ref: string
   readonly tool: string
@@ -24,6 +27,7 @@ export interface ApprovalView {
 /** One question batch as the terminal shows it. */
 export interface QuestionView {
   readonly type: 'question'
+  readonly requestId?: string
   readonly ref: string
   readonly questions: readonly {
     readonly id: string
@@ -105,7 +109,9 @@ export function textLines(event: AttachEvent): string[] {
     case 'tool_result':
       return block('result', `${event.status === 'error' ? 'error' : 'ok'}  (${String(new TextEncoder().encode(event.result).length)} bytes)`)
     case 'approval':
-      return approvalLines(event)
+      return event.state === 'asked' || event.state === 'decided'
+        ? approvalAuditLines(event)
+        : approvalLines(event)
     case 'question':
       return questionLines(event)
     case 'error':
@@ -145,6 +151,14 @@ function approvalLines(event: ApprovalView): string[] {
     case 'interrupted':
       return [`  approval [${event.ref}] waits for the connection to return`]
   }
+}
+
+function approvalAuditLines(event: ApprovalAuditEvent): string[] {
+  const id = event.id.slice(0, 8)
+  if (event.state === 'asked') {
+    return [`? approval [${id}]  ${event.tool}${event.reason === undefined ? '' : `: ${event.reason}`}   awaiting decision`]
+  }
+  return [`  approval [${id}] ${event.outcome}`]
 }
 
 function questionLines(event: QuestionView): string[] {
