@@ -8,6 +8,8 @@
 /** The action the attach signal handler takes for one Ctrl+C. */
 export type InterruptDisposition = 'cancel' | 'detach'
 
+const DETACH_INTERRUPT_WINDOW_MS = 2_000
+
 /**
  * Decide how the CLI handles one interrupt.
  * @param interactive - whether a person is typing into a terminal.
@@ -20,6 +22,6 @@ export function interruptDisposition(
   lastInterruptAt: number | undefined,
   now: number,
 ): InterruptDisposition {
-  if (!interactive || lastInterruptAt !== undefined && now - lastInterruptAt < 2000) return 'detach'
+  if (!interactive || lastInterruptAt !== undefined && now - lastInterruptAt < DETACH_INTERRUPT_WINDOW_MS) return 'detach'
   return 'cancel'
 }
