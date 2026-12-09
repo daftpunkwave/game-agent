@@ -120,62 +120,80 @@ exports[`sidebar shell snapshots > renders Windows caption controls in expanded 
       class="logoRow"
       data-window-drag="true"
     >
-      <button
-        aria-label="Create NPC"
-        class="brand wide"
-        type="button"
+      <span
+        class="brandControls"
       >
-        <span
-          aria-hidden="true"
-          class="brandIdentity"
+        <button
+          aria-label="Create NPC"
+          class="brand wide"
+          type="button"
         >
           <span
-            class="brandMark"
+            aria-hidden="true"
+            class="brandIdentity"
           >
-            <div
-              data-slot="sidebar.brand.mark"
-              style="display: contents;"
+            <span
+              class="brandMark"
             >
-              <span
-                class="copyVersion"
-                data-copy-version="true"
-              >
-                <svg
-                  aria-hidden="true"
-                  data-content="71ca8d95"
-                  height="24"
-                  viewBox="0 0 256 256"
-                  width="24"
-                />
-              </span>
-            </div>
-          </span>
-          <span
-            class="brandName"
-          >
-            <div
-              data-slot="sidebar.brand.name"
-              style="display: contents;"
-            >
-              <span
-                class="localBuildBrand copyVersion"
-                data-copy-version="true"
+              <div
+                data-slot="sidebar.brand.mark"
+                style="display: contents;"
               >
                 <span
-                  class="localBuildTitle"
+                  class="copyVersion"
+                  data-copy-version="true"
                 >
-                  Game Agent
+                  <svg
+                    aria-hidden="true"
+                    data-content="71ca8d95"
+                    height="24"
+                    viewBox="0 0 256 256"
+                    width="24"
+                  />
                 </span>
+              </div>
+            </span>
+            <span
+              class="brandName"
+            >
+              <div
+                data-slot="sidebar.brand.name"
+                style="display: contents;"
+              >
                 <span
-                  class="buildVersion"
+                  class="localBuildBrand copyVersion"
+                  data-copy-version="true"
                 >
-                  1.2.3-rc.4-abc1234-dirty
+                  <span
+                    class="localBuildTitle"
+                  >
+                    Game Agent
+                  </span>
+                  <span
+                    class="buildVersion"
+                  >
+                    1.2.3-rc.4-abc1234-dirty
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+        <button
+          aria-keyshortcuts="Enter Space"
+          aria-label="Copy version 1.2.3-rc.4-abc1234-dirty"
+          class="iconButton copyVersionAction"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            data-content="68280a23"
+            data-icon="ui-icon-copy-outline-regular"
+            height="14"
+            width="14"
+          />
+        </button>
+      </span>
       <button
         aria-label="Collapse sidebar"
         class="iconButton toggle"
@@ -409,62 +427,80 @@ exports[`sidebar shell snapshots > renders the expanded column (wordmark, capsul
       class="logoRow"
       data-window-drag="true"
     >
-      <button
-        aria-label="Create NPC"
-        class="brand wide"
-        type="button"
+      <span
+        class="brandControls"
       >
-        <span
-          aria-hidden="true"
-          class="brandIdentity"
+        <button
+          aria-label="Create NPC"
+          class="brand wide"
+          type="button"
         >
           <span
-            class="brandMark"
+            aria-hidden="true"
+            class="brandIdentity"
           >
-            <div
-              data-slot="sidebar.brand.mark"
-              style="display: contents;"
+            <span
+              class="brandMark"
             >
-              <span
-                class="copyVersion"
-                data-copy-version="true"
-              >
-                <svg
-                  aria-hidden="true"
-                  data-content="71ca8d95"
-                  height="24"
-                  viewBox="0 0 256 256"
-                  width="24"
-                />
-              </span>
-            </div>
-          </span>
-          <span
-            class="brandName"
-          >
-            <div
-              data-slot="sidebar.brand.name"
-              style="display: contents;"
-            >
-              <span
-                class="localBuildBrand copyVersion"
-                data-copy-version="true"
+              <div
+                data-slot="sidebar.brand.mark"
+                style="display: contents;"
               >
                 <span
-                  class="localBuildTitle"
+                  class="copyVersion"
+                  data-copy-version="true"
                 >
-                  Game Agent
+                  <svg
+                    aria-hidden="true"
+                    data-content="71ca8d95"
+                    height="24"
+                    viewBox="0 0 256 256"
+                    width="24"
+                  />
                 </span>
+              </div>
+            </span>
+            <span
+              class="brandName"
+            >
+              <div
+                data-slot="sidebar.brand.name"
+                style="display: contents;"
+              >
                 <span
-                  class="buildVersion"
+                  class="localBuildBrand copyVersion"
+                  data-copy-version="true"
                 >
-                  1.2.3-rc.4-abc1234-dirty
+                  <span
+                    class="localBuildTitle"
+                  >
+                    Game Agent
+                  </span>
+                  <span
+                    class="buildVersion"
+                  >
+                    1.2.3-rc.4-abc1234-dirty
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+        <button
+          aria-keyshortcuts="Enter Space"
+          aria-label="Copy version 1.2.3-rc.4-abc1234-dirty"
+          class="iconButton copyVersionAction"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            data-content="68280a23"
+            data-icon="ui-icon-copy-outline-regular"
+            height="14"
+            width="14"
+          />
+        </button>
+      </span>
       <button
         aria-label="Collapse sidebar"
         class="iconButton toggle"
@@ -574,62 +610,80 @@ exports[`sidebar shell snapshots > renders the expanded column in the default lo
       class="logoRow"
       data-window-drag="true"
     >
-      <button
-        aria-label="新建 NPC"
-        class="brand wide"
-        type="button"
+      <span
+        class="brandControls"
       >
-        <span
-          aria-hidden="true"
-          class="brandIdentity"
+        <button
+          aria-label="新建 NPC"
+          class="brand wide"
+          type="button"
         >
           <span
-            class="brandMark"
+            aria-hidden="true"
+            class="brandIdentity"
           >
-            <div
-              data-slot="sidebar.brand.mark"
-              style="display: contents;"
+            <span
+              class="brandMark"
             >
-              <span
-                class="copyVersion"
-                data-copy-version="true"
-              >
-                <svg
-                  aria-hidden="true"
-                  data-content="71ca8d95"
-                  height="24"
-                  viewBox="0 0 256 256"
-                  width="24"
-                />
-              </span>
-            </div>
-          </span>
-          <span
-            class="brandName"
-          >
-            <div
-              data-slot="sidebar.brand.name"
-              style="display: contents;"
-            >
-              <span
-                class="localBuildBrand copyVersion"
-                data-copy-version="true"
+              <div
+                data-slot="sidebar.brand.mark"
+                style="display: contents;"
               >
                 <span
-                  class="localBuildTitle"
+                  class="copyVersion"
+                  data-copy-version="true"
                 >
-                  Game Agent
+                  <svg
+                    aria-hidden="true"
+                    data-content="71ca8d95"
+                    height="24"
+                    viewBox="0 0 256 256"
+                    width="24"
+                  />
                 </span>
+              </div>
+            </span>
+            <span
+              class="brandName"
+            >
+              <div
+                data-slot="sidebar.brand.name"
+                style="display: contents;"
+              >
                 <span
-                  class="buildVersion"
+                  class="localBuildBrand copyVersion"
+                  data-copy-version="true"
                 >
-                  1.2.3-rc.4-abc1234-dirty
+                  <span
+                    class="localBuildTitle"
+                  >
+                    Game Agent
+                  </span>
+                  <span
+                    class="buildVersion"
+                  >
+                    1.2.3-rc.4-abc1234-dirty
+                  </span>
                 </span>
-              </span>
-            </div>
+              </div>
+            </span>
           </span>
-        </span>
-      </button>
+        </button>
+        <button
+          aria-keyshortcuts="Enter Space"
+          aria-label="复制版本 1.2.3-rc.4-abc1234-dirty"
+          class="iconButton copyVersionAction"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            data-content="68280a23"
+            data-icon="ui-icon-copy-outline-regular"
+            height="14"
+            width="14"
+          />
+        </button>
+      </span>
       <button
         aria-label="收起侧边栏"
         class="iconButton toggle"
