@@ -39,7 +39,7 @@ game-agent attach --list --json              # list sessions for a script
 echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
 ```
 
-`--last` 会选择格式可用、非空且当前有 Agent 的最新会话；没有符合条件的会话时，可改用 `--session <id>` 或 `--new`。文本形式的 `--list` 会标出需要迁移、没有可用 Agent 或为空的会话，并在存在时显示投影标题；`--list --json` 返回完整摘要。输入的一行文字会作为消息发送，或执行命令：`/steer <text>`、`/cancel`、对待决审批使用 `y <ref>` 与 `n <ref>`（单独输入 `y` 或 `n` 会回答最早的待决审批）、对待决提问使用 `a <ref> <answer>`、`/pending` 与 `/detach`。仅当答案快捷键指向当前待决请求时才作为命令；否则整行会作为消息发送。退出码：0 正常结束，1 在 `--exit-on-idle` 下等待的 turn 未完成或客户端发生意外错误，2 用法错误，3 宿主不可达或令牌被拒，4 会话不存在或 `--last` 没有合适会话，5 断线超过 `--reconnect-timeout`（默认 60 秒）。程序可以用自己的输入输出流调用 [`src/index.ts`](src/index.ts) 的 `runAttach(args, io)`。
+`--last` 只考虑非 subagent 会话，并按 `updatedAt` 从新到旧排序，选择第一个非空、Agent 可用且格式为当前版本的会话；没有符合条件的会话时，可改用 `--session <id>` 或 `--new`。文本形式的 `--list` 会标出需要迁移、没有可用 Agent 或为空的会话，并在存在时显示投影标题；`--list --json` 返回完整摘要。输入的一行文字会作为消息发送，或执行命令：`/steer <text>`、`/cancel`、对待决审批使用 `y <ref>` 与 `n <ref>`（单独输入 `y` 或 `n` 会回答最早的待决审批）、对待决提问使用 `a <ref> <answer>`、`/pending` 与 `/detach`。仅当答案快捷键指向当前待决请求时才作为命令；否则整行会作为消息发送。退出码：0 正常结束，1 在 `--exit-on-idle` 下等待的 turn 未完成或客户端发生意外错误，2 用法错误，3 宿主不可达或令牌被拒，4 会话不存在或 `--last` 没有合适会话，5 断线超过 `--reconnect-timeout`（默认 60 秒）。程序可以用自己的输入输出流调用 [`src/index.ts`](src/index.ts) 的 `runAttach(args, io)`。
 
 ### 客户端 `agent` Context 适配器
 
