@@ -68,6 +68,12 @@ interface PendingQuestion {
 
 type Pending = PendingApproval | PendingQuestion
 
+interface PendingDelivery {
+  readonly resolve: (answer: unknown) => void
+  readonly signal: AbortSignal | undefined
+  readonly onAbort: () => void
+}
+
 /** Abort reason the gateway client uses when the host cancels one forwarded event. */
 const HOST_CANCELLED = 'Remote event was cancelled by the Host'
 
@@ -82,15 +88,18 @@ const HOST_CANCELLED = 'Remote event was cancelled by the Host'
 export function installInteractions(ctx: Context, sessionId: SessionId, report: InteractionReporter, options: { readonly answer: boolean }): InteractionQueue {
   const pending = new Map<string, Pending>()
   const known = new Map<string, string>()
+  const deliveries = new Map<string, Set<PendingDelivery>>()
+  const settleByRef = new Map<string, (answer: unknown) => void>()
   const counters = { approval: 0, question: 0 }
   const disposers: (() => void)[] = []
 
-  const refFor = (kind: 'approval' | 'question', key: string): string => {
-    const existing = known.get(`${kind}\0${key}`)
-    if (existing !== undefined && !pending.has(existing)) return existing
+  const refFor = (kind: 'approval' | 'question', key: string, deduplicate: boolean): string => {
+    const identity = `${kind}\0${key}`
+    const existing = known.get(identity)
+    if (existing !== undefined && (!pending.has(existing) || deduplicate || (deliveries.get(existing)?.size ?? 0) === 0)) return existing
     counters[kind] += 1
     const ref = `${kind === 'approval' ? 'a' : 'q'}${String(counters[kind])}`
-    known.set(`${kind}\0${key}`, ref)
+    known.set(identity, ref)
     return ref
   }
 
@@ -101,33 +110,63 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
   const enqueue = <Answer>(
     kind: 'approval' | 'question',
     key: string,
+    deduplicate: boolean,
     signal: AbortSignal | undefined,
     item: (ref: string, settle: (answer: Answer) => void) => Pending,
     cancelAnswer: Answer,
-  ): Promise<Answer> => new Promise<Answer>((resolve) => {
-    const ref = refFor(kind, key)
-    let entry: Pending
-    const settle = (answer: Answer): void => {
-      pending.delete(ref)
-      signal?.removeEventListener('abort', onAbort)
-      resolve(answer)
+  ): Promise<Answer> => {
+    const ref = refFor(kind, key, deduplicate)
+    let entry = pending.get(ref)
+    if (entry === undefined) {
+      let created: Pending
+      const settle = (answer: unknown): void => {
+        if (pending.get(ref) !== created) return
+        pending.delete(ref)
+        settleByRef.delete(ref)
+        const active = deliveries.get(ref)
+        deliveries.delete(ref)
+        for (const delivery of active ?? []) {
+          delivery.signal?.removeEventListener('abort', delivery.onAbort)
+          delivery.resolve(answer)
+        }
+      }
+      created = item(ref, answer => { settle(answer) })
+      pending.set(ref, created)
+      settleByRef.set(ref, settle)
+      entry = created
     }
-    const onAbort = (): void => {
-      if (pending.get(ref) !== entry) return
-      pending.delete(ref)
-      const message = signal?.reason instanceof Error ? signal.reason.message : String(signal?.reason)
-      report({ ...entry.view, state: message.includes(HOST_CANCELLED) ? 'withdrawn' : 'interrupted' })
-      settle(cancelAnswer)
-    }
-    entry = item(ref, settle)
-    pending.set(ref, entry)
-    if (signal?.aborted === true) {
-      onAbort()
-      return
-    }
-    signal?.addEventListener('abort', onAbort, { once: true })
-    report(entry.view)
-  })
+
+    return new Promise<Answer>((resolve) => {
+      const active = deliveries.get(ref) ?? new Set<PendingDelivery>()
+      const wasActive = active.size > 0
+      deliveries.set(ref, active)
+      let delivery: PendingDelivery
+      const onAbort = (): void => {
+        const message = signal?.reason instanceof Error ? signal.reason.message : String(signal?.reason)
+        if (message.includes(HOST_CANCELLED)) {
+          report({ ...entry.view, state: 'withdrawn' })
+          settleByRef.get(ref)?.(cancelAnswer)
+          return
+        }
+        if (!active.delete(delivery)) return
+        signal?.removeEventListener('abort', onAbort)
+        resolve(cancelAnswer)
+        if (active.size === 0) {
+          deliveries.delete(ref)
+          if (pending.get(ref) === entry) {
+            pending.delete(ref)
+            settleByRef.delete(ref)
+            report({ ...entry.view, state: 'interrupted' })
+          }
+        }
+      }
+      delivery = { resolve: answer => { resolve(answer as Answer) }, signal, onAbort }
+      active.add(delivery)
+      signal?.addEventListener('abort', onAbort, { once: true })
+      if (signal?.aborted === true) onAbort()
+      else if (!wasActive) report(entry.view)
+    })
+  }
 
   if (options.answer) {
     const sessionCtx = ctx.extend()
@@ -138,6 +177,7 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     disposers.push(sessionCtx.remote.$on('approval/request', request => enqueue<ApprovalOutcome>(
       'approval',
       request.requestId ?? [request.toolName, request.callId ?? '', request.reason ?? ''].join('\0'),
+      request.requestId !== undefined,
       request.signal,
       (ref, settle) => ({
         kind: 'approval',
@@ -154,6 +194,7 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     disposers.push(sessionCtx.remote.$on('user-questions/request', request => enqueue<AskUserQuestionAnswer>(
       'question',
       request.requestId ?? request.questions.map(item => `${item.id}\0${item.question}`).join('\0'),
+      request.requestId !== undefined,
       request.signal,
       (ref, settle) => ({
         kind: 'question',
@@ -175,11 +216,11 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
   }
 
   return {
-    pending: () => [...pending.keys()],
-    view: ref => pending.get(ref)?.view,
+    pending: () => [...pending.keys()].filter(ref => (deliveries.get(ref)?.size ?? 0) > 0),
+    view: ref => (deliveries.get(ref)?.size ?? 0) > 0 ? pending.get(ref)?.view : undefined,
     answerApproval(ref, allow) {
       const item = pending.get(ref)
-      if (item?.kind !== 'approval') return false
+      if (item?.kind !== 'approval' || (deliveries.get(ref)?.size ?? 0) === 0) return false
       const outcome = allow ? 'allowed-once' : 'rejected'
       item.settle(outcome)
       report({ ...item.view, state: 'answered', outcome })
@@ -193,7 +234,7 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     },
     answerQuestion(ref, choices) {
       const item = pending.get(ref)
-      if (item?.kind !== 'question') return `no pending question ${ref}`
+      if (item?.kind !== 'question' || (deliveries.get(ref)?.size ?? 0) === 0) return `no pending question ${ref}`
       if (choices.length !== item.items.length) return `question ${ref} has ${String(item.items.length)} part(s); separate answers with ';'`
       const answers = []
       for (const [index, question] of item.items.entries()) {

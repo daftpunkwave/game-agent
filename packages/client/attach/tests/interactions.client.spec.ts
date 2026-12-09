@@ -67,6 +67,7 @@ describe('attach interactions', () => {
     firstAbort.abort(new Error('connection carrier lost'))
     await expect(first).resolves.toBe('unavailable')
     expect(views.map(view => view.type === 'approval' ? view.state : view.state)).toEqual(['pending', 'interrupted'])
+    expect(queue.pending()).toEqual([])
 
     const second = f.emit('approval/request', {
       requestId: 'approval-1', agent: f.sessionCtx, toolName: 'write', callId: 'call-1', reason: 'outside workspace',
@@ -96,6 +97,31 @@ describe('attach interactions', () => {
     expect(queue.pending()).toEqual([])
     expect(views).toHaveLength(1)
     expect(queue.settleApproval('approval-audit-1', 'unavailable')).toBe(false)
+    queue.dispose()
+  })
+
+  it('shares one prompt when a stable request is redelivered before the old delivery aborts', async () => {
+    const f = fixture()
+    const views: (ApprovalView | QuestionView)[] = []
+    const queue = installInteractions(f.ctx, 'session-a' as SessionId, view => { views.push(view) }, { answer: true })
+    const firstAbort = new AbortController()
+    const secondAbort = new AbortController()
+    const request = (signal: AbortSignal) => f.emit('approval/request', {
+      requestId: 'approval-overlap', agent: f.sessionCtx, toolName: 'write', callId: 'call-1', signal,
+    })
+
+    const first = request(firstAbort.signal)
+    const redelivered = request(secondAbort.signal)
+    expect(queue.pending()).toEqual(['a1'])
+    expect(views).toMatchObject([{ type: 'approval', ref: 'a1', requestId: 'approval-overlap', state: 'pending' }])
+
+    firstAbort.abort(new Error('connection carrier lost'))
+    await expect(first).resolves.toBe('unavailable')
+    expect(queue.pending()).toEqual(['a1'])
+    expect(views).toHaveLength(1)
+    expect(queue.answerApproval('a1', true)).toBe(true)
+    await expect(redelivered).resolves.toBe('allowed-once')
+    expect(views.at(-1)).toMatchObject({ type: 'approval', ref: 'a1', state: 'answered', outcome: 'allowed-once' })
     queue.dispose()
   })
 
@@ -173,6 +199,25 @@ describe('attach interactions', () => {
     })).resolves.toBe('unavailable')
     expect(queue.pending()).toEqual([])
     expect(views).toMatchObject([{ type: 'approval', ref: 'a1', state: 'interrupted' }])
+    queue.dispose()
+  })
+
+  it('withdraws every delivery when the Host cancels a stable request', async () => {
+    const f = fixture()
+    const views: (ApprovalView | QuestionView)[] = []
+    const queue = installInteractions(f.ctx, 'session-a' as SessionId, view => { views.push(view) }, { answer: true })
+    const first = f.emit('approval/request', {
+      requestId: 'approval-cancelled', agent: f.sessionCtx, toolName: 'write', signal: new AbortController().signal,
+    })
+    const secondAbort = new AbortController()
+    const second = f.emit('approval/request', {
+      requestId: 'approval-cancelled', agent: f.sessionCtx, toolName: 'write', signal: secondAbort.signal,
+    })
+
+    secondAbort.abort(new Error('client api: Remote event was cancelled by the Host'))
+    await expect(Promise.all([first, second])).resolves.toEqual(['unavailable', 'unavailable'])
+    expect(queue.pending()).toEqual([])
+    expect(views.at(-1)).toMatchObject({ type: 'approval', ref: 'a1', state: 'withdrawn' })
     queue.dispose()
   })
 
