@@ -7,8 +7,8 @@
  * @module @game-agent/user-questions
  */
 
-import { randomUUID } from 'node:crypto'
 import { Context, Service } from '@game-agent/kernel'
+import { systemIds, type IdSource } from '@game-agent/ports'
 import type {} from '@game-agent/agent'
 import { brandString } from '@game-agent/brand'
 import { createUserMessage, GameAgentError, type MessageId, type ToolCallId, type UserMessage } from '@game-agent/llm'
@@ -24,6 +24,8 @@ import { TimedQuestionWait } from './timed-wait.ts'
 declare module '@game-agent/kernel' {
   interface Context {
     userQuestions: UserQuestionService
+    /** Optional identifier source for request IDs; defaults to the system source. */
+    ids?: IdSource
   }
 }
 
@@ -394,9 +396,10 @@ export class UserQuestionService extends TypertRemoteService {
       }
     }
     const timeoutMs = this.config.timeoutMs
+    const ids: IdSource = this.ctx.get('ids') ?? systemIds
     const identifiedRequest: AskUserQuestionRequest = {
       ...request,
-      requestId: brandString<UserQuestionRequestId>(randomUUID()),
+      requestId: brandString<UserQuestionRequestId>(ids.next('user-question')),
     }
     if (timeoutMs === undefined || request.wait?.timed === true) return this.dispatch(identifiedRequest)
     return this.dispatchWithDeadline(identifiedRequest, timeoutMs)
