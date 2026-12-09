@@ -8,6 +8,7 @@
  */
 import { PassThrough } from 'node:stream'
 import { ATTACH_USAGE, AttachError, parseAttachArgs, runAttach, type AttachArgs } from './index.ts'
+import { interruptDisposition } from './interrupt-disposition.ts'
 
 function parse(): AttachArgs | undefined {
   try {
@@ -29,10 +30,10 @@ if (args !== undefined) {
   // Ctrl+C enters the line stream as `/cancel`, so it is ordered with the person's other input.
   const input = new PassThrough()
   process.stdin.pipe(input)
-  let lastInterrupt = 0
+  let lastInterrupt: number | undefined
   process.on('SIGINT', () => {
     const now = Date.now()
-    if (!interactive || now - lastInterrupt < 2000) detach.abort()
+    if (interruptDisposition(interactive, lastInterrupt, now) === 'detach') detach.abort()
     else input.write('/cancel\n')
     lastInterrupt = now
   })
