@@ -60,6 +60,12 @@ export interface AttachWriter {
   write(event: AttachEvent): void
 }
 
+const TERMINAL_CONTROL = /[\u0000-\u001f\u007f-\u009f]/g
+
+function visibleTerminalText(text: string): string {
+  return text.replace(TERMINAL_CONTROL, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`)
+}
+
 /**
  * Create a writer.
  * @param sink - standard output.
@@ -92,9 +98,13 @@ function str(value: unknown): string {
 /**
  * The text lines of one event.
  * @param event - the event to show.
- * @returns zero or more lines without trailing newlines.
+ * @returns zero or more lines without trailing newlines or active terminal control characters.
  */
 export function textLines(event: AttachEvent): string[] {
+  return formatTextLines(event).map(visibleTerminalText)
+}
+
+function formatTextLines(event: AttachEvent): string[] {
   switch (event.type) {
     case 'session':
       return [`session ${event.sessionId}${event.cwd === undefined ? '' : `  cwd ${event.cwd}`}`]

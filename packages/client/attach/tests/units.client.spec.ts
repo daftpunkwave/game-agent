@@ -133,6 +133,14 @@ describe('text rendering', () => {
     ])
   })
 
+  it('renders terminal control characters as visible escapes in text mode', () => {
+    const reason = 'review \u001b[31mwrite\u001b[0m'
+    expect(textLines({ type: 'approval', ref: 'a1', tool: 'write', reason, state: 'pending' }))
+      .toEqual(['? approval [a1]  write: review \\u001b[31mwrite\\u001b[0m   answer: y a1 / n a1'])
+    expect(textLines({ type: 'approval', id: 'approval-1', state: 'asked', tool: 'write', reason }))
+      .toEqual(['? approval [approval]  write: review \\u001b[31mwrite\\u001b[0m   awaiting decision'])
+  })
+
   it('writes bounded JSON lines in json mode', () => {
     const chunks: string[] = []
     const writer = createWriter({ write: (chunk: string) => { chunks.push(chunk) } }, 'json')
