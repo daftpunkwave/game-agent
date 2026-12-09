@@ -277,10 +277,14 @@
 }
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .brand {
-  grid-column: 2;
   justify-content: center;
   min-height: var(--game-agent-sidebar-header-control-size);
   border-radius: var(--ui-radius-sm);
+}
+
+:global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .brandControls {
+  grid-column: 2;
+  min-height: var(--game-agent-sidebar-header-control-size);
 }
 
 :global(:where(html:not([data-platform], [data-windows-titlebar]))) .root:not(.collapsed) .brand:focus-visible {
@@ -319,6 +323,15 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
+}
+
+.brandControls {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
 }
 
 /* On macOS the brand is a window-drag surface, not a New Session button;
@@ -392,6 +405,16 @@
   display: inline-flex;
   cursor: pointer;
   -webkit-app-region: no-drag;
+}
+
+.copyVersionAction {
+  flex: none;
+  -webkit-app-region: no-drag;
+}
+
+.copyVersionAction:focus-visible {
+  outline: var(--ui-focus-ring-width) solid var(--ui-focus-ring-color, var(--ui-alias-state-business-primary));
+  outline-offset: 1px;
 }
 
 .localBuildTitle {

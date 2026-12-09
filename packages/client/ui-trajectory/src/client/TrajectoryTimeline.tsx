@@ -269,8 +269,11 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
   const panRef = useRef<PanGesture | null>(null)
   const rootRef = useRef<HTMLElement | null>(null)
   const trackRef = useRef<HTMLDivElement | null>(null)
+  const keyboardTimeRef = useRef<number | null>(null)
+  const keyboardAnchorRef = useRef<number | null>(null)
   const [draft, setDraft] = useState<TrajectoryTimeRange | null>(null)
   const [hover, setHover] = useState<HoverPoint | null>(null)
+  const [keyboardAnnouncement, setKeyboardAnnouncement] = useState('')
   const [loadingEarlier, setLoadingEarlier] = useState(false)
   const [panning, setPanning] = useState(false)
   const [viewport, setViewport] = useState<TrajectoryTimeRange | null>(null)
@@ -352,6 +355,43 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
     : rangeFraction(draft, domainStart, domainDuration, model.start, model.end)
   const visibleRange = draftFraction ?? committed
   const activeRange = draft ?? range
+  const clampToDomain = (time: number): number =>
+    Math.min(domainStart + domainDuration, Math.max(domainStart, time))
+  const formatKeyboardTime = (time: number): string => mode === 'sequence'
+    ? t('timeline.operationPosition', {
+      position: String(Number((time - model!.start).toFixed(2))),
+    })
+    : formatTimelineOffset(time - model!.start, t)
+  const formatKeyboardRange = (nextRange: TrajectoryTimeRange): string =>
+    t('timeline.selectedRange', {
+      start: formatKeyboardTime(nextRange.start),
+      end: formatKeyboardTime(nextRange.end),
+    })
+  const formatKeyboardPosition = (time: number): string =>
+    t('timeline.keyboardPosition', {
+      time: formatKeyboardTime(time),
+    })
+  useEffect(() => {
+    if (trackRef.current !== document.activeElement) return
+    const cursor = keyboardTimeRef.current
+    const anchor = keyboardAnchorRef.current
+    if (cursor === null && anchor === null) return
+    const nextCursor = clampToDomain(cursor ?? anchor!)
+    const nextAnchor = anchor === null ? null : clampToDomain(anchor)
+    keyboardTimeRef.current = nextCursor
+    if (nextAnchor !== null) keyboardAnchorRef.current = nextAnchor
+    setHover({
+      fraction: (nextCursor - domainStart) / domainDuration,
+      recordIndex: null,
+    })
+    if (nextAnchor !== null) {
+      const nextRange = orderedRange(nextAnchor, nextCursor)
+      setDraft(nextRange)
+      setKeyboardAnnouncement(formatKeyboardRange(nextRange))
+    } else {
+      setKeyboardAnnouncement(formatKeyboardPosition(nextCursor))
+    }
+  }, [domainDuration, domainStart, model, t])
   useEffect(() => {
     const root = rootRef.current
     if (root === null) return
@@ -425,11 +465,47 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
     return Number.isFinite(index) ? index : null
   }
 
-  const commit = (nextRange: TrajectoryTimeRange) => {
+  const commit = (nextRange: TrajectoryTimeRange, keyboardEndpoint = nextRange.end) => {
+    keyboardAnchorRef.current = null
+    keyboardTimeRef.current = keyboardEndpoint
+    setKeyboardAnnouncement(formatKeyboardRange(nextRange))
     onRangeChange(nextRange)
   }
 
+  const clearRange = () => {
+    keyboardAnchorRef.current = null
+    setDraft(null)
+    setKeyboardAnnouncement(t('timeline.rangeCleared'))
+    onRangeChange(null)
+  }
+
+  const cancelKeyboardDraft = () => {
+    const cursor = keyboardTimeRef.current ?? domainStart
+    keyboardAnchorRef.current = null
+    setDraft(null)
+    setKeyboardAnnouncement(range === null
+      ? formatKeyboardPosition(cursor)
+      : formatKeyboardRange(range))
+  }
+
+  const moveKeyboardCursor = (time: number) => {
+    const nextTime = clampToDomain(time)
+    keyboardTimeRef.current = nextTime
+    setHover({
+      fraction: (nextTime - domainStart) / domainDuration,
+      recordIndex: null,
+    })
+    const anchor = keyboardAnchorRef.current
+    const nextRange = anchor === null ? null : orderedRange(anchor, nextTime)
+    if (nextRange !== null) setDraft(nextRange)
+    setKeyboardAnnouncement(nextRange === null
+      ? formatKeyboardPosition(nextTime)
+      : formatKeyboardRange(nextRange))
+  }
+
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (keyboardAnchorRef.current !== null) cancelKeyboardDraft()
+    keyboardAnchorRef.current = null
     if (event.button === 2) {
       panRef.current = {
         anchorClientX: event.clientX,
@@ -524,7 +600,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
         || Math.abs(event.clientX - pan.anchorClientX) >= MINIMUM_DRAG_PX
       panRef.current = null
       setPanning(false)
-      if (!moved) onRangeChange(null)
+      if (!moved) clearRange()
       return
     }
     const drag = dragRef.current
@@ -540,7 +616,7 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
       ? model.spans.find(span => span.index === drag.recordIndex)
       : undefined
     if (clickedSpan !== undefined) {
-      onRangeChange(null)
+      clearRange()
       onRecordSelect?.(clickedSpan.index)
       return
     }
@@ -569,12 +645,58 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Escape' || range === null) return
+    if (event.target !== event.currentTarget) return
+    if (event.key === 'Escape') {
+      if (range === null && keyboardAnchorRef.current === null) return
+      event.preventDefault()
+      clearRange()
+      return
+    }
+
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      const direction = event.key === 'ArrowLeft' ? -1 : 1
+      const cursor = keyboardTimeRef.current ?? range?.end ?? domainStart
+      moveKeyboardCursor(cursor + direction * minimumSelectionDuration)
+      return
+    }
+
+    if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault()
+      moveKeyboardCursor(event.key === 'Home' ? domainStart : domainStart + domainDuration)
+      return
+    }
+
+    if (event.key !== ' ' && event.key !== 'Enter') return
     event.preventDefault()
-    onRangeChange(null)
+    if (event.repeat) return
+    const cursor = keyboardTimeRef.current ?? range?.end ?? domainStart
+    const anchor = keyboardAnchorRef.current
+    if (anchor === null) {
+      keyboardAnchorRef.current = cursor
+      setDraft({ start: cursor, end: cursor })
+      setKeyboardAnnouncement(t('timeline.rangeStarted', {
+        time: formatKeyboardTime(cursor),
+      }))
+      return
+    }
+
+    const selected = orderedRange(anchor, cursor)
+    const committedRange = selected.end - selected.start < minimumSelectionDuration
+      ? centeredRange(
+        cursor,
+        minimumSelectionDuration,
+        domainStart,
+        domainStart + domainDuration,
+      )
+      : selected
+    setDraft(null)
+    commit(committedRange, cursor)
   }
 
   const onPointerCancel = () => {
+    if (keyboardAnchorRef.current !== null) cancelKeyboardDraft()
+    keyboardAnchorRef.current = null
     dragRef.current = null
     panRef.current = null
     setDraft(null)
@@ -590,9 +712,27 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
           ref={trackRef}
           className={css.track}
           data-panning={panning || undefined}
+          role="group"
           aria-label={t('timeline.overviewAria')}
+          aria-keyshortcuts="ArrowLeft ArrowRight Home End Enter Space Escape"
           tabIndex={0}
           onKeyDown={onKeyDown}
+          onFocus={(event) => {
+            if (event.target !== event.currentTarget) return
+            const initial = clampToDomain(range?.end ?? domainStart)
+            keyboardTimeRef.current = initial
+            setKeyboardAnnouncement(range === null
+              ? formatKeyboardPosition(initial)
+              : formatKeyboardRange(range))
+            setHover({
+              fraction: (initial - domainStart) / domainDuration,
+              recordIndex: null,
+            })
+          }}
+          onBlur={() => {
+            if (keyboardAnchorRef.current === null) return
+            cancelKeyboardDraft()
+          }}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerEnd}
@@ -602,12 +742,15 @@ export const TrajectoryTimeline = memo(function TrajectoryTimeline({
           }}
           onDoubleClick={(event) => {
             event.preventDefault()
-            onRangeChange(null)
+            clearRange()
           }}
           onContextMenu={(event) => {
             event.preventDefault()
           }}
         >
+          <span className={css.visuallyHidden} aria-live="polite" aria-atomic="true">
+            {keyboardAnnouncement}
+          </span>
           {showsEarlierBoundary && (
             <EarlierHistoryBoundary
               loading={loadingEarlier}
