@@ -52,6 +52,8 @@ export interface FollowOptions {
   readonly supervised: boolean
   /** Messages of recent history to show first. */
   readonly historyMessages?: number
+  /** Maximum older events paged back after a reconnect; defaults to `MAX_BACKFILL_EVENTS`. */
+  readonly maxBackfillEvents?: number
 }
 
 function eventsOf(records: readonly SessionHistoryRecord[]): SessionWireEvent[] {
@@ -78,6 +80,10 @@ function notFound(sessionId: SessionId): AttachError {
 export function followSession(ctx: Context, sessionId: SessionId, handlers: FollowHandlers, options: FollowOptions): FollowHandle {
   const address = { kind: 'session' as const, sessionId }
   const maxMessages = options.historyMessages ?? DEFAULT_HISTORY_MESSAGES
+  const maxBackfillEvents = options.maxBackfillEvents ?? MAX_BACKFILL_EVENTS
+  if (!Number.isSafeInteger(maxBackfillEvents) || maxBackfillEvents < 1) {
+    throw new RangeError('maxBackfillEvents must be a positive safe integer')
+  }
   let delivered = -1
   let generations = 0
   const stopper = new AbortController()
@@ -92,10 +98,11 @@ export function followSession(ctx: Context, sessionId: SessionId, handlers: Foll
   const backfill = async (firstSnapshotSeq: number, cursor: number, signal: AbortSignal): Promise<void> => {
     const missing: SessionWireEvent[] = []
     let before = firstSnapshotSeq
-    while (before > delivered + 1 && missing.length < MAX_BACKFILL_EVENTS) {
+    while (before > delivered + 1 && missing.length < maxBackfillEvents) {
       const page: SessionEventsPage = unwrap(await ctx.remote.session.events({ address, throughSeq: cursor, beforeSeq: before }, signal))
       const events = eventsOf(page.records).filter(event => event.seq > delivered && event.seq < before)
-      missing.unshift(...events)
+      const remaining = maxBackfillEvents - missing.length
+      missing.unshift(...events.length > remaining ? events.slice(-remaining) : events)
       const oldest = page.records[0]?.event.seq
       if (oldest === undefined || oldest >= before || !page.hasMore) break
       before = oldest
