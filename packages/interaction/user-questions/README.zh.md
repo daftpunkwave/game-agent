@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@game-agent/user-questions` 提供 `UserQuestionService`（`ctx.userQuestions`），将模型提问工具（`@game-agent/tool-ask-user`）与宿主界面展示和收集人工回答的方式解耦。它为按作用域分发的 `user-questions/request` 瀑布流分配稳定的 `requestId`，使 Remote 重投时可以识别同一批问题；同时通过会话投影（`projection.ts`）追踪待答与已决问题、支持限时前台等待（`TimedQuestionWait`），可在 `Config.timeoutMs` 到点后自动回答无人应答的阻塞式提问，并借助 `./typert` 与 `./remote` 暴露远程回答入口。
+`@game-agent/user-questions` 提供 `UserQuestionService`（`ctx.userQuestions`），使提问工具可以请求人工回答，而不依赖具体界面实现。它按作用域分发带稳定 ID 的问题批次，在会话投影中保存待答与已决状态，并支持 Remote 回答。限时前台等待可在 `Config.timeoutMs` 到期后改用自动回答；宿主可以通过 `ctx.ids` 提供 `IdSource`，否则使用系统 ID 源。
 
 ## 目录
 

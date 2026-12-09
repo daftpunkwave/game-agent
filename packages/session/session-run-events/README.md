@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/session-run-events` turns durable Session events into run events, the newline-delimited vocabulary of `game-agent --profile headless --json`: `status` boundaries, committed `thinking` and `text`, `tool_call`, `tool_result`, and the approval audit pair. `createRunEventProjector` reads each event structurally, so an in-memory event and a wire event from `session/follow` project the same way, and `boundJsonLine` serializes one run event under the per-string and per-line byte caps. See the [run-event JSON reference](../../../docs/subsystems/run-events.md) for every field and attach-only event.
+`@game-agent/session-run-events` projects durable Session events into the shared run-event vocabulary used by headless JSON output and remote attach clients. A stateful projector summarizes step usage across attempts and can invalidate totals after an observed replay gap; malformed wire fields are skipped. `boundJsonLine` writes each event within per-string and per-line byte caps, and the bilingual [run-event JSON reference](../../../docs/subsystems/run-events.md) lists the event fields.
 
 ## Table of Contents
 

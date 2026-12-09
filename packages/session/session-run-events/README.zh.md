@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@game-agent/session-run-events` 把持久会话事件转换为运行事件，即 `game-agent --profile headless --json` 输出的逐行事件词汇：`status` 边界、已提交的 `thinking` 与 `text`、`tool_call`、`tool_result` 以及审批审计事件对。`createRunEventProjector` 按结构读取每个事件，因此宿主内存中的事件与 `session/follow` 下发的线上事件投影结果相同；`boundJsonLine` 按单个字符串与整行的字节上限序列化一个运行事件。所有字段与 attach 专有事件见[运行事件 JSON 参考](../../../docs/subsystems/run-events.zh.md)。
+`@game-agent/session-run-events` 将持久会话事件投影为 headless JSON 输出与远程 attach 客户端共用的运行事件词汇。它通过有状态投影器汇总各次尝试的步骤用量，并可在发现回放缺口后使总量失效；错误形状的线上字段会被跳过。`boundJsonLine` 会将每个事件限制在单字符串和整行字节上限内，双语[运行事件 JSON 参考](../../../docs/subsystems/run-events.zh.md)列出了字段定义。
 
 ## 目录
 
