@@ -61,6 +61,8 @@ declare module '@game-agent/session/types' {
 
 /** Client-safe payload declared for the approval answerer waterfall. */
 export interface ApprovalRequestEvent {
+  /** Stable id shared with the durable audit pair and preserved on redelivery. */
+  readonly requestId?: ApprovalRequestId
   /** Agent identity projected to the corresponding Client Context in transit. */
   readonly agent: Agent
   /** Tool whose operation requires a decision. */

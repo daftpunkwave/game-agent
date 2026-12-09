@@ -88,7 +88,7 @@ describe('ApprovalService.request', () => {
     expect(Object.keys(appended[0]?.data ?? {}).sort()).toEqual(['id', 'toolName'])
   })
 
-  it('borrows the exact readonly request for scoped dispatch and audit', async () => {
+  it('forwards the audit identity with the caller request fields', async () => {
     const ctx = await mounted()
     const { agent, appended } = fakeAgent(ctx)
     let scope!: Scope
@@ -110,8 +110,11 @@ describe('ApprovalService.request', () => {
 
     await expect(ctx.approval.request(request)).resolves.toBe('allowed-once')
     expect(carrier).toBe(agent)
-    // Without a configured deadline the answerers borrow the caller's exact request.
-    expect(received).toBe(request)
+    expect(received).not.toBe(request)
+    expect(received).toMatchObject({
+      ...request,
+      requestId: appended[0]?.data['id'],
+    })
     expect(appended).toHaveLength(2)
     expect(appended[0]?.data).toMatchObject({
       toolName: 'scoped-tool',

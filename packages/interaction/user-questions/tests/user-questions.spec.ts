@@ -57,7 +57,24 @@ describe('UserQuestionService', () => {
     const result = await ctx.userQuestions.ask({ questions })
 
     expect(result).toEqual({ answers: [{ id: 'confirm', selected: ['yes'] }] })
-    expect(p.seen).toEqual([{ questions }])
+    expect(p.seen).toHaveLength(1)
+    expect(p.seen[0]).toMatchObject({ requestId: expect.any(String), questions })
+  })
+
+  it('assigns a fresh request id to each question batch', async () => {
+    const ctx = new Context()
+    await ctx.plugin(UserQuestionService)
+    const p = provider('yes')
+    registerAnswerer(ctx, p)
+    const questions = [{ id: 'confirm', question: 'Proceed?', options: [{ label: 'yes' }] }]
+
+    await ctx.userQuestions.ask({ questions })
+    await ctx.userQuestions.ask({ questions })
+
+    expect(p.seen).toHaveLength(2)
+    expect(p.seen[0]?.requestId).toEqual(expect.any(String))
+    expect(p.seen[1]?.requestId).toEqual(expect.any(String))
+    expect(p.seen[0]?.requestId).not.toBe(p.seen[1]?.requestId)
   })
 
   it('rejects ask requests when no provider is registered', async () => {

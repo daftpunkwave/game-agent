@@ -11,8 +11,8 @@
  *   after reconnection, where it is reported `pending` again under the same `ref`. With `answer: false` nothing is
  *   registered and every request is left to others.
  * Constraints: This client never decides on its own; a request stays pending until the user answers or the host
- *   withdraws it. The host's request identity is not on the wire, so a redelivered request is matched to its earlier
- *   `ref` by tool name, call id, and reason.
+ *   withdraws it. Redeliveries use the stable request id when the Host supplies one, with a field-based fallback for
+ *   older Hosts.
  */
 import type { Context } from '@game-agent/kernel'
 // Declares the `agent` key of the Typert Context map that `registerClient('agent', ...)` names. Imported here rather
@@ -38,6 +38,11 @@ export interface InteractionQueue {
    * @returns false when no pending approval has this ref.
    */
   answerApproval(ref: string, allow: boolean): boolean
+  /**
+   * Settle one pending approval from its durable audit decision.
+   * @returns false when no forwarded request carries this request ID.
+   */
+  settleApproval(requestId: string, outcome: ApprovalOutcome): boolean
   /**
    * Answer a pending question batch: one entry per question, each the 1-based option numbers (comma-separated) or
    * free text.
@@ -89,16 +94,6 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     return ref
   }
 
-  /** Report how an aborted request ended: withdrawn by the host, or interrupted by a lost connection. */
-  const aborted = (ref: string, reason: unknown): void => {
-    const item = pending.get(ref)
-    if (item === undefined) return
-    pending.delete(ref)
-    const message = reason instanceof Error ? reason.message : String(reason)
-    const state = message.includes(HOST_CANCELLED) ? 'withdrawn' : 'interrupted'
-    report({ ...item.view, state })
-  }
-
   /**
    * Queue one forwarded request until the person answers it or the host withdraws it.
    * @param item - builds the pending entry from its `ref` and the function that settles the host's request.
@@ -108,14 +103,29 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     key: string,
     signal: AbortSignal | undefined,
     item: (ref: string, settle: (answer: Answer) => void) => Pending,
+    cancelAnswer: Answer,
   ): Promise<Answer> => new Promise<Answer>((resolve) => {
     const ref = refFor(kind, key)
-    const entry = item(ref, (answer) => {
+    let entry: Pending
+    const settle = (answer: Answer): void => {
       pending.delete(ref)
+      signal?.removeEventListener('abort', onAbort)
       resolve(answer)
-    })
+    }
+    const onAbort = (): void => {
+      if (pending.get(ref) !== entry) return
+      pending.delete(ref)
+      const message = signal?.reason instanceof Error ? signal.reason.message : String(signal?.reason)
+      report({ ...entry.view, state: message.includes(HOST_CANCELLED) ? 'withdrawn' : 'interrupted' })
+      settle(cancelAnswer)
+    }
+    entry = item(ref, settle)
     pending.set(ref, entry)
-    signal?.addEventListener('abort', () => { aborted(ref, signal.reason) }, { once: true })
+    if (signal?.aborted === true) {
+      onAbort()
+      return
+    }
+    signal?.addEventListener('abort', onAbort, { once: true })
     report(entry.view)
   })
 
@@ -127,21 +137,23 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
     }))
     disposers.push(sessionCtx.remote.$on('approval/request', request => enqueue<ApprovalOutcome>(
       'approval',
-      [request.toolName, request.callId ?? '', request.reason ?? ''].join('\0'),
+      request.requestId ?? [request.toolName, request.callId ?? '', request.reason ?? ''].join('\0'),
       request.signal,
       (ref, settle) => ({
         kind: 'approval',
         settle,
         view: {
           type: 'approval', ref, tool: request.toolName, state: 'pending',
+          ...request.requestId === undefined ? {} : { requestId: request.requestId },
           ...request.callId === undefined ? {} : { callId: request.callId },
           ...request.reason === undefined ? {} : { reason: request.displayReason?.en ?? request.reason },
         },
       }),
+      'unavailable',
     )))
     disposers.push(sessionCtx.remote.$on('user-questions/request', request => enqueue<AskUserQuestionAnswer>(
       'question',
-      request.questions.map(item => `${item.id}\0${item.question}`).join('\0'),
+      request.requestId ?? request.questions.map(item => `${item.id}\0${item.question}`).join('\0'),
       request.signal,
       (ref, settle) => ({
         kind: 'question',
@@ -149,6 +161,7 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
         items: request.questions,
         view: {
           type: 'question', ref, state: 'pending',
+          ...request.requestId === undefined ? {} : { requestId: request.requestId },
           questions: request.questions.map(item => ({
             id: item.id,
             question: item.question,
@@ -157,6 +170,7 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
           })),
         },
       }),
+      { answers: [] },
     )))
   }
 
@@ -169,6 +183,12 @@ export function installInteractions(ctx: Context, sessionId: SessionId, report: 
       const outcome = allow ? 'allowed-once' : 'rejected'
       item.settle(outcome)
       report({ ...item.view, state: 'answered', outcome })
+      return true
+    },
+    settleApproval(requestId, outcome) {
+      const entry = [...pending.values()].find(item => item.kind === 'approval' && item.view.requestId === requestId)
+      if (entry?.kind !== 'approval') return false
+      entry.settle(outcome)
       return true
     },
     answerQuestion(ref, choices) {

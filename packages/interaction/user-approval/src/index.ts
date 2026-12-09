@@ -269,7 +269,7 @@ export class ApprovalService extends Service {
       ...req.callId !== undefined ? { callId: req.callId } : {},
       ...req.reason !== undefined ? { reason: req.reason } : {},
     })
-    const outcome = await this.decide(req, session)
+    const outcome = await this.decide({ ...req, requestId: id }, session)
     session.append('approval/decided', { id, outcome })
     return outcome
   }

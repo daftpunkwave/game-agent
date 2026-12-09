@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@game-agent/user-approval` 提供 `ApprovalService`（`ctx.approval`）服务，作为工具执行高风险或受控动作前的审批闸门。该包支持部署级默认策略（`Config.policy`：`ask` 或 `never`）、基于 `ctx.sessionProjections` 的会话级覆盖（`setApprovalPolicy` / `setPolicy`），按 `@game-agent/scope` 作用域过滤的 `approval/request` 瀑布流分发（无监听方认领时默认安全拒绝），以及可选的等待时限（`Config.timeoutMs`）：到点仍无人应答的请求会被撤回并拒绝。
+`@game-agent/user-approval` 提供 `ApprovalService`（`ctx.approval`）服务，作为工具执行高风险或受控动作前的审批闸门。该包支持部署级默认策略（`Config.policy`：`ask` 或 `never`）、基于 `ctx.sessionProjections` 的会话级覆盖（`setApprovalPolicy` / `setPolicy`），按 `@game-agent/scope` 作用域过滤的 `approval/request` 瀑布流分发（无监听方认领时默认安全拒绝），以及可选的等待时限（`Config.timeoutMs`）：到点仍无人应答的请求会被撤回并拒绝。每个审批请求都带有稳定的 `requestId`，它与持久化审计记录对应，并在 Remote 重投时保持不变。
 
 ## 目录
 

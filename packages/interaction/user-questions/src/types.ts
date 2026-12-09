@@ -1,10 +1,14 @@
 /** Client-safe question, answer, and event types. @module @game-agent/user-questions/types */
 
 import type { Scoped } from '@game-agent/scope'
+import type { Branded } from '@game-agent/brand'
 import type { Agent } from '@game-agent/agent/types'
 import type { ToolCallId } from '@game-agent/llm/types'
 import type {} from '@game-agent/session/types'
 import type {} from '@game-agent/session-projection/types'
+
+/** Identifies one forwarded question request across Client redeliveries. */
+export type UserQuestionRequestId = Branded<'UserQuestionRequestId'>
 
 /** One selectable answer offered to the user. */
 export interface AskUserQuestionOption {
@@ -164,6 +168,8 @@ declare module '@game-agent/session-projection/types' {
 
 /** Client-safe payload declared for the user-question answerer waterfall. */
 export interface AskUserQuestionRequestEvent {
+  /** Stable id preserved when the Host redelivers this request to Clients. */
+  readonly requestId?: UserQuestionRequestId
   /** Questions to display. */
   questions: AskUserQuestionItem[]
   /** Agent identity projected to the corresponding Client Context in transit. */

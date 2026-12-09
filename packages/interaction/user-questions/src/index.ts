@@ -7,8 +7,10 @@
  * @module @game-agent/user-questions
  */
 
+import { randomUUID } from 'node:crypto'
 import { Context, Service } from '@game-agent/kernel'
 import type {} from '@game-agent/agent'
+import { brandString } from '@game-agent/brand'
 import { createUserMessage, GameAgentError, type MessageId, type ToolCallId, type UserMessage } from '@game-agent/llm'
 import type { Session } from '@game-agent/session'
 import { scopeTarget } from '@game-agent/scope'
@@ -26,14 +28,14 @@ declare module '@game-agent/kernel' {
 }
 
 import type {
-  AskUserQuestionAnswer, AskUserQuestionRequestEvent, PendingUserQuestion,
+  AskUserQuestionAnswer, AskUserQuestionRequestEvent, PendingUserQuestion, UserQuestionRequestId,
 } from './types.ts'
 import { autoAnswer, type UnansweredQuestionRule } from './auto-answer.ts'
 
 export type {
   AskUserQuestionAnswer, AskUserQuestionAnswerItem, AskUserQuestionIntent, AskUserQuestionItem,
   AskUserQuestionOption, PendingUserQuestion, SettledUserQuestion, UserQuestionProjectionView,
-  UserQuestionState,
+  UserQuestionRequestId, UserQuestionState,
 } from './types.ts'
 export { isRecommendedLabel } from './types.ts'
 export type { UnansweredQuestionRule } from './auto-answer.ts'
@@ -392,8 +394,12 @@ export class UserQuestionService extends TypertRemoteService {
       }
     }
     const timeoutMs = this.config.timeoutMs
-    if (timeoutMs === undefined || request.wait?.timed === true) return this.dispatch(request)
-    return this.dispatchWithDeadline(request, timeoutMs)
+    const identifiedRequest: AskUserQuestionRequest = {
+      ...request,
+      requestId: brandString<UserQuestionRequestId>(randomUUID()),
+    }
+    if (timeoutMs === undefined || request.wait?.timed === true) return this.dispatch(identifiedRequest)
+    return this.dispatchWithDeadline(identifiedRequest, timeoutMs)
   }
 
   /**
