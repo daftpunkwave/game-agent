@@ -257,7 +257,7 @@ describe.each([
     // The awaited Host call replies only after the preceding log has been admitted.
     const pending = run(`${prefix} inspect("before stop"); await tools.value({}); fs.writeFileSync("entered-loop", "ready"); while (true) {}`, {
       timeoutMs: action === 'timeout' ? 1000 : null, signal: controller.signal,
-      bindings: bindings(() => null),
+      bindings: bindings(async () => null),
     })
     try {
       await expect.poll(async () => readFile(join(cwd, 'entered-loop'), 'utf8')).toBe('ready')
