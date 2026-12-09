@@ -144,6 +144,6 @@ pnpm game-agent attach --last
 pnpm game-agent attach --session <id> --json --exit-on-idle
 ```
 
-通过 `--session <id>`、`--last` 或 `--new` 选择目标会话。`--last` 会跳过空会话、Agent 不可用或需要迁移格式的会话；文本形式的 `--list` 会标注这些状态并在有标题时显示标题，`--list --json` 则返回完整摘要。传入 `--no-answer` 可仅作只读观察而不认领转发的审批或提问，传入 `--reconnect-timeout <s>`（默认 `60`）可限制断线重连等待时长。在交互模式下，直接输入文本可排队发送消息，也可使用 `/steer <text>`、`/cancel`、`y <ref>` / `n <ref>`、`a <ref> <answer>`、`/pending` 与 `/detach`（断开后宿主与会话仍继续运行）。
+通过 `--session <id>`、`--last` 或 `--new` 选择目标会话。`--last` 只考虑非 subagent 会话，并按最近的 `updatedAt` 从新到旧排序，再选择第一个非空、Agent 可用且格式为当前版本的会话。空会话、Agent 不可用或需要迁移格式的会话都会跳过；文本形式的 `--list` 会标注这些状态并在有标题时显示标题，`--list --json` 则返回完整摘要。传入 `--no-answer` 可仅作只读观察而不认领转发的审批或提问，传入 `--reconnect-timeout <s>`（默认 `60`）可限制断线重连等待时长。在交互模式下，直接输入文本可排队发送消息，也可使用 `/steer <text>`、`/cancel`、`y <ref>` / `n <ref>`、`a <ref> <answer>`、`/pending` 与 `/detach`（断开后宿主与会话仍继续运行）。
 
 两个命令都会逐行输出 JSON 运行事件；attach 还会输出会话、用户消息、连接状态、审批、提问与错误事件。字段和截断行为见[运行事件 JSON 参考](../subsystems/run-events.zh.md)。脚本可用 `--exit-on-idle` 在已提交 turn 结束后退出。退出码：0 表示完成或断开，1 表示等待的 turn 未完成或客户端失败，2 表示用法错误，3 表示宿主不可达或令牌被拒，4 表示会话不存在或 `--last` 没有符合条件的会话，5 表示重连超时。
