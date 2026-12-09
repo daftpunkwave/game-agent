@@ -44,6 +44,8 @@ app.plugin(sessionController, {
 - `Config`：`{ nativeOpen?: boolean; listWorkSliceMs?: number }`（默认值：`listWorkSliceMs = 16`）。
 - 事件（`./remote-events`）：`'api-session/added'`、`'api-session/removed'`、`'api-session/status'`、`'api-session/activity'` 与 `'api-session/error'`。
 
+回答转发审批或提问的客户端也需注册 `agent` Client Context 适配器。共用的 `identity`、`resolve`、所有权与组合规则见 [Remote 网关参考](../remote-gateway/README.zh.md#client-agent-context-adapter)。
+
 -----
 
 <a id="understand-the-implementation"></a>

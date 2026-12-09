@@ -44,6 +44,8 @@ app.plugin(sessionController, {
 - `Config`: `{ nativeOpen?: boolean; listWorkSliceMs?: number }` (defaults: `listWorkSliceMs = 16`).
 - Events (`./remote-events`): `'api-session/added'`, `'api-session/removed'`, `'api-session/status'`, `'api-session/activity'`, and `'api-session/error'`.
 
+Clients that answer forwarded approvals or questions also register the `agent` Client Context adapter. The shared `identity`, `resolve`, ownership, and composition contract is documented in the [Remote gateway reference](../remote-gateway/README.md#client-agent-context-adapter).
+
 -----
 
 <a id="understand-the-implementation"></a>

@@ -14,6 +14,7 @@ kind: "package-reference"
 ## 目录
 
 - [使用本包](#use-this-package)
+- [客户端 agent Context 适配器](#client-agent-context-adapter)
 - [理解实现](#understand-the-implementation)
 - [延伸阅读](#further-exploration)
 - [模型体验](#model-experience)
@@ -30,6 +31,17 @@ kind: "package-reference"
 每当需要通过 `/api` 一元 RPC 与 WebSocket 多路复用流（`REMOTE_STREAM_MUX_PATH`）对外暴露 Typert `@Remote` 控制器时，启用 `@game-agent/api-remote-gateway`。诸如 `@game-agent/api-remotes` 的宿主事件装配器会直接将允许转发的事件推送至 `ctx.typertGateway`。
 
 `./client` 入口是供浏览器页面或 Node 客户端使用的客户端侧（`inject = ['typert', 'connection']`）：其 `apply` 安装 `ctx.remote`，`ctx.remote.$mount` 把某个包生成的 `./remote` 贡献投影到 `ctx.remote.<namespace>` 上。一元方法经 `ctx.connection` 走 HTTP；流方法共享一条带重连与上行帧的多路复用 WebSocket。升级被拒时以 `RemoteStreamCarrierError` 失败；若 socket 实现报告了 HTTP 状态码（Node `ws` 会报告，浏览器不会），它会放在 `status` 中，Node 客户端据此区分凭据被拒（`401`）与宿主不可达。设置 `interactions: 'answer'` 时客户端还会接收并应答转发的宿主事件（`$on`）；设置 `interactions: 'none'` 时只发起调用与打开生成的流方法。
+
+<a id="client-agent-context-adapter"></a>
+### 客户端 agent Context 适配器
+
+带有 `agentId` 的转发事件使用通过 `agent` 注册的 Client Context 适配器。
+
+`identity(ctx)` 会把本地 Client Context 映射到宿主侧身份，供客户端到宿主方向的 Remote 调用使用。`resolve(id)` 会把宿主转发的请求映射到服务该身份的本地 Context；返回 `undefined` 表示应答 `next`，把请求留给其他答复端或宿主。返回的 Context 会参与先到先得的分发。
+
+Context 具有作用域所有权时，应返回 Typert-owned Context 值，使网关在转发事件的应答结算后释放它。
+
+Typert 在每个进程中允许每个 key 注册一个客户端适配器。服务多个会话或来源的 Client 应在同一个适配器中组合路由规则，并在不再服务这些 Context 时释放注册。
 
 ### 最小配置
 

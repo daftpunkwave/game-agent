@@ -14,6 +14,7 @@ English | [中文](README.zh.md)
 ## Table of Contents
 
 - [Use this package](#use-this-package)
+- [Client agent Context adapter](#client-agent-context-adapter)
 - [Understand the implementation](#understand-the-implementation)
 - [Further Exploration](#further-exploration)
 - [Model Experience](#model-experience)
@@ -30,6 +31,17 @@ English | [中文](README.zh.md)
 Mount `@game-agent/api-remote-gateway` whenever exposing Typert `@Remote` controllers over `/api` unary RPC and multiplexed WebSocket streams (`REMOTE_STREAM_MUX_PATH`). Domain BFF assemblies such as `@game-agent/api-remotes` push forwarded events onto `ctx.typertGateway`.
 
 The `./client` entry is the client half for a browser page or Node client (`inject = ['typert', 'connection']`): its `apply` installs `ctx.remote`, and `ctx.remote.$mount` projects the generated `./remote` contribution of a package onto `ctx.remote.<namespace>`. Unary methods go over HTTP through `ctx.connection`; stream methods share one multiplexed WebSocket with reconnect and uplink frames. A refused upgrade fails with `RemoteStreamCarrierError`, whose `status` holds the HTTP status when the socket implementation reports one (Node `ws` does, browsers do not), so a Node client can tell a rejected credential (`401`) from an unreachable Host. With `interactions: 'answer'` the client also receives forwarded host events (`$on`) and answers them; with `interactions: 'none'` it only makes calls and opens generated streams.
+
+<a id="client-agent-context-adapter"></a>
+### Client agent Context adapter
+
+Forwarded events that carry an `agentId` use the Client Context adapter registered under `agent`.
+
+`identity(ctx)` maps a local Client Context to the Host identity for client-to-host Remote calls. `resolve(id)` maps a forwarded Host request to the local Context that serves that identity; return `undefined` to answer `next` and leave the request to another answering client or the Host. A resolved Context participates in first-come-first-served delivery.
+
+When the Context has scoped ownership, return a Typert-owned Context value so the gateway releases it after the forwarded event answer settles.
+
+Typert allows one client adapter per key in one process. A Client serving multiple sessions or sources composes routing in that adapter, then disposes the registration when it no longer serves those Contexts.
 
 ### Minimal configuration
 
