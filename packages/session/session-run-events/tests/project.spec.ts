@@ -133,6 +133,20 @@ describe('run-event projection', () => {
     expect(projector.project(wire('step/end', { turn: 1, step: 2 }))[0]).toMatchObject({ usage: { inputTokens: 2, outputTokens: 2 } })
   })
 
+  it('omits partial usage after a replay gap and resumes totals at the next step', () => {
+    const projector = createRunEventProjector()
+    projector.project(wire('step/start', { turn: 1, step: 1 }))
+    projector.project(message([], { usage: { inputTokens: 4, outputTokens: 2 } }))
+    projector.markGap?.()
+    projector.project(message([], { usage: { inputTokens: 6, outputTokens: 3 } }))
+    expect(projector.project(wire('step/end', { turn: 1, step: 1 }))[0]).not.toHaveProperty('usage')
+
+    projector.project(wire('step/start', { turn: 1, step: 2 }))
+    projector.project(message([], { usage: { inputTokens: 5, outputTokens: 1 } }))
+    expect(projector.project(wire('step/end', { turn: 1, step: 2 }))[0])
+      .toMatchObject({ usage: { inputTokens: 5, outputTokens: 1 } })
+  })
+
   it('ignores an invalid usage sample and treats an invalid optional bucket as unreported', () => {
     const projector = createRunEventProjector()
     const stepUsage = (...samples: unknown[]) => {

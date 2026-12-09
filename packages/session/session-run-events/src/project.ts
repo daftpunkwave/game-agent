@@ -80,6 +80,8 @@ export interface RunEventProjector {
    * @returns the run events it yields: none, one, or one per content block of an assistant message.
    */
   project(event: RunEventSource): RunEvent[]
+  /** Mark the current step's accumulated usage incomplete after the caller observes an event gap. */
+  markGap?(): void
 }
 
 /** Accumulated usage for one step plus whether every attempt reported a sample. */
@@ -200,12 +202,16 @@ function resultText(blocks: unknown): string {
 export function createRunEventProjector(): RunEventProjector {
   let stepUsage: StepUsageState = { usage: undefined, complete: true }
   return {
+    markGap() {
+      stepUsage = { ...stepUsage, complete: false }
+    },
     project(event: RunEventSource): RunEvent[] {
       const data = fields(event.data) ?? {}
       switch (event.type) {
         case 'turn/start':
           return [{ type: 'status', phase: 'turn_start', turn: data['turn'] }]
         case 'step/start':
+          stepUsage = { usage: undefined, complete: true }
           return [{ type: 'status', phase: 'step_start', turn: data['turn'], step: data['step'] }]
         case 'assistant/attempt':
           // A retried attempt has no committed message; its billed tokens live only in the stream.

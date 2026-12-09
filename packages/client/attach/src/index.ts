@@ -444,6 +444,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       }
     },
     onGap: (afterSeq, beforeSeq) => {
+      projector.markGap?.()
       snapshotComplete = false
       currentTurnNumber = undefined
       if (submittedTurnsAwaitingEnd.has(undefined)) unidentifiedTurnGapped = true
