@@ -11,6 +11,8 @@ export const zh = {
   'panels.label': '全局面板',
   'navigation.label': '导航',
   'panels.more': '更多',
+  'version.copy': '复制版本 {version}',
+  'version.copyFailed': '复制版本失败',
   'version.copied': '版本号复制成功',
 } satisfies Record<string, string>
 
@@ -28,6 +30,8 @@ export const en = {
   'panels.label': 'Global panels',
   'navigation.label': 'Navigation',
   'panels.more': 'More',
+  'version.copy': 'Copy version {version}',
+  'version.copyFailed': 'Could not copy version',
   'version.copied': 'Version copied',
 } satisfies Record<SidebarKey, string>
 
@@ -42,6 +46,8 @@ export const ja = {
   'panels.label': 'グローバルパネル',
   'navigation.label': 'ナビゲーション',
   'panels.more': 'その他',
+  'version.copy': 'バージョン {version} をコピー',
+  'version.copyFailed': 'バージョンをコピーできませんでした',
   'version.copied': 'バージョンをコピーしました',
 } satisfies Record<keyof typeof en, string>
 
@@ -56,6 +62,8 @@ export const es = {
   'panels.label': 'Paneles globales',
   'navigation.label': 'Navegación',
   'panels.more': 'Más',
+  'version.copy': 'Copiar versión {version}',
+  'version.copyFailed': 'No se pudo copiar la versión',
   'version.copied': 'Versión copiada',
 } satisfies Record<keyof typeof en, string>
 
@@ -70,6 +78,8 @@ export const fr = {
   'panels.label': 'Panneaux globaux',
   'navigation.label': 'Navigation',
   'panels.more': 'Plus',
+  'version.copy': 'Copier la version {version}',
+  'version.copyFailed': 'Impossible de copier la version',
   'version.copied': 'Version copiée',
 } satisfies Record<keyof typeof en, string>
 
@@ -84,6 +94,8 @@ export const de = {
   'panels.label': 'Globale Bereiche',
   'navigation.label': 'Navigation',
   'panels.more': 'Mehr',
+  'version.copy': 'Version {version} kopieren',
+  'version.copyFailed': 'Version konnte nicht kopiert werden',
   'version.copied': 'Version kopiert',
 } satisfies Record<keyof typeof en, string>
 
@@ -98,6 +110,8 @@ export const ru = {
   'panels.label': 'Глобальные панели',
   'navigation.label': 'Навигация',
   'panels.more': 'Ещё',
+  'version.copy': 'Скопировать версию {version}',
+  'version.copyFailed': 'Не удалось скопировать версию',
   'version.copied': 'Версия скопирована',
 } satisfies Record<keyof typeof en, string>
 
@@ -112,5 +126,7 @@ export const pt = {
   'panels.label': 'Painéis globais',
   'navigation.label': 'Navegação',
   'panels.more': 'Mais',
+  'version.copy': 'Copiar versão {version}',
+  'version.copyFailed': 'Não foi possível copiar a versão',
   'version.copied': 'Versão copiada',
 } satisfies Record<keyof typeof en, string>

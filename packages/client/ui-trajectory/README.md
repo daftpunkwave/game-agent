@@ -47,6 +47,8 @@ Streaming replies retain their known start time and TTFT. After settlement, toke
 
 A fixed Overview above the ledger projects real record start/duration timing from left to right; Assistant spans divide recorded TTFT from decoding, and a 500 ms hover reveals exact clock and duration details. Dragging an interval focuses the ledger on every record active at any point in that inclusive range; outside records receive tertiary row and tool-name ink without fading the whole row. Their resting surface is quieter; hovered or selected records keep their interactive backgrounds. Code-form tool arguments and successful result text retain secondary ink; no-output placeholders retain caption ink, and status/error text keeps its semantic color. Wheel gestures zoom the time domain; a right-button click clears the selected interval, and a right-button drag pans an already zoomed viewport. The initial view and streaming updates stay at the tail; scrolling upward suspends following so new records do not interrupt inspection of earlier rows. The earlier-history control at the track edge keeps its backing transparent; a 1px surface-colored halo outlines only its glyph so it remains distinct over matching span ink without a panel covering short first spans.
 
+Keyboard users can focus the overview, move the marker with arrow keys, use Home/End to reach the visible edges, press Space or Enter at each endpoint, and press Escape to clear; a live announcement reports the position and selected range.
+
 -----
 
 <a id="understand-the-implementation"></a>
