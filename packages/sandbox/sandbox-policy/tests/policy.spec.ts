@@ -1,7 +1,7 @@
 /**
  * Tests for the sandbox-policy home: the deployment default (mode +
  * workspaceRoot) the service exposes, and the per-session `sandbox/mode`
- * override kit (fold + write path) every enforcing capability reads.
+ * override kit (fold, validated write path) every enforcing capability reads.
  */
 
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs'
@@ -384,5 +384,14 @@ describe('the sandbox/mode session kit', () => {
     const modeEvents = session.snapshotEvents().filter(e => e.type === 'sandbox/mode')
     expect(modeEvents).toHaveLength(1)
     expect(modeEvents[0]?.data).toEqual({ mode: 'danger-full-access' })
+  })
+
+  it('setSandboxMode refuses a mode outside SANDBOX_MODES before the session log changes', () => {
+    const session = Session.create(brandString<SessionId>('sess-write-invalid'))
+    setSandboxMode(session, 'read-only')
+    for (const mode of ['full-access', '', null, undefined]) {
+      expect(() => setSandboxMode(session, mode as never), String(mode)).toThrow(TypeError)
+    }
+    expect(session.snapshotEvents().map(e => [e.type, e.data])).toEqual([['sandbox/mode', { mode: 'read-only' }]])
   })
 })

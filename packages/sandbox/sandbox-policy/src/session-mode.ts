@@ -44,12 +44,16 @@ export const SANDBOX_MODES: readonly SandboxMode[] = ['read-only', 'workspace-wr
 /**
  * THE write path for a session's sandbox-mode override: appends exactly one
  * `sandbox/mode` event — the switch IS its event; nothing mutates mode state
- * out of band. Takes effect on the session's next confined call (bash or fs)
- * — consumers read the shared projection state.
+ * out of band. Invalid values throw before the log changes. Takes effect on
+ * the session's next confined call (bash or fs) — consumers read the shared
+ * projection state.
  * @param session - the session the override belongs to.
  * @param mode - the mode every subsequent confined call in this session runs
  *   under (until the next switch).
  */
 export function setSandboxMode(session: Session, mode: SandboxMode): void {
+  if (!SANDBOX_MODES.includes(mode)) {
+    throw new TypeError('sandbox mode must be one of "read-only", "workspace-write", or "danger-full-access"')
+  }
   session.append('sandbox/mode', { mode })
 }

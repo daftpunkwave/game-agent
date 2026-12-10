@@ -258,6 +258,17 @@ describe('PermissionPresetService', () => {
     ])
   })
 
+  it('refuses inherited property names as unknown presets and writes nothing', async () => {
+    const ctx = await mounted()
+    const session = freshSession('sess-inherited')
+    for (const name of ['toString', 'constructor', 'hasOwnProperty', '__proto__']) {
+      expect(() => ctx.permissionPresets.resolve(name)).toThrow(`unknown preset "${name}"`)
+      expect(() => ctx.permissionPresets.optionOf(name)).toThrow(`unknown preset "${name}"`)
+      expect(() => ctx.permissionPresets.set(session, name)).toThrow(`unknown preset "${name}"`)
+    }
+    expect(session.snapshotEvents()).toEqual([])
+  })
+
   it('rejects composition over a non-confining executor at load', async () => {
     await expect(mounted({ bashDefault: undefined }))
       .rejects.toThrow(/does not confine/)
@@ -514,6 +525,18 @@ describe('PermissionPresetService.setPreset', () => {
 
     expect(() => ctx.permissionPresets.setPreset({ sessionId: session.id, preset: 'plan' }))
       .toThrow(expect.objectContaining({ code: 'gateway/bad-request' }))
+    expect(session.snapshotEvents()).toHaveLength(before)
+  })
+
+  it('refuses an inherited property name before any event reaches the session log', async () => {
+    const ctx = await mountedStore()
+    const session = (await ctx.agents.create({ sessionId: brandString<SessionId>('set-preset-inherited') })).agent.session
+    const before = session.snapshotEvents().length
+
+    for (const preset of ['toString', 'constructor', '__proto__']) {
+      expect(() => ctx.permissionPresets.setPreset({ sessionId: session.id, preset }))
+        .toThrow(expect.objectContaining({ code: 'gateway/bad-request', message: expect.stringContaining(`unknown preset "${preset}"`) }))
+    }
     expect(session.snapshotEvents()).toHaveLength(before)
   })
 
