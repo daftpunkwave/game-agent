@@ -553,10 +553,14 @@ export class PermissionPresetService extends TypertRemoteService {
     }
   }
 
-  /** Resolve one configured or currently live fixed preset without throwing. */
+  /**
+   * Resolve one configured or currently live fixed preset without throwing.
+   * Only the table's own keys name a preset: an inherited property name such
+   * as `toString` is reported as unknown instead of being read as a bundle.
+   */
   private specOf(name: string): PresetSpec | undefined {
-    return this.presets[name]
-      ?? (name === AUTO_PRESET && this.autoAdmit !== undefined ? AUTO_PRESET_SPEC : undefined)
+    return Object.hasOwn(this.presets, name) ? this.presets[name]
+      : name === AUTO_PRESET && this.autoAdmit !== undefined ? AUTO_PRESET_SPEC : undefined
   }
 }
 

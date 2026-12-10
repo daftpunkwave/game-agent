@@ -431,8 +431,10 @@ export class Fiber {
    *
    * `execute` runs immediately; the disposers it produces are collected and
    * run (in reverse order) either when the returned disposer is called or
-   * when the fiber unloads, whichever comes first. Calling the disposer twice
-   * is a no-op. Throws `KernelError('INACTIVE_EFFECT')` if the fiber is
+   * when the fiber unloads, whichever comes first. A failing disposer does
+   * not stop the others: every one runs, then the failure is rethrown (one
+   * `AggregateError` when several failed). Calling the disposer twice is a
+   * no-op. Throws `KernelError('INACTIVE_EFFECT')` if the fiber is
    * already disposed, and `TypeError` if `execute` returns an invalid shape.
    *
    * @param execute — the effect body; see {@link Effect} for accepted shapes.
@@ -454,18 +456,28 @@ export class Fiber {
     const dispose = () => {
       if (disposing) return disposalTask
       disposing = true
-      let task!: void | Promise<void>
-      for (const disposable of disposables.splice(0).reverse()) {
-        if (task) {
-          task = task.then(() => runDisposable(disposable))
-        } else {
+      const errors: unknown[] = []
+      // A disposer that fails must not strand the resources of those registered before it.
+      const settle = (disposable: Disposable): Promise<void> | undefined => {
+        try {
           const result = runDisposable(disposable)
-          if (isObject(result) && 'then' in result) {
-            task = result as any
-          }
+          return isObject(result) && 'then' in result
+            ? Promise.resolve(result).then(undefined, (error: unknown) => { errors.push(error) })
+            : undefined
+        } catch (error) {
+          errors.push(error)
         }
       }
-      return disposalTask = task
+      const rethrow = (): void => {
+        if (errors.length === 1) throw errors[0]
+        if (errors.length > 1) throw new AggregateError(errors, `${errors.length} effect disposers failed`)
+      }
+      let task: Promise<void> | undefined
+      for (const disposable of disposables.splice(0).reverse()) {
+        task = task ? task.then(() => settle(disposable)) : settle(disposable)
+      }
+      if (task === undefined) rethrow()
+      return disposalTask = task?.then(rethrow)
     }
 
     const meta: EffectMeta = { label, children: [] }

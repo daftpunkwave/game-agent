@@ -109,6 +109,8 @@ export class SessionProjectionCache extends Service {
 
   private table?: KvTable<SessionId, CheckpointRecord>
   private readonly dirty = new Map<Session, DirtyState>()
+  /** Number of the newest checkpoint cut taken per Session, so an older suspended write can recognize that it was superseded. */
+  private readonly cuts = new WeakMap<Session, number>()
 
   constructor(ctx: Context, public config: Config) {
     super(ctx, 'sessionProjectionCache')
@@ -249,13 +251,18 @@ export class SessionProjectionCache extends Service {
    * Durably checkpoint one live session NOW (all mandatory points call
    * this; tests and carriers may too). The registry cut is snapshotted at
    * this boundary (states are live references), then the session's record is
-   * replaced on the domain's write chain. NOT fail-soft — callers on the
+   * replaced on the domain's write chain. A cut superseded by a newer one of
+   * the same session while its flush was pending is dropped rather than
+   * landing behind that newer cut. NOT fail-soft — callers on the
    * fail-soft paths contain it.
    * @param session - the live session to checkpoint.
-   * @returns resolution after durability and event emission.
+   * @returns resolution after durability and event emission, or once a newer
+   *   cut of this session has superseded the requested one.
    */
   async write(session: Session): Promise<void> {
     const rows = this.ctx.sessionProjections.checkpoint(session)
+    const cut = (this.cuts.get(session) ?? 0) + 1
+    this.cuts.set(session, cut)
     this.markClean(session)
     // Durability barrier: the checkpoint cut was taken above, so flushing
     // AFTER it guarantees every event inside the cut is durably logged
@@ -265,6 +272,10 @@ export class SessionProjectionCache extends Service {
     // already gone; persistence's own retirement drain covers that path and
     // any residual overreach is caught by the cold read's anchored floor.
     if (this.ctx.sessions.get(session.id) === session) await this.ctx.sessions.flush(session)
+    // The flush suspends this write. A detach write skips it, so a newer cut
+    // can reach the write chain first; this older cut must not land after it
+    // and roll the row back.
+    if (this.cuts.get(session) !== cut) return
     await this.put(
       session.id,
       identityOf(session.header, session.inheritedEventCount),
