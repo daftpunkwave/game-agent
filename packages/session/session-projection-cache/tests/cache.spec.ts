@@ -328,6 +328,31 @@ describe('SessionProjectionCache write policy', () => {
     })
   })
 
+  it('keeps the detach checkpoint when an older cut is still awaiting its flush', async () => {
+    const { ctx, root, cache } = await rig()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const id = brandString<SessionId>('superseded-cut')
+    const created = whenWritten(ctx, id)
+    const { session, owner } = await ownedSession(ctx, id)
+    await created
+    // A durability listener holds the older cut inside its flush, past the detach write.
+    let release!: () => void
+    const held = new Promise<void>((resolve) => { release = resolve })
+    ctx.on('session/flush', (flushed: Session) => flushed === session ? held : undefined)
+    mark(session, ['before'])
+    const older = cache.write(session)
+    const after = mark(session, ['after'])
+    const detached = whenWritten(ctx, id)
+    await owner.dispose()
+    await detached
+    release()
+    await older
+    // Only the detach cut, taken after the last mark, is left in the cache and on the medium.
+    const expected = { ver: 1, seq: after.seq, val: { marks: ['after'] } }
+    expect((await storedRows(root, id))?.['cache-test/marks']).toEqual(expected)
+    expect(cache.cachedSnapshot(session.header)).toEqual({ asOfSeq: after.seq, values: { 'cache-test/marks': { marks: ['after'] } } })
+  })
+
   it('drops a stored row whose unit this process never registered', async () => {
     const root = await mkdtemp(join(tmpdir(), 'game-agent-projcache-'))
     roots.push(root)
