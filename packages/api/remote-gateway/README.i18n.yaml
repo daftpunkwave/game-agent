@@ -12,14 +12,17 @@
   en: fde5e30dbb0dd38c
   zh: e515d419e53d673e
 /game-agent-api-remote-gateway/table-of-contents:
-  en: d152484eb41ac6b4
-  zh: f14f34fce35a8d90
+  en: 909436bfa537d189
+  zh: 849b5e7e05414f80
 /game-agent-api-remote-gateway/use-this-package:
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
 /game-agent-api-remote-gateway/use-this-package/when-to-choose-it:
-  en: af51a0e8b51ca2c9
-  zh: 673375a166a3bda5
+  en: 664f1df8c293ae15
+  zh: 7ecd373717800a91
+/game-agent-api-remote-gateway/use-this-package/client-agent-context-adapter:
+  en: a7b53256cc1b9662
+  zh: dc7fd5cbcf10af22
 /game-agent-api-remote-gateway/use-this-package/minimal-configuration:
   en: 9bb1d78e2352898f
   zh: e551da4295245ca4

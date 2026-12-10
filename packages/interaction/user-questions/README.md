@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/user-questions` provides `UserQuestionService` (`ctx.userQuestions`), decoupling question tools (`@game-agent/tool-ask-user`) from how UI hosts present and collect human answers. It dispatches scoped `user-questions/request` waterfalls, tracks pending vs settled questions in durable session projections (`projection.ts`), supports foreground timed waits (`TimedQuestionWait`), can answer an unattended blocking ask automatically after `Config.timeoutMs`, and exposes Remote answering via `./typert` / `./remote`.
+`@game-agent/user-questions` provides `UserQuestionService` (`ctx.userQuestions`) so question tools can request human answers without depending on a UI implementation. It dispatches scoped request batches with stable IDs, stores pending and settled state in session projections, and supports Remote answering. Timed foreground waits can switch to automatic answers after `Config.timeoutMs`; hosts may provide an `IdSource` through `ctx.ids`, with system IDs as the default.
 
 ## Table of Contents
 

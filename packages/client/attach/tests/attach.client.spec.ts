@@ -1,8 +1,7 @@
 /**
  * Responsibilities: Run the attach command as a real process against the shipped `host` profile as a real process.
- * Contracts: Covers the main path (create a session, send a message, see the run events line by line, exit when
- *   idle), answering a forwarded approval from the terminal, and the failure paths: a rejected token, an unreachable
- *   host, an unknown session, and a missing access URL. The `--json` events of the shared types match the
+ * Contracts: Covers session selection, JSON and text events, approval and question answers, approval deadlines, Host
+ *   restart token rotation, and connection loss. The `--json` events of the shared types match the
  *   `--profile headless --json` vocabulary.
  * Constraints: Client test (`*.client.*`); the host runs in its own process through `host-profile.host.ts`. A scripted
  *   Messages stand-in replaces the model; no external network is used. Runs the built `bin` when it exists, its source
@@ -30,6 +29,17 @@ interface Host {
   readonly tokenUrl: string
   readonly origin: string
   readonly home: string
+  restart(): Promise<{ readonly tokenUrl: string; readonly origin: string }>
+  requests(): Promise<number>
+}
+
+interface HostFixtureReply {
+  readonly type: string
+  readonly tokenUrl?: string
+  readonly origin?: string
+  readonly home?: string
+  readonly requests?: number
+  readonly message?: string
 }
 
 const cleanups: (() => Promise<void>)[] = []
@@ -44,6 +54,39 @@ async function bootHost(model: object, env: Record<string, string> = {}): Promis
   })
   let stderr = ''
   child.stderr.on('data', (chunk: Buffer) => { stderr += chunk.toString('utf8') })
+  const replies: HostFixtureReply[] = []
+  const waiters: { readonly resolve: (reply: HostFixtureReply) => void; readonly reject: (error: Error) => void; readonly timer: NodeJS.Timeout }[] = []
+  let exitError: Error | undefined
+  createInterface({ input: child.stdout }).on('line', line => {
+    const reply = JSON.parse(line) as HostFixtureReply
+    const waiter = waiters.shift()
+    if (waiter === undefined) replies.push(reply)
+    else {
+      clearTimeout(waiter.timer)
+      waiter.resolve(reply)
+    }
+  })
+  child.once('exit', code => {
+    exitError = new Error(`host fixture exited with code ${String(code)}:\n${stderr}`)
+    for (const waiter of waiters.splice(0)) {
+      clearTimeout(waiter.timer)
+      waiter.reject(exitError)
+    }
+  })
+  const nextReply = (): Promise<HostFixtureReply> => {
+    const queued = replies.shift()
+    if (queued !== undefined) return Promise.resolve(queued)
+    if (exitError !== undefined) return Promise.reject(exitError)
+    return new Promise((resolve, reject) => {
+      let timer: NodeJS.Timeout
+      timer = setTimeout(() => {
+        const index = waiters.findIndex(waiter => waiter.timer === timer)
+        if (index >= 0) waiters.splice(index, 1)
+        reject(new Error(`host fixture returned no response\n${stderr}`))
+      }, HOST_READY_MS)
+      waiters.push({ resolve, reject, timer })
+    })
+  }
   cleanups.push(async () => {
     if (child.exitCode !== null || child.signalCode !== null) return
     const exited = once(child, 'exit')
@@ -52,16 +95,34 @@ async function bootHost(model: object, env: Record<string, string> = {}): Promis
     await exited
     clearTimeout(timer)
   })
-  const exited = once(child, 'exit').then(([code]): never => {
-    throw new Error(`host fixture exited with code ${String(code)} before it was ready:\n${stderr}`)
-  })
-  const ready = (async () => {
-    for await (const line of createInterface({ input: child.stdout })) return JSON.parse(line) as { origin: string; tokenUrl: string; home: string }
-    throw new Error(`host fixture closed standard output before it was ready:\n${stderr}`)
-  })()
-  const facts = await Promise.race([ready, exited])
-  exited.catch(() => undefined)
-  return { process: child, ...facts }
+  const facts = await nextReply()
+  if (facts.type !== 'ready' || facts.origin === undefined || facts.tokenUrl === undefined || facts.home === undefined) {
+    throw new Error(`host fixture returned invalid startup facts: ${JSON.stringify(facts)}`)
+  }
+  const command = async (input: 'requests' | 'restart'): Promise<HostFixtureReply> => {
+    child.stdin.write(`${input}\n`)
+    const reply = await nextReply()
+    if (reply.type === 'error') throw new Error(reply.message ?? 'host fixture command failed')
+    return reply
+  }
+  return {
+    process: child,
+    origin: facts.origin,
+    tokenUrl: facts.tokenUrl,
+    home: facts.home,
+    async restart() {
+      const reply = await command('restart')
+      if (reply.type !== 'restarted' || reply.tokenUrl === undefined || reply.origin === undefined) {
+        throw new Error(`host fixture returned invalid restart facts: ${JSON.stringify(reply)}`)
+      }
+      return { tokenUrl: reply.tokenUrl, origin: reply.origin }
+    },
+    async requests() {
+      const reply = await command('requests')
+      if (reply.type !== 'requests' || reply.requests === undefined) throw new Error(`host fixture returned no request count: ${JSON.stringify(reply)}`)
+      return reply.requests
+    },
+  }
 }
 
 /** The attach command: the built entry, or its source entry through tsx. */
@@ -254,7 +315,166 @@ describe('game-agent attach against a running host profile', () => {
     expect(run.lines.some(line => line.startsWith('  tool      write '))).toBe(true)
     expect(run.lines.some(line => /^ {2}result {4}ok {2}\(\d+ bytes\)$/.test(line))).toBe(true)
     expect(run.lines).toContain('  text      the approved write finished')
+    expect(run.lines.filter(line => line.startsWith('? approval [a1]'))).toHaveLength(1)
     expect(readFileSync(join(host.home, 'approved.txt'), 'utf8')).toBe('approved from the terminal')
+  }, HOST_READY_MS + RUN_MS)
+
+  it('shows another Client approval outcome to both answering attaches without duplicate events', async () => {
+    const host = await bootHost({
+      sequence: ['tool_call_success', 'success'],
+      toolName: 'write',
+      toolArguments: JSON.stringify({
+        file_path: 'shared-approval.txt', content: 'approved by the second Client',
+        sandbox_permissions: 'danger-full-access', justification: 'Exercise another Client answering an approval.',
+      }),
+      successText: 'the shared approval finished',
+    })
+    const first = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await first.waitFor(line => line.includes('"phase":"attached"'))
+    first.child.stdin.write('Write the file.\n')
+    await first.waitFor(line => line.includes('"type":"approval"') && line.includes('"state":"pending"'))
+    const session = parsed(first.lines).find(event => event['type'] === 'session')
+    if (typeof session?.['sessionId'] !== 'string') throw new Error('attach emitted no Session ID')
+
+    const second = runAttach([host.tokenUrl, '--session', session['sessionId'], '--json'])
+    await second.waitFor(line => line.includes('"type":"approval"') && line.includes('"state":"pending"'))
+    second.child.stdin.write('y a1\n')
+    await second.waitFor(line => line.includes('"type":"approval"') && line.includes('"state":"answered"'))
+    second.child.stdin.write('/detach\n')
+
+    expect(await second.exited).toBe(0)
+    expect(await first.exited).toBe(0)
+    const firstApprovals = parsed(first.lines).filter(event => event['type'] === 'approval')
+    expect(firstApprovals.filter(event => event['state'] === 'pending')).toHaveLength(1)
+    expect(firstApprovals.filter(event => event['state'] === 'withdrawn')).toHaveLength(0)
+    expect(firstApprovals.filter(event => event['state'] === 'decided')).toHaveLength(1)
+    expect(firstApprovals.find(event => event['state'] === 'decided')).toMatchObject({ outcome: 'allowed-once' })
+    const secondApprovals = parsed(second.lines).filter(event => event['type'] === 'approval')
+    expect(secondApprovals.filter(event => event['state'] === 'pending')).toHaveLength(1)
+    expect(secondApprovals.filter(event => event['state'] === 'answered')).toHaveLength(1)
+    expect(secondApprovals.filter(event => event['state'] === 'asked' || event['state'] === 'decided')).toHaveLength(0)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('shows approval outcomes to observers when the Host deadline denies the request', async () => {
+    const host = await bootHost({
+      sequence: ['tool_call_success', 'success'],
+      toolName: 'write',
+      toolArguments: JSON.stringify({
+        file_path: 'observer.txt', content: 'must not be written',
+        sandbox_permissions: 'danger-full-access', justification: 'Exercise an unanswered approval.',
+      }),
+      successText: 'continued after the approval deadline',
+    }, { GAME_AGENT_APPROVAL_TIMEOUT_MS: '1000' })
+    const run = runAttach([host.tokenUrl, '--new', '--no-answer', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('Write the file.\n')
+
+    expect(await run.exited).toBe(0)
+    const approvals = parsed(run.lines).filter(event => event['type'] === 'approval')
+    expect(approvals).toHaveLength(2)
+    const asked = approvals.find(event => event['state'] === 'asked')
+    const decided = approvals.find(event => event['state'] === 'decided')
+    expect(asked).toMatchObject({ id: expect.any(String), tool: 'write' })
+    expect(decided).toMatchObject({ id: asked?.['id'], outcome: 'unavailable' })
+    expect(run.lines.some(line => line.includes('continued after the approval deadline'))).toBe(true)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('shows the Host deadline outcome to an answering client without a duplicate withdrawal', async () => {
+    const host = await bootHost({
+      sequence: ['tool_call_success', 'success'],
+      toolName: 'write',
+      toolArguments: JSON.stringify({
+        file_path: 'answerer.txt', content: 'must not be written',
+        sandbox_permissions: 'danger-full-access', justification: 'Exercise an unanswered approval.',
+      }),
+      successText: 'continued after the approval deadline',
+    }, { GAME_AGENT_APPROVAL_TIMEOUT_MS: '1000' })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('Write the file.\n')
+    await vi.waitFor(() => {
+      const approvals = parsed(run.lines).filter(event => event['type'] === 'approval')
+      expect(approvals.find(event => event['state'] === 'pending'), JSON.stringify(approvals)).toBeDefined()
+    }, { timeout: 10_000 })
+    await vi.waitFor(() => {
+      const approvals = parsed(run.lines).filter(event => event['type'] === 'approval')
+      expect(approvals.find(event => event['state'] === 'decided'), JSON.stringify(approvals)).toBeDefined()
+    }, { timeout: 10_000 })
+
+    const exitCode = await Promise.race([
+      run.exited,
+      new Promise<undefined>(resolve => { setTimeout(() => { resolve(undefined) }, 10_000) }),
+    ])
+    if (exitCode === undefined) {
+      const events = parsed(run.lines)
+      const sessionId = events.find(event => event['type'] === 'session')?.['sessionId']
+      const control = await connectToHost(parseAccessUrl(host.tokenUrl), { interactions: 'none' })
+      cleanups.push(() => control.close())
+      const state = typeof sessionId === 'string' ? await control.ctx.remote.session.state({ sessionId: sessionId as SessionId }) : undefined
+      throw new Error(`attach did not exit after the Host approval deadline\n${JSON.stringify({ events, state })}\n${run.stderr()}`)
+    }
+    expect(exitCode).toBe(0)
+    const approvals = parsed(run.lines).filter(event => event['type'] === 'approval')
+    expect(approvals.filter(event => event['state'] === 'pending')).toHaveLength(1)
+    expect(approvals.filter(event => event['state'] === 'withdrawn')).toHaveLength(0)
+    const pending = approvals.find(event => event['state'] === 'pending')
+    const decided = approvals.filter(event => event['state'] === 'decided')
+    expect(decided).toHaveLength(1)
+    expect(decided[0]).toMatchObject({ id: pending?.['requestId'], outcome: 'unavailable' })
+  }, HOST_READY_MS + RUN_MS)
+
+  it('answers a forwarded question batch with selections and free text', async () => {
+    const host = await bootHost({
+      sequence: ['tool_call_success', 'success'],
+      toolName: 'ask_user_question',
+      toolArguments: JSON.stringify({
+        questions: [
+          {
+            id: 'scope', question: 'Which scopes?',
+            options: [{ label: 'Read' }, { label: 'Write' }], multi_select: true,
+          },
+          { id: 'details', question: 'Any details?' },
+        ],
+      }),
+      successText: 'question batch answered',
+    })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--exit-on-idle'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+    run.child.stdin.write('Ask me about the scope.\n')
+    await run.waitFor(line => line.includes('"type":"question"') && line.includes('"state":"pending"'))
+    run.child.stdin.write('a q1 1,2;Only read and write are needed\n')
+
+    expect(await run.exited).toBe(0)
+    const events = parsed(run.lines)
+    const questions = events.filter(event => event['type'] === 'question')
+    expect(questions).toHaveLength(2)
+    expect(questions[0]).toMatchObject({
+      state: 'pending',
+      questions: [
+        { id: 'scope', options: ['Read', 'Write'], multiSelect: true },
+        { id: 'details', options: [], multiSelect: false },
+      ],
+    })
+    expect(questions[1]).toMatchObject({ state: 'answered' })
+    expect(events.find(event => event['type'] === 'text')).toMatchObject({ text: 'question batch answered' })
+    expect(await host.requests()).toBe(2)
+  }, HOST_READY_MS + RUN_MS)
+
+  it('times out after a Host restart and rejects the previous launch token', async () => {
+    const host = await bootHost({ sequence: ['success'], successText: 'running after restart', repeatLast: true })
+    const run = runAttach([host.tokenUrl, '--new', '--json', '--reconnect-timeout', '0.5'])
+    await run.waitFor(line => line.includes('"phase":"attached"'))
+
+    const restarted = await host.restart()
+    expect(restarted.origin).toBe(host.origin)
+    expect(new URL(restarted.tokenUrl).searchParams.get('token')).not.toBe(new URL(host.tokenUrl).searchParams.get('token'))
+    expect(await run.exited).toBe(5)
+
+    const stale = runAttach([host.tokenUrl, '--list'])
+    expect(await stale.exited).toBe(3)
+    expect(stale.stderr()).toContain('the host rejected the token')
+    const current = runAttach([restarted.tokenUrl, '--list'])
+    expect(await current.exited).toBe(0)
   }, HOST_READY_MS + RUN_MS)
 
   it('reports a rejected token and an unknown session without printing the token', async () => {
@@ -274,6 +494,10 @@ describe('game-agent attach against a running host profile', () => {
     const listed = runAttach(['--list', '--json'], { GAME_AGENT_HOME: host.home })
     expect(await listed.exited).toBe(0)
     expect(listed.lines).toEqual([])
+
+    const last = runAttach([host.tokenUrl, '--last'])
+    expect(await last.exited).toBe(4)
+    expect(last.stderr()).toContain('no eligible session for --last')
   }, HOST_READY_MS + RUN_MS)
 })
 

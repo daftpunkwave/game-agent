@@ -118,6 +118,10 @@ describe('text rendering', () => {
     expect(textLines({ ...approval, state: 'answered', outcome: 'rejected' })).toEqual(['  approval [a1] rejected'])
     expect(textLines({ ...approval, state: 'withdrawn' })).toEqual(["  approval [a1] settled elsewhere or by the host's deadline"])
     expect(textLines({ ...approval, state: 'interrupted' })).toEqual(['  approval [a1] waits for the connection to return'])
+    expect(textLines({ type: 'approval', id: 'approval-1234', state: 'asked', tool: 'write', reason: 'outside the workspace' }))
+      .toEqual(['? approval [approval]  write: outside the workspace   awaiting decision'])
+    expect(textLines({ type: 'approval', id: 'approval-1234', state: 'decided', outcome: 'unavailable' }))
+      .toEqual(['  approval [approval] unavailable'])
     expect(textLines({
       type: 'question', ref: 'q1', state: 'pending',
       questions: [{ id: 'pm', question: 'Package manager?', options: ['pnpm (Recommended)', 'npm'], multiSelect: false }],
@@ -127,6 +131,14 @@ describe('text rendering', () => {
       '       1) pnpm (Recommended)',
       '       2) npm',
     ])
+  })
+
+  it('renders terminal control characters as visible escapes in text mode', () => {
+    const reason = 'review \u001b[31mwrite\u001b[0m'
+    expect(textLines({ type: 'approval', ref: 'a1', tool: 'write', reason, state: 'pending' }))
+      .toEqual(['? approval [a1]  write: review \\u001b[31mwrite\\u001b[0m   answer: y a1 / n a1'])
+    expect(textLines({ type: 'approval', id: 'approval-1', state: 'asked', tool: 'write', reason }))
+      .toEqual(['? approval [approval]  write: review \\u001b[31mwrite\\u001b[0m   awaiting decision'])
   })
 
   it('writes bounded JSON lines in json mode', () => {

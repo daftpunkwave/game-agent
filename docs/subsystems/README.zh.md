@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-**game-agent** 12 个核心子系统的架构与实现参考文档。每篇文档汇总职责边界、公开约定、关键不变量与故障语义，并链接到 [`packages/README.zh.md`](../../packages/README.zh.md) 下对应的具体工作区包。
+**game-agent** 12 个核心子系统的架构与实现参考文档。每篇文档汇总职责边界、公开约定、关键不变量与故障语义，并链接到 [`packages/README.zh.md`](../../packages/README.zh.md) 下对应的具体工作区包。会话页面链接到[运行事件 JSON 参考](run-events.zh.md)。
 
 ## 子系统总览
 

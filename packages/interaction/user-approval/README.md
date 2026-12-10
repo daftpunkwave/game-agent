@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/user-approval` provides `ApprovalService` (`ctx.approval`), the kernel seam gating privileged or destructive agent actions. It supports deployment-level `ask` vs `never` defaults (`Config.policy`), per-session overrides (`setApprovalPolicy` / `setPolicy`) backed by `ctx.sessionProjections`, scope-filtered `approval/request` waterfall dispatch that fails closed when no UI or policy listener grants permission, and an optional deadline (`Config.timeoutMs`) after which an unanswered request is withdrawn and denied.
+`@game-agent/user-approval` provides `ApprovalService` (`ctx.approval`) for gating privileged or destructive agent actions. It applies deployment defaults and per-session overrides, then dispatches scoped approval requests that fail closed unless a policy or human answerer grants permission. Optional deadlines withdraw unanswered requests and deny them, while stable request IDs bind forwarded decisions to durable audit records across Remote redelivery.
 
 ## Table of Contents
 

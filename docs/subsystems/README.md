@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-Architecture and implementation reference pages for the 12 core subsystems of **game-agent**. Each page summarizes responsibilities, public contracts, invariants, and failure handling, and links to the individual packages under [`packages/README.md`](../../packages/README.md).
+Architecture and implementation reference pages for the 12 core subsystems of **game-agent**. Each page summarizes responsibilities, public contracts, invariants, and failure handling, and links to the individual packages under [`packages/README.md`](../../packages/README.md). The Session page links to the [run-event JSON reference](run-events.md).
 
 ## Subsystems
 

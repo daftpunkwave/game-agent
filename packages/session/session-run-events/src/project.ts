@@ -4,7 +4,8 @@
  *   `turn/start`, `step/start`, `step/end`, and `turn/end` become `status` events; each committed `assistant/message`
  *   block becomes `thinking` (reasoning) or `text`; `tool/call` becomes `tool_call` with its arguments parsed as the
  *   executor parses them; an appended `tool/result` becomes `tool_result`. A compaction replacement of an older
- *   result, a discarded attempt, and every other event type project nothing. `step_end` carries the usage summed over
+ *   result and approval audit events become `approval` events; a discarded attempt, a compaction replacement, and
+ *   every other event type project nothing. `step_end` carries the usage summed over
  *   the step's attempts, and omits it when any attempt reported no sample. Text and reasoning come only from committed
  *   messages, never from a live attempt that may still be retried. A usage sample counts only when its input and
  *   output counts are non-negative safe integers; an optional bucket that is not one counts as unreported.
@@ -48,6 +49,20 @@ export type RunEvent =
   | { readonly type: 'status'; readonly phase: 'turn_end'; readonly turn: unknown; readonly reason: unknown }
   | { readonly type: 'thinking'; readonly text: string }
   | { readonly type: 'text'; readonly text: string }
+  | {
+    readonly type: 'approval'
+    readonly id: string
+    readonly state: 'asked'
+    readonly tool: string
+    readonly callId?: string
+    readonly reason?: string
+  }
+  | {
+    readonly type: 'approval'
+    readonly id: string
+    readonly state: 'decided'
+    readonly outcome: 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable'
+  }
   | { readonly type: 'tool_call'; readonly callId: unknown; readonly tool: unknown; readonly input: unknown }
   | {
     readonly type: 'tool_result'
@@ -65,6 +80,8 @@ export interface RunEventProjector {
    * @returns the run events it yields: none, one, or one per content block of an assistant message.
    */
   project(event: RunEventSource): RunEvent[]
+  /** Mark the current step's accumulated usage incomplete after the caller observes an event gap. */
+  markGap?(): void
 }
 
 /** Accumulated usage for one step plus whether every attempt reported a sample. */
@@ -185,12 +202,16 @@ function resultText(blocks: unknown): string {
 export function createRunEventProjector(): RunEventProjector {
   let stepUsage: StepUsageState = { usage: undefined, complete: true }
   return {
+    markGap() {
+      stepUsage = { ...stepUsage, complete: false }
+    },
     project(event: RunEventSource): RunEvent[] {
       const data = fields(event.data) ?? {}
       switch (event.type) {
         case 'turn/start':
           return [{ type: 'status', phase: 'turn_start', turn: data['turn'] }]
         case 'step/start':
+          stepUsage = { usage: undefined, complete: true }
           return [{ type: 'status', phase: 'step_start', turn: data['turn'], step: data['step'] }]
         case 'assistant/attempt':
           // A retried attempt has no committed message; its billed tokens live only in the stream.
@@ -217,6 +238,23 @@ export function createRunEventProjector(): RunEventProjector {
         }
         case 'turn/end':
           return [{ type: 'status', phase: 'turn_end', turn: data['turn'], reason: data['reason'] }]
+        case 'approval/asked': {
+          const id = data['id']
+          const tool = data['toolName']
+          if (typeof id !== 'string' || id.length === 0 || typeof tool !== 'string' || tool.length === 0) return []
+          return [{
+            type: 'approval', id, state: 'asked', tool,
+            ...typeof data['callId'] === 'string' ? { callId: data['callId'] } : {},
+            ...typeof data['reason'] === 'string' ? { reason: data['reason'] } : {},
+          }]
+        }
+        case 'approval/decided': {
+          const id = data['id']
+          const outcome = data['outcome']
+          if (typeof id !== 'string' || id.length === 0
+            || !['allowed-once', 'rejected', 'cancelled', 'unavailable'].includes(String(outcome))) return []
+          return [{ type: 'approval', id, state: 'decided', outcome: outcome as 'allowed-once' | 'rejected' | 'cancelled' | 'unavailable' }]
+        }
         case 'tool/call':
           return [{ type: 'tool_call', callId: data['callId'], tool: data['name'], input: parseArguments(data['arguments']) }]
         case 'tool/result': {

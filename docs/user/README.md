@@ -135,7 +135,7 @@ Shipped profile templates in `@game-agent/app-boot` cover `headless` (one-shot C
 
 ## Attaching to a running host
 
-Use `attach` ([`@game-agent/client-attach`](../../packages/client/attach/README.md)) to connect from a terminal to a running `--profile host` (or `--profile web`), follow a session, send prompts, and answer approvals or questions. Without a positional `<url>`, `attach` reads `GAME_AGENT_ATTACH_URL` or `$GAME_AGENT_HOME/attach/<profile>.url` (`--profile` defaults to `host`):
+Use `attach` ([`@game-agent/client-attach`](../../packages/client/attach/README.md)) to connect from a terminal to a running `--profile host` (or `--profile web`), follow a session, send prompts, and answer approvals or questions. Start a host with `pnpm game-agent --profile host --port 3080`; it prints an access URL and writes it to `$GAME_AGENT_HOME/attach/host.url`. Without a positional `<url>`, `attach` reads `GAME_AGENT_ATTACH_URL` or `$GAME_AGENT_HOME/attach/<profile>.url` (`--profile` defaults to `host`):
 
 ```sh
 pnpm game-agent attach --list
@@ -144,4 +144,6 @@ pnpm game-agent attach --last
 pnpm game-agent attach --session <id> --json --exit-on-idle
 ```
 
-Pass `--session <id>`, `--last`, or `--new` to select a session, `--no-answer` to observe without claiming forwarded approvals or questions, and `--reconnect-timeout <s>` (default `60`) to bound reconnection retries. In interactive mode, type text to queue a message, or use `/steer <text>`, `/cancel`, `y <ref>` / `n <ref>`, `a <ref> <answer>`, `/pending`, and `/detach` (the host and session keep running).
+Pass `--session <id>`, `--last`, or `--new` to select a session. `--last` considers non-subagent sessions ordered by most recent `updatedAt`, then selects the first session that is nonblank, has an available Agent, and uses the current format. It skips blank sessions, unavailable Agents, and sessions that need format migration; text `--list` marks those states and shows a title when present, while `--list --json` returns each full summary. Use `--no-answer` to observe without claiming forwarded approvals or questions, and `--reconnect-timeout <s>` (default `60`) to bound reconnection retries. In interactive mode, type text to queue a message, or use `/steer <text>`, `/cancel`, `y <ref>` / `n <ref>`, `a <ref> <answer>`, `/pending`, and `/detach` (the host and session keep running).
+
+Both commands emit one JSON event per line with shared run-event types; attach also reports its session, user, connection, approval, question, and error events. See the [run-event JSON reference](../subsystems/run-events.md) for fields and truncation behavior. Use `--exit-on-idle` when a script should exit after its submitted turn settles. Exit codes are 0 for completion or detach, 1 for an incomplete waited-for turn or client failure, 2 for usage errors, 3 for an unreachable Host or rejected token, 4 for a missing session or no eligible `--last` session, and 5 for a reconnect timeout.

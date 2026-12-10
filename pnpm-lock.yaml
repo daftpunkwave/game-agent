@@ -8156,6 +8156,9 @@ importers:
       '@game-agent/brand':
         specifier: workspace:*
         version: link:../../util/brand
+      '@game-agent/ports':
+        specifier: workspace:*
+        version: link:../../util/ports
       '@game-agent/schema':
         specifier: workspace:*
         version: link:../../kernel/schema

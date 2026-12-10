@@ -8,6 +8,7 @@ import UserQuestionService, {
   type AskUserQuestionAnswer,
   type AskUserQuestionRequest,
 } from '@game-agent/user-questions'
+import { SequentialIds } from '@game-agent/ports'
 import { brandString } from '@game-agent/brand'
 import { GameAgentError } from '@game-agent/error'
 import { createToolResultMessage, createUserMessage, type ToolCallId, type ToolSchema, type UserMessage } from '@game-agent/llm'
@@ -57,7 +58,36 @@ describe('UserQuestionService', () => {
     const result = await ctx.userQuestions.ask({ questions })
 
     expect(result).toEqual({ answers: [{ id: 'confirm', selected: ['yes'] }] })
-    expect(p.seen).toEqual([{ questions }])
+    expect(p.seen).toHaveLength(1)
+    expect(p.seen[0]).toMatchObject({ requestId: expect.any(String), questions })
+  })
+
+  it('assigns a fresh request id to each question batch', async () => {
+    const ctx = new Context()
+    await ctx.plugin(UserQuestionService)
+    const p = provider('yes')
+    registerAnswerer(ctx, p)
+    const questions = [{ id: 'confirm', question: 'Proceed?', options: [{ label: 'yes' }] }]
+
+    await ctx.userQuestions.ask({ questions })
+    await ctx.userQuestions.ask({ questions })
+
+    expect(p.seen).toHaveLength(2)
+    expect(p.seen[0]?.requestId).toEqual(expect.any(String))
+    expect(p.seen[1]?.requestId).toEqual(expect.any(String))
+    expect(p.seen[0]?.requestId).not.toBe(p.seen[1]?.requestId)
+  })
+
+  it('uses an IdSource provided through the Kernel Context', async () => {
+    const ctx = new Context()
+    ctx.provide('ids', new SequentialIds())
+    await ctx.plugin(UserQuestionService)
+    const p = provider('yes')
+    registerAnswerer(ctx, p)
+
+    await ctx.userQuestions.ask({ questions: [{ id: 'confirm', question: 'Proceed?' }] })
+
+    expect(p.seen[0]?.requestId).toBe('user-question_1')
   })
 
   it('rejects ask requests when no provider is registered', async () => {

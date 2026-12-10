@@ -1,0 +1,19 @@
+# Bilingual-pair consistency record for docs/subsystems/run-events.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese content outside fenced code blocks.
+# After editing either side, update the counterpart and re-record with:
+#   pnpm run verify:translation-pairing --write docs/subsystems/run-events.md
+/run-event-json-reference:
+  en: 716671333c89ba18
+  zh: 0bb42f1de30381e8
+/run-event-json-reference/compatibility:
+  en: 23c6240df50fb4f9
+  zh: a9063287a3c579a0
+/run-event-json-reference/event-catalog:
+  en: b910cc81396aaeef
+  zh: a79aa2ebe5823260
+/run-event-json-reference/bounded-lines:
+  en: a7881135b87c4a0b
+  zh: 48316455aa6c9a9e
+/run-event-json-reference/related-guides:
+  en: c2fdb18fd5a4fbb7
+  zh: 98d04fd390638409

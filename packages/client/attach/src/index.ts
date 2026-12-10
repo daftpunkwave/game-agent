@@ -18,14 +18,15 @@ import type { Readable } from 'node:stream'
 import type { SessionRequestId, SessionSummary, SessionWireEvent } from '@game-agent/api-session-controller/types'
 import { resolveGameAgentHome } from '@game-agent/home-paths'
 import type { SessionId } from '@game-agent/session/types'
-import { createRunEventProjector } from '@game-agent/session-run-events'
+import { createRunEventProjector, type RunEvent } from '@game-agent/session-run-events'
 import { remoteErrorOf } from '@game-agent/typert-protocol'
 import type { AttachArgs } from './args.ts'
 import { connectToHost, parseAccessUrl, redactToken, type AccessUrl, type HostConnection } from './connect.ts'
 import { AttachError } from './errors.ts'
 import { followSession } from './follow.ts'
 import { installInteractions } from './interactions.ts'
-import { createWriter, type AttachEvent, type TextSink } from './render.ts'
+import { createWriter, type ApprovalView, type AttachEvent, type TextSink } from './render.ts'
+import { lastSessionCandidate, sessionListLine } from './session-list.ts'
 
 export { ATTACH_USAGE, parseAttachArgs, type AttachArgs } from './args.ts'
 export { AttachError, type AttachExitCode } from './errors.ts'
@@ -78,7 +79,7 @@ async function listSessions(host: HostConnection): Promise<SessionSummary[]> {
 function printList(items: readonly SessionSummary[], io: AttachIo, json: boolean): void {
   for (const item of items) {
     if (json) io.stdout.write(`${JSON.stringify(item)}\n`)
-    else io.stdout.write(`${item.sessionId}  ${item.running ? 'running' : 'idle   '}  ${new Date(item.updatedAt).toISOString()}  ${item.cwd ?? ''}\n`)
+    else io.stdout.write(`${sessionListLine(item)}\n`)
   }
 }
 
@@ -90,8 +91,13 @@ async function chooseSession(host: HostConnection, args: AttachArgs): Promise<Se
     if (!created.ok) throw new AttachError(`the host could not create a session: ${created.error.message}`, 3)
     return created.value.sessionId
   }
-  const latest = (await listSessions(host))[0]
-  if (latest === undefined) throw new AttachError('the host has no sessions; use --new to create one', 4)
+  const sessions = await listSessions(host)
+  const latest = args.last ? lastSessionCandidate(sessions) : sessions[0]
+  if (latest === undefined) {
+    throw new AttachError(args.last
+      ? 'the host has no eligible session for --last; use --session to choose one or --new to create one'
+      : 'the host has no sessions; use --new to create one', 4)
+  }
   return latest.sessionId
 }
 
@@ -181,7 +187,55 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
   let currentTurnHasSubmittedPrompt = false
   let currentTurnNumber: number | undefined
   let unidentifiedTurnGapped = false
-  const queue = installInteractions(host.ctx, sessionId, write, { answer: args.answer })
+  const approvalQueueStates = new Map<string, ApprovalView['state']>()
+  const approvalCallStates = new Map<string, ApprovalView['state']>()
+  const approvalCallIds = new Map<string, string>()
+  const pendingApprovalAudits = new Map<string, Extract<RunEvent, { readonly type: 'approval'; readonly state: 'asked' }>>()
+  const decidedApprovalAudits = new Map<string, Extract<RunEvent, { readonly type: 'approval'; readonly state: 'decided' }>['outcome']>()
+  const clearApprovalCorrelation = (id: string): void => {
+    const callId = approvalCallIds.get(id)
+    if (callId !== undefined) approvalCallStates.delete(callId)
+    approvalCallIds.delete(id)
+    approvalQueueStates.delete(id)
+    pendingApprovalAudits.delete(id)
+    decidedApprovalAudits.delete(id)
+  }
+  const reportInteraction = (view: ApprovalView | Extract<AttachEvent, { readonly type: 'question' }>): void => {
+    if (view.type !== 'approval' || view.requestId === undefined && view.callId === undefined) {
+      write(view)
+      return
+    }
+    const id = view.requestId
+    if (id !== undefined) approvalQueueStates.set(id, view.state)
+    if (view.callId !== undefined) approvalCallStates.set(view.callId, view.state)
+    if (id === undefined && view.callId !== undefined) {
+      const matches = [...pendingApprovalAudits.values()].filter(audit => audit.callId === view.callId)
+      if (matches.length === 1) {
+        const match = matches[0]
+        if (match !== undefined) {
+          approvalQueueStates.set(match.id, view.state)
+          approvalCallIds.set(match.id, view.callId)
+          approvalCallStates.delete(view.callId)
+          pendingApprovalAudits.delete(match.id)
+        }
+      }
+    } else if (id !== undefined) {
+      if (view.callId !== undefined) approvalCallIds.set(id, view.callId)
+      pendingApprovalAudits.delete(id)
+    }
+    const correlationId = id ?? (view.callId === undefined
+      ? undefined
+      : [...approvalCallIds].find(([, callId]) => callId === view.callId)?.[0])
+    const decidedOutcome = correlationId === undefined ? undefined : decidedApprovalAudits.get(correlationId)
+    if (correlationId !== undefined && decidedOutcome !== undefined) {
+      queue.settleApproval(correlationId, decidedOutcome)
+      clearApprovalCorrelation(correlationId)
+      return
+    }
+    if (view.state === 'withdrawn' && (id !== undefined || view.callId !== undefined)) return
+    write(view)
+  }
+  const queue = installInteractions(host.ctx, sessionId, reportInteraction, { answer: args.answer })
   const idle = (): boolean => !turnRunning && !stateReconciliationPending && pendingInputLines === 0
     && pendingSessionMessages === 0 && promptsInFlight.size === 0 && submittedTurnsAwaitingEnd.size === 0
     && queue.pending().length === 0
@@ -324,6 +378,41 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       }
       const isSnapshotEvent = event.seq <= snapshotCursor
       for (const runEvent of projector.project(event)) {
+        if (runEvent.type === 'approval' && args.answer) {
+          if (runEvent.state === 'asked') {
+            const queuedState = approvalQueueStates.get(runEvent.id)
+              ?? (runEvent.callId === undefined ? undefined : approvalCallStates.get(runEvent.callId))
+            if (queuedState !== undefined) {
+              approvalQueueStates.set(runEvent.id, queuedState)
+              if (runEvent.callId !== undefined) {
+                approvalCallIds.set(runEvent.id, runEvent.callId)
+                approvalCallStates.delete(runEvent.callId)
+              }
+              pendingApprovalAudits.delete(runEvent.id)
+              continue
+            }
+            if (runEvent.callId !== undefined) approvalCallIds.set(runEvent.id, runEvent.callId)
+            pendingApprovalAudits.set(runEvent.id, runEvent)
+            continue
+          }
+          const queuedState = approvalQueueStates.get(runEvent.id)
+          const asked = pendingApprovalAudits.get(runEvent.id)
+          pendingApprovalAudits.delete(runEvent.id)
+          const settledPending = queue.settleApproval(runEvent.id, runEvent.outcome)
+          if (queuedState === 'answered') {
+            clearApprovalCorrelation(runEvent.id)
+            continue
+          }
+          if (!settledPending && (queuedState === 'pending' || asked !== undefined)) {
+            decidedApprovalAudits.set(runEvent.id, runEvent.outcome)
+          }
+          if (queuedState === undefined && asked !== undefined) write(asked)
+          write(runEvent)
+          if (settledPending || queuedState !== 'pending' && !(queuedState === undefined && asked !== undefined)) {
+            clearApprovalCorrelation(runEvent.id)
+          }
+          continue
+        }
         write(runEvent)
         if (runEvent.type !== 'status') continue
         if (runEvent.phase === 'turn_start') {
@@ -355,6 +444,7 @@ async function attachSession(host: HostConnection, sessionId: SessionId, args: A
       }
     },
     onGap: (afterSeq, beforeSeq) => {
+      projector.markGap?.()
       snapshotComplete = false
       currentTurnNumber = undefined
       if (submittedTurnsAwaitingEnd.has(undefined)) unidentifiedTurnGapped = true

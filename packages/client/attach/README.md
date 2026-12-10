@@ -27,19 +27,23 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Use `game-agent attach` to watch or steer an agent that keeps running on a host, for example a long-lived game agent, and to answer its approvals from a terminal. Use `--json` to feed the same events to a script: the shared event types match `game-agent --profile headless --json`. Use the SDK client instead when a program should start and own its own agent process.
+Use `game-agent attach` to watch or steer an agent that keeps running on a host, for example a long-lived game agent, and to answer its approvals from a terminal. Use `--json` to feed the same events to a script: the shared event types match `game-agent --profile headless --json`; see the [run-event JSON reference](../../../docs/subsystems/run-events.md) for the fields and attach-only events. Use the SDK client instead when a program should start and own its own agent process.
 
 ### Entry point
 
 The host's access URL comes from the first argument, then `GAME_AGENT_ATTACH_URL`, then the access file the host writes (`$GAME_AGENT_HOME/attach/<profile>.url`, profile `host` by default):
 
 ```sh
-game-agent attach --last                     # follow the most recently updated session
+game-agent attach --last                     # follow the newest eligible session
 game-agent attach --list --json              # list sessions for a script
 echo "check the spawn config" | game-agent attach --new --exit-on-idle --json
 ```
 
-Typed lines send a message, or run a command: `/steer <text>`, `/cancel`, `y <ref>` and `n <ref>` for a pending approval (`y` or `n` alone answers the oldest approval), `a <ref> <answer>` for a pending question, `/pending`, and `/detach`. An answer shortcut runs as a command only when it targets a pending request; otherwise the full line is sent as a message. Exit codes: 0 done, 1 a waited-for turn did not complete with `--exit-on-idle` or an unexpected client failure, 2 usage, 3 host unreachable or token rejected, 4 session not found, 5 disconnected longer than `--reconnect-timeout` (60 s by default). Programs can call `runAttach(args, io)` from [`src/index.ts`](src/index.ts) with their own streams.
+`--last` considers non-subagent sessions ordered by `updatedAt` from newest to oldest, selecting the first nonblank session with an available Agent and current format; if none qualifies, choose `--session <id>` or `--new`. Text `--list` rows mark sessions that need migration, have no available Agent, or are blank, and show a projected title when present; `--list --json` returns the full summary. Typed lines send a message, or run a command: `/steer <text>`, `/cancel`, `y <ref>` and `n <ref>` for a pending approval (`y` or `n` alone answers the oldest approval), `a <ref> <answer>` for a pending question, `/pending`, and `/detach`. An answer shortcut runs as a command only when it targets a pending request; otherwise the full line is sent as a message. Exit codes: 0 done, 1 a waited-for turn did not complete with `--exit-on-idle` or an unexpected client failure, 2 usage, 3 host unreachable or token rejected, 4 session not found or no eligible `--last` session, 5 disconnected longer than `--reconnect-timeout` (60 s by default). Programs can call `runAttach(args, io)` from [`src/index.ts`](src/index.ts) with their own streams.
+
+### Client `agent` Context adapter
+
+Attach registers one extended Context for its followed session and returns `undefined` for other sessions. For the shared rules on `identity`, `resolve`, Context ownership, and composing multiple sources, see the [Client agent Context adapter contract](../../api/remote-gateway/README.md#client-agent-context-adapter).
 
 -----
 
@@ -63,7 +67,7 @@ Every inbox splice refreshes queue state, including newly inserted foreign promp
 
 A follow gap is reported explicitly. Claimed local work stays unconfirmed until its matching turn end is observed; a later completed foreign turn cannot replace that missing proof. A numbered `step/start` or `step/end` supplies the current turn identity when its opening record was cropped; unidentified claims from the same uninterrupted turn are promoted to that number. A later turn start or a numbered step incompatible with older proof folds that proof into one failure flag instead of retaining historical turn identities. If an idle sample leaves submitted work unconfirmed, exit code 1 represents incomplete confirmation, not a Host rejection. Replaying the local turn end, or later completing queued work still visible after a gap, preserves normal completion.
 
-Approvals and questions arrive because the client registers the client `agent` Context adapter for the followed session only; requests for other sessions resolve to no Context and are left to other clients or the host. The client never decides by itself: a request stays pending until the person answers it or the host withdraws it (another client answered first, or the host's deadline settled it). A dropped connection does not decline a request; the host delivers it again after reconnection, where it keeps its earlier `ref`.
+Approvals and questions arrive because attach registers the `agent` Context adapter for the followed session only; requests for other sessions resolve to no Context and are left to other clients or the Host. The client never decides by itself: a request stays pending until the person answers it or the Host withdraws it (another client answered first, or the Host's deadline settled it). Current Hosts send stable approval and question request IDs, so redelivery keeps the earlier terminal `ref` and an answering attach can join approval audit events to the forwarded request. Older Hosts that omit an approval request ID fall back to tool-call fields. A dropped connection does not decline a request; the Host delivers it again after reconnection.
 
 ### Source map
 
@@ -88,6 +92,7 @@ Approvals and questions arrive because the client registers the client `agent` C
 - [`client/`](../README.md) — group overview, including the Node-hosted Client package convention.
 - [`@game-agent/host-app`](../../bundle/host-app/README.md) — the `host` profile this client attaches to, its access file, and its approval and question deadlines.
 - [`@game-agent/session-run-events`](../../session/session-run-events/README.md) — the run-event projection shared with `--profile headless --json`.
+- [Run-event JSON reference](../../../docs/subsystems/run-events.md) — event fields, bounds, and attach-only events.
 - [`@game-agent/client-connection`](../connection/README.md) — the Connection loop and its `beforeConnect` hook.
 
 -----
@@ -109,7 +114,7 @@ The first version covers one session at a time in a line-oriented terminal:
 
 - Subagent sessions are not followed separately; their parent shows their tool calls and results.
 - Live assistant output is not streamed: text appears when the step commits it, so a retried attempt never shows.
-- The host does not put its request identity on the wire, so a redelivered approval is matched to its earlier `ref` by tool name, call id, and reason; two identical pending requests share one match.
+- Older Hosts may omit the stable request identity on a forwarded approval; attach then matches by tool name, call ID, and reason, which can collide for identical pending requests.
 - `game-agent attach` accepts host access URLs at the root path only; it rejects path-prefixed URLs advertised with `--public-url`.
 
 <a id="dev-note"></a>
