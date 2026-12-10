@@ -285,9 +285,16 @@ export class TurnRecorder {
     if (!this.lifetime.signal.aborted) this.env.warn(`workspace-changes: ${String(error)}`)
   }
 
-  /** This Session's temporary directory, created on first use. */
+  /**
+   * This Session's temporary directory, created on first use. A failed
+   * creation is forgotten: nothing exists for {@link dispose} to remove, and a
+   * later turn retries instead of failing on the earlier result.
+   */
   private scratchDir(): Promise<string> {
-    this.scratch ??= mkdtemp(join(this.env.tempRoot, 'game-agent-workspace-changes-'))
+    this.scratch ??= mkdtemp(join(this.env.tempRoot, 'game-agent-workspace-changes-')).catch((error: unknown) => {
+      this.scratch = undefined
+      throw error
+    })
     return this.scratch
   }
 
