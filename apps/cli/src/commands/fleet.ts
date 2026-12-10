@@ -11,6 +11,8 @@ import { CliError, listOption, numberOption, readJsonFile, requireOption, type O
 
 const USAGE = 'usage: game-agent fleet list|create|release|pause|resume|takeover|handback|spending|publish|rollout --file <fleet.json> [options]'
 const RISKS: readonly RiskAppetite[] = ['aggressive', 'balanced', 'conservative']
+/** Widest fixed UTC offset, the domain the behavior tree's `schedule` node accepts for `utcOffsetMinutes`. */
+const MAX_UTC_OFFSET_MINUTES = 14 * 60
 
 function parseWindows(value: string | undefined): { start: string; end: string }[] {
   const windows = listOption(value ?? '08:00-23:00').map((item) => {
@@ -27,6 +29,17 @@ function parseTemplate(value: string): { templateId: string; version: number } {
   const parsed = Number(version)
   if (templateId === undefined || templateId === '' || !Number.isInteger(parsed) || parsed < 1) throw new CliError('--template must look like <id>@<version>')
   return { templateId, version: parsed }
+}
+
+/** Parse `--utc-offset` in whole minutes; anything else would be persisted as an unusable schedule. */
+function parseUtcOffset(value: string | undefined): number {
+  if (value === undefined) return 0
+  const parsed = Number(value)
+  // Number('') is 0, so an explicit empty value is rejected here rather than read as the default.
+  if (value === '' || !Number.isInteger(parsed) || Math.abs(parsed) > MAX_UTC_OFFSET_MINUTES) {
+    throw new CliError(`--utc-offset must be an integer number of minutes within +/-${MAX_UTC_OFFSET_MINUTES}`)
+  }
+  return parsed
 }
 
 function describe(agent: AgentProfile): string {
@@ -93,7 +106,7 @@ export async function fleetCommand(argv: readonly string[], out: Output): Promis
           account: requireOption(values.account, 'account'),
           tree: parseTemplate(requireOption(values.template, 'template')),
           persona: { risk, language: values.language ?? 'en', messagesPerDay: numberOption(values['messages-per-day'], 'messages-per-day', 12) },
-          schedule: { utcOffsetMinutes: Math.round(Number(values['utc-offset'] ?? '0')), windows: parseWindows(values.active) },
+          schedule: { utcOffsetMinutes: parseUtcOffset(values['utc-offset']), windows: parseWindows(values.active) },
           spending: { currency: values.currency ?? 'premium', dailyLimit: numberOption(values['daily-limit'], 'daily-limit', 0), totalLimit: numberOption(values['total-limit'], 'total-limit', 0) },
         },
         numberOption(values.count, 'count', 1),

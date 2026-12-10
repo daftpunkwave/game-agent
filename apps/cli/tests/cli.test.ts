@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Verify the CLI end to end: tree validation and outline, a deterministic simulation of the example tree, fleet operations on a file, and which invocations go to the profile launcher.
+ * Responsibilities: Verify the CLI end to end: tree validation and outline, a deterministic simulation of the example tree, fleet operations and option validation on a file, and which invocations go to the profile launcher.
  * Contracts: Calls `main` in-process with a capturing output; fleet tests use a fresh temporary directory.
  * Constraints: No network access; the `run` command is not exercised here because it needs a live game and model.
  */
@@ -79,6 +79,30 @@ describe('game-agent CLI', () => {
     const failure = capture()
     expect(await main(['fleet', 'handback', '--file', file, '--agent', agents[0]?.agentId ?? ''], failure)).toBe(2)
     expect(failure.lines[0]).toMatch(/is not under takeover/)
+  })
+
+  it('rejects an invalid fleet --utc-offset before the fleet file changes', async () => {
+    temporary = await mkdtemp(join(tmpdir(), 'game-agent-cli-'))
+    const file = join(temporary, 'fleet.json')
+    expect(await main(['fleet', 'publish', '--file', file, '--tree', EXAMPLE_TREE, '--operator', 'ops'], capture())).toBe(0)
+    // The `=` form carries a leading minus past util.parseArgs, which reads a separated negative value as an option.
+    const create = (utcOffset: string, out: Output) =>
+      main(['fleet', 'create', '--file', file, '--operator', 'ops', '--template', 'simulated-farm@1', '--region', 'qa', '--server', 's1', '--account', 'pool-a', `--utc-offset=${utcOffset}`], out)
+    for (const utcOffset of ['abc', '1.5', '841', '-841', '']) {
+      const rejected = capture()
+      expect(await create(utcOffset, rejected), JSON.stringify(utcOffset)).toBe(2)
+      expect(rejected.lines).toEqual(['error: --utc-offset must be an integer number of minutes within +/-840'])
+    }
+    const untouched = capture()
+    expect(await main(['fleet', 'list', '--file', file, '--json'], untouched)).toBe(0)
+    expect(untouched.values).toEqual([[]])
+
+    expect(await create('-480', capture())).toBe(0)
+    expect(await create('840', capture())).toBe(0)
+    const created = capture()
+    expect(await main(['fleet', 'list', '--file', file, '--json'], created)).toBe(0)
+    const offsets = (created.values[0] as { schedule: { utcOffsetMinutes: number } }[]).map(agent => agent.schedule.utcOffsetMinutes)
+    expect(offsets).toEqual([-480, 840])
   })
 
   it('prints help and rejects unknown commands', async () => {
