@@ -32,7 +32,7 @@ import type { EncodedFrame, FrameCompression } from './frame.ts'
 export const SCHEMA_VERSION = 1
 const APPLICATION_ID = 0x44535043
 // SQLite primary result codes; extended result codes retain the low byte.
-const SQLITE_BUSY = 5, SQLITE_CORRUPT = 11, SQLITE_NOTADB = 26
+const SQLITE_BUSY = 5, SQLITE_READONLY = 8, SQLITE_CORRUPT = 11, SQLITE_NOTADB = 26
 /**
  * Internal scheduling constant, not deployment configuration: frames decoded
  * concurrently on the thread pool between two event-loop yields of a read.
@@ -99,6 +99,20 @@ function asError(error: unknown): Error {
  */
 function unknownOutcome(cause: unknown): GameAgentError {
   return new GameAgentError('SQLite transaction outcome is unknown; Segment storage is unusable until the session persistence plugin restarts', 'SESSION_STORAGE_UNKNOWN', { cause })
+}
+
+/**
+ * Whether a SQLite error has the requested primary result code, including when wrapped as a cause.
+ * @param error - rejected value from a SQLite operation.
+ * @param expected - primary result code to match.
+ * @returns true when the error or one of its causes has the code.
+ */
+function isSqliteError(error: unknown, expected: number): boolean {
+  if (error !== null && typeof error === 'object' && 'errcode' in error
+    && typeof error.errcode === 'number' && (error.errcode & 0xff) === expected) return true
+  if (!(error instanceof Error)) return false
+  const cause = (error as Error & { cause?: unknown }).cause
+  return cause !== undefined && cause !== error && isSqliteError(cause, expected)
 }
 
 /** Resolved settings and provider callbacks for one SQLite Segment store. */
@@ -215,34 +229,48 @@ export class SqliteStore {
       if (error === null || typeof error !== 'object' || !('code' in error) || error.code !== 'EEXIST') throw error
     }
     const { DatabaseSync } = await import('node:sqlite')
+    const deadline = performance.now() + BUSY_TIMEOUT_MS
     let db: DatabaseSync | undefined
     try {
-      const opened = new DatabaseSync(this.path, { timeout: BUSY_TIMEOUT_MS })
-      db = opened
-      // Readers can acquire a snapshot as soon as schema creation commits.
-      opened.exec('PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL;')
-      const deadline = performance.now() + BUSY_TIMEOUT_MS
       for (;;) {
-        try { opened.exec('PRAGMA journal_mode = WAL'); break }
-        catch (error: unknown) {
-          const code = (error as { errcode?: unknown } | null)?.errcode
-          if (typeof code !== 'number' || (code & 0xff) !== SQLITE_BUSY || performance.now() >= deadline) throw error
-          // SQLite can bypass its busy handler during the journal-mode lock upgrade.
-          // No schema or Session writes have started, so retrying this pragma is safe.
+        try {
+          const remaining = Math.max(0, Math.min(BUSY_TIMEOUT_MS, Math.ceil(deadline - performance.now())))
+          const opened = new DatabaseSync(this.path, { timeout: remaining })
+          db = opened
+          // Readers can acquire a snapshot as soon as schema creation commits.
+          opened.exec('PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL;')
+          for (;;) {
+            try { opened.exec('PRAGMA journal_mode = WAL'); break }
+            catch (error: unknown) {
+              // SQLite can bypass its busy handler during the journal-mode lock upgrade.
+              // No schema or Session writes have started, so retrying this pragma is safe.
+              if (!isSqliteError(error, SQLITE_BUSY) || performance.now() >= deadline) throw error
+              await setImmediate()
+              if (performance.now() >= deadline) throw error
+            }
+          }
+          this.transaction(opened, () => {
+            const current = this.schemaState(opened)
+            if (current.version === 0 && current.application === 0) {
+              const tables = opened.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all()
+              if (tables.length !== 0) throw new GameAgentError('Refusing an unrelated SQLite database', 'SESSION_STORAGE_FORMAT')
+              this.createSchema(opened)
+            } else if (current.version !== SCHEMA_VERSION || current.application !== APPLICATION_ID) {
+              throw new GameAgentError('Unsupported SQLite persistence schema; database left intact', 'SESSION_STORAGE_FORMAT')
+            }
+          }, 'IMMEDIATE', true)
+          return opened
+        } catch (error: unknown) {
+          try { db?.close() } finally { db = undefined }
+          // A competing initializer can convert the database to WAL while this connection
+          // opens, leaving it with a cached read-only WAL view that fails every write for the
+          // rest of its lifetime. No schema or Session writes have committed yet, so closing
+          // and reopening on a fresh connection is safe.
+          if (!isSqliteError(error, SQLITE_READONLY) || performance.now() >= deadline) throw error
           await setImmediate()
+          if (performance.now() >= deadline) throw error
         }
       }
-      this.transaction(opened, () => {
-        const current = this.schemaState(opened)
-        if (current.version === 0 && current.application === 0) {
-          const tables = opened.prepare("SELECT name FROM sqlite_schema WHERE type = 'table'").all()
-          if (tables.length !== 0) throw new GameAgentError('Refusing an unrelated SQLite database', 'SESSION_STORAGE_FORMAT')
-          this.createSchema(opened)
-        } else if (current.version !== SCHEMA_VERSION || current.application !== APPLICATION_ID) {
-          throw new GameAgentError('Unsupported SQLite persistence schema; database left intact', 'SESSION_STORAGE_FORMAT')
-        }
-      })
-      return opened
     } catch (error: unknown) {
       db?.close()
       if (error instanceof GameAgentError
@@ -329,7 +357,7 @@ export class SqliteStore {
       BEGIN SELECT RAISE(ABORT, 'segment ancestry is immutable'); END;`)
   }
 
-  private transaction<T>(db: DatabaseSync, operation: () => T, mode: 'IMMEDIATE' | 'DEFERRED' = 'IMMEDIATE'): T {
+  private transaction<T>(db: DatabaseSync, operation: () => T, mode: 'IMMEDIATE' | 'DEFERRED' = 'IMMEDIATE', retryReadonly = false): T {
     this.assertHealthy()
     db.exec(`BEGIN ${mode}`)
     let result: T
@@ -344,6 +372,14 @@ export class SqliteStore {
     }
     try { db.exec('COMMIT'); return result }
     catch (commitError: unknown) {
+      if (retryReadonly && isSqliteError(commitError, SQLITE_READONLY)) {
+        try { if (db.isTransaction) db.exec('ROLLBACK') }
+        catch (rollbackError: unknown) {
+          this.failure = unknownOutcome(new AggregateError([commitError, rollbackError], 'SQLite COMMIT and ROLLBACK failed'))
+          throw this.failure
+        }
+        throw commitError
+      }
       this.failure = unknownOutcome(commitError)
       try { if (db.isTransaction) db.exec('ROLLBACK') }
       catch (rollbackError: unknown) {

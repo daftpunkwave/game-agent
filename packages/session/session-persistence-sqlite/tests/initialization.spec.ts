@@ -91,6 +91,107 @@ it('initializes the schema once when two providers create Sessions simultaneousl
   expect((await first.persistence.list()).map(entry => entry.header.id).sort()).toEqual(['first-provider', 'second-provider'])
 })
 
+it('reopens on a new connection when initialization fails with SQLITE_READONLY', async () => {
+  const fixture = await persistenceFixture()
+  const backend = await fixture.mount('sqlite')
+  const readonly = Object.assign(new Error('attempt to write a readonly database'), { errcode: 8 })
+  const beginConnections: DatabaseSync[] = []
+  // oxlint-disable-next-line typescript/unbound-method -- Forwarded with its database receiver.
+  const execute = DatabaseSync.prototype.exec
+  const spy = vi.spyOn(DatabaseSync.prototype, 'exec').mockImplementation(function (this: DatabaseSync, sql) {
+    if (sql === 'BEGIN IMMEDIATE') beginConnections.push(this)
+    if (sql === 'BEGIN IMMEDIATE' && beginConnections.length === 1) throw readonly
+    execute.call(this, sql)
+  })
+  try {
+    const header = meta('readonly-initialization')
+    const writer = await backend.persistence.create(header)
+    await writer.append(oneTurnLog())
+    await writer.close()
+    expect(beginConnections.length).toBeGreaterThanOrEqual(2)
+    expect(Object.is(beginConnections[1], beginConnections[0])).toBe(false)
+    await using reader = await backend.persistence.open(header.id, 'read')
+    expect((await reader.read()).events).toEqual(oneTurnLog())
+  } finally { spy.mockRestore() }
+})
+
+it('preserves the SQLite readonly error when the initialization retry budget expires', async () => {
+  const fixture = await persistenceFixture()
+  const backend = await fixture.mount('sqlite')
+  const readonly = Object.assign(new Error('attempt to write a readonly database'), { errcode: 8 })
+  let calls = 0
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => calls++ < 1 ? 0 : 10_000)
+  let begins = 0
+  // oxlint-disable-next-line typescript/unbound-method -- Forwarded with its database receiver.
+  const execute = DatabaseSync.prototype.exec
+  const spy = vi.spyOn(DatabaseSync.prototype, 'exec').mockImplementation(function (this: DatabaseSync, sql) {
+    if (sql === 'BEGIN IMMEDIATE') {
+      begins += 1
+      throw readonly
+    }
+    execute.call(this, sql)
+  })
+  try {
+    await expect(backend.persistence.create(meta('readonly-deadline'))).rejects.toBe(readonly)
+    expect(begins).toBe(1)
+  } finally { spy.mockRestore(); clock.mockRestore() }
+  const writer = await backend.persistence.create(meta('after-readonly-deadline'))
+  await writer.close()
+})
+
+it('reopens on a new connection when the initialization COMMIT fails with SQLITE_READONLY', async () => {
+  const fixture = await persistenceFixture()
+  const backend = await fixture.mount('sqlite')
+  const readonly = Object.assign(new Error('attempt to write a readonly database'), { errcode: 8 })
+  const beginConnections: DatabaseSync[] = []
+  let commits = 0
+  // oxlint-disable-next-line typescript/unbound-method -- Forwarded with its database receiver.
+  const execute = DatabaseSync.prototype.exec
+  const spy = vi.spyOn(DatabaseSync.prototype, 'exec').mockImplementation(function (this: DatabaseSync, sql) {
+    if (sql === 'BEGIN IMMEDIATE') beginConnections.push(this)
+    if (sql === 'COMMIT') {
+      commits += 1
+      if (commits === 1) throw readonly
+    }
+    execute.call(this, sql)
+  })
+  try {
+    const header = meta('readonly-initialization-commit')
+    const writer = await backend.persistence.create(header)
+    await writer.append(oneTurnLog())
+    await writer.close()
+    expect(commits).toBeGreaterThanOrEqual(2)
+    expect(beginConnections.length).toBeGreaterThanOrEqual(2)
+    expect(Object.is(beginConnections[1], beginConnections[0])).toBe(false)
+    await using reader = await backend.persistence.open(header.id, 'read')
+    expect((await reader.read()).events).toEqual(oneTurnLog())
+  } finally { spy.mockRestore() }
+})
+
+it('checks the initialization deadline again after yielding to retry SQLITE_READONLY', async () => {
+  const fixture = await persistenceFixture()
+  const backend = await fixture.mount('sqlite')
+  const readonly = Object.assign(new Error('attempt to write a readonly database'), { errcode: 8 })
+  let calls = 0
+  const clock = vi.spyOn(performance, 'now').mockImplementation(() => calls++ < 3 ? 0 : 10_000)
+  let begins = 0
+  // oxlint-disable-next-line typescript/unbound-method -- Forwarded with its database receiver.
+  const execute = DatabaseSync.prototype.exec
+  const spy = vi.spyOn(DatabaseSync.prototype, 'exec').mockImplementation(function (this: DatabaseSync, sql) {
+    if (sql === 'BEGIN IMMEDIATE') {
+      begins += 1
+      throw readonly
+    }
+    execute.call(this, sql)
+  })
+  try {
+    await expect(backend.persistence.create(meta('readonly-after-yield'))).rejects.toBe(readonly)
+    expect(begins).toBe(1)
+  } finally { spy.mockRestore(); clock.mockRestore() }
+  const writer = await backend.persistence.create(meta('after-readonly-yield-deadline'))
+  await writer.close()
+})
+
 it('enables WAL before publishing the schema to a concurrent reader', async () => {
   const fixture = await persistenceFixture()
   const backend = await fixture.mount('sqlite')
