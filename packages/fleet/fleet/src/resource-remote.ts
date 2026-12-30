@@ -47,6 +47,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 function isOwnerLease(value: unknown): value is ResourceOwnerLease {
   if (!isObject(value)) return false
   return typeof value['agentId'] === 'string' && !!value['agentId'].trim() && typeof value['ownerId'] === 'string' && !!value['ownerId'].trim() &&
+    (value['instanceId'] === undefined || (typeof value['instanceId'] === 'string' && !!value['instanceId'].trim())) &&
     Number.isSafeInteger(value['epoch']) && (value['epoch'] as number) >= 0 && Number.isSafeInteger(value['fencingToken']) && (value['fencingToken'] as number) >= 1 &&
     typeof value['leaseUntil'] === 'number' && Number.isFinite(value['leaseUntil'])
 }
@@ -81,7 +82,21 @@ function nullable<T>(validator: ResponseValidator<T>): ResponseValidator<T | nul
 }
 
 function isEmptyResponse(value: unknown): value is undefined {
-  return value === null
+  return value === null || value === undefined
+}
+
+function sameOwnerIdentity(left: ResourceOwnerLease | ResourceOwner, right: ResourceOwnerLease | ResourceOwner): boolean {
+  return left.agentId === right.agentId && left.ownerId === right.ownerId && left.epoch === right.epoch && (left.instanceId ?? '') === (right.instanceId ?? '')
+}
+
+function sameCosts(left: readonly { readonly resource: string; readonly amount: number }[], right: readonly { readonly resource: string; readonly amount: number }[]): boolean {
+  if (left.length !== right.length) return false
+  const normalize = (items: readonly { readonly resource: string; readonly amount: number }[]) => [...items].sort((a, b) => a.resource.localeCompare(b.resource))
+  return normalize(left).every((item, index) => item.resource === normalize(right)[index]?.resource && item.amount === normalize(right)[index]?.amount)
+}
+
+function invalidResponse(): GameAgentError {
+  return new GameAgentError('Resource coordinator returned an invalid response', 'RESOURCE_HTTP_INVALID_RESPONSE')
 }
 
 /** Client adapter for a remote ResourceCoordinator HTTP service. */
@@ -96,16 +111,24 @@ export class HttpResourceCoordinator implements FencedResourceCoordinator {
     this.send = options.fetch ?? globalThis.fetch
   }
 
-  reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult> {
-    return this.call<ResourceReserveResult>('reserve', 'POST', request, isReserveResult)
+  async reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult> {
+    const result = await this.call<ResourceReserveResult>('reserve', 'POST', request, isReserveResult)
+    if (result.granted && (result.reservation.agentId !== request.agentId || result.reservation.intentId !== request.intentId || !sameCosts(result.reservation.costs, request.costs) ||
+      (request.owner === undefined ? result.reservation.owner !== undefined : result.reservation.owner === undefined || !sameOwnerIdentity(result.reservation.owner, request.owner)))) throw invalidResponse()
+    return result
   }
 
-  acquireOwner(owner: ResourceOwner, now: number, leaseMs?: number): Promise<ResourceOwnerLease> {
-    return this.call<ResourceOwnerLease>('owner/acquire', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, isOwnerLease)
+  async acquireOwner(owner: ResourceOwner, now: number, leaseMs?: number): Promise<ResourceOwnerLease> {
+    const result = await this.call<ResourceOwnerLease>('owner/acquire', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, isOwnerLease)
+    if (!sameOwnerIdentity(result, owner)) throw invalidResponse()
+    return result
   }
 
   renewOwner(owner: ResourceOwnerLease, now: number, leaseMs?: number): Promise<ResourceOwnerLease | undefined> {
-    return this.call<ResourceOwnerLease | null>('owner/renew', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isOwnerLease)).then(value => value ?? undefined)
+    return this.call<ResourceOwnerLease | null>('owner/renew', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isOwnerLease)).then(value => {
+      if (value !== null && !sameOwnerIdentity(value, owner)) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
   async releaseOwner(owner: ResourceOwnerLease): Promise<void> {
@@ -117,11 +140,17 @@ export class HttpResourceCoordinator implements FencedResourceCoordinator {
   }
 
   transfer(agentId: string, intentId: string, owner: ResourceOwnerLease, now: number, leaseMs?: number): Promise<ResourceReservation | undefined> {
-    return this.call<ResourceReservation | null>('owner/transfer', 'POST', { agentId, intentId, owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isReservation)).then(value => value ?? undefined)
+    return this.call<ResourceReservation | null>('owner/transfer', 'POST', { agentId, intentId, owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isReservation)).then(value => {
+      if (value !== null && (value.agentId !== agentId || value.intentId !== intentId || value.owner === undefined || !sameOwnerIdentity(value.owner, owner))) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
   async renew(reservation: ResourceReservation, now: number, leaseMs?: number): Promise<ResourceReservation | undefined> {
-    return this.call<ResourceReservation | null>('renew', 'POST', { reservation, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isReservation)).then(value => value ?? undefined)
+    return this.call<ResourceReservation | null>('renew', 'POST', { reservation, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isReservation)).then(value => {
+      if (value !== null && (value.reservationId !== reservation.reservationId || value.agentId !== reservation.agentId || value.intentId !== reservation.intentId || !sameCosts(value.costs, reservation.costs))) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
   async release(reservation: ResourceReservation, _now?: number): Promise<void> {
@@ -133,7 +162,10 @@ export class HttpResourceCoordinator implements FencedResourceCoordinator {
   }
 
   recover(agentId: string, intentId: string, now: number, owner?: ResourceOwnerLease): Promise<ResourceReservation | undefined> {
-    return this.call<ResourceReservation | null>('recover', 'POST', { agentId, intentId, now, ...(owner === undefined ? {} : { owner }) }, nullable(isReservation)).then(value => value ?? undefined)
+    return this.call<ResourceReservation | null>('recover', 'POST', { agentId, intentId, now, ...(owner === undefined ? {} : { owner }) }, nullable(isReservation)).then(value => {
+      if (value !== null && (value.agentId !== agentId || value.intentId !== intentId)) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
   inspect(_now?: number): Promise<readonly ResourceAvailability[]> {

@@ -485,12 +485,19 @@ describe('GameAgentHost', () => {
   it('turns a takeover transport hang into an unknown command within the configured timeout', async () => {
     const { agentId, host, fleet, options } = await managedAgent({ takeoverSendTimeoutMs: 5 })
     const takeoverTransport = new SimulatedGameTransport({ clock: options.clock, agents: [agentId], upgradeDurationMs: 1_000 })
-    fleet.beginTakeover(agentId, 'operator', 1_000)
-    await host.applyFleet(fleet.control(agentId), { ...options, takeoverTransport })
-    const lease = host.takeover(agentId)!
-    vi.spyOn(takeoverTransport, 'send').mockImplementation(() => new Promise(() => {}))
-    await expect(host.sendTakeover(lease, { action: 'gather', args: { resource: 'wood' } })).rejects.toMatchObject({ code: 'TAKEOVER_SEND_TIMEOUT' })
-    await host.stop(agentId)
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-takeover-timeout-'))
+    try {
+      const takeoverStore = new FileTakeoverCommandStore(join(directory, 'commands.json'))
+      fleet.beginTakeover(agentId, 'operator', 1_000)
+      await host.applyFleet(fleet.control(agentId), { ...options, takeoverTransport, takeoverStore })
+      const lease = host.takeover(agentId)!
+      vi.spyOn(takeoverTransport, 'send').mockImplementation(() => new Promise(() => {}))
+      await expect(host.sendTakeover(lease, { action: 'gather', args: { resource: 'wood' } })).rejects.toMatchObject({ code: 'TAKEOVER_SEND_TIMEOUT' })
+      expect((await takeoverStore.load(agentId))[0]?.state).toBe('unknown')
+    } finally {
+      await host.stop(agentId)
+      await rm(directory, { recursive: true, force: true })
+    }
   })
 
   it('closes a takeover transport when connection setup fails', async () => {

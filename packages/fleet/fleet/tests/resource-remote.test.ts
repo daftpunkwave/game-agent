@@ -48,6 +48,7 @@ describe('remote resource coordination', () => {
       if (!reserved.granted) return
       expect(await remote.inspect()).toEqual([{ resource: 'ore', capacity: 1, reserved: 1, available: 0 }])
       await remote.commit(reserved.reservation)
+      serverClock.advance(100)
       expect(await remote.inspect()).toEqual([{ resource: 'ore', capacity: 1, reserved: 1, available: 0 }])
     } finally {
       await rm(directory, { recursive: true, force: true })
@@ -70,6 +71,7 @@ describe('remote resource coordination', () => {
       expect(transferred?.owner).toEqual(ownerB)
       await expect(remote.commit(reserved.reservation)).rejects.toMatchObject({ code: 'RESOURCE_STALE' })
       await remote.commit(transferred!)
+      clock.advance(100)
       expect(await remote.inspect()).toEqual([{ resource: 'ore', capacity: 1, reserved: 1, available: 0 }])
     } finally {
       await rm(directory, { recursive: true, force: true })

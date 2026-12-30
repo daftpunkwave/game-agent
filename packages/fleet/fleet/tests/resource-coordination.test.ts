@@ -52,6 +52,13 @@ describe('file resource coordination', () => {
     expect(await first.reserve({ ...request, agentId: 'npc-b', intentId: 'intent-b' })).toMatchObject({ granted: true })
   })
 
+  it('rejects a live intent retry when its costs change', async () => {
+    const { first } = await fixture()
+    const original = await first.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 100 })
+    expect(original).toMatchObject({ granted: true })
+    await expect(first.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 2 }], now: 100 })).resolves.toEqual({ granted: false, reason: 'invalid' })
+  })
+
   it('recovers a live claim, fences stale tokens, and expires an abandoned claim', async () => {
     const { first, second, clock, path } = await fixture()
     const result = await first.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 100 })
@@ -98,11 +105,19 @@ describe('file resource coordination', () => {
     expect(await second.inspect()).toEqual([{ resource: 'ore', capacity: 3, reserved: 1, available: 2 }])
   })
 
-  it('does not revive an expired owner with the same epoch', async () => {
+  it('promotes an expired owner with the same epoch to a new generation', async () => {
     const { first, clock } = await fixture()
     await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)
     clock.advance(11)
-    await expect(first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
+    const replacement = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)
+    expect(replacement.epoch).toBe(2)
+  })
+
+  it('fences a same-epoch process incarnation while the first lease is live', async () => {
+    const { first, clock } = await fixture()
+    const owner = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'stable-host', epoch: 1, instanceId: 'process-a' }, clock.now(), 10)
+    await expect(first.acquireOwner({ agentId: 'npc-a', ownerId: 'stable-host', epoch: 1, instanceId: 'process-b' }, clock.now(), 10)).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
+    expect(owner.instanceId).toBe('process-a')
   })
 
   it('clears an expired owner before allowing legacy reservations and promotes a replacement epoch', async () => {
