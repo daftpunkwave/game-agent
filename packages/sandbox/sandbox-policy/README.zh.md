@@ -114,6 +114,7 @@ kind: "package-reference"
 - `registerWritableRoot()` 授予的目录仅保留在内存中并绑定到调用方 `Context` fiber，不会写入会话日志；会话恢复或分叉（fork）后必须重新注册。
 - 在 Windows（`win32`）上，`additionalWritableRoots` 仅对进程内文件工具生效；受限子进程会忽略这些额外目录。
 - 传入相对路径或含 NUL 字节的 `workspaceRoot` / `additionalWritableRoots` 会在插件加载时抛错；相对或含 NUL 字节的会话 `cwd` 会在 `resolve()` 时抛出 `SandboxInvalidRootError`（`SANDBOX_INVALID_ROOT`）。
+- `setSandboxMode()` 会在追加 `sandbox/mode` 事件前校验 `SANDBOX_MODES`，因此无效值不会改变会话日志。
 
 <a id="dev-note"></a>
 ### 开发备注

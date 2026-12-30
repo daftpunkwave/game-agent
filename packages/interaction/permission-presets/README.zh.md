@@ -97,6 +97,7 @@ kind: "package-reference"
 
 - `presets` 表中禁止定义 `'custom'`（`CUSTOM_PRESET`），否则加载期校验会抛出异常（`'custom'` 与 `'auto'` 为保留状态标识）。
 - 运行时必须同时组合 `shell`、`approval`、`sessions`、`agents` 与 `sessionProjections` 五项服务。
+- 预设解析只接受配置表的自有键，因此继承来的属性名会在写入会话事件前被拒绝。
 
 <a id="dev-note"></a>
 ### 开发备注

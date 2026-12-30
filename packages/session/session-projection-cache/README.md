@@ -97,6 +97,7 @@ Checkpointing trades strict per-event durability for throttled write-behind thro
 
 - Both `writeEveryEvents` and `writeIntervalMs` must be provided explicitly as positive integers in `Config`.
 - Requires `storageDomain`, `sessionProjections`, and `sessions`; failed checkpoint writes log warnings rather than aborting turns and self-heal on later checkpoints or log re-folds.
+- If a newer checkpoint cut supersedes an older write while its durability flush is pending, the older write is discarded instead of overwriting the newer row.
 
 <a id="dev-note"></a>
 ### Dev Note

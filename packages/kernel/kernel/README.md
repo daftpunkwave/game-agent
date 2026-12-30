@@ -106,6 +106,7 @@ Current constraints reflect the microkernel's dependency and lifecycle contracts
 - **Requires `@standard-schema/spec` for `Config` schemas**: `resolveConfig` validates plugin `Config` values through the Standard Schema (`~standard`) interface rather than arbitrary validation functions.
 - **No declarative config-file persistence**: `Context` and `Fiber` manage in-memory plugin lifecycles only; file-backed entry trees and YAML overlays belong to `@game-agent/kernel-loader` and `@game-agent/kernel-include`.
 - **Single provider per isolation scope**: `ctx.reflect.provide(name, value)` throws if the same service name is already provided or declared as an accessor in the same isolation scope.
+- **Effect teardown is failure-collecting**: effect disposers still run in strict reverse order after a synchronous throw or rejected promise; one failure is rethrown and multiple failures are reported as an `AggregateError` after cleanup completes.
 
 <a id="dev-note"></a>
 ### Dev Note

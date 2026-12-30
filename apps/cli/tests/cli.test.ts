@@ -88,7 +88,7 @@ describe('game-agent CLI', () => {
     // The `=` form carries a leading minus past util.parseArgs, which reads a separated negative value as an option.
     const create = (utcOffset: string, out: Output) =>
       main(['fleet', 'create', '--file', file, '--operator', 'ops', '--template', 'simulated-farm@1', '--region', 'qa', '--server', 's1', '--account', 'pool-a', `--utc-offset=${utcOffset}`], out)
-    for (const utcOffset of ['abc', '1.5', '841', '-841', '']) {
+    for (const utcOffset of ['abc', '1.5', '841', '-841', '', '   ', '0x10']) {
       const rejected = capture()
       expect(await create(utcOffset, rejected), JSON.stringify(utcOffset)).toBe(2)
       expect(rejected.lines).toEqual(['error: --utc-offset must be an integer number of minutes within +/-840'])
@@ -98,11 +98,12 @@ describe('game-agent CLI', () => {
     expect(untouched.values).toEqual([[]])
 
     expect(await create('-480', capture())).toBe(0)
+    expect(await create('+480', capture())).toBe(0)
     expect(await create('840', capture())).toBe(0)
     const created = capture()
     expect(await main(['fleet', 'list', '--file', file, '--json'], created)).toBe(0)
     const offsets = (created.values[0] as { schedule: { utcOffsetMinutes: number } }[]).map(agent => agent.schedule.utcOffsetMinutes)
-    expect(offsets).toEqual([-480, 840])
+    expect(offsets).toEqual([-480, 480, 840])
   })
 
   it('prints help and rejects unknown commands', async () => {

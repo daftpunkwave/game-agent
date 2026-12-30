@@ -106,6 +106,7 @@ await ctx.plugin({
 - **配置校验依赖 `@standard-schema/spec`**：`resolveConfig` 通过 Standard Schema（`~standard`）协议校验插件 `Config`，不直接支持非标校验函数。
 - **不包含配置文件持久化**：`Context` 与 `Fiber` 仅管理内存中的插件生命周期；基于文件的配置树与 YAML 叠层由 `@game-agent/kernel-loader` 与 `@game-agent/kernel-include` 负责。
 - **同一隔离作用域内服务名唯一**：在相同隔离作用域下对已提供或已声明访问器的名称重复调用 `ctx.reflect.provide(name, value)` 会抛出错误。
+- **Effect 清理会收集失败**：即使某个同步 disposer 抛错或某个异步 disposer 拒绝，所有 disposer 仍会严格逆序执行；单个失败会重新抛出，多个失败会在清理完成后以 `AggregateError` 报告。
 
 <a id="dev-note"></a>
 ### 开发备注

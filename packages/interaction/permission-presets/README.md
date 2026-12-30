@@ -97,6 +97,7 @@ Preset validation and knob coordination require the full permission stack:
 
 - Configuring a preset named `custom` fails load validation because `CUSTOM_PRESET` (`'custom'`) and `AUTO_PRESET` (`'auto'`) are reserved identifiers.
 - Requires `shell`, `approval`, `sessions`, `agents`, and `sessionProjections` to be composed in the host tree.
+- Preset lookup accepts only own keys from the configured table, so inherited property names are rejected before a session event is written.
 
 <a id="dev-note"></a>
 ### Dev Note

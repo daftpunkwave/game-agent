@@ -114,6 +114,7 @@ Current boundaries verified in [`src/index.ts`](src/index.ts) and [`src/session-
 - `registerWritableRoot()` grants are strictly in-memory runtime registrations tied to the calling `Context` fiber and are not persisted in the session log; resumed or forked sessions must re-register extra roots.
 - On Windows (`win32`), `additionalWritableRoots` apply to in-process filesystem tools only; sandboxed subprocesses ignore them.
 - Passing a relative or NUL-containing `workspaceRoot` or `additionalWritableRoots` entry throws at plugin load, and a relative/NUL session `cwd` throws `SandboxInvalidRootError` (`SANDBOX_INVALID_ROOT`) during `resolve()`.
+- `setSandboxMode()` validates the requested mode against `SANDBOX_MODES` before appending a `sandbox/mode` event, so invalid values do not change the session log.
 
 <a id="dev-note"></a>
 ### Dev Note

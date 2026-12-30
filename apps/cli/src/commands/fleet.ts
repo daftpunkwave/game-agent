@@ -36,11 +36,21 @@ function parseTemplate(value: string): { templateId: string; version: number } {
 }
 
 /** Parse `--utc-offset` in whole minutes; anything else would be persisted as an unusable schedule. */
+function isDecimalInteger(value: string): boolean {
+  if (value.length === 0) return false
+  let index = value[0] === '+' || value[0] === '-' ? 1 : 0
+  if (index === value.length) return false
+  for (; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code < 48 || code > 57) return false
+  }
+  return true
+}
+
 function parseUtcOffset(value: string | undefined): number {
   if (value === undefined) return 0
   const parsed = Number(value)
-  // Number('') is 0, so an explicit empty value is rejected here rather than read as the default.
-  if (value === '' || !Number.isInteger(parsed) || Math.abs(parsed) > MAX_UTC_OFFSET_MINUTES) {
+  if (!isDecimalInteger(value) || !Number.isInteger(parsed) || Math.abs(parsed) > MAX_UTC_OFFSET_MINUTES) {
     throw new CliError(`--utc-offset must be an integer number of minutes within +/-${MAX_UTC_OFFSET_MINUTES}`)
   }
   return parsed
