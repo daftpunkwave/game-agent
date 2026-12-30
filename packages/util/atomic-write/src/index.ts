@@ -211,6 +211,12 @@ export interface FileLockOptions {
    * contender that acquires the lock afterwards re-reads the committed state.
    */
   waitMs?: number
+  /**
+   * Use only the atomic lock-file create for a shared filesystem. Local PID
+   * probes cannot identify a process on another host, so stale-lock takeover
+   * is disabled and a contending writer times out instead of guessing.
+   */
+  crossHost?: boolean
 }
 
 /**
@@ -247,9 +253,10 @@ export class FileLockError extends GameAgentError {
  * live process reused keeps its lock until an operator removes it. Takeover
  * proves only that the recorded process exited: an operation that starts other
  * writers must stop them with it or leave its successor a way to find them.
- * PIDs are compared on the contender's host, so writers on other hosts or in
- * other PID namespaces sharing the file are unsupported and could both hold
- * the lock. The parent directory must exist.
+ * PIDs are compared on the contender's host. Set `crossHost` for a shared
+ * filesystem so no contender removes a lock based on a remote PID. A crashed
+ * remote holder then requires operator cleanup or a higher-level recovery
+ * protocol. The parent directory must exist.
  * @param filename - the file whose writers this lock serializes.
  * @param operation - the read-render-commit cycle to run while holding the lock.
  * @param options - acquisition options; omitted waits {@link DEFAULT_LOCK_WAIT_MS}.
@@ -287,7 +294,7 @@ async function acquireLock(lockPath: string, record: string, options?: FileLockO
           || (error as NodeJS.ErrnoException | null)?.code !== 'EPERM'
           || retriedUnconfirmedPermissionError) throw error
         retriedUnconfirmedPermissionError = true
-      } else if (await takeOverExitedLock(lockPath)) continue
+      } else if (!options?.crossHost && await takeOverExitedLock(lockPath)) continue
     }
     if (Date.now() >= deadline) {
       throw new FileLockError(lockPath)

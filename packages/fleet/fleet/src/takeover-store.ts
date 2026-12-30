@@ -103,7 +103,7 @@ export class FileTakeoverCommandStore implements TakeoverCommandStore {
   async load(agentId: string): Promise<readonly TakeoverCommandRecord[]> {
     if (!agentId.trim()) throw new GameAgentError('agentId must be non-empty', 'INVALID_AGENT_ID')
     await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
-    return withFileLock(this.path, async () => (await loadTakeoverCommandDocument(this.path)).agents[agentId] ?? [], { waitMs: this.waitMs })
+    return withFileLock(this.path, async () => (await loadTakeoverCommandDocument(this.path)).agents[agentId] ?? [], { waitMs: this.waitMs, crossHost: true })
   }
 
   async save(agentId: string, records: readonly TakeoverCommandRecord[]): Promise<void> {
@@ -114,6 +114,6 @@ export class FileTakeoverCommandStore implements TakeoverCommandStore {
       const document = await loadTakeoverCommandDocument(this.path)
       document.agents[agentId] = mergeTakeoverRecords(document.agents[agentId] ?? [], records)
       await saveTakeoverCommandDocument(this.path, document)
-    }, { waitMs: this.waitMs })
+    }, { waitMs: this.waitMs, crossHost: true })
   }
 }

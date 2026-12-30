@@ -3,10 +3,11 @@
  * Contracts: Independent intent writes are preserved, and stale non-terminal snapshots cannot regress a terminal record.
  * Constraints: Uses two file-store instances against one temporary document and no game-specific behavior.
  */
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
+import { FileLockError } from '@game-agent/atomic-write'
 import { TAKEOVER_COMMAND_FORMAT, type TakeoverCommandRecord } from '@game-agent/contracts'
 import { FileTakeoverCommandStore } from '../src/index.ts'
 
@@ -63,5 +64,15 @@ describe('FileTakeoverCommandStore', () => {
     await second.save('agent-a', [record('intent-a', 'pending', 20)])
 
     await expect(first.load('agent-a')).resolves.toEqual([expect.objectContaining({ intent: expect.objectContaining({ intentId: 'intent-a' }), state: 'succeeded', updatedAt: 10 })])
+  })
+
+  it('keeps a stale shared-filesystem lock for operator recovery', async () => {
+    temporary = await mkdtemp(join(tmpdir(), 'game-agent-takeover-store-'))
+    const path = join(temporary, 'commands.json')
+    await writeFile(`${path}.lock`, '2000000000\n')
+    const store = new FileTakeoverCommandStore(path, 50)
+
+    await expect(store.save('agent-a', [record('intent-a')])).rejects.toBeInstanceOf(FileLockError)
+    await expect(readFile(`${path}.lock`, 'utf8')).resolves.toBe('2000000000\n')
   })
 })

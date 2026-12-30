@@ -14,10 +14,10 @@
 
 ## 运维操作（`fleet.ts` 与 `storage.ts`）
 
-- **原子文件持久化**：`loadFleetDocument` 拒绝不匹配的格式（`INVALID_FLEET_FILE`），`saveFleetDocument` 通过 `@game-agent/atomic-write` 以 `0o600` 文件权限与 `0o700` 目录权限原子落盘。`FileTakeoverCommandStore.save` 会在文件锁内按 `intentId` upsert 命令记录，保留不同宿主的独立快照和已进入终态的命令。
+- **原子文件持久化**：`loadFleetDocument` 拒绝不匹配的格式（`INVALID_FLEET_FILE`），`saveFleetDocument` 通过 `@game-agent/atomic-write` 以 `0o600` 文件权限与 `0o700` 目录权限原子落盘。`FileTakeoverCommandStore.save` 会在文件锁内按 `intentId` upsert 命令记录，保留不同宿主的独立快照和已进入终态的命令。共享文件系统使用 `crossHost` 锁模式，避免根据 PID 删除失效锁，因此远端持有者崩溃后可能需要运维清理。
 - **全量审计记录**：所有变更方法（`create`、`release`、`pause`、`resume`、`beginTakeover`、`endTakeover`、`adjustSpending`、`publishTemplate`、`setRollout`）均会按注入 `Clock` 记录操作者（operator）审计条目。
 - CLI 在读取、修改、保存期间持有本地写锁。直接使用存储 API 的调用方需自行串行化写入。
-- `FileResourceCoordinator` 为不透明动作成本提供通用的同一文件系统预留存储，使用 owner epoch、隔离令牌、续租、确认成功后提交、失败后释放，并为 `CasResourceCoordinator.reserveAtRevision` 持久化 revision。`HttpResourceCoordinator` 使用服务端权威时钟暴露 owner fence 与 revision CAS。新 owner 必须显式转移旧 owner 的 held reservation 后才能结算。游戏服务仍负责执行可选 dispatch fence 的校验。
+- `FileResourceCoordinator` 为不透明动作成本提供通用的同一文件系统预留存储，使用跨主机安全的文件互斥、owner epoch、隔离令牌、续租、确认成功后提交、失败后释放，并为 `CasResourceCoordinator.reserveAtRevision` 持久化 revision。远端写者崩溃后可能留下 `FILE_LOCK_TIMEOUT`，直到锁被清理。`HttpResourceCoordinator` 使用服务端权威时钟暴露 owner fence 与 revision CAS。新 owner 必须显式转移旧 owner 的 held reservation 后才能结算。游戏服务仍负责执行可选 dispatch fence 的校验。
 
 ## 确认本机控制权交接
 
@@ -35,4 +35,4 @@ game-agent fleet handback --file fleet.json --agent worker --operator ops
 
 `status` 在回执有效且匹配时返回 0，变更尚未确认时返回 1，用法或运行错误时返回 2。可比较 `desired` 与 `applied`，并查看 `reason`。回执必须与档案、修订号、PID 和两把锁的标识一致，有效期为五秒与三倍轮询间隔中的较大值。监控实例在派发前检查两把锁。即使 PID 复用，失去控制权的旧实例也无法覆盖新实例的回执或删除其锁。刷新失败后，宿主会阻止新指令派发，直到检查通过。追踪记录中的 `fleet.applied` 包含行为树版本与修订号，故障事件名会注明失败阶段，如 `fleet.read.failed`。
 
-请保留完整审计历史。文件协调器的所有参与方必须在同一可信目录与 PID 命名空间内运行。部署方负责认证运维人员和游戏账号。CLI 记录操作者名称并比对账号引用。跨主机 ownership 使用 HTTP 协调器或其他共享实现，游戏服务必须在接收命令前执行 dispatch fence 校验。
+请保留完整审计历史。文件协调器要求参与方使用支持原子独占创建的同一可信目录，跨主机锁模式不会根据本机 PID 自动接管。部署方负责认证运维人员和游戏账号。CLI 记录操作者名称并比对账号引用。跨主机 ownership 可以使用 HTTP 协调器或其他共享实现，游戏服务必须在接收命令前执行 dispatch fence 校验。
