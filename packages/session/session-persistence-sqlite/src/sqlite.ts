@@ -6,7 +6,7 @@ import type { Branded } from '@game-agent/brand'
 import type { DatabaseSync, StatementSync } from 'node:sqlite'
 import { mkdir, open, stat, readdir, realpath } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
-import { setImmediate } from 'node:timers/promises'
+import { setImmediate, setTimeout as sleep } from 'node:timers/promises'
 import type { Context } from '@game-agent/kernel'
 import { z } from 'zod'
 import { GameAgentError } from '@game-agent/llm'
@@ -40,6 +40,8 @@ const SQLITE_BUSY = 5, SQLITE_READONLY = 8, SQLITE_CORRUPT = 11, SQLITE_NOTADB =
 const READ_DECODE_GROUP_FRAMES = 8
 /** SQLite busy handler wait for a locked database before an operation fails; a protocol constant shared by every opener. */
 const BUSY_TIMEOUT_MS = 5000
+/** Bounded backoff for a persistent read-only initialization failure. */
+const READONLY_RETRY_BACKOFF_MS = 100
 /** Maximum intentional wait before a routed live session batch starts writing; matches the JSONL backend. */
 const LIVE_WRITE_BATCH_MAX_DELAY_MS = 200
 /** Admitted live events that start a write before the delay elapses, bounding one handle's batch. */
@@ -231,16 +233,22 @@ export class SqliteStore {
     const { DatabaseSync } = await import('node:sqlite')
     const deadline = performance.now() + BUSY_TIMEOUT_MS
     let db: DatabaseSync | undefined
+    let readonlyRetries = 0
     try {
       for (;;) {
         try {
-          const remaining = Math.max(0, Math.min(BUSY_TIMEOUT_MS, Math.ceil(deadline - performance.now())))
+          const remaining = this.remainingBusyTimeout(deadline)
           const opened = new DatabaseSync(this.path, { timeout: remaining })
           db = opened
           // Readers can acquire a snapshot as soon as schema creation commits.
+          this.setBusyTimeout(opened, deadline)
           opened.exec('PRAGMA foreign_keys = ON; PRAGMA synchronous = FULL;')
           for (;;) {
-            try { opened.exec('PRAGMA journal_mode = WAL'); break }
+            try {
+              this.setBusyTimeout(opened, deadline)
+              opened.exec('PRAGMA journal_mode = WAL')
+              break
+            }
             catch (error: unknown) {
               // SQLite can bypass its busy handler during the journal-mode lock upgrade.
               // No schema or Session writes have started, so retrying this pragma is safe.
@@ -258,7 +266,7 @@ export class SqliteStore {
             } else if (current.version !== SCHEMA_VERSION || current.application !== APPLICATION_ID) {
               throw new GameAgentError('Unsupported SQLite persistence schema; database left intact', 'SESSION_STORAGE_FORMAT')
             }
-          }, 'IMMEDIATE', true)
+          }, 'IMMEDIATE', true, deadline)
           return opened
         } catch (error: unknown) {
           try { db?.close() } finally { db = undefined }
@@ -267,7 +275,10 @@ export class SqliteStore {
           // rest of its lifetime. No schema or Session writes have committed yet, so closing
           // and reopening on a fresh connection is safe.
           if (!isSqliteError(error, SQLITE_READONLY) || performance.now() >= deadline) throw error
-          await setImmediate()
+          const remaining = deadline - performance.now()
+          const backoff = Math.min(READONLY_RETRY_BACKOFF_MS, Math.max(1, 2 ** Math.min(readonlyRetries, 6)))
+          readonlyRetries += 1
+          await sleep(Math.min(backoff, remaining))
           if (performance.now() >= deadline) throw error
         }
       }
@@ -282,6 +293,14 @@ export class SqliteStore {
       }
       throw error
     }
+  }
+
+  private remainingBusyTimeout(deadline: number): number {
+    return Math.max(0, Math.min(BUSY_TIMEOUT_MS, Math.ceil(deadline - performance.now())))
+  }
+
+  private setBusyTimeout(db: DatabaseSync, deadline: number): void {
+    db.exec(`PRAGMA busy_timeout = ${this.remainingBusyTimeout(deadline)}`)
   }
 
   /** Persist newly created directory entries, retaining unfinished synchronization for initialization retries. */
@@ -357,8 +376,9 @@ export class SqliteStore {
       BEGIN SELECT RAISE(ABORT, 'segment ancestry is immutable'); END;`)
   }
 
-  private transaction<T>(db: DatabaseSync, operation: () => T, mode: 'IMMEDIATE' | 'DEFERRED' = 'IMMEDIATE', retryReadonly = false): T {
+  private transaction<T>(db: DatabaseSync, operation: () => T, mode: 'IMMEDIATE' | 'DEFERRED' = 'IMMEDIATE', retryReadonly = false, deadline?: number): T {
     this.assertHealthy()
+    if (deadline !== undefined) this.setBusyTimeout(db, deadline)
     db.exec(`BEGIN ${mode}`)
     let result: T
     try { result = operation() }
@@ -370,7 +390,11 @@ export class SqliteStore {
       }
       throw error
     }
-    try { db.exec('COMMIT'); return result }
+    try {
+      if (deadline !== undefined) this.setBusyTimeout(db, deadline)
+      db.exec('COMMIT')
+      return result
+    }
     catch (commitError: unknown) {
       if (retryReadonly && isSqliteError(commitError, SQLITE_READONLY)) {
         try { if (db.isTransaction) db.exec('ROLLBACK') }

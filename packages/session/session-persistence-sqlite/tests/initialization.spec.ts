@@ -219,3 +219,25 @@ it('enables WAL before publishing the schema to a concurrent reader', async () =
     snapshot?.close()
   }
 })
+
+it('refreshes the SQLite busy timeout before each lock-sensitive initialization step', async () => {
+  const fixture = await persistenceFixture()
+  const backend = await fixture.mount('sqlite')
+  const busy = Object.assign(new Error('database is locked'), { errcode: 5 })
+  const statements: string[] = []
+  let walAttempts = 0
+  // oxlint-disable-next-line typescript/unbound-method -- Forwarded with its database receiver.
+  const execute = DatabaseSync.prototype.exec
+  const spy = vi.spyOn(DatabaseSync.prototype, 'exec').mockImplementation(function (this: DatabaseSync, sql) {
+    statements.push(sql)
+    if (sql === 'PRAGMA journal_mode = WAL' && walAttempts++ === 0) throw busy
+    return execute.call(this, sql)
+  })
+  try {
+    const writer = await backend.persistence.create(meta('busy-timeout-refresh'))
+    await writer.close()
+  } finally { spy.mockRestore() }
+  const timeouts = statements.filter(statement => statement.startsWith('PRAGMA busy_timeout = ')).map(statement => Number(statement.slice('PRAGMA busy_timeout = '.length)))
+  expect(timeouts.length).toBeGreaterThanOrEqual(4)
+  expect(timeouts.every(timeout => Number.isInteger(timeout) && timeout >= 0 && timeout <= 5_000)).toBe(true)
+})
