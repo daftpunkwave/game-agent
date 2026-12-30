@@ -1,6 +1,6 @@
 /**
  * Responsibilities: Persist external takeover command records for recovery across host restarts.
- * Contracts: Records are replaced atomically under one file lock and retain the lease identity and original intent.
+ * Contracts: Records are atomically upserted by intent identity under one file lock and retain the lease identity and original intent.
  * Constraints: The store does not send commands, authenticate operators, or interpret game actions. It is local persistence and needs a shared durable store for multi-host deployments.
  */
 import { mkdir, readFile } from 'node:fs/promises'
@@ -18,6 +18,38 @@ export interface TakeoverCommandDocument {
 /** Create an empty takeover command document. */
 export function emptyTakeoverCommandDocument(): TakeoverCommandDocument {
   return { format: TAKEOVER_COMMAND_FORMAT, agents: {} }
+}
+
+const TAKEOVER_STATE_PRIORITY: Readonly<Record<TakeoverCommandRecord['state'], number>> = {
+  pending: 1,
+  failed: 1,
+  accepted: 2,
+  unknown: 3,
+  succeeded: 4,
+  rejected: 4,
+}
+
+function terminal(record: TakeoverCommandRecord): boolean {
+  return record.state === 'succeeded' || record.state === 'rejected'
+}
+
+/** Choose the record that represents the furthest safe state for one intent. */
+function newerRecord(current: TakeoverCommandRecord, incoming: TakeoverCommandRecord): TakeoverCommandRecord {
+  if (terminal(current) && !terminal(incoming)) return current
+  if (!terminal(current) && terminal(incoming)) return incoming
+  if (incoming.updatedAt !== current.updatedAt) return incoming.updatedAt > current.updatedAt ? incoming : current
+  return TAKEOVER_STATE_PRIORITY[incoming.state] > TAKEOVER_STATE_PRIORITY[current.state] ? incoming : current
+}
+
+/** Preserve records written by another host while upserting this host's snapshot. */
+function mergeTakeoverRecords(current: readonly TakeoverCommandRecord[], incoming: readonly TakeoverCommandRecord[]): TakeoverCommandRecord[] {
+  const records = new Map<string, TakeoverCommandRecord>()
+  for (const record of current) records.set(record.intent.intentId, structuredClone(record))
+  for (const record of incoming) {
+    const previous = records.get(record.intent.intentId)
+    records.set(record.intent.intentId, previous === undefined ? structuredClone(record) : structuredClone(newerRecord(previous, record)))
+  }
+  return [...records.values()].sort((left, right) => left.intent.intentId.localeCompare(right.intent.intentId))
 }
 
 function invalid(): GameAgentError {
@@ -76,10 +108,11 @@ export class FileTakeoverCommandStore implements TakeoverCommandStore {
 
   async save(agentId: string, records: readonly TakeoverCommandRecord[]): Promise<void> {
     if (!agentId.trim()) throw new GameAgentError('agentId must be non-empty', 'INVALID_AGENT_ID')
+    if (!Array.isArray(records) || records.some(record => !validRecord(record, agentId))) throw invalid()
     await mkdir(dirname(this.path), { recursive: true, mode: 0o700 })
     await withFileLock(this.path, async () => {
       const document = await loadTakeoverCommandDocument(this.path)
-      document.agents[agentId] = [...structuredClone(records)]
+      document.agents[agentId] = mergeTakeoverRecords(document.agents[agentId] ?? [], records)
       await saveTakeoverCommandDocument(this.path, document)
     }, { waitMs: this.waitMs })
   }
