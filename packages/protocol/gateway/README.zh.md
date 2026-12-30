@@ -95,7 +95,7 @@ const actionResults = {
 
 配置 `authorize(command, intentId?)`，在准入和发送前检查控制权。宿主可在可选的 `beforeSend()` 回调中，将账本和 `egress.quotaCheckpoint()` 一起持久化，再交给传输层。写入失败返回 `CHECKPOINT_FAILED`。写入完成后，网关再次检查取消信号、可见前置条件与控制权。若控制权已经转移，返回 `NOT_AUTHORIZED`。
 
-恢复账本并调用 `egress.restoreQuota(checkpoint, agentId)` 后，再调用 `setCatalog` 重建互斥组占用。恢复的意图尚未结算时，即使没有互斥组，网关也会拒绝同一 agent 提交的同名、同参数动作，返回 `ACTION_CONFLICT`。
+恢复账本并调用 `egress.restoreQuota(checkpoint, agentId)` 后，再调用 `setCatalog` 重建互斥组占用。消耗资源的意图还会在检查点中携带 `resourceRecovery`，记录预留身份和待执行的结算。对账会在当前 owner 下恢复或转移预留，再重试记录的 commit 或 release。恢复意图完成结算或被安全证明已经释放前，即使没有互斥组，网关也会拒绝同一 agent 提交的同名、同参数动作，返回 `ACTION_CONFLICT`。
 
 用 `QuotaPolicy.dailyTotal` 限制全部动作的每日总次数，`dailyPerAction` 限制单个动作，`dailyGroups` 为一组动作设置共享上限。例如，`dailyGroups: [{ actions: ['chat', 'mail'], limit: 5 }]` 允许每个 agent 每天通过这两个动作合计发送五次。每组至少列出一个动作名，组内不得重复。名称不能为空，首尾不得含有空白字符。次数上限必须是非负安全整数。上限为零时禁止执行对应动作。
 

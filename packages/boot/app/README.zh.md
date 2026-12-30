@@ -68,7 +68,7 @@ ctx.plugin(GameAgentHost, {
 
 宿主每次启动只授权一个运行时实例。调用 `stop`、`stopAll` 或替换实例时，旧实例立即失去权限。即使宿主复用同一份集群授权，保留的旧引用也无法重连或派发。启动完成后，请通过 `get` 获取新实例。
 
-外部接管使用独立的 `FleetRuntimeOptions.takeoverTransport`，运维指令不会复用 NPC 运行时连接。`applyFleet` 确认 `takeover` 后，可用返回的 `ExternalTakeoverLease` 调用 `listTakeoverActions` 与 `sendTakeover`。`takeoverStore` 会持久化 pending、accepted 和 uncertain 命令记录。恢复逻辑只会在租约一致且传输支持幂等时重试 pending 命令；若传输支持状态查询，则会查询 accepted 命令；命令或资源预留处于 uncertain 时会拒绝交还控制权。
+外部接管使用独立的 `FleetRuntimeOptions.takeoverTransport`，运维指令不会复用 NPC 运行时连接。`applyFleet` 确认 `takeover` 后，可用返回的 `ExternalTakeoverLease` 调用 `listTakeoverActions` 与 `sendTakeover`。`takeoverStore` 会持久化 pending、accepted 和 uncertain 命令记录。恢复逻辑只会在租约一致且传输支持幂等时重试 pending 命令；若传输支持状态查询，则会查询 accepted 命令；接管通道即使空闲也会续租 owner 和资源预留。协调器支持 transfer 时，恢复的预留会先转移给当前 owner 再结算。命令或资源预留处于 uncertain 时会拒绝交还控制权，非 stale 的 owner 释放失败会保留本地状态供后续生命周期重试。
 
 -----
 
