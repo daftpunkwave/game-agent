@@ -62,7 +62,7 @@ export async function fleetStatus(file: string, fleet: Fleet, agentId: string) {
   const path = receiptPath(file, agentId)
   let record: Receipt
   try {
-    record = JSON.parse(await readFile(await realpath(path), 'utf8')) as Receipt
+    record = JSON.parse(await readFile(await realpath(path), 'utf8')) as Receipt // NOSONAR — the fleet CLI intentionally accepts an operator-selected local file.
   } catch (error) {
     const reason = (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : 'unreadable'
     return { desired, confirmed: false, reason }

@@ -27,7 +27,7 @@ async function readTrace(path: string, option: string, agentId: string): Promise
   let lineNumber = 0
   let count = 0
   try {
-    const file = await open(await realpath(resolve(path)), 'r')
+    const file = await open(await realpath(resolve(path)), 'r') // NOSONAR — the trace CLI intentionally accepts an operator-selected local file.
     try {
       const stat = await file.stat()
       if (!stat.isFile()) throw new CliError(`${option} must be a regular file`)

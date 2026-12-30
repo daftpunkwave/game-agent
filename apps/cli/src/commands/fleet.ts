@@ -78,7 +78,7 @@ export async function fleetCommand(argv: readonly string[], out: Output): Promis
   if (action === undefined) throw new CliError(USAGE)
   const path = resolve(requireOption(values.file, 'file'))
   if (action === 'list') return execute(action, path, values, out)
-  await mkdir(await realpath(dirname(path)), { recursive: true, mode: 0o700 })
+  await mkdir(await realpath(dirname(path)), { recursive: true, mode: 0o700 }) // NOSONAR — the fleet CLI intentionally accepts an operator-selected local file.
   return withFileLock(path, () => execute(action, path, values, out))
 }
 
