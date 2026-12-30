@@ -50,6 +50,7 @@ ctx.plugin(GameAgentHost, {
 | `heartbeatMs` | `number` | `60000` | Agent 未指定更早 `wakeAt` 时的最大周期调度间隔 |
 | `initialBackoffMs` | `number` | `1000` | `step()` 失败后的初始重试退避延迟 |
 | `maxBackoffMs` | `number` | `300000` | 连续步进失败时的指数退避延迟上限 |
+| `processGeneration` | `MonotonicGenerationSource` | 进程内 source | 复用稳定 `ownerId` 时为 owner-fenced 资源获取提供代际号源 |
 
 ### 公共 API
 
@@ -121,7 +122,7 @@ ctx.plugin(GameAgentHost, {
 
 `GameAgentHost` 聚焦单进程内的 agent 生命周期协调，跨进程分片或状态恢复由外层编排器负责。
 
-- 宿主在单个进程内协调控制权。受托管的运行时默认共享内存检查点存储。跨进程重启时需提供持久化的 `checkpoint`。部署方负责协调跨宿主的账号归属，并将文件修订传递给各宿主。接管传输和命令账本必须能够从运维通道独立访问。
+- 宿主在单个进程内协调控制权。受托管的运行时默认共享内存检查点存储。跨进程重启时需提供持久化的 `checkpoint`。默认 `processGeneration` 只保证一个进程内单调。需要持久化跨主机 generation 时，部署方应注入由协调服务支持的 source。部署方负责协调跨宿主的账号归属，并将文件修订传递给各宿主。接管传输和命令账本必须能够从运维通道独立访问。
 - dispatch fence 会随命令传递到游戏传输层，游戏服务仍必须用自身的 compare-and-set 状态校验 owner epoch 与隔离令牌。
 - 当 `step()` 出错进入退避状态后，期间收到的 `rerun` 唤醒信号不会提前打断当前退避等待，必须等待退避定时器触发并成功执行。
 - 应用统一管理智能体注册表。启动 NPC 后，`ctx.gameAgents.get(id)?.agent` 与 `ctx.agents.get(id)` 返回同一个对象。插件释放时会等待 `stopAll()` 完成。

@@ -35,6 +35,23 @@ describe('remote resource coordination', () => {
     }
   })
 
+  it('carries a revision CAS through the HTTP coordinator boundary', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-resource-http-cas-'))
+    const clock = new ManualClock(100)
+    try {
+      const local = new FileResourceCoordinator(join(directory, 'remote.json'), clock, { capacities: { ore: 1 } })
+      const handler = createResourceCoordinatorHttpHandler(local, { now: () => clock.now() })
+      const remote = new HttpResourceCoordinator({ baseUrl: 'https://coordinator.invalid', fetch: async (url, init) => handler(new Request(String(url), init)) })
+      const revision = await remote.readRevision()
+      await expect(remote.reserveAtRevision({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 999 }, revision))
+        .resolves.toMatchObject({ granted: true })
+      await expect(remote.reserveAtRevision({ agentId: 'npc-b', intentId: 'intent-b', costs: [{ resource: 'ore', amount: 1 }], now: 999 }, revision))
+        .rejects.toMatchObject({ code: 'RESOURCE_CAS_CONFLICT' })
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('uses the handler clock for terminal settlement as well as reservation', async () => {
     const directory = await mkdtemp(join(tmpdir(), 'game-agent-resource-http-clock-'))
     try {

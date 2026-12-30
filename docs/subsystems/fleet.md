@@ -14,10 +14,10 @@ English | [中文](fleet.zh.md)
 
 ## Operator operations (`fleet.ts` & `storage.ts`)
 
-- **Atomic file storage**: `loadFleetDocument` rejects foreign formats (`INVALID_FLEET_FILE`) and `saveFleetDocument` writes via `@game-agent/atomic-write` with `0o600` file permissions and `0o700` parent directory permissions.
+- **Atomic file storage**: `loadFleetDocument` rejects foreign formats (`INVALID_FLEET_FILE`) and `saveFleetDocument` writes via `@game-agent/atomic-write` with `0o600` file permissions and `0o700` parent directory permissions. `FileTakeoverCommandStore.save` upserts command records by `intentId` while holding the lock, preserving independent host snapshots and terminal states.
 - **Audit trail**: Every mutating command (`create`, `release`, `pause`, `resume`, `beginTakeover`, `endTakeover`, `adjustSpending`, `publishTemplate`, `setRollout`) appends an operator-attributed audit entry stamped by the injected `Clock`.
 - The CLI holds a local writer lock across each read, edit, and save. Callers using the storage API directly must serialize their own edits.
-- `FileResourceCoordinator` is a generic cross-process reservation store for opaque action costs. It uses owner epochs, fencing tokens, lease renewal, commit on confirmed success, and release on failure. `HttpResourceCoordinator` exposes the same contract with a server-authoritative clock. A new owner must use explicit transfer before settling a held reservation from a previous owner. The game service remains responsible for enforcing the optional dispatch fence.
+- `FileResourceCoordinator` is a generic same-filesystem reservation store for opaque action costs. It uses owner epochs, fencing tokens, lease renewal, commit on confirmed success, release on failure, and a durable revision for `CasResourceCoordinator.reserveAtRevision`. `HttpResourceCoordinator` exposes owner fencing and revision CAS with a server-authoritative clock. A new owner must use explicit transfer before settling a held reservation from a previous owner. The game service remains responsible for enforcing the optional dispatch fence.
 
 ## Confirm a local handoff
 

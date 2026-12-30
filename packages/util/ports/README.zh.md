@@ -1,5 +1,5 @@
 ---
-description: "通过依赖注入传递的副作用端口（Clock、Rng、IdSource），包含生产系统实现及确定性的 ManualClock、SeededRng 与 SequentialIds。"
+description: "通过依赖注入传递的时钟、随机性、标识符与进程单调代际端口，包含生产实现与确定性测试实现。"
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@game-agent/ports` 定义了 **game-agent** 协议层、行为层、核心层、传输层与集群（fleet）包通过依赖注入获取的显式副作用端口（`Clock`、`Rng`、`IdSource`），避免算法直接读取全局状态。生产组合注入 `systemClock`（`Date.now()`）、`systemRng`（`Math.random()`）与 `systemIds`（`randomUUID()`）；测试与加速模拟则注入确定性的 `ManualClock`、`SeededRng`（32 位 mulberry32）与 `SequentialIds`（`prefix_1`、`prefix_2`…）。`ManualClock.advance` 在传入负数或非有限时长时抛出 `RangeError`。
+`@game-agent/ports` 定义了时钟、随机性、标识符与进程单调代际的显式副作用端口。**game-agent** 协议层、行为层、核心层、传输层、集群（fleet）包与应用包通过依赖注入获取这些端口，避免算法直接读取全局状态。生产组合使用系统实现，测试与加速模拟使用确定性实现。`ProcessGenerationSource` 在墙上时钟回拨时仍保持顺序，`GameAgentHost` 还可以接收由部署方提供的持久化代际号源。
 
 ## 目录
 
@@ -31,7 +31,7 @@ kind: "package-library"
 
 ### 入口点
 
-在构造器中接收 `Clock`、`Rng` 或 `IdSource`，生产环境传入 `systemClock`/`systemRng`/`systemIds`，测试环境传入 `ManualClock`/`SeededRng`/`SequentialIds`。精确约定见 [`src/index.ts`](src/index.ts)。
+在构造器中接收 `Clock`、`Rng`、`IdSource` 或 `MonotonicGenerationSource`，生产环境传入系统实现，测试环境传入确定性实现。进程内代际需要抵抗墙上时钟回拨时使用 `ProcessGenerationSource`。精确约定见 [`src/index.ts`](src/index.ts)。
 
 ```ts
 import { ManualClock, SeededRng, SequentialIds } from '@game-agent/ports'
@@ -59,13 +59,13 @@ const id = ids.next('intent') // 'intent_1'
 
 ### 设计概念
 
-`systemClock`、`systemRng` 与 `systemIds` 分别委托给 `Date.now()`、`Math.random()` 与 `node:crypto` 的 `randomUUID()`（生成 `${prefix}_${randomUUID()}`）。为保证确定性执行，`ManualClock` 维护初始值为 `start`（默认 `0`）的毫秒数，且仅通过 `advance(milliseconds)` 推进；`SeededRng` 将 `seed` 规范化为无符号 32 位整数（`seed >>> 0`），按 mulberry32 算法生成并除以 `4294967296` 映射到 `[0, 1)`；`SequentialIds` 使用 `Map<string, number>` 记录各前缀的当前序号。
+`systemClock`、`systemRng` 与 `systemIds` 分别委托给 `Date.now()`、`Math.random()` 与 `node:crypto` 的 `randomUUID()`（生成 `${prefix}_${randomUUID()}`）。`ProcessGenerationSource` 为每个 scope 记录最近代际，返回墙上时钟候选值与上一代加一两者中的较大值。为保证确定性执行，`ManualClock` 维护初始值为 `start`（默认 `0`）的毫秒数，且仅通过 `advance(milliseconds)` 推进；`SeededRng` 将 `seed` 规范化为无符号 32 位整数（`seed >>> 0`），按 mulberry32 算法生成并除以 `4294967296` 映射到 `[0, 1)`；`SequentialIds` 使用 `Map<string, number>` 记录各前缀的当前序号。
 
 ### 源码映射
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `Clock`、`Rng`、`IdSource`、系统实现以及确定性的 `ManualClock`、`SeededRng` 与 `SequentialIds` |
+| [`src/index.ts`](src/index.ts) | 副作用端口、系统实现、`ProcessGenerationSource` 与确定性测试辅助类 |
 
 </details>
 
@@ -97,6 +97,7 @@ const id = ids.next('intent') // 'intent_1'
 - **`systemIds` 依赖 `node:crypto`**：模块顶层直接导入 `node:crypto` 的 `randomUUID`，在无 polyfill 的纯非 Node 环境中无法直接加载。
 - **32 位伪随机状态**：`SeededRng` 采用 32 位 mulberry32 状态机生成 `[0, 1)` 浮点数，面向可复现模拟与抖动（jitter），不适用于密码学安全场景。
 - **时间单调不可回退**：`ManualClock.advance` 禁止负数增量，时间一旦推进无法倒拨。
+- **进程内 generation**：`systemGenerationSource` 只保证一个进程内单调。需要跨主机持久化时，部署方必须注入由权威协调服务支持的 source。
 
 <a id="dev-note"></a>
 ### 开发备注

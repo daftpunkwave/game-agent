@@ -4,13 +4,13 @@
  * Constraints: Composition only; transports, models, and policies are supplied by the caller in `AgentRuntimeOptions`.
  */
 import { Context, Service } from '@game-agent/kernel'
-import { randomInt, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { AgentRuntime, DecisionBudget, InMemoryCheckpointStore, type AgentRuntimeOptions, type AgentStatus, type DecisionLimits } from '@game-agent/agent-runtime'
 import { ProposalHost } from '@game-agent/agent-loop/proposals'
 import type { ActionSpec, CommandReceipt, FencedResourceCoordinator, GameIntent, JsonObject, ResourceCoordinator, ResourceOwnerLease, ResourceReservation, TakeoverCommandRecord, TakeoverCommandStore, TransportAdapter } from '@game-agent/contracts'
 import { validateJson } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
-import type { Clock, IdSource } from '@game-agent/ports'
+import { systemGenerationSource, type Clock, type IdSource, type MonotonicGenerationSource } from '@game-agent/ports'
 import { AgentScheduler, type TimerPort } from './scheduler.ts'
 
 declare module '@game-agent/kernel' {
@@ -30,6 +30,8 @@ export interface GameAgentHostConfig {
   readonly takeoverSendTimeoutMs?: number
   /** Stable process identity used by owner-fenced resource coordinators. */
   readonly ownerId?: string
+  /** Monotonic generation source used when a stable owner id is reused after restart. */
+  readonly processGeneration?: MonotonicGenerationSource
 }
 
 interface HostedAgent {
@@ -144,8 +146,8 @@ export class GameAgentHost extends Service {
   private readonly resourceEpochs = new Map<string, number>()
   private readonly resourceCoordinators = new Map<string, ResourceCoordinator>()
   private readonly ownerId: string
-  /** Process generation used when a deployment reuses a stable ownerId after restart. */
-  private readonly processEpoch = Date.now() * 1_000 + randomInt(0, 1_000)
+  /** Monotonic process generation used when a deployment reuses a stable ownerId after restart. */
+  private readonly processGeneration: MonotonicGenerationSource
   private readonly ownerInstanceId = randomUUID()
 
   constructor(ctx: Context, config: GameAgentHostConfig) {
@@ -153,6 +155,7 @@ export class GameAgentHost extends Service {
     this.proposals = new ProposalHost(ctx)
     this.config = config
     this.ownerId = config.ownerId ?? `host:${randomUUID()}`
+    this.processGeneration = config.processGeneration ?? systemGenerationSource
     ctx.effect(() => () => this.stopAll())
   }
 
@@ -223,11 +226,14 @@ export class GameAgentHost extends Service {
     }
     const sameHost = previous !== undefined && this.resourceCoordinators.get(control.agentId) === coordinator && previous.ownerId === this.ownerId && previous.instanceId === this.ownerInstanceId
     const lastRequestedEpoch = this.resourceEpochs.get(control.agentId)
+    const generatedEpoch = sameHost && previous !== undefined && previous.leaseUntil > now
+      ? previous.epoch
+      : await this.processGeneration.next(this.ownerId)
     const requestedEpoch = sameHost && previous !== undefined && previous.leaseUntil > now
       ? previous.epoch
       : sameHost
-        ? Math.max(control.revision, this.processEpoch, previous?.epoch === undefined ? 0 : previous.epoch + 1, (lastRequestedEpoch ?? -1) + 1)
-        : Math.max(control.revision, this.processEpoch, (lastRequestedEpoch ?? -1) + 1)
+        ? Math.max(control.revision, generatedEpoch, previous?.epoch === undefined ? 0 : previous.epoch + 1, (lastRequestedEpoch ?? -1) + 1)
+        : Math.max(control.revision, generatedEpoch, (lastRequestedEpoch ?? -1) + 1)
     this.resourceEpochs.set(control.agentId, requestedEpoch)
     const owner = await coordinator.acquireOwner({ agentId: control.agentId, ownerId: this.ownerId, epoch: requestedEpoch, instanceId: this.ownerInstanceId }, now)
     this.resourceOwners.set(control.agentId, owner)

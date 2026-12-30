@@ -36,6 +36,16 @@ describe('file resource coordination', () => {
     expect(await first.inspect()).toEqual([{ resource: 'ore', capacity: 3, reserved: 2, available: 1 }])
   })
 
+  it('rejects a reservation based on a stale revision', async () => {
+    const { first, second } = await fixture()
+    const revision = await first.readRevision()
+    const winner = await first.reserveAtRevision({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 100 }, revision)
+    expect(winner).toMatchObject({ granted: true })
+    await expect(second.reserveAtRevision({ agentId: 'npc-b', intentId: 'intent-b', costs: [{ resource: 'ore', amount: 1 }], now: 100 }, revision))
+      .rejects.toMatchObject({ code: 'RESOURCE_CAS_CONFLICT' })
+    expect(await first.readRevision()).toBeGreaterThan(revision)
+  })
+
   it('reports configured capacities before the first mutation', async () => {
     const { first } = await fixture()
     expect(await first.inspect()).toEqual([{ resource: 'ore', capacity: 3, reserved: 0, available: 3 }])

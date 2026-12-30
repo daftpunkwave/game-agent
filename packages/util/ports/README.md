@@ -1,5 +1,5 @@
 ---
-description: "Dependency-injected side-effect ports (Clock, Rng, IdSource) with production system implementations and deterministic ManualClock, SeededRng, and SequentialIds."
+description: "Dependency-injected side-effect ports for clocks, randomness, identifiers, and monotonic process generations, with production and deterministic implementations."
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/ports` defines the explicit side-effect ports—`Clock`, `Rng`, and `IdSource`—that **game-agent** protocol, behavior, core, transport, and fleet packages receive by dependency injection instead of calling globals. Production compositions inject `systemClock` (`Date.now()`), `systemRng` (`Math.random()`), and `systemIds` (`randomUUID()`), while tests and accelerated simulations inject deterministic `ManualClock`, `SeededRng` (32-bit mulberry32), and `SequentialIds` (`prefix_1`, `prefix_2`, …). `ManualClock.advance` rejects negative or non-finite durations with `RangeError`.
+`@game-agent/ports` defines explicit side-effect ports for clocks, randomness, identifiers, and monotonic process generations. **game-agent** protocol, behavior, core, transport, fleet, and app packages receive these ports by dependency injection instead of calling globals. Production compositions use system implementations, while tests and accelerated simulations use deterministic implementations. `ProcessGenerationSource` remains ordered when the wall clock moves backward, and `GameAgentHost` accepts an external generation source for durable deployment fencing.
 
 ## Table of Contents
 
@@ -31,7 +31,7 @@ Use `@game-agent/ports` (consumed by `@game-agent/agent-runtime`, `@game-agent/f
 
 ### Entry point
 
-Accept `Clock`, `Rng`, or `IdSource` in constructors, pass `systemClock`/`systemRng`/`systemIds` in production, and pass `ManualClock`/`SeededRng`/`SequentialIds` in tests. See [`src/index.ts`](src/index.ts) for exact contracts.
+Accept `Clock`, `Rng`, `IdSource`, or `MonotonicGenerationSource` in constructors, pass system implementations in production, and pass deterministic implementations in tests. Use `ProcessGenerationSource` when a process-local generation must survive wall-clock rollback. See [`src/index.ts`](src/index.ts) for exact contracts.
 
 ```ts
 import { ManualClock, SeededRng, SequentialIds } from '@game-agent/ports'
@@ -59,13 +59,13 @@ This section explains the production and deterministic port implementations; pub
 
 ### Design concept
 
-`systemClock`, `systemRng`, and `systemIds` delegate to `Date.now()`, `Math.random()`, and `node:crypto`'s `randomUUID()` (`${prefix}_${randomUUID()}`). For deterministic execution, `ManualClock` holds a mutable epoch-millisecond number initialized to `start` (default `0`) and advances only via `advance(milliseconds)`. `SeededRng` coerces `seed` to an unsigned 32-bit integer (`seed >>> 0`) and advances using the mulberry32 generator scaled by `4294967296` into `[0, 1)`. `SequentialIds` tracks per-prefix counters in a `Map<string, number>`.
+`systemClock`, `systemRng`, and `systemIds` delegate to `Date.now()`, `Math.random()`, and `node:crypto`'s `randomUUID()` (`${prefix}_${randomUUID()}`). `ProcessGenerationSource` stores one last generation per scope and returns the greater of the wall-clock candidate and the previous generation plus one. For deterministic execution, `ManualClock` holds a mutable epoch-millisecond number initialized to `start` (default `0`) and advances only via `advance(milliseconds)`. `SeededRng` coerces `seed` to an unsigned 32-bit integer (`seed >>> 0`) and advances using the mulberry32 generator scaled by `4294967296` into `[0, 1)`. `SequentialIds` tracks per-prefix counters in a `Map<string, number>`.
 
 ### Source map
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `Clock`, `Rng`, `IdSource`, system implementations, and deterministic `ManualClock`, `SeededRng`, and `SequentialIds` |
+| [`src/index.ts`](src/index.ts) | Side-effect ports, system implementations, `ProcessGenerationSource`, and deterministic helpers |
 
 </details>
 
@@ -97,6 +97,7 @@ Current constraints reflect the intentionally minimal port surface:
 - **Node.js `node:crypto` import in `systemIds`**: Importing the package invokes `import { randomUUID } from 'node:crypto'`, restricting direct import in non-Node environments without a polyfill.
 - **32-bit PRNG state**: `SeededRng` uses a 32-bit mulberry32 state (`[0, 1)` output); it is designed for reproducible simulations and jitter, not cryptographic randomness.
 - **Monotonic manual clock**: `ManualClock.advance` forbids negative offsets; callers cannot rewind time once advanced.
+- **Process-local generation**: `systemGenerationSource` is monotonic only within one process. Deployments that need cross-host durability must inject a source backed by an authoritative coordination service.
 
 <a id="dev-note"></a>
 ### Dev Note

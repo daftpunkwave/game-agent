@@ -3,14 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write packages/util/ports/README.md
 /:
-  en: b4dd9fafe42005c2
-  zh: 958a058e0df2b4f7
+  en: 3e35c376c58f9999
+  zh: 3e878132c345fb0f
 /game-agent-ports:
   en: 28db51216f39691e
   zh: 28db51216f39691e
 /game-agent-ports/summary:
-  en: 8eea4fc50e466bad
-  zh: 03804b7924e23ead
+  en: b076cf34105a3a4c
+  zh: 64d3524eba033399
 /game-agent-ports/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
@@ -21,17 +21,17 @@
   en: e8143ad76dae7261
   zh: fa389d97cc615f94
 /game-agent-ports/use-this-package/entry-point:
-  en: cb781884a3ce0b6e
-  zh: e2a42b09a64acc95
+  en: 96bdc0ff3fe4f394
+  zh: 3538afdddb0ce308
 /game-agent-ports/understand-the-implementation:
   en: 903e6c844d1497cc
   zh: 887933ae9feb675e
 /game-agent-ports/understand-the-implementation/design-concept:
-  en: 2b55d523a30e4685
-  zh: d1c59e4f3dbda5e6
+  en: f999844776c156e9
+  zh: a5729a7099e80b22
 /game-agent-ports/understand-the-implementation/source-map:
-  en: 379a1cb430480c94
-  zh: b05551da9c4c257e
+  en: e8df4d6408750aa1
+  zh: 1d5e90235b0d62fb
 /game-agent-ports/further-exploration:
   en: 12753864462ddb51
   zh: 0d437ca584c1f0c8
@@ -42,8 +42,8 @@
   en: 063f1c6fe1f33dfd
   zh: c578fd58d9d52b44
 /game-agent-ports/known-limitations-and-deferred-work:
-  en: 10c643d3711b8e57
-  zh: b580cb261251e03d
+  en: 71afdf49fe68a46a
+  zh: d386862f741f6af6
 /game-agent-ports/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

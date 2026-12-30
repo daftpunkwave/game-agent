@@ -392,6 +392,24 @@ describe('GameAgentHost', () => {
     }
   })
 
+  it('uses the injected monotonic generation source for owner acquisition', async () => {
+    let calls = 0
+    const { agentId, host, fleet, options } = await managedAgent({ ownerId: 'injected-generation-host', processGeneration: { next: () => { calls += 1; return 40 } } })
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-owner-generation-source-'))
+    try {
+      const clock = options.clock as ManualClock
+      const coordinator = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 }, leaseMs: 1 })
+      enableDispatchFence(options.transport)
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
+      const owner = await coordinator.currentOwner(agentId, clock.now())
+      expect(owner?.epoch).toBeGreaterThanOrEqual(40)
+      expect(calls).toBe(1)
+    } finally {
+      await host.stop(agentId)
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('advances the owner epoch after an applied acquire response is lost', async () => {
     const { agentId, host, fleet, options } = await managedAgent({ ownerId: 'lost-response-host' })
     const directory = await mkdtemp(join(tmpdir(), 'game-agent-owner-response-loss-'))
