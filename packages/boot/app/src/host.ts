@@ -4,7 +4,7 @@
  * Constraints: Composition only; transports, models, and policies are supplied by the caller in `AgentRuntimeOptions`.
  */
 import { Context, Service } from '@game-agent/kernel'
-import { randomUUID } from 'node:crypto'
+import { randomInt, randomUUID } from 'node:crypto'
 import { AgentRuntime, DecisionBudget, InMemoryCheckpointStore, type AgentRuntimeOptions, type AgentStatus, type DecisionLimits } from '@game-agent/agent-runtime'
 import { ProposalHost } from '@game-agent/agent-loop/proposals'
 import type { ActionSpec, CommandReceipt, FencedResourceCoordinator, GameIntent, JsonObject, ResourceCoordinator, ResourceOwnerLease, ResourceReservation, TakeoverCommandRecord, TakeoverCommandStore, TransportAdapter } from '@game-agent/contracts'
@@ -116,8 +116,9 @@ function sameJson(left: unknown, right: unknown): boolean {
   }
   const leftRecord = left as Record<string, unknown>
   const rightRecord = right as Record<string, unknown>
-  const leftKeys = Object.keys(leftRecord).sort()
-  const rightKeys = Object.keys(rightRecord).sort()
+  const compareKeys = (leftKey: string, rightKey: string): number => leftKey.localeCompare(rightKey)
+  const leftKeys = Object.keys(leftRecord).sort(compareKeys)
+  const rightKeys = Object.keys(rightRecord).sort(compareKeys)
   return leftKeys.length === rightKeys.length && leftKeys.every((key, index) => key === rightKeys[index] && sameJson(leftRecord[key], rightRecord[key]))
 }
 
@@ -139,7 +140,7 @@ export class GameAgentHost extends Service {
   private readonly resourceCoordinators = new Map<string, ResourceCoordinator>()
   private readonly ownerId: string
   /** Process generation used when a deployment reuses a stable ownerId after restart. */
-  private readonly processEpoch = Date.now() * 1_000 + Math.floor(Math.random() * 1_000)
+  private readonly processEpoch = Date.now() * 1_000 + randomInt(0, 1_000)
 
   constructor(ctx: Context, config: GameAgentHostConfig) {
     super(ctx, 'gameAgents')
