@@ -35,6 +35,8 @@ Use this library for deterministic rule-layer simulation, visibility-policy test
 
 Create `SimulatedGameTransport` with `SimulatedGameOptions`, read actions via `listActions()`, dispatch intents via `send()`, move the injected clock forward, and invoke `advance()` to release due `farm.upgraded` events; passing an unknown `agentId` to `snapshot()` or `send()` throws `Error`.
 
+The catalog marks gathering and chat as immediate. A farm upgrade requires a visible `city.upgrading` value of `false` and reserves the farm upgrade group. The adapter supplies the configured duration and predicted level change. The game reports the actual result through `farm.upgraded`.
+
 ```ts
 import { ManualClock } from '@game-agent/ports'
 import { SimulatedGameTransport } from '@game-agent/transport-simulated'

@@ -6,8 +6,11 @@
   en: 63651707d880ec34
   zh: 9fe46f4ddc1250bd
 /behavior-tree-subsystem/boundaries-and-invariants:
-  en: 8c930ccd4202d63d
-  zh: d0ddcc9cce5b59de
+  en: 940b742cad9cb061
+  zh: 8acd118370ce68f5
+/behavior-tree-subsystem/priority-scheduling:
+  en: 76034cf6f0a68640
+  zh: 3f70079bf432ddea
 /behavior-tree-subsystem/core-modules:
-  en: 5b99c8689ec01409
-  zh: 9e7a9c712ad28a20
+  en: d22744b1a720edd9
+  zh: cc3432857a602374

@@ -33,7 +33,7 @@ Use this library when a game, a test double, or a bridge to a real game server m
 
 ### Entry point
 
-`handle` returns a Web `Response`. A service that throws is reported to the client as a tool error with the message only, and to `onError`.
+`handle` returns a Web `Response`. If a service throws, `onError` receives the exception and the client receives a generic tool error. A command may already have taken effect. The binding marks this error with `isError: true` and `structuredContent.receipt: 'in-doubt'` so the client can withhold a repeat command. Games should return a normal `rejected` receipt when they can confirm refusal.
 
 ```ts
 import { createMcpGameHandler, type GameService } from '@game-agent/mcp-game-server'
@@ -44,6 +44,8 @@ const response = await handler.handle(request, 'account-1')
 ```
 
 See [`src/game-service.ts`](src/game-service.ts) for the port and [`src/handler.ts`](src/handler.ts) for tool names and result shapes.
+
+To describe how an action is expected to behave, set `ActionSpec.semantics` in `GameService.actions`. The handler publishes `semantics`, `consumesResources`, and any `tags` under `_meta["game-agent/action"]` in `tools/list`. Omitting `semantics` preserves the original tool shape. The parameter schema and `tools/call` arguments stay unchanged. The game still validates each command and reports the actual outcome.
 
 -----
 
@@ -58,6 +60,7 @@ The handler wraps `createMcpHandler` from `@modelcontextprotocol/server`; this p
 ### Design notes
 
 - **Stateless per request**: every HTTP request builds a fresh low-level MCP `Server` bound to the account passed as `authInfo.clientId`. Reconnecting clients need no server-side session and resume by sending their last event cursor.
+- `GameService.snapshot()` can return a full view map or `{ mode, views, removed? }`. Use `mode: 'patch'` for partial updates. Each `removed` entry identifies a top-level field by `{ view, field }`. The game supplies stable, player-visible `speakerRef` values on chat lines and sets `gap: true` when the cursor can no longer cover all prior events. Return the retained page and its next cursor even after a gap.
 - **Tool projection**: `tools/list` returns the reserved tools first, then the account's actions; actions whose names collide with a reserved tool are dropped. Action parameter schemas are the `JsonObjectSchema` values of `ActionSpec`.
 - **Results**: every result carries `accountId` and both text and structured content. Action calls return the service receipt; `poll_events` returns the service page with `accountId` added to each event; `command_status` maps `CommandStatus` to `{ status, expectedSettleAt?, outcome?, reason? }`.
 - **Idempotency**: a non-empty string in the call's `_meta["game-agent/idempotencyKey"]` is passed to `GameService.execute`; the shared key is exported by `@game-agent/contracts`, and deduplication is the service's job.

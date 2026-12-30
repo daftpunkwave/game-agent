@@ -3,11 +3,11 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write docs/subsystems/core.md
 /core-subsystem:
-  en: b2cd6bb9280dea6f
-  zh: adf77e7afbd1c359
+  en: 7134a480cdea703d
+  zh: c1386e1dc890652a
 /core-subsystem/packages:
-  en: 87dfde4cf64c3473
-  zh: 2d1c9478150eff20
+  en: f7239db52aeb13a6
+  zh: 448f93bf99f653e1
 /core-subsystem/runtime-execution-cycle-agentruntime-step:
-  en: 784400a683470390
-  zh: 8f95fd1906604ec0
+  en: 53adfdac229fd16d
+  zh: e61bb661dcc3721c

@@ -8,6 +8,7 @@ import type {
   ActionSpec,
   CommandReceipt,
   CommandStatus,
+  EventCheckpoint,
   GameIntent,
   JsonObject,
   JsonValue,
@@ -17,7 +18,7 @@ import type {
   TransportAdapter,
   TransportCapabilities,
 } from '@game-agent/contracts'
-import { isJsonObject, MCP_IDEMPOTENCY_META_KEY } from '@game-agent/contracts'
+import { isJsonObject, MCP_ACTION_META_KEY, MCP_DISPATCH_FENCE_META_KEY, MCP_IDEMPOTENCY_META_KEY, parseActionMetadata } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 import { systemClock, type Clock } from '@game-agent/ports'
 import { connectMcpSession, type McpConnection, type McpSession, type McpSessionFactory } from './session.ts'
@@ -27,9 +28,9 @@ export interface McpTransportConfig {
   readonly connection: McpConnection
   /** Agent controlled through this connection. */
   readonly agentId: string
-  /** Tool returning the visible state as `{ <view>: { ... } }`. */
+  /** Tool returning a view map or an explicit `{ mode, views, removed? }` snapshot. */
   readonly snapshotTool: string
-  /** Optional tool returning `{ events: RawGameEvent-like[], cursor }` for `{ cursor }`. */
+  /** Optional tool returning `{ events, cursor, hasMore?, gap? }` for `{ cursor }`. */
   readonly eventsTool?: string
   /** Optional tool returning a command status for `{ correlationId }`. */
   readonly statusTool?: string
@@ -42,6 +43,8 @@ export interface McpTransportConfig {
   readonly callTimeoutMs: number
   /** Whether the game pauses its clock while the agent thinks (true for some local mods). */
   readonly canPauseGameTime?: boolean
+  /** Set only when the MCP game service enforces the dispatch fence with authoritative owner state. */
+  readonly supportsDispatchFence?: boolean
   /** Time source for snapshot and fallback event timestamps. */
   readonly clock?: Clock
 }
@@ -73,10 +76,45 @@ function asPlayerText(value: JsonValue | undefined): readonly PlayerText[] | und
   return value.flatMap((item) => {
     if (!isJsonObject(item)) return []
     const speaker = asString(item['speaker'])
+    const speakerRef = asString(item['speakerRef'])
     const channel = asString(item['channel'])
     const text = asString(item['text'])
-    return speaker === undefined || channel === undefined || text === undefined ? [] : [{ speaker, channel, text }]
+    if (speaker === undefined || channel === undefined || text === undefined) return []
+    return [{ speaker, channel, text, ...(speakerRef?.trim() ? { speakerRef } : {}) }]
   })
+}
+
+function snapshotContent(data: JsonObject): Pick<RawSnapshot, 'mode' | 'views' | 'removed'> {
+  const mode = data['mode']
+  const views: Record<string, JsonObject> = {}
+  // Legacy view maps may include a view named "mode".
+  if (mode === undefined || isJsonObject(mode)) {
+    for (const [name, view] of Object.entries(data)) if (isJsonObject(view)) views[name] = view
+    return { views }
+  }
+  const supplied = data['views']
+  if ((mode !== 'full' && mode !== 'patch') || !isJsonObject(supplied)) {
+    throw new GameAgentError('Invalid MCP snapshot mode or views', 'MCP_SNAPSHOT_INVALID')
+  }
+  for (const [name, view] of Object.entries(supplied)) {
+    if (!isJsonObject(view)) throw new GameAgentError('Invalid MCP snapshot view', 'MCP_SNAPSHOT_INVALID')
+    views[name] = view
+  }
+  const removed = data['removed']
+  if (removed === undefined) return { mode, views }
+  if (mode !== 'patch' || !Array.isArray(removed)) {
+    throw new GameAgentError('Invalid MCP snapshot removals', 'MCP_SNAPSHOT_INVALID')
+  }
+  return {
+    mode,
+    views,
+    removed: removed.map((item) => {
+      if (!isJsonObject(item) || typeof item['view'] !== 'string' || typeof item['field'] !== 'string') {
+        throw new GameAgentError('Invalid MCP snapshot field removal', 'MCP_SNAPSHOT_INVALID')
+      }
+      return { view: item['view'], field: item['field'] }
+    }),
+  }
 }
 
 const DEFAULT_MAX_PAGES_PER_POLL = 10
@@ -90,6 +128,7 @@ export class McpTransportAdapter implements TransportAdapter {
   private session: McpSession | undefined
   private readonly listeners = new Set<(event: RawGameEvent) => void>()
   private eventCursor: JsonValue = null
+  private eventGap = false
   private pendingEvents = false
   private pollInFlight: Promise<void> | undefined
 
@@ -103,7 +142,9 @@ export class McpTransportAdapter implements TransportAdapter {
     this.capabilities = {
       honorsIdempotencyKey: config.honorsIdempotencyKey ?? false,
       deliversEvents: config.eventsTool !== undefined,
+      canQueryCommand: config.statusTool !== undefined,
       canPauseGameTime: config.canPauseGameTime ?? false,
+      supportsDispatchFence: config.supportsDispatchFence ?? false,
     }
   }
 
@@ -113,36 +154,81 @@ export class McpTransportAdapter implements TransportAdapter {
 
   async close(): Promise<void> {
     this.listeners.clear()
-    await this.session?.close()
+    const session = this.session
     this.session = undefined
+    await session?.close()
+  }
+
+  /** Drop a broken MCP session while retaining subscriptions and the recovery cursor. */
+  private async resetSession(expected: McpSession): Promise<void> {
+    if (this.session !== expected) return
+    this.session = undefined
+    try {
+      await expected.close()
+    } catch {
+      // The transport is already unusable. The next runtime step will establish a new session.
+    }
+  }
+
+  private async call<T>(signal: AbortSignal | undefined, operation: (session: McpSession) => Promise<T>): Promise<T> {
+    const session = this.require()
+    try {
+      return await operation(session)
+    } catch (error) {
+      if (!signal?.aborted) await this.resetSession(session)
+      throw error
+    }
   }
 
   async listActions(signal?: AbortSignal): Promise<readonly ActionSpec[]> {
     const reserved = new Set([this.config.snapshotTool, this.config.eventsTool, this.config.statusTool].filter((name) => name !== undefined))
     const consuming = new Set(this.config.resourceConsumingTools ?? [])
-    const tools = await this.require().listTools(signal)
+    const tools = await this.call(signal, session => session.listTools(signal))
     const actions = tools.filter((tool) => !reserved.has(tool.name))
     const actionNames = new Set(actions.map((tool) => tool.name))
     const missing = [...consuming].filter((name) => !actionNames.has(name))
-    if (missing.length > 0) {
+    try {
+      if (missing.length > 0) {
+        throw new GameAgentError('Configured resource-consuming tools are not exposed by the MCP server: ' + missing.join(', '), 'MCP_RESOURCE_TOOL_NOT_FOUND')
+      }
+      return actions.map((tool) => {
+        const metadata = tool.meta !== undefined && Object.hasOwn(tool.meta, MCP_ACTION_META_KEY)
+          ? parseActionMetadata(tool.meta[MCP_ACTION_META_KEY])
+          : undefined
+        return {
+          name: tool.name,
+          description: tool.description,
+          parameters: tool.inputSchema,
+          consumesResources: consuming.has(tool.name) || metadata?.consumesResources === true,
+          ...(metadata === undefined ? {} : { semantics: metadata.semantics }),
+          ...(metadata?.tags === undefined ? {} : { tags: metadata.tags }),
+        }
+      })
+    } catch (error) {
       await this.close()
-      throw new GameAgentError('Configured resource-consuming tools are not exposed by the MCP server: ' + missing.join(', '), 'MCP_RESOURCE_TOOL_NOT_FOUND')
+      throw error
     }
-    return actions.map((tool) => ({ name: tool.name, description: tool.description, parameters: tool.inputSchema, consumesResources: consuming.has(tool.name) }))
   }
 
   async send(intent: GameIntent, signal?: AbortSignal): Promise<CommandReceipt> {
-    const result = await this.require().callTool(intent.action, intent.args, this.config.callTimeoutMs, signal, { [MCP_IDEMPOTENCY_META_KEY]: intent.idempotencyKey })
+    const result = await this.call(signal, session => session.callTool(intent.action, intent.args, this.config.callTimeoutMs, signal, {
+      [MCP_IDEMPOTENCY_META_KEY]: intent.idempotencyKey,
+      ...(intent.dispatchFence === undefined ? {} : { [MCP_DISPATCH_FENCE_META_KEY]: intent.dispatchFence as unknown as JsonObject }),
+    }))
     const structured = result.structured as JsonValue | undefined
-    if (isJsonObject(structured) && typeof structured['receipt'] === 'string') {
+    if (isJsonObject(structured) && Object.hasOwn(structured, 'receipt')) {
       const kind = structured['receipt']
+      if (kind === 'rejected') return { kind: 'rejected', reason: asString(structured['reason']) ?? result.text }
+      if (result.isError && kind === 'in-doubt') throw new GameAgentError('MCP command outcome is uncertain', 'MCP_COMMAND_UNCERTAIN')
+      if (result.isError || (kind !== 'accepted' && kind !== 'completed')) {
+        throw new GameAgentError(`Tool ${intent.action} returned an invalid or conflicting receipt`, 'MCP_RECEIPT_INVALID')
+      }
       if (kind === 'accepted') {
         const correlationId = asString(structured['correlationId'])
-        if (correlationId === undefined) throw new GameAgentError(`Tool ${intent.action} accepted without a correlationId`, 'MCP_RECEIPT_INVALID')
+        if (!correlationId?.trim()) throw new GameAgentError(`Tool ${intent.action} accepted without a correlationId`, 'MCP_RECEIPT_INVALID')
         const expectedSettleAt = asNumber(structured['expectedSettleAt'])
         return { kind: 'accepted', correlationId, ...(expectedSettleAt === undefined ? {} : { expectedSettleAt }) }
       }
-      if (kind === 'rejected') return { kind: 'rejected', reason: asString(structured['reason']) ?? result.text }
       return { kind: 'completed', outcome: structured['outcome'] ?? null }
     }
     if (result.isError) return { kind: 'rejected', reason: result.text || 'tool reported an error' }
@@ -150,16 +236,10 @@ export class McpTransportAdapter implements TransportAdapter {
   }
 
   async snapshot(agentId: string, signal?: AbortSignal): Promise<RawSnapshot> {
-    const result = await this.require().callTool(this.config.snapshotTool, {}, this.config.callTimeoutMs, signal)
-    if (result.isError) throw new GameAgentError(`Snapshot tool failed: ${result.text}`, 'MCP_SNAPSHOT_FAILED')
-    const structured = result.structured as JsonValue | undefined
-    const views: Record<string, JsonObject> = {}
-    if (isJsonObject(structured)) {
-      for (const [name, view] of Object.entries(structured)) if (isJsonObject(view)) views[name] = view
-    } else {
-      views['text'] = { content: result.text }
-    }
-    return { agentId, takenAt: (this.config.clock ?? systemClock).now(), views }
+    const result = await this.call(signal, session => session.callTool(this.config.snapshotTool, {}, this.config.callTimeoutMs, signal))
+    if (result.isError) throw new GameAgentError('MCP snapshot tool failed', 'MCP_SNAPSHOT_FAILED')
+    const data = isJsonObject(result.structured) ? snapshotContent(result.structured) : { views: { text: { content: result.text } } }
+    return { agentId, takenAt: (this.config.clock ?? systemClock).now(), ...data }
   }
 
   subscribe(listener: (event: RawGameEvent) => void): () => void {
@@ -171,9 +251,10 @@ export class McpTransportAdapter implements TransportAdapter {
 
   async queryCommand(correlationId: string, signal?: AbortSignal): Promise<CommandStatus> {
     if (this.config.statusTool === undefined) return { kind: 'unknown' }
-    const result = await this.require().callTool(this.config.statusTool, { correlationId }, this.config.callTimeoutMs, signal)
+    const result = await this.call(signal, session => session.callTool(this.config.statusTool!, { correlationId }, this.config.callTimeoutMs, signal))
     const structured = result.structured as JsonValue | undefined
-    if (result.isError || !isJsonObject(structured)) return { kind: 'unknown' }
+    if (result.isError) throw new GameAgentError('MCP command status query failed', 'MCP_STATUS_FAILED')
+    if (!isJsonObject(structured)) throw new GameAgentError('Invalid MCP command status', 'MCP_STATUS_INVALID')
     switch (structured['status']) {
       case 'pending': {
         const expectedSettleAt = asNumber(structured['expectedSettleAt'])
@@ -183,9 +264,31 @@ export class McpTransportAdapter implements TransportAdapter {
         return { kind: 'succeeded', outcome: structured['outcome'] ?? null }
       case 'failed':
         return { kind: 'failed', reason: asString(structured['reason']) ?? 'failed' }
-      default:
+      case 'unknown':
         return { kind: 'unknown' }
+      default:
+        throw new GameAgentError('Invalid MCP command status', 'MCP_STATUS_INVALID')
     }
+  }
+
+  exportEventCheckpoint(): EventCheckpoint {
+    return { cursor: structuredClone(this.eventCursor), gap: this.eventGap }
+  }
+
+  restoreEventCheckpoint(state: EventCheckpoint): void {
+    if (this.pollInFlight !== undefined) {
+      throw new GameAgentError('Cannot restore an MCP event cursor during a poll', 'MCP_POLL_IN_FLIGHT')
+    }
+    if (!isJsonObject(state) || state.cursor === undefined || typeof state.gap !== 'boolean') {
+      throw new GameAgentError('Invalid MCP event checkpoint', 'MCP_EVENT_CHECKPOINT_INVALID')
+    }
+    this.eventCursor = structuredClone(state.cursor)
+    this.eventGap = state.gap
+    this.pendingEvents = false
+  }
+
+  acknowledgeEventGap(): void {
+    this.eventGap = false
   }
 
   async poll(signal?: AbortSignal): Promise<void> {
@@ -208,18 +311,31 @@ export class McpTransportAdapter implements TransportAdapter {
     const maxPagesPerPoll = this.config.maxPagesPerPoll ?? DEFAULT_MAX_PAGES_PER_POLL
     for (let pageIndex = 0; pageIndex < maxPagesPerPoll; pageIndex += 1) {
       const previousCursor = this.eventCursor
-      const result = await this.require().callTool(this.config.eventsTool, { cursor: previousCursor }, this.config.callTimeoutMs, signal)
-      const structured = result.structured as JsonValue | undefined
-      if (result.isError || !isJsonObject(structured)) return
+      const session = this.require()
+      const result = await this.call(signal, current => current.callTool(this.config.eventsTool!, { cursor: previousCursor }, this.config.callTimeoutMs, signal))
+      signal?.throwIfAborted()
+      if (session !== this.session || this.listeners.size === 0) return
+      if (result.isError) throw new GameAgentError('MCP event poll failed', 'MCP_EVENT_POLL_FAILED')
+      const structured = result.structured
+      if (isJsonObject(structured) && structured['gap'] === true) this.eventGap = true
+      if (!isJsonObject(structured) || !Array.isArray(structured['events'])
+          || ('gap' in structured && typeof structured['gap'] !== 'boolean')
+          || (structured['gap'] === true && !Object.hasOwn(structured, 'cursor'))
+          || ('hasMore' in structured && typeof structured['hasMore'] !== 'boolean')) {
+        throw new GameAgentError('Invalid MCP event page', 'MCP_EVENT_PAGE_INVALID')
+      }
       const nextCursor = 'cursor' in structured ? structured['cursor'] ?? null : previousCursor
       const hasMore = structured['hasMore'] === true
       if (hasMore && sameJsonValue(nextCursor, previousCursor)) {
         throw new GameAgentError('The MCP events tool reported more events without advancing its cursor', 'MCP_EVENT_CURSOR_STALLED')
       }
-      const events = Array.isArray(structured['events']) ? structured['events'] : []
-      for (const item of events) {
+      for (const item of structured['events']) {
         const event = this.toRawEvent(item)
-        if (event !== undefined) for (const listener of this.listeners) listener(event)
+        if (event === undefined) {
+          this.eventGap = true
+          continue
+        }
+        for (const listener of this.listeners) listener(event)
       }
       if ('cursor' in structured) this.eventCursor = nextCursor
       if (!hasMore) return

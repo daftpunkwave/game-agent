@@ -42,7 +42,7 @@ Game (local mod | online game server)
 | Who | One player on one machine | An operator running many agents on servers |
 | Entry | `game-agent run` or `game-agent --profile` | `game-agent` CLI, headless; no graphical front end |
 | Game connection | Usually the game's local MCP server | Per-game transport adapter |
-| Brain | Behavior tree autopilot or profile-driven agent loop | Behavior tree plus bounded AI nodes |
+| NPC decisions | Behavior tree with bounded `AgentLoop` turns for AI nodes | Same behavior tree model with a separate `Agent` and `Session` per NPC |
 | Operations | Inspect and validate trees, or run one-shot tasks | Fleet file: profiles, batch create and release, takeover leases, spending limits, staged tree rollout, audit log |
 
 Each hosted agent has its own single-flight scheduler: it steps on new events, at the tree's next timer, or at a heartbeat, and a failing agent backs off without stalling the others in its process.

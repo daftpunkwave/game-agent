@@ -47,6 +47,8 @@ const decision = new DecisionEngine({ model, gameRules: '...' })
 
 `complete(request, signal)` resolves a `ModelResponse` containing `text`, parsed `toolCalls`, any `malformedCalls` with unparseable arguments, and optional `usage`; non-2xx responses reject with `GameAgentError` carrying a 300-character body snippet (`ERROR_BODY_LIMIT`).
 
+Missing or empty arguments count as malformed. A tool without parameters still sends `{}`. Incomplete, negative or inconsistent token counts leave usage unknown. HTTP error snippets redact exact matches of the configured API key before truncation.
+
 -----
 
 <a id="understand-the-implementation"></a>

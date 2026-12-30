@@ -42,7 +42,7 @@ Game (local mod | online game server)
 | 适用对象 | 单台机器上的单个玩家 | 在服务器上托管大量 agent 的运维人员（operator） |
 | 启动入口 | `game-agent run` 或 `game-agent --profile` | 无头模式的 `game-agent` CLI；无图形界面 |
 | 游戏连接 | 通常是游戏本地启动的 MCP 服务器 | 面向具体游戏的传输适配器 |
-| 决策方式 | 行为树自动运行或基于 profile 的 agent loop（智能体循环） | 行为树规则层配合有界 AI 决策节点 |
+| NPC 决策 | 行为树中的 AI 节点通过 `AgentLoop` 发起有界轮次 | 采用相同的行为树机制，每个 NPC 拥有独立的 `Agent` 和 `Session` |
 | 运维能力 | 校验与查看行为树结构，或执行一次性任务 | 集群文档：档案管理、批量创建与释放、接管租约（takeover lease）、消费限额、灰度发布、审计日志 |
 
 每个受托管的 agent 都拥有独立的单飞调度器（single-flight scheduler）：收到新事件、到达行为树下一次定时器或心跳周期时触发步进；单个 agent 出错会触发指数退避，而不会阻塞同进程中的其他 agent。

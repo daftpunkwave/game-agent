@@ -57,15 +57,19 @@ TransportAdapter ◀──GameIntent── EgressGateway ◀──ProposedComman
 
 `IngressGateway.observe` 以相同方式裁剪状态快照。运行时会将裁剪后的字段以 `<view>.<field>` 形式镜像写入 blackboard（黑板），确保规则节点与模型读取同一份玩家可见世界。
 
+[世界状态](../packages/core/agent-runtime/README.zh.md)合并可见补丁，重新检查字段上限，清除过期或已失效的事实。游戏可以选择保留有限的历史证据。转述、社会关系和早期观测与当前事实分开存放。只有游戏返回匹配的成功证据后，已分配的目标才会推进。
+
 ## 4. 出站：校验、配额、记账、抖动、发送
 
 `EgressGateway.dispatch` 在任何指令触及游戏前，先行拒绝未知动作、无效参数以及已耗尽的每日配额。通过校验的指令记入意图账本（`IntentLedger`），经注入随机源生成的抖动（jitter）延迟后发送，并根据回执更新状态。若发送过程抛出异常，该意图将转为 `in-doubt`（状态存疑）：游戏服务端可能已执行也可能未执行，因此绝不标记为失败，也绝不自动重试。
+
+游戏可在动作目录中声明[动作语义](../packages/protocol/contracts/README.zh.md)。网关在扣减配额前和实际发送前检查可见的前置条件与互斥组。成本、效果、预计耗时与完成方式供规划参考，执行结果由游戏确认。
 
 ## 5. 意图账本
 
 ```text
 recorded ─▶ sent ─▶ accepted ─▶ succeeded | failed
-   │          │        └─▶ overdue ─▶ (query) accepted | succeeded | failed | unknown
+   │          │        └─▶ overdue ─▶ (query) accepted | succeeded | failed | unknown | in-doubt
    │          ├─▶ succeeded (completed receipt) | rejected
    │          └─▶ in-doubt ─▶ succeeded | failed | unknown
    └─▶ rejected (cancelled before send)
@@ -73,19 +77,26 @@ recorded ─▶ sent ─▶ accepted ─▶ succeeded | failed
 
 截止时间根据游戏返回的预计结算时间加上 `max(graceMs, graceRatio × expected duration)` 宽限计算。若游戏提供查询能力，超期（overdue）意图通过 `TransportAdapter.queryCommand` 进行对账（reconciliation）。
 
+消耗资源的动作若查询结果未知，指令保持存疑，后续关联事件仍可结算。[恢复流程](subsystems/core.zh.md)在重启后阻止重复发出相同的未结指令。游戏仍负责权威记账和幂等处理。
+
 ## 6. agent 侧行为树
 
 - **格式。** 采用 `game-agent.tree/v1` JSON 格式，包含 id 与整数版本号。节点路径（`root/0/2`）用于编辑、追踪与运行时状态定位。
 - **校验。** `validateTreeDefinition` 会附带节点路径报告每一个问题，并可依据目录校验条件名称与动作名称。
 - **编辑。** `replaceNode`、`insertChild` 与 `removeNode` 返回版本号递增的新定义。各类编辑器（当前为 CLI，后续包括 Web 与桌面端）共用这组操作。
-- **执行。** `TreeRunner.tick` 是同步执行的。动作节点与决策节点通过 `TreeHost` 启动异步工作并按句柄轮询，因此现在受理、四十分钟后才结算的指令会令对应节点全程保持 `running` 状态。`wakeAt` 返回下一次由定时器驱动的状态变更时间（冷却时间、时段边界、等待超时），使调度器无需忙轮询。
-- **热替换。** `AgentRuntime.replaceTree` 可将新行为树热替换进运行中的 agent；节点状态与冷却时间会重置，但已发出的指令仍继续由意图账本跟踪。
+- **执行。** `TreeRunner.tick` 通过 `TreeHost` 轮询异步句柄。`action` 和 `decision` 都会等待已受理指令结算。整批指令结束等待后，至少有一项已确认成功，决策节点才会成功。超期且无查询接口时，节点结束等待，账本保留未决意图以接收迟到的结算。`wakeAt` 返回下次冷却结束时间、时段边界或等待超时时间。
+- **任务调度。** [`priority` 节点](subsystems/behavior-tree.zh.md) 每个 tick 检查准入条件，最多并发推进 `maxConcurrent` 个任务。游戏定义条件与优先级。挂起的分支保留执行位置、等待状态和已发送指令。模型轮次在同一个 NPC 会话中串行执行。
+- **热替换。** `AgentRuntime.replaceTree` 取消进行中的决策和未发送的指令，重置节点状态和冷却时间。意图账本继续跟踪已发出的指令。
 
 ## 7. 有界决策（AI 节点）
 
-`decision` 节点单次调用 `DecisionEngine.decide`，传入内容包括：固定的系统前缀（基础规则加游戏规则，保持稳定以利于前缀缓存）、按名称排序的节点限定工具列表、裁剪后的状态观测、近期收件箱事件，以及位于独立「非可信数据」分节中的玩家消息。模型返回的工具调用属于提案（proposal）：引擎会拒绝未提供的工具、非法参数以及超出 `maxProposals` 的调用；通过校验的提案与其他指令一样经由出站网关发送。包含缓存命中在内的 token 用量按 agent 累计统计。
+`run`、`simulate` 和直接调用 `AgentRuntime` 的程序都使用同一套 `AgentLoop`。每个 NPC 拥有独立的 `Agent` 和 `Session`。`AgentRuntime` 管理游戏连接、网关和行为树。规则运行时无需调用模型。配置了模型后，`decision` 节点每次触发都会在该 NPC 的 agent 上发起一个轮次，调用一次模型。
 
-`ModelAdapter` 是连接模型提供方的唯一端口。`model-openai-compatible` 为任意兼容 OpenAI Chat Completions 的端点实现了该端口；`ScriptedModelAdapter` 服务于测试与模拟运行。
+`DecisionEngine` 组装游戏规则、节点目标、可选的人格设定、裁剪后的观测、近期事件，以及节点允许且已排序的工具。玩家消息单独放在非可信数据分节中。[提案适配器](../packages/core/agent-loop/README.zh.md) 只向 `ModelAdapter` 传递当前决策的输入，排除历史轮次与通用宿主工具。`model-openai-compatible` 连接兼容 OpenAI Chat Completions 的端点。模拟运行使用 `ScriptedModelAdapter`。
+
+提案执行器记录工具调用并结束本轮。`DecisionEngine` 拒绝未提供的工具、非法参数以及超出 `maxProposals` 的调用。`AgentRuntime` 通过 `EgressGateway` 发送校验通过的提案，按 NPC 累计 token 用量，包括缓存命中的输入。
+
+下一轮决策可读取[近期动作反馈](subsystems/decision.zh.md)。回执与状态查询按动作名使用 `visibility.actionResults` 白名单，结算事件使用事件可见性规则。会话中的提案回执仅表示已收到调用。新的执行证据会更新 NPC 的动作记录，无需额外调用模型。
 
 ## 8. 组件组合与调度
 
@@ -96,7 +107,7 @@ plugin kernel（插件内核）位于仓库内的 `@game-agent/kernel` 包（同
 - 同一 agent 绝不并发执行两次步进；
 - 发生失败时指数退避并将故障记为 `fault` 追踪记录，使单个异常 agent 不会拖垮同进程中的其他 agent。
 
-卸载该插件会停止其启动的全部 agent。
+卸载该插件会停止其启动的全部 agent。宿主每次授权只适用于一个运行时实例。替换时先撤销派发权限，再等待旧调度器结束。
 
 ## 9. 集群运维
 
@@ -107,7 +118,11 @@ plugin kernel（插件内核）位于仓库内的 `@game-agent/kernel` 包（同
 - **模板（Templates）** 一旦发布即不可变。灰度发布（rollout）策略默认为固定版本（`pinned`）；选择分阶段灰度（`staged`）时，会基于哈希选定稳定比例的 agent 迁移到新版本，从而避免单次错误编辑波及全体 agent。
 - **审计（Audit）。** 每条变更指令都会记录操作人、动作类型、受影响 agent 与详情。
 
+[托管 CLI](../apps/cli/README.zh.md)应用本地版本，通过 `fleet status` 报告最近确认的状态。交给人工控制之前应核对回执。本地控制权依赖可信的共享目录和同一 PID 命名空间。
+
 <a id="10-observability"></a>
 ## 10. 可观测性
+
+通过[轨迹命令](../apps/cli/README.zh.md)查看单个 NPC 的回放、比较两条时间线，或统计 token 用量、声明的资源成本和已确认的结果。报告单独显示缺失的证据。原始轨迹文件可能含私有数据，需要限制访问。
 
 每一个网关阶段、节点执行结果、模型决策、对账与故障都会生成一条 `TraceRecord`，包含 agent id、类别（`tick`、`intent`、`settlement`、`ingress`、`decision`、`operator`、`fault`）、游戏定义标签（例如 `resource-gain`、`combat`、`spending`）以及结构化详情。Sink 将记录保留在内存中或追加写入 JSON Lines 文件；`filterTrace` 支持按 agent、类别、标签与时间范围筛选。

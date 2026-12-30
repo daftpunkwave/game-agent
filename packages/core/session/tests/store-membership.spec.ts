@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Context } from '@game-agent/kernel'
+import { createUserMessage } from '@game-agent/llm'
 import { deepFreeze } from '@game-agent/util-values'
 import SessionStore, {
   appendPluginRecord,
+  buildForkSeed,
   Session,
   type SessionId,
   SessionLogOffset,
@@ -27,6 +29,60 @@ describe('Session store membership', () => {
 
   afterEach(async () => {
     await ctx.fiber.dispose()
+  })
+
+  it('limits turn windows to fresh live sessions and prevents using a partial log as a fork source', () => {
+    const detached = Session.create(brandString<SessionId>('detached'))
+    expect(() => detached.enableTurnWindow(1)).toThrow('fresh live session')
+    const original = ctx.sessions.create()
+    original.append('turn/start', { turn: 1 })
+    expect(() => original.enableTurnWindow(1)).toThrow('fresh live session')
+    const child = ctx.sessions.fork(original)
+    expect(() => child.enableTurnWindow(1)).toThrow('fresh live session')
+    const windowed = ctx.sessions.prepare()
+    const detach = ctx.sessions.enter(windowed)
+    ctx.sessions.announce(windowed)
+    windowed.enableTurnWindow(1)
+    expect(() => windowed.enableTurnWindow(2)).toThrow('fresh live session')
+    expect(() => ctx.sessions.fork(windowed.id)).toThrow('turn window')
+    detach()
+    expect(() => ctx.sessions.enter(windowed)).toThrow('cannot reattach')
+  })
+
+  it('checks turn boundaries atomically and preserves absolute positions in batches and plugin records', () => {
+    const session = ctx.sessions.create()
+    session.enableTurnWindow(1)
+    const message = createUserMessage({ content: [{ type: 'text', text: 'old data' }], source: { kind: 'user' } })
+    session.append('turn/start', { turn: 1 })
+    const source = session.append('user/message', message, { surfaceOp: 'append' }).seq
+    session.append('turn/end', { turn: 1, reason: { kind: 'completed' } })
+    const before = session.snapshotEvents()
+    expect(() => session.append([
+      ['turn/start', { turn: 2 }],
+      ['turn/end', { turn: 3, reason: { kind: 'completed' } }],
+    ])).toThrow('close the active turn')
+    expect(() => session.append('user/message', message, {
+      surfaceOp: { op: 'replace', startSeq: source, endSeq: source }, sourceEventSeqs: [source],
+    })).toThrow('surface replacement')
+    expect(() => session.append('user/message', message, { surfaceOp: 'append', sourceEventSeqs: [source] }))
+      .toThrow('earlier turn')
+    expect(session.snapshotEvents()).toBe(before)
+    for (const turn of [2, 3]) {
+      const seq = session.seq
+      const committed = session.append([
+        ['turn/start', { turn }],
+        ['turn/end', { turn, reason: { kind: 'completed' } }],
+      ])
+      expect(committed.map(event => event.seq)).toEqual([seq, seq + 1])
+      expect(session.snapshotEvents()).toEqual(committed)
+      expect(session.deriveMessages()).toEqual([])
+    }
+    const position = session.seq
+    expect(() => buildForkSeed(session.snapshotEvents(), SessionSeq(position - 1))).toThrow('complete event prefix')
+    expect(appendPluginRecord(session, 'plugin:test/store-membership', { value: 3 })).toBe(position)
+    expect(session.eventAt(SessionSeq(position))?.data).toEqual({ value: 3 })
+    expect(session.isOwnSeq(source)).toBe(false)
+    expect(before[1]?.data).toEqual(message)
   })
 
   it.each([

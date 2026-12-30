@@ -15,26 +15,26 @@
   en: 699277093f7cf31d
   zh: 063a381f16d1379b
 /architecture/3-ingress-settle-crop-tag-store:
-  en: 24d87231d4adb63c
-  zh: 5000311ece7b53dc
+  en: fe78ab2f02058cf6
+  zh: c6c34ce34d4b1e42
 /architecture/4-egress-validate-quota-record-jitter-send:
-  en: ab5f310dc4c8a65a
-  zh: b95515582cd60e8e
+  en: ce8d0f2c6e292ca0
+  zh: b2f1ef4afb89a306
 /architecture/5-intent-ledger:
-  en: ac3fd12b292dc4b2
-  zh: 32edbc7c98531a1e
+  en: 3d29b2f24bfe4294
+  zh: b786270c87cf4eb7
 /architecture/6-behavior-tree-on-the-agent-side:
-  en: 56b893644df93e9e
-  zh: 02ced3efc111d2b9
+  en: f2a0704c17c0c82b
+  zh: 995b24e75ffbef2d
 /architecture/7-bounded-decisions-ai-nodes:
-  en: be8a64ac7b1915b9
-  zh: 17ed3b1765eddaee
+  en: d2978323b6645d2c
+  zh: 3ee498368ffd0e5c
 /architecture/8-composition-and-scheduling:
-  en: 152827c5d1779634
-  zh: d16c0a5bb13121ae
+  en: 2e0b8daa91f2e98f
+  zh: d37115d22d271539
 /architecture/9-fleet-operations:
-  en: 0c5caa6d35763de2
-  zh: ab8a31ab99d2e25a
+  en: 5b1a09dc86b025dc
+  zh: b83ce781de91130e
 /architecture/10-observability:
-  en: d6c0886bcbfc0e3e
-  zh: 7964c5ca299271be
+  en: 5c04acf6ed117242
+  zh: 45148e02f69e5a9f

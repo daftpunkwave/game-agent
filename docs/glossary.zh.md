@@ -18,7 +18,7 @@
 
 ## 认知层与集群管理
 
-- **行为树（behavior tree）** — 采用 `game-agent.tree/v1` JSON（`@game-agent/behavior-tree`）表示的 agent 侧规则树；每个 tick 同步执行组合节点（`sequence`、`selector`、`parallel`）、装饰器（`inverter`、`cooldown`、`schedule`）与叶子节点（`condition`、`action`、`decision`、`wait-event`、`set`），并通过句柄轮询异步工作。 <a id="behavior-tree"></a>
+- **行为树（behavior tree）** — 采用 `game-agent.tree/v1` JSON（`@game-agent/behavior-tree`）表示的 agent 侧规则树。每个 tick 同步执行组合节点（`sequence`、`selector`、`parallel`）、任务调度节点（`priority`、`task`）、装饰器（`inverter`、`cooldown`、`schedule`）与叶子节点（`condition`、`action`、`decision`、`wait-event`、`set`），并通过句柄轮询异步工作。 <a id="behavior-tree"></a>
 - **blackboard（黑板）** — 以 `<view>.<field>` 键保存的裁剪后可见状态视图，由行为树规则与有界 AI `decision` 节点共同读取。 <a id="blackboard"></a>
 - **`DecisionEngine`** — 位于 `@game-agent/decision` 的有界 AI 决策协调器，每次 `decision` 节点唤醒时仅调用一次模型，提供前缀稳定的系统提示词、按名称排序的受限工具集、裁剪后的观测快照、近期收件箱事件以及隔离标记的非可信玩家文本。 <a id="decision-engine"></a>
 - **集群（fleet）** — 由 `@game-agent/fleet` 管理的 JSON 文档集合，涵盖 agent 档案、不可变行为树模板、固定版本（`pinned`）或按哈希比例（`staged`）的灰度发布策略、接管租约、消费上限与仅追加审计日志。 <a id="fleet"></a>

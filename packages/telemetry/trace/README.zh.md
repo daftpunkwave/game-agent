@@ -53,6 +53,30 @@ const matches = filterTrace(sink.records(), { categories: ['tick'], tags: ['farm
 
 `TraceSink.write` 永不向调用方抛错；`JsonlTraceSink` 通过 `sink.failures` 统计写入失败次数，并在所有排队追加结束或失败后结算 `flush()`。
 
+### 回放和评估单个 agent
+
+`replayTrace` 按时间戳排序，同一时刻保留输入顺序。`firstTraceDifference` 返回两份回放在时间戳或保留字段上的首个差异，全部相同时返回 `undefined`。这两个函数只读追踪记录，不发送游戏指令。
+
+```ts
+import { evaluateTrace, firstTraceDifference, replayTrace } from '@game-agent/trace'
+
+const timeline = replayTrace(records, 'agent-1')
+const report = evaluateTrace(records, 'agent-1')
+const difference = firstTraceDifference(expectedRecords, records, 'agent-1')
+```
+
+回放仅保留已知生命周期事件名、标识符和度量值。投影会丢弃玩家正文、模型解释、参数及诊断文本。原始接收器仍按调用方提交的内容写入。请保持标识符不含正文，并在写入源头排除敏感信息。
+
+将原始记录按写入顺序传给 `evaluateTrace`。迟到结算携带的游戏时间可能早于本地接收回执的时间。即使展示时间线的排序不同，评估仍按运行时实际观察到状态变化的顺序处理。旧日志如果没有 `runtime.started` 标记，请按运行批次分开分析，以免错误匹配重复使用的调度编号。
+
+| 指标 | 解读 |
+|---|---|
+| `decisions` | 受限请求单独计数。延迟显示样本量、均值和最大值。用量仅汇总已报告的 token 数。没有样本时对应值为 `null`。 |
+| `preemptions` | 从任务挂起到同一 `tickId` 内更高优先级的同级任务启动或恢复。运行时重启会清除尚未匹配的挂起记录。无法唯一关联或时钟倒退的记录计入 `unmatched`。 |
+| `actions` | 按 `intentId` 关联回执、结算和查询结果。已受理指令转为 `in-doubt` 后计入 `accepted` 和 `inDoubt`，从 `pending` 中移除。后续确认的结果会替代存疑状态。冲突终态单独统计。 |
+| `goals` | 按 `goalId` 和可选的 `actorRef` 关联目标。中间步骤的 `goal.progress` 次数计入 `progress`。出现 `goal.uncertain` 时，目标从 `open` 转入 `uncertain`，直到取得新进展或收到最终结果。履约率为完成数除以已配对的完成数与失败数之和。分母为零时返回 `null`。 |
+| `resources` | 每个已派发意图只累计一次目录声明成本，包括游戏拒绝或结果存疑的派发。实际扣费需由游戏确认，未声明成本计入 `missingCosts`。 |
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -71,6 +95,8 @@ const matches = filterTrace(sink.records(), { categories: ['tick'], tags: ['farm
 
 | 文件 | 职责 |
 |---|---|
+| [`src/replay.ts`](src/replay.ts) | 单个 agent 的时间线与首次差异核对 |
+| [`src/evaluation.ts`](src/evaluation.ts) | 决策、任务、目标、指令与声明成本指标 |
 | [`src/index.ts`](src/index.ts) | `TraceRecord`、`TraceCategory`、各类 `TraceSink` 实现与 `filterTrace` |
 | [`tests/trace.test.ts`](tests/trace.test.ts) | 验证多条件 `filterTrace` 与 `MemoryTraceSink` 有界淘汰逻辑的单元测试 |
 

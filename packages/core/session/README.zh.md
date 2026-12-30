@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`@game-agent/session` 提供 `ctx.sessions`（`SessionStore`），实现内存态的事件溯源会话日志与派生 LLM 消息历史引擎。每个会话均由仅追加的 `SessionEvent` 序列及折叠生成的 `SessionSurface` 视图（`deriveMessages()`）、`request/header` 与 `tool-history` 重建组成。磁盘持久化由外部插件订阅 `session/event` 与 `session/flush` 完成，不耦合在本包内。任何需要读写会话事件、生成消息视图或管理会话生命周期的部署与插件均应选用本包。子路径导出 `./surface` 与 `./types` 使浏览器端无需引入 Node 专属依赖即可消费视图逻辑。
+`@game-agent/session` 提供 `ctx.sessions`（`SessionStore`），实现内存态的事件溯源会话日志与派生 LLM 消息历史引擎。默认情况下，会话保留仅追加的 `SessionEvent` 序列及折叠生成的 `SessionSurface` 视图（`deriveMessages()`），并重建 `request/header` 与 `tool-history`。磁盘持久化由外部插件订阅 `session/event` 与 `session/flush` 完成，不耦合在本包内。任何需要读写会话事件、生成消息视图或管理会话生命周期的部署与插件均应选用本包。子路径导出 `./surface` 与 `./types` 使浏览器端无需引入 Node 专属依赖即可消费视图逻辑。
 
 ## 目录
 
@@ -30,6 +30,10 @@ kind: "package-reference"
 ### 适用场景
 
 当需要存储、回放、fork、修复会话事件流或将其派生为 LLM 消息列表时，选用 `@game-agent/session`。浏览器或客户端代码请导入 `@game-agent/session/surface` 或 `@game-agent/session/types`，避免引入包含 `node:path` 的校验模块。
+
+在各轮提案相互独立的场景中，可通过 [`ProposalHost.open()`](../agent-loop/README.zh.md#use-this-package) 为新建并已注册的内存会话启用滚动窗口。`Session.retainedTurns` 限制保留的已结束轮数，当前轮次在结束前始终可用。窗口拒绝持久化、fork、重新挂载、插件消息投影、表面替换以及对先前轮次的引用。请使用未挂载压缩插件的宿主。
+
+`turn/end` 发布后，会话移除过期事件及其派生消息和工具定义。`session.seq` 继续使用绝对序号。快照起始序号可能大于零，读取过期位置时不会返回事件。固定的系统消息在原事件过期后仍保留在 `deriveMessages()` 的开头。已持有旧快照的调用方仍保留相应引用。
 
 ### 最小配置
 
@@ -94,7 +98,7 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-`deriveMessages()` 将当前活跃的 `SessionSurface` 投影为有序的 LLM 消息列表（`system`、`developer`、`user`、`assistant` 与 `toolResult`），跳过已被压缩或替换的源事件，同时保持 `ToolHistory` 与规范 `request/header` 对齐。
+`deriveMessages()` 将当前活跃的 `SessionSurface` 投影为有序的 LLM 消息列表（`system`、`developer`、`user`、`assistant` 与 `tool`），跳过已被压缩或替换的源事件，同时保持 `ToolHistory` 与规范 `request/header` 对齐。
 
 #### Token 影响
 

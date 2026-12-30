@@ -10,7 +10,16 @@
   ],
   "references": [
     {
+      "path": "../../core/agent-loop"
+    },
+    {
       "path": "../../core/agent-runtime"
+    },
+    {
+      "path": "../../protocol/contracts"
+    },
+    {
+      "path": "../../util/error"
     },
     {
       "path": "../../kernel/kernel"

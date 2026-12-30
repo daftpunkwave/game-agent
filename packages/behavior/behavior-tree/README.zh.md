@@ -34,18 +34,48 @@ kind: "package-library"
 调用 `validateTreeDefinition` 校验非可信 JSON（可传入 `TreeCatalogs` 检查已知 `condition` 与 `action` 名称），通过 `ConditionRegistry.withBuiltins()` 构建条件注册表，并传入 `TreeHost` 实例驱动 `TreeRunner`。完整导出约定见 [`src/index.ts`](src/index.ts)。
 
 ```ts
-import { ConditionRegistry, TreeRunner, validateTreeDefinition, type TreeHost } from '@game-agent/behavior-tree'
+import { ConditionRegistry, TreeRunner, validateTreeDefinition } from '@game-agent/behavior-tree'
 
+const conditions = ConditionRegistry.withBuiltins()
 const validation = validateTreeDefinition(rawTree, { conditions: conditions.names() })
 if (!validation.ok) {
   throw new Error(validation.problems.map((p) => `${p.path}: ${p.message}`).join('\n'))
 }
 
-const runner = new TreeRunner(validation.tree, host, ConditionRegistry.withBuiltins())
+const runner = new TreeRunner(validation.tree, host, conditions)
 const result = runner.tick() // { status: 'running' | 'success' | 'failure', visited, wakeAt? }
 ```
 
 遇到非法输入时，`validateTreeDefinition` 返回包含所有节点路径错误（`root/0/...`）的 `{ ok: false, problems }` 而不抛出异常；`TreeRunner.tick()` 捕获断言或 `TreeHost` 启动抛错，并将其转为叶子失败状态通过 `onLeaf` 回调上报。
+
+<a id="priority-example"></a>
+### 按优先级调度任务
+
+紧急任务需要抢占运行中的分支时，可以使用 `priority` 节点。将下面的节点放到树的 `root` 字段中。宿主提供 `acknowledge` 动作，并更新黑板上的 `urgent` 标记。
+
+```json
+{
+  "type": "priority",
+  "maxConcurrent": 1,
+  "children": [
+    {
+      "type": "task",
+      "priority": 100,
+      "when": [{ "check": "blackboard.equals", "args": { "key": "urgent", "value": true } }],
+      "child": { "type": "action", "action": "acknowledge" }
+    },
+    {
+      "type": "task",
+      "priority": 0,
+      "child": { "type": "wait-event", "eventType": "ready", "timeoutMs": 30000 }
+    }
+  ]
+}
+```
+
+`urgent` 初始为假时，第二个任务等待 `ready` 事件。将标记设为真后，第一个任务在下一次 tick 获得执行名额。动作完成后，等待节点按原游标和截止时间恢复。本轮调度中，标记持续为真不会重复触发该动作。
+
+`children` 必须是非空的 `task` 数组。每个任务需要一个安全整数 `priority` 和一个 `child`。可选的 `when` 包含一个或多个谓词，每个谓词提供 `check` 和可选的 `args`。`maxConcurrent` 的取值范围是 1 到任务数，默认为 1。为任务设置 `interruptible: false`，可使其在启动后保留执行名额。同分排序、完成条件和宿主中断规则见[行为树子系统](../../../docs/subsystems/behavior-tree.zh.md)。
 
 -----
 
@@ -59,14 +89,18 @@ const result = runner.tick() // { status: 'running' | 'success' | 'failure', vis
 
 ### 设计概念
 
-`TreeRunner` 每次 `tick()` 从 `root` 同步求值 11 种节点类型（`sequence`、`selector`、`parallel`、`inverter`、`cooldown`、`schedule`、`condition`、`action`、`decision`、`wait-event`、`set`）。耗时较长的 `action` 与 `decision` 叶子节点通过 `TreeHost.startAction` / `TreeHost.startDecision` 发起异步操作，将不透明句柄保存在按路径索引的 `states` 映射中，并在后续 tick 中通过 `TreeHost.handleStatus` 轮询进度。`schedule`、`cooldown` 与 `wait-event` 节点会调用 `noteWake`，使 `TickResult.wakeAt` 精确返回最早的时间驱动状态变更点，避免忙轮询。`action` 参数中的 `{ "$blackboard": "key" }` 占位符会从持久化的 `blackboard`（黑板）映射展开（该映射在 `replaceTree` 后保留，而运行中节点状态与冷却时间会清空），`store` 字段则把结算结果写回 `blackboard`。`edit.ts` 基于 `root/<index>/...` 路径执行不可变更新并递增 `tree.version`，语义校验交由 `validateTreeDefinition` 完成。
+`TreeRunner` 每次 tick 从 `root` 同步求值，按节点路径记录组合节点的进度和异步句柄。宿主启动动作与决策，通过 `handleStatus` 报告进度，还可实现 `interruptHandle` 来控制挂起或移除节点时如何处理未完成的工作。
+
+`TreeRunner.checkpoint()` 会将树身份、定义签名、本地黑板、组合节点进度、事件等待和冷却截止时间保存为 JSON 安全数据。`restore()` 要求树 id、版本和定义签名一致。进程内的动作和决策句柄不会写入检查点，因为运行时会保护账本中的未结意图，而不序列化不透明句柄。已确认成功的句柄结果可以作为值保存，干净检查点恢复后不会重放已完成的叶子节点。失败或取消的句柄会交由替代运行时重新评估。
+
+`TickResult.wakeAt` 报告时段边界、冷却结束、事件超时或任务名额释放所请求的最早唤醒时间。`action` 从共享黑板读取 `{ "$blackboard": "key" }` 参数。带有 `store` 的叶子节点成功后会将输出写回黑板。
 
 ### 源码映射
 
 | 文件 | 职责 |
 |---|---|
 | [`src/index.ts`](src/index.ts) | 公共入口，重导出节点定义、条件注册表、时段调度、编辑、校验与执行器 |
-| [`src/definition.ts`](src/definition.ts) | `TREE_FORMAT`（`game-agent.tree/v1`）、11 种 `NODE_TYPES`、`TreeDefinition`、`ROOT_PATH`、`childPath` 与 `childrenOf` |
+| [`src/definition.ts`](src/definition.ts) | `TREE_FORMAT`（`game-agent.tree/v1`）、`NODE_TYPES`、`TreeDefinition`、`PriorityNode`、`TaskNode`、`ROOT_PATH`、`childPath` 与 `childrenOf` |
 | [`src/validate.ts`](src/validate.ts) | `validateTreeDefinition`、`TreeCatalogs` 及带节点路径的 `TreeProblem` 诊断信息 |
 | [`src/conditions.ts`](src/conditions.ts) | `ConditionRegistry` 及内置 `always`、`blackboard.{exists,equals,atLeast,atLeastKey}` 断言 |
 | [`src/schedule.ts`](src/schedule.ts) | 固定 UTC 偏移的 `isWithinWindows` 与 `nextWindowBoundary` 计算（支持跨午夜窗口） |
@@ -111,6 +145,7 @@ const result = runner.tick() // { status: 'running' | 'success' | 'failure', vis
 
 - **仅支持固定 UTC 偏移**：`schedule.ts` 仅接受 `±840` 范围内的整数 `utcOffsetMinutes`（见 `validate.ts`），不支持 IANA 时区数据库或夏令时切换规则。
 - **换树会清空运行时状态**：调用 `TreeRunner.replaceTree()` 会保留 `blackboard` 条目，但因为节点路径（`root/0/...`）可能变化，会清空进行中的节点状态与有效 `cooldown` 计时器；已发出的指令仍由意图账本（`IntentLedger`）跟踪。
+- **进程内句柄**：检查点会恢复确定性的节点状态，但进程退出时仍在运行的动作或决策句柄无法作为对象恢复。运行时会把对应未结意图留在账本中并对账，不会盲目重放。
 - **单键 `$blackboard` 引用**：`resolveArgs` 仅在对象只包含唯一键 `"$blackboard"` 时展开引用；若该键尚未写入，则抛出 `MISSING_BLACKBOARD_KEY` 并使当前叶子节点失败。
 - **编辑函数不做语义校验**：`edit.ts` 中的 `replaceNode`、`insertChild` 与 `removeNode` 仅递增 `version`，不运行 `validateTreeDefinition`；调用方必须在发布或执行前显式校验。
 

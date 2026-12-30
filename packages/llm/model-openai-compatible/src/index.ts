@@ -23,15 +23,18 @@ interface WireToolCall {
 
 const ERROR_BODY_LIMIT = 300
 
-function numberOr(value: JsonValue | undefined, fallback: number): number {
-  return typeof value === 'number' && Number.isFinite(value) ? value : fallback
+function tokenCount(value: JsonValue | undefined): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
 
 function parseUsage(raw: JsonValue | undefined): ModelUsage | undefined {
   if (!isJsonObject(raw)) return undefined
   const details = raw['prompt_tokens_details']
-  const cached = isJsonObject(details) ? numberOr(details['cached_tokens'], 0) : numberOr(raw['prompt_cache_hit_tokens'], 0)
-  return { inputTokens: numberOr(raw['prompt_tokens'], 0), outputTokens: numberOr(raw['completion_tokens'], 0), cachedInputTokens: cached }
+  const cached = (isJsonObject(details) ? details['cached_tokens'] : undefined) ?? raw['prompt_cache_hit_tokens'] ?? 0
+  const inputTokens = raw['prompt_tokens']
+  const outputTokens = raw['completion_tokens']
+  if (!tokenCount(inputTokens) || !tokenCount(outputTokens) || !tokenCount(cached) || cached > inputTokens) return undefined
+  return { inputTokens, outputTokens, cachedInputTokens: cached }
 }
 
 /** Model adapter for OpenAI-compatible endpoints. */
@@ -67,7 +70,9 @@ export class OpenAiCompatibleModelAdapter implements ModelAdapter {
       signal,
     })
     if (!response.ok) {
-      const detail = (await response.text()).slice(0, ERROR_BODY_LIMIT)
+      const message = await response.text()
+      const key = this.config.apiKey
+      const detail = (key ? message.replaceAll(key, '[redacted]') : message).slice(0, ERROR_BODY_LIMIT)
       throw new GameAgentError(`Model request failed with status ${response.status}: ${detail}`, 'MODEL_HTTP_ERROR')
     }
     const payload = (await response.json()) as JsonValue
@@ -81,9 +86,9 @@ export class OpenAiCompatibleModelAdapter implements ModelAdapter {
     const wireCalls = Array.isArray(message['tool_calls']) ? (message['tool_calls'] as WireToolCall[]) : []
     for (const call of wireCalls) {
       const name = typeof call.function?.name === 'string' ? call.function.name : ''
-      const raw = typeof call.function?.arguments === 'string' ? call.function.arguments : '{}'
+      const raw = typeof call.function?.arguments === 'string' ? call.function.arguments : ''
       try {
-        const parsed = JSON.parse(raw === '' ? '{}' : raw) as JsonValue
+        const parsed = JSON.parse(raw) as JsonValue
         if (isJsonObject(parsed)) toolCalls.push({ name, arguments: parsed })
         else malformedCalls.push({ name, raw })
       } catch {

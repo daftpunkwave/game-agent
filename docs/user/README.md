@@ -63,7 +63,7 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 | Config field | Required | Role |
 |---|---|---|
 | `agentId` | yes | Unique identifier for the running agent instance |
-| `tree` | yes | Behavior tree JSON path resolved relative to the config file |
+| `tree` | unless using `fleet` | Behavior tree JSON path resolved relative to the config file |
 | `visibility` | yes | `VisibilityPolicy` JSON path resolved relative to the config file |
 | `game.url` | yes | Streamable-HTTP MCP server endpoint URL |
 | `game.snapshotTool` | yes | MCP tool name returning the raw game snapshot |
@@ -71,6 +71,11 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 | `game.callTimeoutMs` / `canPauseGameTime` | no | Tool call timeout (default `120000` ms) and pause capability (default `false`) |
 | `model` | no | `{ baseUrl, model, apiKeyEnv }`; reads the API key exclusively from `process.env[apiKeyEnv]` |
 | `gameRules` / `persona` | no | Game rule prompt text and agent persona string |
+| `world` / `profile` | no | Visible fact lifetimes, memory and event invalidation rules, plus structured character preferences |
+| `goals` / `members` | no | Ordered task steps, dependencies and role assignments for the running NPC |
+| `decisionBudget` / `quota.spending` | no | Model call, token and estimated cost limits, plus a daily and cumulative game currency budget |
+| `fleet` | no | `{ file, account, pollMs? }` monitors a local Fleet document for the assigned tree, profile and control state |
+| `checkpoint` | no | Private recovery file relative to this config. Use a separate path for each game account. See the [CLI configuration](../../apps/cli/README.md) for storage and ownership limits |
 | `quota` / `jitter` | no | Daily quotas (default `{ dailyTotal: 1000 }`) and outbound delay window (default `300`-`2500` ms) |
 | `trace` | no | Optional JSON Lines output path resolved relative to the config file |
 

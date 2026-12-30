@@ -7,6 +7,9 @@ import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import type { JsonObject } from '@game-agent/contracts'
 
+export { firstTraceDifference, replayTrace, type ReplayStep } from './replay.ts'
+export * from './evaluation.ts'
+
 /** Coarse classification used by monitors and filters. */
 export type TraceCategory = 'tick' | 'intent' | 'settlement' | 'ingress' | 'decision' | 'operator' | 'fault'
 

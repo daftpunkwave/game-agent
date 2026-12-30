@@ -17,8 +17,15 @@ export async function loadFleetDocument(path: string): Promise<FleetDocument> {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return emptyFleet()
     throw error
   }
-  const parsed = JSON.parse(text) as Partial<FleetDocument>
-  if (parsed.format !== FLEET_FORMAT) throw new GameAgentError(`${path} is not a ${FLEET_FORMAT} document`, 'INVALID_FLEET_FILE')
+  const invalid = () => new GameAgentError(`${path} is not a ${FLEET_FORMAT} document`, 'INVALID_FLEET_FILE')
+  let parsed: Partial<FleetDocument>
+  try {
+    parsed = JSON.parse(text) as Partial<FleetDocument>
+  } catch {
+    throw invalid()
+  }
+  if (parsed?.format !== FLEET_FORMAT || [parsed.agents, parsed.templates, parsed.audit].some(items => items !== undefined && !Array.isArray(items)) ||
+      (parsed.rollouts !== undefined && (!parsed.rollouts || typeof parsed.rollouts !== 'object' || Array.isArray(parsed.rollouts)))) throw invalid()
   return { ...emptyFleet(), ...parsed } as FleetDocument
 }
 

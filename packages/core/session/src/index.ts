@@ -294,7 +294,7 @@ function createAppendEvent(snapshot: ReturnType<typeof snapshotAppend>, seq: Ses
 }
 
 /**
- * An event-sourced session: an append-only log of {@link SessionEvent}s.
+ * An event-sourced session with a full append-only log by default.
  *
  * Plain class (not a Service) — create live instances via
  * `ctx.sessions.create()` and detached instances via {@link create}.
@@ -303,6 +303,13 @@ function createAppendEvent(snapshot: ReturnType<typeof snapshotAppend>, seq: Ses
  */
 export class Session {
   private log: SessionEvent[] = []
+  private baseSeq = SessionLogOffset(0)
+  private window: {
+    limit: number
+    ends: SessionLogOffset[]
+    turn: number | undefined
+    system: SessionEvent<'system/message'> | undefined
+  } | undefined
   private batchPublication: SessionEvent | undefined
   /** Single incremental owner of surface acceptance and projection state. */
   private readonly surfaceManager: SurfaceManager
@@ -412,7 +419,7 @@ export class Session {
     header?: SessionHeader,
     mode: SessionSeedMode = 'snapshot',
     suppliedInheritedEventCount?: SessionLogOffset,
-    projections: readonly SessionMessageProjection[] = [],
+    private readonly projections: readonly SessionMessageProjection[] = [],
   ) {
     this.surfaceManager = new SurfaceManager(this.log, SessionLogOffset(0), projections)
     const checked = checkSessionLog(id, header, seed, suppliedInheritedEventCount, mode, this.log, this.surfaceManager)
@@ -442,7 +449,7 @@ export class Session {
    * @returns the accepted event, or undefined when the log does not contain it.
    */
   eventAt(seq: SessionSeq): SessionEvent | undefined {
-    return this.log[seq]
+    return this.log[seq - this.baseSeq]
   }
 
   /**
@@ -459,11 +466,11 @@ export class Session {
     fromSeq: SessionLogOffset = SessionLogOffset(0),
     toSeqExclusive: SessionLogOffset = this.seq,
   ): readonly SessionEvent[] {
-    if (fromSeq === 0 && toSeqExclusive === this.log.length) {
+    if (fromSeq <= this.baseSeq && toSeqExclusive === this.seq) {
       this.eventsSnapshot ??= Object.freeze([...this.log])
       return this.eventsSnapshot
     }
-    return Object.freeze(this.log.slice(fromSeq, toSeqExclusive))
+    return Object.freeze(this.log.slice(Math.max(0, fromSeq - this.baseSeq), Math.max(0, toSeqExclusive - this.baseSeq)))
   }
 
   /**
@@ -483,12 +490,92 @@ export class Session {
    * @returns true when the event belongs to this Session rather than its parent.
    */
   isOwnSeq(seq: SessionSeq): boolean {
-    return seq >= this.inheritedEventCount && seq < this.seq
+    return seq >= this.baseSeq && seq >= this.inheritedEventCount && seq < this.seq
   }
 
-  /** The next event's sequence number — always the log length (the `seq = log.length` contiguity contract). */
+  /** The next event's absolute sequence number, including any retired memory-only turns. */
   get seq(): SessionLogOffset {
-    return SessionLogOffset(this.log.length)
+    return SessionLogOffset(this.baseSeq + this.log.length)
+  }
+
+  /** Number of closed turns retained by this ephemeral session, or undefined for a full log. */
+  get retainedTurns(): number | undefined {
+    return this.window?.limit
+  }
+
+  /**
+   * Opt a fresh, store-owned memory session into bounded, independent turns.
+   * @param limit - positive number of complete turns to keep alongside the active turn.
+   * @throws if the session already has history, persistence or message projections.
+   */
+  enableTurnWindow(limit: number): void {
+    if (!Number.isSafeInteger(limit) || limit < 1) throw new RangeError('retainedTurns must be a positive safe integer')
+    const entry = this.publicationEntry()
+    if (!entry || this.seq !== 0 || this.header.isSeeded || this.header.parentSession !== undefined
+      || this.header.origin !== undefined || this.window !== undefined) {
+      throw new Error('a turn window requires a fresh live session')
+    }
+    if (entry.emitCtx.get('sessionPersistence') !== undefined || this.projections.length > 0) {
+      throw new Error('a turn window does not support persistence or message projections')
+    }
+    this.window = { limit, ends: [], turn: undefined, system: undefined }
+  }
+
+  /** Validate the new boundaries before commit, then retire whole turns after publication. */
+  private prepareTurnWindow(events: readonly SessionEvent[]): (() => void) | undefined {
+    const window = this.window
+    if (!window) return
+    if (this.projections.length > 0) throw new Error('a turn window does not support message projections')
+    let turn = window.turn
+    let start = window.ends.at(-1) ?? this.baseSeq
+    let system = window.system
+    const ends: SessionLogOffset[] = []
+    for (const event of events) {
+      if (event.surfaceOp !== undefined && event.surfaceOp !== 'append') {
+        throw new Error('a turn window does not support surface replacement')
+      }
+      if (event.sourceEventSeqs?.some(seq => seq < start)
+        || (event.type === 'developer/message' && event.data.headerSeq !== undefined && event.data.headerSeq < start)) {
+        throw new Error('a turn window cannot reference an earlier turn')
+      }
+      if (event.type === 'system/message') {
+        if (system !== undefined) throw new Error('a turn window requires fixed system instructions')
+        system = event
+      } else if (event.type === 'turn/start') {
+        if (turn !== undefined) throw new Error('a turn window cannot overlap turns')
+        turn = event.data.turn
+      } else if (event.type === 'turn/end') {
+        if (turn !== event.data.turn) throw new Error('a turn window must close the active turn')
+        turn = undefined
+        start = SessionLogOffset(event.seq + 1)
+        ends.push(start)
+      }
+    }
+    if (ends.length === 0 && turn === window.turn && system === window.system) return
+    return () => {
+      window.turn = turn
+      window.system = system
+      for (const end of ends) window.ends.push(end)
+      const count = window.ends.length - window.limit
+      if (count <= 0) return
+      // oxlint-disable-next-line typescript/no-non-null-assertion -- count is positive and below the number of closed turns.
+      const base = window.ends.splice(0, count).at(-1)!
+      // Route metadata changes infrequently. Keep its latest value, but
+      // rebuild headers, tool declarations and messages from retained turns.
+      this.requestContext()
+      const retained = this.log.slice(base - this.baseSeq)
+      this.surfaceManager.retainSuffix(retained, base)
+      this.log = retained
+      this.baseSeq = base
+      this.eventsSnapshot = undefined
+      this.headerFold = undefined
+      this.headerFoldSeq = 0
+      this.contextFoldSeq = this.log.length
+      this.toolHistoryProjection = new ToolHistoryProjection()
+      this.toolHistorySeq = 0
+      this.derived = system && system.seq < base && system.data.message.content.length > 0 ? [system.data.message] : []
+      this.derivedNodes = 0
+    }
   }
 
   /** Current event while synchronously notifying a batch's observers. */
@@ -564,7 +651,7 @@ export class Session {
     const snapshot = snapshotAppend(type, data, opts[0], `session event "${type}"`)
     // Payload getters can detach the Session while the snapshots are read.
     const entry = this.publicationEntry()
-    const event = createAppendEvent(snapshot, SessionSeq(this.log.length))
+    const event = createAppendEvent(snapshot, SessionSeq(this.seq))
     this.commit(event, entry)
     return event
   }
@@ -586,8 +673,9 @@ export class Session {
     })
     // Payload getters may append to or detach the Session.
     const entry = this.publicationEntry()
-    const startSeq = this.log.length
+    const startSeq = this.seq
     const events = snapshots.map((snapshot, index) => createAppendEvent(snapshot, SessionSeq(startSeq + index)))
+    const advanceWindow = this.prepareTurnWindow(events)
     const acceptSurface = this.surfaceManager.prepareBatch(events)
     if (entry !== undefined) entry.appending = true
     try {
@@ -612,6 +700,7 @@ export class Session {
         if (entry.detachRequested) entry.detach()
       }
     }
+    advanceWindow?.()
     return events
   }
 
@@ -634,7 +723,7 @@ export class Session {
     const entry = this.publicationEntry()
     const record: unknown = deepFreeze({
       type,
-      seq: SessionSeq(this.log.length),
+      seq: SessionSeq(this.seq),
       time: Date.now(),
       data: dataSnapshot,
       ignorable: true,
@@ -669,6 +758,7 @@ export class Session {
    * @param entry - the attachment read before the candidate was built.
    */
   private commit(event: SessionEvent, entry: SessionEntry | undefined): void {
+    const advanceWindow = this.window && this.prepareTurnWindow([event])
     this.surfaceManager.validateNext(event)
 
     if (entry !== undefined) entry.appending = true
@@ -688,6 +778,7 @@ export class Session {
         if (entry.detachRequested && entry.announcement !== 'dispatching') entry.detach()
       }
     }
+    advanceWindow?.()
   }
 
   /** Cached fold of the request-header events — see {@link requestHeader}. */
@@ -735,7 +826,7 @@ export class Session {
   }
 
   /** Cached historical tool definitions and updates for request projection. */
-  private readonly toolHistoryProjection = new ToolHistoryProjection()
+  private toolHistoryProjection = new ToolHistoryProjection()
   /** Index of the next committed event not yet consumed by the tool-history fold. */
   private toolHistorySeq = 0
 
@@ -760,7 +851,8 @@ export class Session {
   /**
    * Derive the LLM message history by walking the ordered sequences of
    * message-producing events maintained by `surfaceOp` markers. The
-   * surface is the single source of derived history: every message-producing
+   * surface contains the retained history. A memory window keeps the fixed
+   * system message as a prefix once its original turn expires. Every message-producing
    * append records its `surfaceOp`, so a raw event with no marker (a chunk, a
    * turn boundary) is correctly absent, and a compaction `replace` deletes the
    * shadowed nodes from the derivation. The projection rules are
@@ -785,10 +877,9 @@ export class Session {
       this.derivedGeneration = generation
     }
     for (const seq of nodes.slice(this.derivedNodes)) {
-      // Surface sequences are built from this.log — seq is always a valid
-      // index by construction. The non-null assertion expresses that invariant.
+      // Surface sequences are absolute, even when the retained log starts later.
       // oxlint-disable-next-line typescript/no-non-null-assertion
-      const msg = this.deriveEventMessage(this.log[seq]!)
+      const msg = this.deriveEventMessage(this.log[seq - this.baseSeq]!)
       // A surface node is one of the five message-producing types, but an
       // empty-content assistant/message (a max-tokens step that hosts only
       // usage) derives to null and must not enter the transcript.
@@ -981,6 +1072,7 @@ export class SessionStore extends Service {
     // preparation. Only one exact same-id transaction can publish.
     if (this.store.has(id)) throw new Error(`session "${id}" already exists`)
     if (attachments.get(session) != null) throw new Error(`session "${id}" is already attached to a store`)
+    if (session.retainedTurns !== undefined) throw new Error('cannot reattach a memory-only turn window')
     const entry: SessionEntry = {
       id,
       session,
@@ -1151,6 +1243,9 @@ export class SessionStore extends Service {
       throw new SessionForkError(`session "${childSessionId}" already exists`, 'SESSION_ALREADY_EXISTS')
     }
     const liveSource = this._resolveForkSource(source)
+    if (liveSource.retainedTurns !== undefined) {
+      throw new SessionForkError('cannot fork a memory-only turn window', 'INVALID_BOUNDARY')
+    }
     // oxlint-disable-next-line typescript/no-deprecated -- Existing fork snapshot read; migration deferred.
     const events = liveSource.snapshotEvents()
     const resolved = this._forkBoundary(liveSource.id, events, boundary)

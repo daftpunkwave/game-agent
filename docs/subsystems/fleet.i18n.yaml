@@ -6,8 +6,11 @@
   en: 2fea70111d88d681
   zh: 3ad4b0f6f38d201c
 /fleet-subsystem/data-model-model-ts:
-  en: c744860456974cbf
-  zh: a1f8c69a2ed06365
+  en: f85403ebe8df9cd2
+  zh: 6356f351eca64a62
 /fleet-subsystem/operator-operations-fleet-ts-storage-ts:
-  en: 0de231630b3757e0
-  zh: 5f596b5a9235cb11
+  en: 47edae19f03db857
+  zh: ab041af20aea6556
+/fleet-subsystem/confirm-a-local-handoff:
+  en: 471d35216aa13151
+  zh: 4fba3b78ea1cf7ed
