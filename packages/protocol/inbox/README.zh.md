@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@game-agent/inbox` 将单个 agent（智能体）经过处理后的 `AgentEvent` 记录保存在单调递增游标（cursor）之后，使行为树（behavior tree）与决策运行时能够断点续读而不重复消费。`IngressGateway` 通过 `EventInbox.append` 写入事件，消费方通过 `readAfter(cursor, limit)` 拉取新事件，并通过 `acknowledge(cursor)` 释放已处理槽位。内存用量受 `capacity` 与 `dedupeWindow` 严格约束，超出容量时会淘汰最早条目并递增 `dropped`。由于本包不包含持久化实现，跨重启恢复需由调用方保存外部日志。
+`@game-agent/inbox` 将单个 agent（智能体）经过处理后的 `AgentEvent` 记录保存在单调递增游标（cursor）之后，使行为树（behavior tree）与决策运行时能够断点续读而不重复消费。`IngressGateway` 通过 `EventInbox.append` 写入事件，消费方通过 `readAfter(cursor, limit)` 拉取新事件，并通过 `acknowledge(cursor)` 释放已处理槽位。内存用量受 `capacity` 与 `dedupeWindow` 严格约束，超出容量时会淘汰最早条目并递增 `dropped`。调用方可以保存 JSON 检查点，重启后从中恢复。
 
 ## 目录
 
@@ -43,6 +43,8 @@ if (batch.length > 0) inbox.acknowledge(batch.at(-1)!.cursor)
 ```
 
 若 `event.eventId` 仍位于 `dedupeWindow` 窗口内，`append` 返回 `undefined` 且不推进 `lastCursor`；当保留条目数超过 `capacity` 时，最早的未确认条目会被移出，`dropped` 计数加 `1`。
+
+将 `inbox.checkpoint()` 保存为 JSON。重启后在新收件箱上调用 `inbox.restore(checkpoint, agentId)`，恢复游标、未确认条目、丢弃计数和最近的事件 ID，包括已确认事件的 ID。恢复时若调低 `capacity`，较早的超额条目会被丢弃并计入 `dropped`。恢复的 ID 历史受当前 `dedupeWindow` 限制。
 
 -----
 
@@ -92,7 +94,7 @@ if (batch.length > 0) inbox.acknowledge(batch.at(-1)!.cursor)
 
 当前限制来源于刻意精简的纯内存环形缓冲区设计。
 
-- **仅存于内存**：`EventInbox` 不提供内置持久化；进程重启后 `lastCursor`、缓冲条目、`dropped` 计数与 `dedupeWindow` 状态均会重置。
+- **本地连续性**。检查点保留本地事件窗口。上游事件流出现缺口时，需由宿主处理。
 - **有界去重窗口**：当新增唯一事件数超过 `dedupeWindow` 后，最早的 `eventId` 会从 `recentIdSet` 中淘汰，极晚到达的重复事件可能被再次收录。
 - **超容直接丢弃旧条目**：当未确认条目超出 `capacity` 时，`append` 会静默淘汰头部最早条目（`entries.shift()`），仅通过递增 `inbox.dropped` 反映溢出。
 

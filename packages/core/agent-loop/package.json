@@ -11,6 +11,11 @@
       "types": "./lib/index.d.ts",
       "default": "./lib/index.js"
     },
+    "./proposals": {
+      "@game-agent/source": "./src/proposals.ts",
+      "types": "./lib/proposals.d.ts",
+      "default": "./lib/proposals.js"
+    },
     "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json"
   },

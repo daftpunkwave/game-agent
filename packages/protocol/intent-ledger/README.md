@@ -45,6 +45,14 @@ const match = ledger.settleFromEvent(rawEvent) // { kind: 'settled' | 'duplicate
 
 Invalid intent IDs or forbidden transitions throw `GameAgentError` with `DUPLICATE_INTENT`, `UNKNOWN_INTENT`, or `ILLEGAL_TRANSITION`. `settleFromEvent` ignores events without both `correlationId` and `settlement`, returning `{ kind: 'external' }` instead of throwing.
 
+### Restore command state
+
+If a receipt reuses a retained `correlationId` for the same agent, the ledger keeps the original binding and marks the new intent `in-doubt`. Late events can match only the original intent. Resolve the new one with evidence specific to that intent.
+
+Save `ledger.checkpoint()` as JSON. Call `ledger.restore(checkpoint, agentId)` on a fresh ledger before loading the action catalog. A `recorded` command closes as `rejected`. A `sent` command without a receipt becomes `in-doubt`. The checkpoint also treats an intent staged by `prepareSend` as sent. Recovery never replays commands.
+
+`open()` and `collectOverdue()` visit only unresolved intents. Set `terminalCapacity` to change the default limit of 1,000 retained completions. The lifetime `recordedCount` lets `scopedId` distinguish new intents after restart even when the host restarts its ID sequence.
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -57,7 +65,7 @@ This section explains how the package realizes the behavior above; the observabl
 
 ### Design concept
 
-`IntentLedger` enforces an explicit transition table across nine states (`recorded`, `sent`, `accepted`, `overdue`, `succeeded`, `failed`, `rejected`, `in-doubt`, `unknown`), treating `succeeded`, `failed`, `rejected`, and `unknown` as terminal (`IntentLedger.isTerminal`). When `applyReceipt` handles an `accepted` receipt, it indexes `correlationId -> intentId` and computes `deadline` as `expectedSettleAt + max(graceMs, expectedDuration * graceRatio)` (or `now + defaultSettleMs` if `expectedSettleAt` is absent). `collectOverdue()` transitions expired `accepted` entries to `overdue` so the runtime can call `TransportAdapter.queryCommand` and pass the result to `resolveReconciliation`. If `pending` returns during reconciliation of an `in-doubt` entry, `resolveReconciliation` moves it to `unknown` because `in-doubt` has no `accepted` baseline. Every transition appends a timestamped record to `entry.history`.
+`IntentLedger` enforces an explicit transition table across nine states (`recorded`, `sent`, `accepted`, `overdue`, `succeeded`, `failed`, `rejected`, `in-doubt`, `unknown`), treating `succeeded`, `failed`, `rejected`, and `unknown` as terminal (`IntentLedger.isTerminal`). When `applyReceipt` handles an `accepted` receipt, it indexes `(agentId, correlationId) -> intentId` and computes `deadline` as `expectedSettleAt + max(graceMs, expectedDuration * graceRatio)` (or `now + defaultSettleMs` if `expectedSettleAt` is absent). `collectOverdue()` transitions expired `accepted` entries to `overdue` so the runtime can call `TransportAdapter.queryCommand` and pass the result to `resolveReconciliation`. If `pending` returns during reconciliation of an `in-doubt` entry, `resolveReconciliation` moves it to `unknown` because `in-doubt` has no `accepted` baseline. `entry.history` retains the first acceptance and the latest overdue cycle that returned to waiting. `pendingChecks` counts all queries that returned `pending`. Loading older checkpoints also compacts repeated cycles.
 
 ### Source map
 
@@ -91,11 +99,11 @@ This package has no direct KV Cache impact; keeping transient `accepted`/`overdu
 <a id="known-limitations-and-deferred-work"></a>
 ## Known Limitations and Deferred Work
 
-Current constraints follow the strict in-memory single-ledger model.
+The host owns checkpoint storage and command status queries.
 
-- **In-memory storage only**: `IntentLedger` holds all `entries` and `byCorrelation` mappings in memory without built-in persistence or pruning of terminal `LedgerEntry` records across long sessions.
+- **Bounded history**. When a terminal entry expires, the ledger also forgets its correlation. A later matching event then counts as external.
 - **Strict correlation-ID matching**: `settleFromEvent` matches only when both `event.correlationId` and `event.settlement` are present and `correlationId` was registered by an `accepted` receipt; an `in-doubt` command without a receipt cannot settle from events alone and relies on `resolveReconciliation`.
-- **Reconciling `in-doubt` as `pending`**: Calling `resolveReconciliation(id, { kind: 'pending' })` on any state other than `overdue` (such as `in-doubt`) transitions the entry to `unknown` (`IntentLedger` line 172).
+- **Reconciling `in-doubt` as `pending`**: Calling `resolveReconciliation(id, { kind: 'pending' })` on any state other than `overdue` (such as `in-doubt`) transitions the entry to `unknown`.
 
 <a id="dev-note"></a>
 ### Dev Note

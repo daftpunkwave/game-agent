@@ -83,15 +83,15 @@ function say(state: AccountState, channel: ChatChannel, text: string, ctx: Comma
   if (trimmed === '') return { kind: 'rejected', reason: 'text must not be empty' }
   if (trimmed.length > ctx.rules.maxChatLength) return { kind: 'rejected', reason: `text is longer than ${ctx.rules.maxChatLength} characters` }
   if (channel === 'alliance' && state.profile.alliance === undefined) return { kind: 'rejected', reason: 'the account is not in an alliance' }
-  const speaker = state.profile.accountId
-  const recipients = ctx.accountsInChannel(channel, speaker)
+  const { accountId: sender, displayName: speaker, speakerRef } = state.profile
+  const recipients = ctx.accountsInChannel(channel, sender)
   const at = ctx.now()
   for (const accountId of recipients) {
     ctx.emit(accountId, {
       type: 'chat.message',
       at,
-      fields: { channel, speaker: state.profile.displayName },
-      playerText: [{ speaker: state.profile.displayName, channel, text: trimmed }],
+      fields: { channel, speaker },
+      playerText: [{ speaker, channel, text: trimmed, ...(speakerRef === undefined ? {} : { speakerRef }) }],
     })
   }
   return { kind: 'completed', outcome: { delivered: recipients.length } }

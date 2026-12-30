@@ -21,17 +21,20 @@
   en: ca5ae9108f13a475
   zh: a7d36805413b1722
 /game-agent-behavior-tree/use-this-package/entry-point:
-  en: 7e134effdb6818b8
-  zh: 13c95666061da492
+  en: 7582c5768522f80b
+  zh: 7a5fafcbe4da04f7
+/game-agent-behavior-tree/use-this-package/prioritize-tasks:
+  en: 151ba581b405e751
+  zh: 3bb36a831bce5cce
 /game-agent-behavior-tree/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: ef16c45879a68d62
 /game-agent-behavior-tree/understand-the-implementation/design-concept:
-  en: 5ca9886b3e68e10b
-  zh: 8aeb98834189bdbf
+  en: d54b5f421fd8801f
+  zh: 6bce29fca1ec5775
 /game-agent-behavior-tree/understand-the-implementation/source-map:
-  en: 525a8f982a773d81
-  zh: 9a411a1ccf436460
+  en: 7f391e19afd8e006
+  zh: 9389529e18069d4b
 /game-agent-behavior-tree/further-exploration:
   en: d2e252cc70c76728
   zh: 2115ea415f7c081b
@@ -51,8 +54,8 @@
   en: c07cebcc85a92e3e
   zh: 2593d2a42a187389
 /game-agent-behavior-tree/known-limitations-and-deferred-work:
-  en: 228d51f30f1855a8
-  zh: 7a5b606f5f578350
+  en: 364cfcc872ef9939
+  zh: 8ab0d5077dfac581
 /game-agent-behavior-tree/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

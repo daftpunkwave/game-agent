@@ -35,6 +35,8 @@ kind: "package-library"
 
 传入 `SimulatedGameOptions` 创建 `SimulatedGameTransport`，通过 `listActions()` 读取动作、通过 `send()` 发送意图，推进注入的时钟后调用 `advance()` 触发到期 `farm.upgraded` 事件；向 `snapshot()` 或 `send()` 传入未注册的 `agentId` 会抛出 `Error`。
 
+动作目录将采集和聊天标为即时完成。升级农场要求可见的 `city.upgrading` 为 `false`，并占用农场升级互斥组。适配器提供配置的升级时长和预期等级变化。游戏通过 `farm.upgraded` 报告实际结果。
+
 ```ts
 import { ManualClock } from '@game-agent/ports'
 import { SimulatedGameTransport } from '@game-agent/transport-simulated'

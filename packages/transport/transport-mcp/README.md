@@ -55,6 +55,10 @@ const actions = await adapter.listActions()
 const snapshot = await adapter.snapshot('farmer')
 ```
 
+`listActions()` reads optional `_meta["game-agent/action"]` from each action tool. The metadata supplies `semantics`, `consumesResources`, and optional `tags`. Older servers can omit it. A tool counts as resource-consuming if either the server or `resourceConsumingTools` marks it. Invalid metadata closes the connection and fails discovery.
+
+Save `exportEventCheckpoint()` with the same account's runtime state. Call `restoreEventCheckpoint(state)` before polling a new connection. The checkpoint contains the opaque JSON cursor and a `gap` flag. A gap survives later pages and restarts until the runtime calls `acknowledgeEventGap()` after refreshing its observations and checking outstanding commands.
+
 See [`src/index.ts`](src/index.ts), [`src/adapter.ts`](src/adapter.ts), and [`src/session.ts`](src/session.ts) for exact configuration types, `McpSessionFactory` injection, and error codes.
 
 -----
@@ -69,11 +73,14 @@ See [`src/index.ts`](src/index.ts), [`src/adapter.ts`](src/adapter.ts), and [`sr
 
 ### Design notes
 
-- **Tool-to-action projection**: `listActions()` filters out `snapshotTool`, `eventsTool`, and `statusTool`, converts remaining tools into `ActionSpec` values, and sets `consumesResources: true` for names listed in `resourceConsumingTools`. It fails during startup if a configured action is not exposed.
+- `listActions()` excludes `snapshotTool`, `eventsTool`, and `statusTool` before converting tools to `ActionSpec` values. A name in `resourceConsumingTools` must match an exposed action or discovery fails with `MCP_RESOURCE_TOOL_NOT_FOUND`.
 - **Idempotent calls**: `send()` places `GameIntent.idempotencyKey` in `_meta["game-agent/idempotencyKey"]`; `honorsIdempotencyKey` is false by default and declares that the server deduplicates the key. The adapter never retries automatically.
-- **Capabilities declaration**: `capabilities` sets `honorsIdempotencyKey` from configuration, `deliversEvents: config.eventsTool !== undefined`, and `canPauseGameTime: config.canPauseGameTime ?? false`.
-- **Receipt normalization**: `send()` checks `structuredContent.receipt` (`'accepted'` requiring string `correlationId`, `'rejected'`, or `'completed'`) and falls back to `isError` (`'rejected'`) or plain text (`'completed'`); `'accepted'` without `correlationId` throws `GameAgentError` (`'MCP_RECEIPT_INVALID'`).
-- **Pull-based events and status**: `poll()` follows `hasMore` for at most `maxPagesPerPoll` pages (default `10`), maps valid `playerText` entries, and updates `eventCursor`. If pages remain, the runtime is woken to step again; `queryCommand()` calls `statusTool` with `{ correlationId }` or returns `{ kind: 'unknown' }`.
+- **Dispatch fencing**: `send()` places an optional `GameIntent.dispatchFence` in `_meta["game-agent/dispatchFence"]`. Set `supportsDispatchFence` only after the game service validates that owner proof against authoritative state. The adapter defaults this capability to false.
+- **Capabilities declaration**: `capabilities` sets `honorsIdempotencyKey` and `supportsDispatchFence` from configuration, `deliversEvents: config.eventsTool !== undefined`, and `canPauseGameTime: config.canPauseGameTime ?? false`.
+- `send()` accepts an explicit `structuredContent.receipt` of `rejected`, `completed`, or `accepted` with a nonblank `correlationId`. A tool error marked `in-doubt` raises `MCP_COMMAND_UNCERTAIN`. An unknown receipt, a missing required ID, or an `isError` flag contradicting `accepted` or `completed` raises `MCP_RECEIPT_INVALID`. Both errors leave the intent `in-doubt` at the egress gateway. For legacy tools without a receipt field, the adapter maps tool errors to rejection and other structured or text responses to completion.
+- `snapshot()` accepts a full view map or an explicit `{ mode, views, removed? }` snapshot. A `patch` can remove top-level fields with `{ view, field }` entries. Malformed explicit snapshots raise `MCP_SNAPSHOT_INVALID`.
+- `poll()` follows `hasMore` for at most `maxPagesPerPoll` pages (default `10`). It delivers retained events even when the server reports a gap. Skipping an invalid event also marks a gap. The cursor advances only after delivery. A failed poll or invalid page leaves that page available for retry. Each valid chat line retains a nonblank `speakerRef` supplied by the server.
+- `canQueryCommand` reflects whether `statusTool` is configured. When configured, `queryCommand()` sends `{ correlationId }`. An explicit `unknown` is a status. A failed or malformed response raises `MCP_STATUS_FAILED` or `MCP_STATUS_INVALID` so the runtime can retry the query.
 
 ### Source map
 
@@ -113,7 +120,7 @@ Current boundaries verified in [`src/adapter.ts`](src/adapter.ts) and [`src/sess
 
 - Commands are never retried automatically, even when `honorsIdempotencyKey` is enabled; the key lets a server safely deduplicate a repeated call if a separate retry policy is added.
 - Event delivery relies strictly on cursor-based `poll()` calls against `eventsTool`; MCP server push notifications are ignored because they carry no durable replay guarantee.
-- `eventCursor` starts as `null` in memory on each adapter instance and is not persisted across process restarts.
+- A fresh adapter starts at `null`. The host owns checkpoint storage. The adapter cannot recover events already discarded by the server.
 
 <a id="dev-note"></a>
 ### Dev Note

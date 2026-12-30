@@ -9,8 +9,8 @@
   en: 5412092d7529d083
   zh: 5412092d7529d083
 /game-agent-agent-runtime/summary:
-  en: 34a6dc0316cfce10
-  zh: 448e1f610ca385af
+  en: 61d02a076b1c7f2f
+  zh: 3864e3f659fdaea3
 /game-agent-agent-runtime/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
@@ -18,11 +18,26 @@
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
 /game-agent-agent-runtime/use-this-package/when-to-use-it:
-  en: 0567172354924020
-  zh: 9bfdc0e8f24bd4f1
+  en: 6fbf567b29e6207b
+  zh: 810329b09c3c0a74
 /game-agent-agent-runtime/use-this-package/entry-point:
-  en: 1da3ee191e81cad0
-  zh: c0fba49e247df02c
+  en: 17857a755b4740b1
+  zh: 5e7c790e54801030
+/game-agent-agent-runtime/use-this-package/share-a-plan-while-keeping-observations-private:
+  en: 2ad38ccd30c56ec4
+  zh: f941621acad93e10
+/game-agent-agent-runtime/use-this-package/distinguish-current-facts-from-memory:
+  en: e3d5e5c5ff029200
+  zh: 519b899602828ead
+/game-agent-agent-runtime/use-this-package/bound-calls-and-recover-after-interruption:
+  en: 39958b147a7281cd
+  zh: da61cee38298c807
+/game-agent-agent-runtime/use-this-package/interrupt-and-resume-tasks:
+  en: 8db8a4dafbfe7f2b
+  zh: c3cde8336693023e
+/game-agent-agent-runtime/use-this-package/track-action-results:
+  en: 23983bfd825178d2
+  zh: 9ad132ae6219ad71
 /game-agent-agent-runtime/understand-the-implementation:
   en: ce3f28a215c621ec
   zh: c88a183049969ee5
@@ -30,20 +45,20 @@
   en: 327605399e0746c9
   zh: 29e06bd7086838a6
 /game-agent-agent-runtime/understand-the-implementation/source-map:
-  en: 9f45f864cc4a5627
-  zh: 558366423c88b9cf
+  en: d872bf38215ddad3
+  zh: 26c4a5a28011dbed
 /game-agent-agent-runtime/further-exploration:
-  en: 0a4b8db68f04c044
-  zh: 85cbce7510055062
+  en: 62eb3a547ceed317
+  zh: 5b1a86e028010e0c
 /game-agent-agent-runtime/model-experience:
-  en: b7abe1a13cdd06a6
-  zh: 151fca2a149aa2da
+  en: 40235b23a460c38c
+  zh: 261c610a653e2ae4
 /game-agent-agent-runtime/model-experience/kv-cache-effect:
   en: ac2b508a5a240534
   zh: f77a9cf87461b813
 /game-agent-agent-runtime/known-limitations-and-deferred-work:
-  en: bfafba6b2063039f
-  zh: 0f326f53cab230bf
+  en: b3fbaf58ee5bf79e
+  zh: 96d39961ed32cf46
 /game-agent-agent-runtime/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

@@ -47,6 +47,8 @@ const decision = new DecisionEngine({ model, gameRules: '...' })
 
 `complete(request, signal)` 返回包含文本回复、已解析 `toolCalls`、格式错误调用列表 `malformedCalls` 及可选 `usage` 的 `ModelResponse`；非 2xx HTTP 状态会附带至多 300 字符响应体片段（`ERROR_BODY_LIMIT`）抛出 `GameAgentError`。
 
+缺失或空的参数串属于格式错误。无参数工具也需传入 `{}`。token 计数不完整、为负或相互矛盾时，用量保持未知。HTTP 错误片段在截断前会遮盖与配置密钥完全相同的字符串。
+
 -----
 
 <a id="understand-the-implementation"></a>

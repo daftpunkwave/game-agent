@@ -21,14 +21,17 @@
   en: ffc16644d37b3c27
   zh: 569ea36300bed134
 /game-agent-intent-ledger/use-this-package/entry-point:
-  en: 35c4553d6dcdf8c6
-  zh: 48da885dc27f815f
+  en: 32f5ce30262fe3a8
+  zh: 096ade72ebcb8a69
+/game-agent-intent-ledger/use-this-package/restore-command-state:
+  en: c24e93a77b4066dc
+  zh: a0249b708bcad726
 /game-agent-intent-ledger/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: ef16c45879a68d62
 /game-agent-intent-ledger/understand-the-implementation/design-concept:
-  en: 74aaa84f66f47b2a
-  zh: 1a337f3028ba0410
+  en: b0f13d56efe3d743
+  zh: b6b90d41508d6fab
 /game-agent-intent-ledger/understand-the-implementation/source-map:
   en: 19770c64c0818589
   zh: 1b23386facb789a2
@@ -42,8 +45,8 @@
   en: 65fa783c0dd6e7b1
   zh: e57a693b49f54c34
 /game-agent-intent-ledger/known-limitations-and-deferred-work:
-  en: 0d2a5da8764cbecf
-  zh: 80102f7a724f6a9a
+  en: 9ebd36a6034db298
+  zh: 7e0886a01621d3e4
 /game-agent-intent-ledger/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

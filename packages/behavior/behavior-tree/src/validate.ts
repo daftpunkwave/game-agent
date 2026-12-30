@@ -3,7 +3,7 @@
  * Contracts: Returns every problem with its node path; a valid result carries the typed definition unchanged.
  * Constraints: Pure function; optional catalogs turn unknown conditions and actions into errors.
  */
-import { isJsonObject, type JsonValue } from '@game-agent/contracts'
+import { isJsonObject, type JsonObject, type JsonValue } from '@game-agent/contracts'
 import { NODE_TYPES, ROOT_PATH, TREE_FORMAT, childPath, type TreeDefinition } from './definition.ts'
 
 /** One validation problem. */
@@ -31,7 +31,7 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
 }
 
-function validateNode(node: JsonValue | undefined, path: string, catalogs: TreeCatalogs, problems: TreeProblem[]): void {
+function validateNode(node: JsonValue | undefined, path: string, catalogs: TreeCatalogs, problems: TreeProblem[], priorityChild = false): void {
   const report = (message: string): void => {
     problems.push({ path, message })
   }
@@ -45,27 +45,59 @@ function validateNode(node: JsonValue | undefined, path: string, catalogs: TreeC
     return
   }
   if (node['name'] !== undefined && typeof node['name'] !== 'string') report('name must be a string')
+  if (priorityChild && type !== 'task') report('priority children must be task nodes')
 
-  const children = (key: 'children'): void => {
-    const list = node[key]
+  const children = (): void => {
+    const list = node['children']
     if (!Array.isArray(list) || list.length === 0) {
       report('children must be a non-empty array')
       return
     }
-    list.forEach((child, index) => validateNode(child, childPath(path, index), catalogs, problems))
+    list.forEach((child, index) => validateNode(child, childPath(path, index), catalogs, problems, type === 'priority'))
   }
   const single = (): void => validateNode(node['child'], childPath(path, 0), catalogs, problems)
+  const condition = (predicate: JsonObject, prefix = ''): void => {
+    const check = predicate['check']
+    if (!isNonEmptyString(check)) report(`${prefix}check must be a non-empty string`)
+    else if (catalogs.conditions !== undefined && !catalogs.conditions.has(check)) report(`${prefix}unknown condition ${check}`)
+    if (predicate['args'] !== undefined && !isJsonObject(predicate['args'])) report(`${prefix}args must be an object`)
+  }
 
   switch (type) {
     case 'sequence':
     case 'selector':
-      children('children')
+      children()
       return
     case 'parallel': {
-      children('children')
+      children()
       const count = Array.isArray(node['children']) ? node['children'].length : 0
       const threshold = node['successThreshold']
       if (!isPositiveInteger(threshold) || threshold > count) report('successThreshold must be an integer between 1 and the number of children')
+      return
+    }
+    case 'priority': {
+      children()
+      const count = Array.isArray(node['children']) ? node['children'].length : 0
+      const limit = node['maxConcurrent']
+      if (limit !== undefined && (!isPositiveInteger(limit) || limit > count)) report('maxConcurrent must be an integer between 1 and the number of children')
+      return
+    }
+    case 'task': {
+      if (!priorityChild) report('task must be a direct child of priority')
+      if (!Number.isSafeInteger(node['priority'])) report('priority must be a safe integer')
+      if (node['interruptible'] !== undefined && typeof node['interruptible'] !== 'boolean') report('interruptible must be a boolean')
+      const when = node['when']
+      if (when !== undefined) {
+        if (!Array.isArray(when) || when.length === 0) report('when must be a non-empty array')
+        else when.forEach((predicate, index) => {
+          if (!isJsonObject(predicate) || Object.keys(predicate).some(key => key !== 'check' && key !== 'args')) {
+            report(`when[${index}] must be a predicate with only check and optional args`)
+            return
+          }
+          condition(predicate, `when[${index}] `)
+        })
+      }
+      single()
       return
     }
     case 'inverter':
@@ -90,9 +122,7 @@ function validateNode(node: JsonValue | undefined, path: string, catalogs: TreeC
       return
     }
     case 'condition':
-      if (!isNonEmptyString(node['check'])) report('check must be a non-empty string')
-      else if (catalogs.conditions !== undefined && !catalogs.conditions.has(node['check'])) report(`unknown condition ${node['check']}`)
-      if (node['args'] !== undefined && !isJsonObject(node['args'])) report('args must be an object')
+      condition(node)
       return
     case 'action':
       if (!isNonEmptyString(node['action'])) report('action must be a non-empty string')

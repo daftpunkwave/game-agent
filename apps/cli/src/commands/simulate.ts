@@ -17,6 +17,7 @@ import { CliError, listOption, numberOption, readJsonFile, requireOption, type O
 export const SIMULATED_VISIBILITY: VisibilityPolicy = {
   views: { city: { fields: [{ path: 'food' }, { path: 'wood' }, { path: 'farmLevel' }, { path: 'upgradeCost' }, { path: 'upgrading' }] } },
   events: { 'farm.upgraded': { fields: [{ path: 'farmLevel' }], tags: ['spending'] } },
+  actionResults: { gather: { fields: [{ path: 'resource' }, { path: 'gained' }] } },
   budget: { maxStringLength: 200, maxArrayItems: 20, maxFieldsPerView: 20 },
 }
 

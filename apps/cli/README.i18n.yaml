@@ -3,26 +3,29 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write apps/cli/README.md
 /game-agent-cli:
-  en: 6289dcdadf668f99
-  zh: 213d2ed21d8df486
+  en: 8417f6f480b6cd58
+  zh: 3f2aef6bf45b81f4
 /game-agent-cli/summary:
   en: 644a2d02d364e1e1
   zh: d0e1edaeeffd3698
 /game-agent-cli/table-of-contents:
-  en: 0b53f25636156dec
-  zh: 64d3b7b077200863
+  en: 620e731a0a80a4c9
+  zh: 259c2767f0c74b0b
 /game-agent-cli/game-subcommands:
-  en: 4ad084ca23a9ca5a
-  zh: 28a26a5a228d7f9f
+  en: 4831d18590f647d3
+  zh: b49c3bd96eda43ed
+/game-agent-cli/replay-one-npc-s-trace:
+  en: 61f50174703c5d2c
+  zh: c5b7da17e90511a7
 /game-agent-cli/run-configuration:
-  en: 267b39478c09df25
-  zh: f776b02288670816
+  en: 1ebf1856f8bd2cf1
+  zh: 2cb35c0cd7d1a2c5
 /game-agent-cli/profile-launcher-mode:
   en: f76280190c44d4d4
   zh: 25c12798f87f305f
 /game-agent-cli/exit-codes-and-diagnostics:
-  en: 0da263655d395e81
-  zh: c637913c566b9139
+  en: 39bdc92388502009
+  zh: bc15ab0dba94c70c
 /game-agent-cli/source-layout:
-  en: 6c94027640344d1d
-  zh: 2960c2d099f8056c
+  en: ef3de478aa17547f
+  zh: c0175af7b967b804

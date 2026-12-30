@@ -17,6 +17,8 @@ export interface McpToolInfo {
   readonly name: string
   readonly description: string
   readonly inputSchema: JsonObjectSchema
+  /** Untrusted tool annotations, separate from the command's argument schema. */
+  readonly meta?: Readonly<Record<string, unknown>>
 }
 
 /** Plain result of one tool call. */
@@ -55,6 +57,7 @@ export const connectMcpSession: McpSessionFactory = async (connection, signal) =
         name: tool.name,
         description: tool.description ?? '',
         inputSchema: tool.inputSchema as unknown as JsonObjectSchema,
+        ...(tool._meta === undefined ? {} : { meta: tool._meta }),
       }))
     },
     async callTool(name, args, timeoutMs, callSignal, meta) {

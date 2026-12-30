@@ -3,11 +3,14 @@
 # After editing either side, update the counterpart and re-record with:
 #   pnpm run verify:translation-pairing --write docs/subsystems/decision.md
 /decision-subsystem:
-  en: 9b58e8673709f7d8
-  zh: a3ebde82197207a2
+  en: 383d5986706437d2
+  zh: 93ba94b7fb1b6345
 /decision-subsystem/design-contracts:
-  en: e7153b2f4a100e10
-  zh: 33ae06ee60a324bb
+  en: 76973ff3469885cb
+  zh: 195a61c01998637d
+/decision-subsystem/from-proposals-to-outcomes:
+  en: c12e6dad8ac40da2
+  zh: 1a862d64d1483f30
 /decision-subsystem/ports:
   en: f8f0f538ebc121b0
   zh: 1d7ed640288a2be3

@@ -20,11 +20,17 @@ function segments(path: string): number[] {
 }
 
 function withChildren(node: NodeDefinition, children: readonly NodeDefinition[]): NodeDefinition {
+  if (node.type === 'priority') {
+    if (!children.every(child => child.type === 'task')) throw new GameAgentError('priority children must be task nodes', 'INVALID_EDIT')
+    return { ...node, children }
+  }
+  if (children.some(child => child.type === 'task')) throw new GameAgentError('task must be a direct child of priority', 'INVALID_EDIT')
   switch (node.type) {
     case 'sequence':
     case 'selector':
     case 'parallel':
       return { ...node, children }
+    case 'task':
     case 'inverter':
     case 'cooldown':
     case 'schedule': {
@@ -65,6 +71,7 @@ export function nodeAt(tree: TreeDefinition, path: string): NodeDefinition {
 
 /** Replace the node at `path`. */
 export function replaceNode(tree: TreeDefinition, path: string, replacement: NodeDefinition): TreeDefinition {
+  if (path === ROOT_PATH && replacement.type === 'task') throw new GameAgentError('task must be a direct child of priority', 'INVALID_EDIT')
   return bump(tree, update(tree.root, segments(path), () => replacement))
 }
 

@@ -5,7 +5,7 @@ import { lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FileLockError, withFileLock, writeFileAtomic } from '../src/index.ts'
+import { FileLockError, holdsFileLease, withFileLease, withFileLock, writeFileAtomic } from '../src/index.ts'
 
 const state = vi.hoisted(() => ({
   afterClaim: undefined as ((claim: string) => Promise<void>) | undefined,
@@ -216,6 +216,40 @@ describe('writeFileAtomic', () => {
 
     await expect(writeFileAtomic(target, 'new', { mode: 0o600 })).rejects.toMatchObject({ code: 'EPERM' })
     expect(state.renameAttempts).toBe(1)
+  })
+})
+
+describe('withFileLease', () => {
+  it('reclaims an exited token holder but leaves an incomplete token untouched', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'state')
+    const lock = `${target}.lock`
+    probeExited()
+    await writeFile(lock, `${EXITED_PID} 1234\n`)
+    await expect(withFileLease(target, async () => {})).rejects.toBeInstanceOf(FileLockError)
+    expect(await readFile(lock, 'utf8')).toBe(`${EXITED_PID} 1234\n`)
+    await writeFile(lock, `${EXITED_PID} ${'1'.repeat(32)}\n`)
+    await withFileLease(target, async lease => {
+      expect(holdsFileLease(target, process.pid, lease.token)).toBe(true)
+      await expect(withFileLock(target, async () => {}, { waitMs: 0 })).rejects.toBeInstanceOf(FileLockError)
+    })
+    expect(await readdir(dir)).toEqual([])
+  })
+
+  it('prevents a successor from entering between an ownership check and its commit', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'state')
+    const commit = vi.fn(async () => 'committed')
+    await withFileLease(target, async lease => {
+      await lease.runIfOwned(async () => {
+        await rm(`${target}.lock`)
+        await expect(withFileLease(target, commit)).rejects.toBeInstanceOf(FileLockError)
+      })
+      await expect(lease.runIfOwned(commit)).resolves.toBeUndefined()
+      expect(commit).not.toHaveBeenCalled()
+    })
+    await expect(withFileLease(target, commit)).resolves.toBe('committed')
+    expect(await readdir(dir)).toEqual([])
   })
 })
 

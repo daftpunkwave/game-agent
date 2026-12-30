@@ -12,6 +12,24 @@ function event(eventId: string): AgentEvent {
 }
 
 describe('EventInbox', () => {
+  it('restores cursor continuity and duplicate suppression independently of retained entries', () => {
+    const inbox = new EventInbox({ capacity: 2, dedupeWindow: 4 })
+    inbox.append(event('acked'))
+    inbox.acknowledge(1)
+    for (const id of ['dropped', 'older', 'latest']) inbox.append(event(id))
+    const snapshot = JSON.parse(JSON.stringify(inbox.checkpoint()))
+    const resumed = new EventInbox({ capacity: 1, dedupeWindow: 4 })
+    expect(() => resumed.restore(snapshot, 'another')).toThrow(/identity/)
+    expect(() => resumed.restore({ ...snapshot, lastCursor: 5 }, 'a1')).toThrow(/entry/)
+    resumed.restore(snapshot, 'a1')
+    snapshot.entries[1].event.fields.hidden = true
+    expect(resumed.readAfter(0)).toEqual([{ cursor: 4, event: event('latest') }])
+    expect(resumed.dropped).toBe(2)
+    for (const id of ['acked', 'dropped', 'older', 'latest']) expect(resumed.append(event(id))).toBeUndefined()
+    expect(resumed.append(event('next'))?.cursor).toBe(5)
+    expect(resumed.append(event('acked'))?.cursor).toBe(6)
+  })
+
   it('returns entries after a cursor and suppresses duplicates', () => {
     const inbox = new EventInbox({ capacity: 10, dedupeWindow: 10 })
     inbox.append(event('e1'))

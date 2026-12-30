@@ -55,6 +55,10 @@ const actions = await adapter.listActions()
 const snapshot = await adapter.snapshot('farmer')
 ```
 
+`listActions()` 读取各动作工具的可选元数据 `_meta["game-agent/action"]`。其中包含 `semantics`、`consumesResources` 和可选的 `tags`。旧版服务端可以省略这份元数据。只要服务端或本地 `resourceConsumingTools` 任一方将动作标记为消耗资源，适配器就会保留该标记。元数据不合法时，适配器会关闭连接，动作发现失败。
+
+将 `exportEventCheckpoint()` 的结果与同一账号的运行时状态一起保存。在新连接开始轮询前调用 `restoreEventCheckpoint(state)`。检查点包含服务端定义的 JSON 游标和 `gap` 标记。继续翻页或重启都会保留缺口标记，直到运行时刷新观测、核对未决指令后调用 `acknowledgeEventGap()`。
+
 完整的配置类型、`McpSessionFactory` 注入点与错误码定义请查阅 [`src/index.ts`](src/index.ts)、[`src/adapter.ts`](src/adapter.ts) 与 [`src/session.ts`](src/session.ts)。
 
 -----
@@ -69,11 +73,14 @@ const snapshot = await adapter.snapshot('farmer')
 
 ### 设计要点
 
-- **工具到动作的投影**：`listActions()` 过滤掉 `snapshotTool`、`eventsTool` 与 `statusTool`，将剩余工具转换为 `ActionSpec`，并为出现在 `resourceConsumingTools` 中的工具标记 `consumesResources: true`。若配置的动作未被服务端公开，启动时会失败。
+- `listActions()` 先排除 `snapshotTool`、`eventsTool` 和 `statusTool`，再将剩余工具转换为 `ActionSpec`。若 `resourceConsumingTools` 中的名称没有对应的公开动作，动作发现会失败并报错 `MCP_RESOURCE_TOOL_NOT_FOUND`。
 - **幂等调用**：`send()` 将 `GameIntent.idempotencyKey` 放入 `_meta["game-agent/idempotencyKey"]`；`honorsIdempotencyKey` 默认是 false，只有服务端会去重时才应开启。适配器不会自动重发指令。
-- **能力声明**：`capabilities` 根据配置设置 `honorsIdempotencyKey`，`deliversEvents: config.eventsTool !== undefined` 以及 `canPauseGameTime: config.canPauseGameTime ?? false`。
-- **回执归一化**：`send()` 优先解析 `structuredContent.receipt`（`'accepted'` 必须附带字符串 `correlationId`，其余为 `'rejected'` 或 `'completed'`），否则按 `isError` 回退为 `'rejected'` 或以纯文本作为 `'completed'`；`'accepted'` 缺少 `correlationId` 时抛出 `GameAgentError`（`'MCP_RECEIPT_INVALID'`）。
-- **拉取式事件与状态查询**：`poll()` 最多按 `maxPagesPerPoll`（默认 `10`）页数读取 `hasMore`，映射有效的 `playerText` 条目并更新 `eventCursor`。若仍有后续页，runtime 会被唤醒并再次执行；`queryCommand()` 调用 `statusTool`（传入 `{ correlationId }`），未配置或非对象结果时返回 `{ kind: 'unknown' }`。
+- **派发隔离**：`send()` 将可选的 `GameIntent.dispatchFence` 放入 `_meta["game-agent/dispatchFence"]`。只有游戏服务会用权威状态校验 owner 证明后，才能设置 `supportsDispatchFence`。适配器默认将该能力设为 false。
+- **能力声明**：`capabilities` 根据配置设置 `honorsIdempotencyKey` 与 `supportsDispatchFence`，`deliversEvents: config.eventsTool !== undefined` 以及 `canPauseGameTime: config.canPauseGameTime ?? false`。
+- `send()` 支持显式回执 `structuredContent.receipt` 取值 `rejected`、`completed`，以及带非空白 `correlationId` 的 `accepted`。工具错误标记为 `in-doubt` 时，适配器抛出 `MCP_COMMAND_UNCERTAIN`。回执值未知、缺少必需的关联 ID，或 `isError` 与 `accepted`、`completed` 冲突时，适配器抛出 `MCP_RECEIPT_INVALID`。这两种错误都会让出站网关将意图标记为 `in-doubt`（状态存疑）。对于没有回执字段的旧工具，适配器将工具错误视为拒绝，将其余结构化或文本响应视为完成。
+- `snapshot()` 接受完整的视图映射或显式的 `{ mode, views, removed? }` 快照。`patch` 可用 `{ view, field }` 条目移除顶层字段。显式快照格式错误时抛出 `MCP_SNAPSHOT_INVALID`。
+- `poll()` 根据 `hasMore` 最多读取 `maxPagesPerPoll` 页（默认 `10`）。服务端报告缺口时，适配器仍会投递保留的事件。跳过无效事件也会标记缺口。整页投递完成后才推进游标。轮询失败或页面无效时，下次可重读该页。有效聊天记录会保留服务端提供的非空白 `speakerRef`。
+- `canQueryCommand` 表示是否配置了 `statusTool`。配置后，`queryCommand()` 会发送 `{ correlationId }`。服务端明确返回的 `unknown` 是一种指令状态。工具调用失败或响应格式错误时，适配器抛出 `MCP_STATUS_FAILED` 或 `MCP_STATUS_INVALID`，供运行时重试查询。
 
 ### 源码导航
 
@@ -113,7 +120,7 @@ const snapshot = await adapter.snapshot('farmer')
 
 - 即使开启 `honorsIdempotencyKey`，适配器也不会自动重试指令；若以后增加独立重试策略，幂等键可让服务端安全去重。
 - 事件投递仅依赖通过 `eventsTool` 进行游标轮询（`poll()`）；由于 MCP 服务端推送通知缺少载荷与断流重放保障，本适配器不订阅推送通知。
-- `eventCursor` 在每个适配器实例内存中以 `null` 起步，不会跨进程重启持久化。
+- 新适配器的游标从 `null` 起步。宿主负责持久化检查点。服务端已经丢弃的事件无法通过适配器找回。
 
 <a id="dev-note"></a>
 ### 开发备注
