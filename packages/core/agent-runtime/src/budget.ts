@@ -20,6 +20,11 @@ type Hold = { release(usage?: ModelUsage): void }
 type Block = { blocked: 'concurrency' | 'daily' | 'interval' | 'usage-unavailable'; wakeAt?: number }
 const DAY = 86_400_000
 
+function isDecisionBudgetPath(value: string): boolean {
+  const segments = value.split('/')
+  return segments[0] === 'root' && segments.slice(1).every(segment => segment.length > 0 && [...segment].every(char => char >= '0' && char <= '9'))
+}
+
 /** Share one instance across the runtimes in a game or realm, or limit a specific decision subtree. */
 export class DecisionBudget {
   private active = 0
@@ -34,7 +39,7 @@ export class DecisionBudget {
     if (pricing && ![pricing.inputPerMillion, pricing.outputPerMillion, pricing.dailyCost].every(n => Number.isFinite(n) && n >= 0)) {
       throw new RangeError('Invalid decision pricing')
     }
-    if (limits.path !== undefined && !/^root(?:\/\d+)*$/.test(limits.path)) throw new TypeError('Invalid budget path')
+    if (limits.path !== undefined && !isDecisionBudgetPath(limits.path)) throw new TypeError('Invalid budget path')
   }
 
   checkpoint(): BudgetUsage {

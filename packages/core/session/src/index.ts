@@ -189,7 +189,15 @@ const attachments = new WeakMap<Session, SessionEntry | null>()
  * slash-separated segments of lowercase letters, digits, `.`, `_`, and `-`,
  * each segment starting with a letter or digit.
  */
-const PLUGIN_RECORD_TYPE = /^plugin:[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$/u
+function isPluginRecordSegment(value: string): boolean {
+  if (value.length === 0 || !isLowerAlphaNumeric(value[0]!)) return false
+  for (const char of value.slice(1)) if (char !== '.' && char !== '_' && char !== '-' && !isLowerAlphaNumeric(char)) return false
+  return true
+}
+
+function isLowerAlphaNumeric(value: string): boolean {
+  return (value >= 'a' && value <= 'z') || (value >= '0' && value <= '9')
+}
 
 /**
  * Whether one event type name follows the plugin record grammar.
@@ -197,7 +205,8 @@ const PLUGIN_RECORD_TYPE = /^plugin:[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]
  * @returns whether the name is a {@link PluginRecordType}.
  */
 function isPluginRecordType(type: string): type is PluginRecordType {
-  return PLUGIN_RECORD_TYPE.test(type)
+  if (!type.startsWith('plugin:')) return false
+  return type.slice('plugin:'.length).split('/').every(isPluginRecordSegment)
 }
 
 /**

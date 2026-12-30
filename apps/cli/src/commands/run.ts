@@ -59,6 +59,11 @@ function optionsObject(value: JsonValue | undefined, name: string, keys: readonl
   return value
 }
 
+function isDecisionBudgetPath(value: string): boolean {
+  const segments = value.split('/')
+  return segments[0] === 'root' && segments.slice(1).every(segment => segment.length > 0 && [...segment].every(char => char >= '0' && char <= '9'))
+}
+
 function validateRuntimeOptions(source: JsonObject): void {
   const named = (value: unknown) => typeof value === 'string' && value.trim() !== ''
   const amount = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value >= 0
@@ -112,7 +117,7 @@ function validateRuntimeOptions(source: JsonObject): void {
     const budget = optionsObject(source['decisionBudget'], 'decisionBudget', [...keys, 'pricing', 'path'])
     const path = budget['path']
     if (keys.some(key => budget[key] !== undefined && !count(budget[key])) ||
-        (path !== undefined && (typeof path !== 'string' || !/^root(?:\/\d+)*$/.test(path)))) {
+        (path !== undefined && (typeof path !== 'string' || !isDecisionBudgetPath(path)))) {
       throw new CliError('config: invalid "decisionBudget" limit or path')
     }
     if (budget['pricing'] !== undefined) {

@@ -38,6 +38,11 @@ const names: Record<TraceCategory, readonly string[]> = {
   ingress: [], settlement: [], operator: [],
 }
 
+function isDecisionPath(value: string): boolean {
+  const segments = value.split('/')
+  return segments[0] === 'root' && segments.slice(1).every(segment => segment.length > 0 && [...segment].every(char => char >= '0' && char <= '9'))
+}
+
 function readCosts(value: JsonValue | undefined) {
   if (!Array.isArray(value)) return undefined
   const costs: { resource: string; amount: number }[] = []
@@ -52,7 +57,7 @@ function readCosts(value: JsonValue | undefined) {
 function project({ at, agentId, category, name, detail }: TraceRecord): ReplayStep {
   const step: ReplayStep = { at, agentId, category, name: names[category].includes(name) ? name : category }
   if (category === 'tick') {
-    if (typeof detail.path === 'string' && /^root(?:\/\d+)*$/.test(detail.path)) step.path = detail.path
+    if (typeof detail.path === 'string' && isDecisionPath(detail.path)) step.path = detail.path
     if (typeof detail.priority === 'number' && Number.isFinite(detail.priority)) step.priority = detail.priority
     if (typeof detail.tickId === 'number' && Number.isSafeInteger(detail.tickId)) step.tickId = detail.tickId
     if (step.name.startsWith('goal.')) {
