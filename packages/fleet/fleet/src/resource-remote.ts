@@ -20,7 +20,9 @@ export interface HttpResourceCoordinatorOptions {
 }
 
 function endpoint(baseUrl: string, operation: string): string {
-  return `${baseUrl.replace(/\/+$/, '')}${BASE_PATH}/${operation}`
+  let normalized = baseUrl
+  while (normalized.endsWith('/')) normalized = normalized.slice(0, -1)
+  return `${normalized}${BASE_PATH}/${operation}`
 }
 
 function errorCode(value: unknown, fallback: string): string {

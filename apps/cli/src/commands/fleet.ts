@@ -5,7 +5,7 @@
  */
 import { mkdir } from 'node:fs/promises'
 import { userInfo } from 'node:os'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { withFileLock } from '@game-agent/atomic-write'
 import { Fleet, loadFleetDocument, saveFleetDocument, type AgentLifecycle, type AgentProfile, type RiskAppetite } from '@game-agent/fleet'
@@ -76,7 +76,7 @@ function parseFleetArgs(argv: readonly string[]) {
 export async function fleetCommand(argv: readonly string[], out: Output): Promise<number> {
   const { values, positionals: [action] } = parseFleetArgs(argv)
   if (action === undefined) throw new CliError(USAGE)
-  const path = requireOption(values.file, 'file')
+  const path = resolve(requireOption(values.file, 'file'))
   if (action === 'list') return execute(action, path, values, out)
   await mkdir(dirname(path), { recursive: true, mode: 0o700 })
   return withFileLock(path, () => execute(action, path, values, out))

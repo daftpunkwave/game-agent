@@ -5,6 +5,7 @@
  */
 import { createHash } from 'node:crypto'
 import { readFile, rm } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import type { AgentRuntimeOptions } from '@game-agent/agent-runtime'
 import type { FleetAcknowledgement, GameAgentHost } from '@game-agent/app'
 import { holdsFileLease, withFileLease, writeFileAtomic, type FileLease } from '@game-agent/atomic-write'
@@ -54,6 +55,7 @@ function fingerprint(fleet: Fleet, control: FleetControl): string {
 
 /** Check the exact desired revision against the last local writer's liveness and acknowledgement. */
 export async function fleetStatus(file: string, fleet: Fleet, agentId: string) {
+  file = resolve(file)
   const control = fleet.control(agentId)
   const { account, status, revision, treeVersion } = control
   const desired = { agentId, account, status, revision, treeVersion, ...(control.takeover === undefined ? {} : { takeover: structuredClone(control.takeover) }) }
@@ -95,7 +97,8 @@ export async function watchFleet(
   config: ManagedConfig,
   options: Omit<AgentRuntimeOptions, 'tree' | 'profile'>,
 ) {
-  const { file, account, pollMs = 1000 } = config
+  const { account, pollMs = 1000 } = config
+  const file = resolve(config.file)
   const { agentId, trace } = options
   if (!Number.isInteger(pollMs) || pollMs < 100 || pollMs > 60_000) throw new CliError('fleet.pollMs must be an integer from 100 to 60000')
   const path = receiptPath(file, agentId)
