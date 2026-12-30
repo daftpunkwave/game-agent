@@ -3,7 +3,7 @@
  * Contracts: Every mutating command saves the file atomically and is recorded in the fleet audit log with the operator name.
  * Constraints: A successful edit expresses intent. Only a fresh matching acknowledgement confirms it.
  */
-import { mkdir } from 'node:fs/promises'
+import { mkdir, realpath } from 'node:fs/promises'
 import { userInfo } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -78,7 +78,7 @@ export async function fleetCommand(argv: readonly string[], out: Output): Promis
   if (action === undefined) throw new CliError(USAGE)
   const path = resolve(requireOption(values.file, 'file'))
   if (action === 'list') return execute(action, path, values, out)
-  await mkdir(dirname(path), { recursive: true, mode: 0o700 })
+  await mkdir(await realpath(dirname(path)), { recursive: true, mode: 0o700 })
   return withFileLock(path, () => execute(action, path, values, out))
 }
 

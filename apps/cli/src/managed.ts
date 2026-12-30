@@ -4,7 +4,7 @@
  * Constraints: One filesystem and PID namespace. The deployment authenticates the transport's account reference.
  */
 import { createHash } from 'node:crypto'
-import { readFile, rm } from 'node:fs/promises'
+import { readFile, realpath, rm } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import type { AgentRuntimeOptions } from '@game-agent/agent-runtime'
 import type { FleetAcknowledgement, GameAgentHost } from '@game-agent/app'
@@ -62,7 +62,7 @@ export async function fleetStatus(file: string, fleet: Fleet, agentId: string) {
   const path = receiptPath(file, agentId)
   let record: Receipt
   try {
-    record = JSON.parse(await readFile(path, 'utf8')) as Receipt
+    record = JSON.parse(await readFile(await realpath(path), 'utf8')) as Receipt
   } catch (error) {
     const reason = (error as NodeJS.ErrnoException).code === 'ENOENT' ? 'missing' : 'unreadable'
     return { desired, confirmed: false, reason }

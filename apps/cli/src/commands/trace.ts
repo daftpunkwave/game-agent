@@ -3,7 +3,7 @@
  * Contracts: A difference exits 1. Invalid input and missing agent evidence are usage errors, with no partial output.
  * Constraints: Bound both input size and record count. Only show projections from @game-agent/trace, never raw rows.
  */
-import { open } from 'node:fs/promises'
+import { open, realpath } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { isJsonObject } from '@game-agent/contracts'
@@ -27,7 +27,7 @@ async function readTrace(path: string, option: string, agentId: string): Promise
   let lineNumber = 0
   let count = 0
   try {
-    const file = await open(resolve(path), 'r')
+    const file = await open(await realpath(resolve(path)), 'r')
     try {
       const stat = await file.stat()
       if (!stat.isFile()) throw new CliError(`${option} must be a regular file`)
