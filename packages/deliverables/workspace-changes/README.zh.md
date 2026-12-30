@@ -107,6 +107,7 @@ kind: "package-reference"
 - `git` 命令超时或输出超过 `outputMaxBytes` 时，放弃该轮记录并记录一条警告。
 - 大于 `maxFileBytes` 的文件和二进制文件只列出，不提供行级对比。
 - 没有 `git` 时，shell 命令造成的改动不会被记录，因为只留存文件工具的编辑。
+- 临时目录创建失败时会清除失败的 Promise，使释放流程可以完成，后续轮次能够重新尝试创建目录。
 
 <a id="dev-note"></a>
 ### 开发备注

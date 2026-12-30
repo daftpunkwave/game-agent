@@ -97,6 +97,7 @@ kind: "package-reference"
 
 - `writeEveryEvents` 与 `writeIntervalMs` 均必须显式配置为正整数，否则加载期校验报错。
 - 依赖 `storageDomain`、`sessionProjections` 与 `sessions`；缓存属于加速派生物，写入异常不会阻断对话但可能使下次冷启多扫描少量增量事件。
+- 如果持久化 flush 等待期间出现更新的检查点切片，旧写入会被丢弃，不会覆盖更新的行。
 
 <a id="dev-note"></a>
 ### 开发备注

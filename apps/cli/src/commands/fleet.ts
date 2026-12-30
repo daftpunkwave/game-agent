@@ -15,6 +15,8 @@ import { fleetStatus } from '../managed.ts'
 
 const USAGE = 'usage: game-agent fleet list|status|create|release|pause|resume|takeover|handback|spending|publish|rollout --file <fleet.json> [options]'
 const RISKS: readonly RiskAppetite[] = ['aggressive', 'balanced', 'conservative']
+/** Widest fixed UTC offset, the domain the behavior tree's `schedule` node accepts for `utcOffsetMinutes`. */
+const MAX_UTC_OFFSET_MINUTES = 14 * 60
 
 function parseWindows(value: string | undefined): { start: string; end: string }[] {
   const windows = listOption(value ?? '08:00-23:00').map((item) => {
@@ -31,6 +33,27 @@ function parseTemplate(value: string): { templateId: string; version: number } {
   const parsed = Number(version)
   if (templateId === undefined || templateId === '' || !Number.isInteger(parsed) || parsed < 1) throw new CliError('--template must look like <id>@<version>')
   return { templateId, version: parsed }
+}
+
+/** Parse `--utc-offset` in whole minutes; anything else would be persisted as an unusable schedule. */
+function isDecimalInteger(value: string): boolean {
+  if (value.length === 0) return false
+  let index = value[0] === '+' || value[0] === '-' ? 1 : 0
+  if (index === value.length) return false
+  for (; index < value.length; index += 1) {
+    const code = value.charCodeAt(index)
+    if (code < 48 || code > 57) return false
+  }
+  return true
+}
+
+function parseUtcOffset(value: string | undefined): number {
+  if (value === undefined) return 0
+  const parsed = Number(value)
+  if (!isDecimalInteger(value) || !Number.isInteger(parsed) || Math.abs(parsed) > MAX_UTC_OFFSET_MINUTES) {
+    throw new CliError(`--utc-offset must be an integer number of minutes within +/-${MAX_UTC_OFFSET_MINUTES}`)
+  }
+  return parsed
 }
 
 function describe(agent: AgentProfile): string {
@@ -120,7 +143,7 @@ async function execute(action: string, path: string, values: ReturnType<typeof p
           account: requireOption(values.account, 'account'),
           tree: parseTemplate(requireOption(values.template, 'template')),
           persona: { risk, language: values.language ?? 'en', messagesPerDay: numberOption(values['messages-per-day'], 'messages-per-day', 12) },
-          schedule: { utcOffsetMinutes: Math.round(Number(values['utc-offset'] ?? '0')), windows: parseWindows(values.active) },
+          schedule: { utcOffsetMinutes: parseUtcOffset(values['utc-offset']), windows: parseWindows(values.active) },
           spending: { currency: values.currency ?? 'premium', dailyLimit: numberOption(values['daily-limit'], 'daily-limit', 0), totalLimit: numberOption(values['total-limit'], 'total-limit', 0) },
         },
         numberOption(values.count, 'count', 1),

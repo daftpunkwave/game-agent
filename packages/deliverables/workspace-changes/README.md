@@ -107,6 +107,7 @@ Current behavior verified in [`src/index.ts`](src/index.ts), [`src/recorder.ts`]
 - A `git` command that times out or exceeds `outputMaxBytes` abandons that turn's record with a logged warning.
 - Files larger than `maxFileBytes` and binary files are listed without a line comparison.
 - Without `git`, changes made by shell commands are not recorded, because only file-tool edits are captured.
+- If scratch-directory creation fails, the failed promise is cleared so disposal can finish and a later turn can retry creation.
 
 <a id="dev-note"></a>
 ### Dev Note

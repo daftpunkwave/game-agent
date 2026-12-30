@@ -243,4 +243,50 @@ describe('TurnRecorder', () => {
     expect(recorder.summary(announced!.seq)?.files.map(file => file.display)).toEqual(['tracked.txt'])
     await recorder.dispose()
   })
+
+  it('disposes cleanly when its temporary directory could not be created', async () => {
+    const cwd = await scratchDir('game-agent-recorder-', cleanups)
+    const { ctx } = await runner()
+    const session = ctx.sessions.create(brandString<SessionId>('scratch-unavailable'), { meta: { cwd } })
+    const warnings: string[] = []
+    // No directory can be created under a missing temporary root, so there is never anything to remove.
+    const recorder = new TurnRecorder(session, cwd, {
+      git: Promise.resolve(null), tempRoot: join(cwd, 'missing-temporary-root'), maxFiles: 10, maxFileBytes: 1024, diffTimeoutMs: 100,
+      warn: (m: string) => { warnings.push(m) },
+    })
+    recorder.start(1)
+    await recorder.settled()
+    recorder.capture(join(cwd, 'edited.txt'))
+    await recorder.settled()
+    expect(warnings).toHaveLength(1)
+    await expect(recorder.dispose()).resolves.toBeUndefined()
+  })
+
+  it('forgets a temporary directory that could not be created, so a later turn retries it', async () => {
+    const cwd = await scratchDir('game-agent-recorder-', cleanups)
+    const temporaryRoot = join(cwd, 'temporary-root')
+    const { ctx } = await runner()
+    const session = ctx.sessions.create(brandString<SessionId>('scratch-retried'), { meta: { cwd } })
+    const warnings: string[] = []
+    const recorder = new TurnRecorder(session, cwd, {
+      git: Promise.resolve(null), tempRoot: temporaryRoot, maxFiles: 10, maxFileBytes: 1024, diffTimeoutMs: 100,
+      warn: (m: string) => { warnings.push(m) },
+    })
+    recorder.start(1)
+    await recorder.settled()
+    recorder.capture(join(cwd, 'edited.txt'))
+    await recorder.settled()
+    expect(warnings).toHaveLength(1)
+
+    // The root becomes usable: the next turn creates the directory instead of failing on the earlier result.
+    await mkdir(temporaryRoot)
+    recorder.start(2)
+    await recorder.settled()
+    recorder.capture(join(cwd, 'edited.txt'))
+    await recorder.settled()
+    expect(warnings).toHaveLength(1)
+    expect(await readdir(temporaryRoot)).toEqual([expect.stringMatching(/^game-agent-workspace-changes-/)])
+    await recorder.dispose()
+    expect(await readdir(temporaryRoot)).toEqual([])
+  })
 })
