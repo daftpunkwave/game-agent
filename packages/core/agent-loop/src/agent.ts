@@ -448,6 +448,10 @@ export class ReactLoopAgent implements Agent {
       let contextAdmitted = false
       // A retry writes only the rebuild that an intervening compaction requires.
       for (const { message, intent } of assembly.systemUpdates(!firstAttempt)) {
+        // A window containing only pre-step failures has no surface nodes.
+        // Its fixed instructions still precede the next request, so an empty
+        // system head reserved for a new surface would be redundant.
+        if (this.session.retainedTurns !== undefined && intent.surfaceOp === 'append' && message.content.length === 0) continue
         this.session.append('system/message', { turn, step, message }, intent)
       }
       if (firstAttempt) {
@@ -608,12 +612,12 @@ export class ReactLoopAgent implements Agent {
   ): Promise<{ config: LlmCallConfig; preparedCall?: PreparedLlmCall }> {
     const { session } = this
 
-    // A loop instance seeds output controls from its options until it logs its
-    // own header; later steps re-resolve marked defaults.
+    // Seed output controls from options until the loop logs a header, or
+    // after pre-step failures have evicted every request in a turn window.
     const maxTokens = this.options.maxTokens
-    const persisted: Partial<LlmCallConfig> = this.requestHeaderLogged
-      // oxlint-disable-next-line typescript/no-non-null-assertion -- the instance logged the header it now folds
-      ? requestProposal(session.requestHeader()!)
+    const previous = this.requestHeaderLogged ? session.requestHeader() : undefined
+    const persisted: Partial<LlmCallConfig> = previous !== undefined
+      ? requestProposal(previous)
       : maxTokens === undefined ? {} : { maxTokens }
     const { provider: _provider, model: _model, reasoningEffort: _effort, ...controls } = persisted
     const seedConfig = deepFreeze(structuredClone({ ...controls, ...selection }))
@@ -660,6 +664,8 @@ export class ReactLoopAgent implements Agent {
     })
     const baseline = this.session.requestHeader()
     const startsSeries = startsRequestSeries
+      // A retained turn must still declare its tools after an earlier header expires.
+      || session.retainedTurns !== undefined
       || this.requestSurfaceGeneration !== surfaceGeneration
     let headerSeq: SessionSeq | undefined
     if (!this.requestHeaderLogged) {
@@ -679,7 +685,9 @@ export class ReactLoopAgent implements Agent {
     } else if (startsSeries) {
       this.session.append('request/header', { header, reason: 'series' })
     }
-    if (baseline !== undefined && headerSeq !== undefined) {
+    // Independent proposal series already carry full declarations. A diff would
+    // retain names from tools that belonged only to a retired turn.
+    if (baseline !== undefined && headerSeq !== undefined && session.retainedTurns === undefined) {
       const previousNames = new Set(baseline.tools?.map(tool => tool.name))
       const currentNames = new Set(tools.map(tool => tool.name))
       const additions = tools.filter(tool => !previousNames.has(tool.name))

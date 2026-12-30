@@ -3,7 +3,7 @@
  * Contracts: Every mutating command appends an audit entry; template versions are immutable once published; staged rollout selects agents by a stable hash of their id.
  * Constraints: Pure with respect to I/O; time and ids are injected. Persistence is handled by `storage.ts`.
  */
-import { validateTreeDefinition, type TreeDefinition } from '@game-agent/behavior-tree'
+import { isWithinWindows, validateTreeDefinition, type TreeDefinition } from '@game-agent/behavior-tree'
 import type { JsonObject } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 import type { Clock, IdSource } from '@game-agent/ports'
@@ -19,6 +19,22 @@ export interface AgentFilter {
   readonly region?: string
   readonly server?: string
   readonly status?: AgentLifecycle
+}
+
+/** A live authorization for one profile. Only active profiles authorize an executable tree. */
+export interface FleetControl {
+  readonly agentId: string
+  readonly account: string
+  readonly revision: number
+  readonly status: AgentLifecycle
+  readonly treeVersion: number
+  readonly tree?: TreeDefinition
+  readonly profile: AgentProfile['persona']
+  readonly spending: AgentProfile['spending']
+  readonly takeover?: NonNullable<AgentProfile['takeover']>
+  readonly utcOffsetMinutes: number
+  current(): boolean
+  activeNow(): boolean
 }
 
 /** FNV-1a hash mapped to 0..99, stable across processes. */
@@ -98,20 +114,35 @@ export class Fleet {
   }
 
   /** Hand an agent's account to a human operator; the runtime must stop acting until the lease ends. */
-  beginTakeover(agentId: string, operator: string): AgentProfile {
+  beginTakeover(agentId: string, operator: string, leaseMs = 10 * 60_000): AgentProfile {
+    if (!operator.trim()) throw new GameAgentError('A takeover requires an operator', 'INVALID_OPERATOR')
+    if (!Number.isFinite(leaseMs) || leaseMs <= 0) throw new GameAgentError('A takeover lease must be positive', 'INVALID_TAKEOVER_LEASE')
     const [agent] = this.update([agentId], operator, 'takeover.begin', {}, (current) => {
       if (current.status === 'released' || current.status === 'takeover') throw new GameAgentError(`Agent ${agentId} is ${current.status}`, 'INVALID_LIFECYCLE')
-      return { ...current, status: 'takeover', takeover: { operator, since: this.clock.now() } }
+      const since = this.clock.now()
+      return { ...current, status: 'takeover', takeover: { operator, since, leaseId: this.ids.next('takeover'), expiresAt: since + leaseMs } }
     })
     return agent as AgentProfile
   }
 
   /** Return an agent to automated control; the runtime must re-read the game state before acting. */
-  endTakeover(agentId: string, operator: string): AgentProfile {
+  endTakeover(agentId: string, operator: string, leaseId?: string): AgentProfile {
     const [agent] = this.update([agentId], operator, 'takeover.end', {}, (current) => {
       if (current.status !== 'takeover') throw new GameAgentError(`Agent ${agentId} is not under takeover`, 'INVALID_LIFECYCLE')
+      if (current.takeover?.operator !== operator) throw new GameAgentError(`Only the takeover holder can return agent ${agentId}`, 'INVALID_OPERATOR')
+      if (leaseId !== undefined && current.takeover.leaseId !== leaseId) throw new GameAgentError(`Stale takeover lease for ${agentId}`, 'STALE_TAKEOVER')
       const { takeover: _takeover, ...rest } = current
       return { ...rest, status: 'active' }
+    })
+    return agent as AgentProfile
+  }
+
+  /** Extend an external takeover lease without changing its fencing identity. */
+  renewTakeover(agentId: string, operator: string, leaseId: string, leaseMs = 10 * 60_000): AgentProfile {
+    if (!operator.trim() || !leaseId.trim() || !Number.isFinite(leaseMs) || leaseMs <= 0) throw new GameAgentError('Invalid takeover renewal', 'INVALID_TAKEOVER_LEASE')
+    const [agent] = this.update([agentId], operator, 'takeover.renew', {}, (current) => {
+      if (current.status !== 'takeover' || current.takeover?.operator !== operator || current.takeover.leaseId !== leaseId) throw new GameAgentError(`Stale takeover lease for ${agentId}`, 'STALE_TAKEOVER')
+      return { ...current, takeover: { ...current.takeover, expiresAt: this.clock.now() + leaseMs } }
     })
     return agent as AgentProfile
   }
@@ -152,7 +183,7 @@ export class Fleet {
       if (this.template(templateId, policy.targetVersion) === undefined) throw new GameAgentError(`Template ${templateId}@${policy.targetVersion} is not published`, 'UNKNOWN_TEMPLATE')
       if (!Number.isInteger(policy.percent) || policy.percent < 0 || policy.percent > 100) throw new GameAgentError('percent must be an integer between 0 and 100', 'INVALID_ROLLOUT')
     }
-    this.document.rollouts[templateId] = policy
+    this.document.rollouts[templateId] = { ...policy }
     this.audit(operator, 'template.rollout', [], { templateId, ...policy })
   }
 
@@ -161,6 +192,47 @@ export class Fleet {
     const policy = this.document.rollouts[agent.tree.templateId]
     if (policy?.kind === 'staged' && policy.targetVersion > agent.tree.version && rolloutBucket(agent.agentId) < policy.percent) return policy.targetVersion
     return agent.tree.version
+  }
+
+  /** Resolve the published tree and revoke this grant on a profile or rollout change, even within the same clock tick. */
+  control(agentId: string): FleetControl {
+    const position = this.document.agents.findIndex(entry => entry.agentId === agentId)
+    const agent = this.document.agents[position]
+    if (agent === undefined) throw new GameAgentError(`Unknown agent: ${agentId}`, 'UNKNOWN_AGENT')
+    const { account, status, spending, schedule, tree: { templateId } } = agent
+    if (this.document.agents.some((entry, index) => index !== position && entry.agentId === agentId) ||
+        !['active', 'paused', 'takeover', 'released'].includes(status) ||
+        (status === 'takeover' ? !agent.takeover?.operator?.trim() : agent.takeover !== undefined)) {
+      throw new GameAgentError(`Invalid ownership for ${agentId}`, 'INVALID_LIFECYCLE')
+    }
+    const rollout = this.document.rollouts[templateId]
+    const treeVersion = this.effectiveTreeVersion(agent)
+    const revision = this.document.audit.findLastIndex(entry =>
+      entry.agentIds.includes(agentId) || (entry.action === 'template.rollout' && entry.detail['templateId'] === templateId),
+    ) + 1
+    // A damaged template must not prevent an operator from stopping its agent.
+    let tree: TreeDefinition | undefined
+    if (status === 'active') {
+      if (!account.trim()) throw new GameAgentError(`Invalid ownership for ${agentId}`, 'INVALID_LIFECYCLE')
+      if (!spending.currency.trim() || ![spending.dailyLimit, spending.totalLimit].every(limit => Number.isFinite(limit) && limit >= 0)) {
+        throw new GameAgentError('Invalid profile spending limits', 'INVALID_LIMIT')
+      }
+      const definition = this.template(templateId, treeVersion)?.definition
+      if (definition?.id !== templateId || definition.version !== treeVersion) {
+        throw new GameAgentError(`Template ${templateId}@${treeVersion} is not published`, 'UNKNOWN_TEMPLATE')
+      }
+      const validation = validateTreeDefinition({ ...definition, root: { ...schedule, type: 'schedule', child: definition.root } })
+      if (!validation.ok) throw new GameAgentError(`Invalid scheduled tree for ${agentId}`, 'INVALID_TREE')
+      tree = validation.tree
+    }
+    return {
+      agentId, account, revision, status, treeVersion, profile: agent.persona, spending,
+      ...(agent.takeover === undefined ? {} : { takeover: structuredClone(agent.takeover) }),
+      utcOffsetMinutes: schedule.utcOffsetMinutes,
+      ...(tree === undefined ? {} : { tree }),
+      current: () => this.document.agents[position] === agent && this.document.rollouts[templateId] === rollout,
+      activeNow: () => status === 'active' && isWithinWindows(this.clock.now(), schedule.windows, schedule.utcOffsetMinutes),
+    }
   }
 
   private update(
@@ -174,15 +246,14 @@ export class Fleet {
     const missing = agentIds.filter((agentId) => this.get(agentId) === undefined)
     if (missing.length > 0) throw new GameAgentError(`Unknown agents: ${missing.join(', ')}`, 'UNKNOWN_AGENT')
     const now = this.clock.now()
-    const changed: AgentProfile[] = []
+    const replacements = new Map<number, AgentProfile>()
     this.document.agents.forEach((agent, index) => {
-      if (!wanted.has(agent.agentId)) return
-      const next = { ...change(agent), updatedAt: now }
-      this.document.agents[index] = next
-      changed.push(next)
+      if (wanted.has(agent.agentId)) replacements.set(index, { ...change(agent), updatedAt: now })
     })
+    // Validate the entire batch before revoking any live authorization.
+    for (const [index, next] of replacements) this.document.agents[index] = next
     this.audit(operator, action, agentIds, detail)
-    return changed
+    return [...replacements.values()]
   }
 
   private audit(operator: string, action: string, agentIds: readonly string[], detail: JsonObject): void {

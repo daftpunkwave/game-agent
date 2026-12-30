@@ -1,0 +1,12 @@
+# Only the shared example files are tracked. Everything else in this directory,
+# such as local model bridges, Web profile overlays, source patches, and traces,
+# stays local. Add a new shared file here and to the README file table.
+*
+!.gitignore
+!README.md
+!README.zh.md
+!README.i18n.yaml
+!agent.json
+!agent-2.json
+!tree.json
+!visibility.json

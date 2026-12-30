@@ -4,12 +4,21 @@
  * Constraints: Bounded memory: capacity limits stored entries and `dedupeWindow` limits remembered event ids. Persistence is the caller's concern.
  */
 import type { AgentEvent } from '@game-agent/contracts'
+import { isJsonObject } from '@game-agent/contracts'
 import { Deque } from '@game-agent/deque'
 
 /** One stored event and its position. */
 export interface InboxEntry {
   readonly cursor: number
   readonly event: AgentEvent
+}
+
+/** Local cursor, unacknowledged events and the independent duplicate suppression window. */
+export interface InboxCheckpoint {
+  readonly lastCursor: number
+  readonly dropped: number
+  readonly entries: readonly InboxEntry[]
+  readonly recentIds: readonly string[]
 }
 
 /** Sizing for one inbox. */
@@ -47,6 +56,43 @@ export class EventInbox {
   /** Number of entries discarded because the inbox was full. */
   get dropped(): number {
     return this.droppedCount
+  }
+
+  /** Return detached JSON data, including ids of acknowledged or evicted events. */
+  checkpoint(): InboxCheckpoint {
+    return {
+      lastCursor: this.lastCursor, dropped: this.dropped,
+      entries: structuredClone(this.entries), recentIds: [...this.recentIdSet],
+    }
+  }
+
+  /** Restore a fresh inbox under its current capacity and duplicate-window limits. */
+  restore(checkpoint: InboxCheckpoint, agentId?: string): void {
+    if (this.lastCursor !== 0) throw new Error('Restore requires an empty inbox')
+    const { lastCursor, dropped, entries, recentIds } = structuredClone(checkpoint)
+    if (!Number.isSafeInteger(lastCursor) || lastCursor < 0 || lastCursor >= Number.MAX_SAFE_INTEGER
+        || !Number.isSafeInteger(dropped) || dropped < 0 || !Array.isArray(entries) || dropped + entries.length > lastCursor
+        || !Array.isArray(recentIds) || recentIds.length > lastCursor || recentIds.some(id => typeof id !== 'string')
+        || new Set(recentIds).size !== recentIds.length) throw new TypeError('Invalid inbox checkpoint')
+    for (const [index, { cursor, event }] of entries.entries()) {
+      const offset = lastCursor - cursor
+      if (cursor !== lastCursor - entries.length + index + 1 || typeof event?.eventId !== 'string'
+          || (offset < recentIds.length && event.eventId !== recentIds.at(-1 - offset))
+          || typeof event.agentId !== 'string' || (agentId !== undefined && agentId !== event.agentId)
+          || typeof event.type !== 'string' || !Number.isFinite(event.occurredAt) || !isJsonObject(event.fields)
+          || (event.settledIntentId !== undefined && typeof event.settledIntentId !== 'string')
+          || !Array.isArray(event.untrusted) || event.untrusted.some((item: AgentEvent['untrusted'][number]) => item.kind !== 'untrusted-text'
+            || typeof item.text !== 'string' || typeof item.channel !== 'string' || typeof item.speaker !== 'string'
+            || (item.speakerRef !== undefined && typeof item.speakerRef !== 'string')
+            || !Array.isArray(item.flags) || item.flags.some((flag: unknown) => typeof flag !== 'string'))) {
+        throw new TypeError('Invalid inbox entry or agent identity')
+      }
+    }
+    this.nextCursor = lastCursor + 1
+    const skip = Math.max(0, entries.length - this.options.capacity)
+    this.droppedCount = dropped + skip
+    for (const entry of entries.slice(skip)) this.entries.push(entry)
+    for (const id of recentIds) this.remember(id)
   }
 
   /**

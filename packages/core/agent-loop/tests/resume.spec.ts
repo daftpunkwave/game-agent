@@ -18,6 +18,7 @@ import { SessionAlreadyExistsError, type SessionHandle } from '@game-agent/sessi
 
 import * as JsonlSessionPersistence from '@game-agent/session-persistence-jsonl'
 import AgentLoop from '@game-agent/agent-loop'
+import { ProposalHost } from '@game-agent/agent-loop/proposals'
 import SessionProjectionRegistry from '@game-agent/session-projection'
 import { MockAdapter, textResponse } from './mock-adapter.ts'
 
@@ -35,6 +36,23 @@ async function persistentRig(adapter: MockAdapter): Promise<{ ctx: Context; root
   dirs.push(root)
   return { ctx: await mountPersistentRig(root, adapter), root }
 }
+
+it('refuses a proposal turn window before acquiring a persistent session writer', async () => {
+  const { ctx } = await persistentRig(new MockAdapter([]))
+  try {
+    const create = vi.spyOn(ctx.sessionPersistence, 'create')
+    const host = new ProposalHost(ctx)
+    await expect(host.open('windowed', undefined, 1)).rejects.toThrow('without persistence')
+    expect(create).not.toHaveBeenCalled()
+    const ordinary = await host.open('ordinary')
+    expect(create).toHaveBeenCalledOnce()
+    expect(() => ordinary.agent.session.enableTurnWindow(1)).toThrow('persistence')
+    await ordinary.dispose()
+    await host.dispose()
+  } finally {
+    await ctx.fiber.dispose()
+  }
+})
 
 async function mountPersistentRig(root: string, adapter: MockAdapter, compression?: 'none'): Promise<Context> {
   const ctx = new Context()

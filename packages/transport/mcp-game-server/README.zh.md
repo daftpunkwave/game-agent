@@ -33,7 +33,7 @@ kind: "package-library"
 
 ### 调用入口
 
-`handle` 返回 Web `Response`。服务抛出异常时，客户端只收到带错误消息的工具错误，异常同时交给 `onError`。
+`handle` 返回 Web `Response`。服务抛出异常时，`onError` 收到原始异常，客户端只收到通用错误消息。此时指令可能已经生效。绑定层用 `isError: true` 和 `structuredContent.receipt: 'in-doubt'` 标记这类指令异常，供客户端阻止重复执行。游戏能够确认拒绝时，应返回正常的 `rejected` 回执。
 
 ```ts
 import { createMcpGameHandler, type GameService } from '@game-agent/mcp-game-server'
@@ -44,6 +44,8 @@ const response = await handler.handle(request, 'account-1')
 ```
 
 端口定义见 [`src/game-service.ts`](src/game-service.ts)，工具名与结果结构见 [`src/handler.ts`](src/handler.ts)。
+
+要描述动作的预期行为，可在 `GameService.actions` 返回的动作中设置 `ActionSpec.semantics`。处理器会在 `tools/list` 的 `_meta["game-agent/action"]` 下发布 `semantics`、`consumesResources` 和可选的 `tags`。省略 `semantics` 时，工具保持原有结构。参数 schema 和 `tools/call` 实参均保持不变。游戏仍负责校验每条指令并报告实际结果。
 
 -----
 
@@ -58,6 +60,7 @@ const response = await handler.handle(request, 'account-1')
 ### 设计要点
 
 - **按请求无状态**：每个 HTTP 请求新建一个底层 MCP `Server`，绑定以 `authInfo.clientId` 传入的账号。客户端重连不需要服务端会话，发送上次的事件游标即可续读。
+- `GameService.snapshot()` 可返回完整视图映射或 `{ mode, views, removed? }`。增量更新使用 `mode: 'patch'`，每个 `removed` 条目通过 `{ view, field }` 指定要移除的顶层字段。游戏为聊天记录提供玩家可见的稳定标识 `speakerRef`。游标无法覆盖此前所有事件时，游戏设置 `gap: true`，同时返回仍保留的事件页和下次读取的游标。
 - **工具投影**：`tools/list` 先返回保留工具，再返回该账号的动作；与保留工具同名的动作被丢弃。动作参数 schema 即 `ActionSpec` 的 `JsonObjectSchema`。
 - **结果**：每个结果都带 `accountId`，同时含文本与结构化内容。动作调用返回服务的回执；`poll_events` 返回服务的事件页并为每条事件加上 `accountId`；`command_status` 把 `CommandStatus` 映射为 `{ status, expectedSettleAt?, outcome?, reason? }`。
 - **幂等**：调用的 `_meta["game-agent/idempotencyKey"]` 若是非空字符串，就传给 `GameService.execute`；共享键由 `@game-agent/contracts` 导出，去重由服务负责。

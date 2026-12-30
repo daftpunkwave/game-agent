@@ -29,7 +29,11 @@ kind: "package-reference"
 
 ### 适用场景
 
-在所有基于微内核的对话式或工具调用式 agent 运行时中均应选用 `@game-agent/agent-loop`。若构建无需微内核插件组合的确定性行为树游戏客户端，请改用 [`@game-agent/agent-runtime`](../agent-runtime/README.zh.md)。
+对话与工具执行场景可直接使用本插件。需要有界决策时，从 `@game-agent/agent-loop/proposals` 导入 `ProposalHost`，为每个参与者调用 `open(id, model)`，再通过各自的 `ProposalSession` 调用 `propose(input, signal)`。先释放各个会话，再释放宿主。游戏客户端由 [`@game-agent/agent-runtime`](../agent-runtime/README.zh.md) 管理这一生命周期。
+
+`propose()` 返回的 Promise 解析为 `ProposalTurn`。循环从会话中的助手消息取得 `turn`。调用方可依据 `ProposalTurn.turn` 和 `calls` 中从 1 开始的调用序号，将后续动作结果与提案关联。工具回执只表示已收到提案。
+
+`open(id, model)` 默认保留完整事件日志。长时间运行的内存会话可以调用 `open(id, model, retainedTurns)`，以正安全整数指定保留的轮数。所有已结束的轮次都计入上限，包括失败和取消的轮次。排队期间取消且尚未开始的请求不占名额。清理旧轮次后沿用原 Agent、Session 和固定指令，轮次号和事件序号继续递增。[会话窗口](../session/README.zh.md#use-this-package)拒绝持久化和 fork。
 
 ### 最小配置
 
@@ -64,12 +68,16 @@ kind: "package-reference"
 
 `AgentLoop` 实现 `AgentFactory`，注册 `inboxProjectionDefinition`（`inbox` 持久化投影），允许启动器通过 `configuredAgentIdentities` 覆盖声明式条目的会话标识，并利用 `FactoryOwnership` 统一跟踪所有存活 agent 与启动任务以保证有序停机。每个 `ReactLoopAgent` 都会派生一个 `@game-agent/scope` 子上下文，对从 `ReactLoopInbox` 认领的消息执行 `agent/pre-step` 拦截，通过 `@game-agent/system-prompt` 提交 `systemUpdates`，记录 `request/header` 快照，直接从 `session.surface` 推导消息历史并经 `ctx.llm` 流式输出 `AssistantStreamAttempt`，再调用 `ctx.tools.execute()` 执行工具批次，并在异常中断时使用 `interruptedTurnClosers()` 修补未闭合轮次与调用记录。
 
+`new ProposalHost(ctx)` 使用应用的智能体注册表，在同一上下文中挂载缺少的服务。独立使用的 `new ProposalHost()` 自行管理插件内核。每个 `ProposalSession` 串行调用 `Agent.followup()`，确保只有当前轮次的工具 schema 生效。`ProposalExecutor` 在会话中记录每条提案及其接收回执，随后结束本轮。调用方负责校验提案并控制外部动作。
+
 ### 源码映射
 
 | 文件 | 职责 |
 |---|---|
 | [`src/index.ts`](src/index.ts) | `AgentLoop`（`ctx.agentLoop`）、`Config`、`FactoryOwnership` 与启停生命周期 |
 | [`src/agent.ts`](src/agent.ts) | `ReactLoopAgent` 步进与轮次循环、请求重建、重试/错误钩子及工具循环 |
+| [`src/proposals.ts`](src/proposals.ts) | `ProposalHost` 和 `ProposalSession` 管理相互隔离的 agent，并返回 `ProposalTurn` 结果 |
+| [`src/proposal-adapter.ts`](src/proposal-adapter.ts)、[`src/proposal-executor.ts`](src/proposal-executor.ts) | 限定提供方只能收到当前决策的输入，并记录工具调用提案 |
 | [`src/inbox.ts`](src/inbox.ts) | `ReactLoopInbox` 与 `inboxProjectionDefinition` 持久化收件箱投影 |
 | [`src/assistant-stream.ts`](src/assistant-stream.ts) | `AssistantStreamAttempt` 进程内分帧与持久化流式累计器 |
 | [`src/runtime-context.ts`](src/runtime-context.ts) | 负责提交动态运行时上下文快照的 `RuntimeContextProjection` |
@@ -97,11 +105,11 @@ kind: "package-reference"
 
 #### 模型看到什么
 
-每一步中，`ReactLoopAgent` 均直接从 `session.surface` 重建完整的 `LlmCallConfig` 与对话消息流（包含系统段落、动态运行时上下文快照、`user`/`steer`/`followup`/`inject` 输入、助手工具调用与工具结果），并通过 `ctx.llm` 流式接收响应与工具调用。
+`ReactLoopAgent` 从 `session.deriveMessages()` 重建请求，并通过 `ctx.llm` 流式接收响应。在提案轮次中，`ProposalAdapter` 只向提供方传递系统指令、最新用户消息、当前工具 schema 和输出 token 上限。保留轮数仅影响本地历史。
 
 #### Token 影响
 
-提示词体积会随会话消息、动态上下文快照刷新及工具输出持续增长，直至压缩（compaction）或裁剪插件重写 `SessionSurface`。
+常规对话的提示词体积随会话消息与工具输出增长，直至压缩（compaction）或裁剪插件重写 `SessionSurface`。每个提案轮次调用一次模型，输入范围由当前请求限定。
 
 #### KV Cache 影响
 

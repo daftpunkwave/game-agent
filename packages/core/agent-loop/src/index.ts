@@ -33,6 +33,7 @@ import type { ProjectionHandle } from '@game-agent/session-projection'
 import { SessionPersistenceNotFoundError } from '@game-agent/session-persistence'
 import type { SessionHandle, SessionPersistence } from '@game-agent/session-persistence'
 import { ReactLoopAgent } from './agent.ts'
+import { raceAbort } from './abort.ts'
 import { inboxProjectionDefinition } from './inbox.ts'
 import { DEFAULT_MAX_PARALLEL_TOOL_CALLS } from './constants.ts'
 import type {} from './runtime-context.ts'
@@ -105,22 +106,6 @@ class FactoryOwnership {
       if (result.status === 'rejected') failures.push(result.reason)
     }
     throwCollectedFailures(failures, 'agent loop disposal failed')
-  }
-}
-
-/** Await `operation`, or throw the signal's reason as soon as it aborts. */
-async function raceAbort<T>(operation: PromiseLike<T> | T, signal: AbortSignal, id: SessionId): Promise<T> {
-  const toAbortError = (): Error => signal.reason instanceof Error
-    ? signal.reason
-    : new Error(`agent "${id}" creation aborted`, { cause: signal.reason })
-  if (signal.aborted) throw toAbortError()
-  const aborted = Promise.withResolvers<never>()
-  const listener = (): void => { aborted.reject(toAbortError()) }
-  signal.addEventListener('abort', listener, { once: true })
-  try {
-    return await Promise.race([Promise.resolve(operation), aborted.promise])
-  } finally {
-    signal.removeEventListener('abort', listener)
   }
 }
 

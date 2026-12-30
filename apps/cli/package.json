@@ -19,6 +19,7 @@
     "@game-agent/agent-runtime": "workspace:*",
     "@game-agent/app": "workspace:*",
     "@game-agent/app-boot": "workspace:*",
+    "@game-agent/atomic-write": "workspace:*",
     "@game-agent/base": "workspace:*",
     "@game-agent/behavior-tree": "workspace:*",
     "@game-agent/client-attach": "workspace:*",

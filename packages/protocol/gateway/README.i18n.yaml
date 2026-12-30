@@ -9,8 +9,8 @@
   en: 996e05e9d8d57430
   zh: 996e05e9d8d57430
 /game-agent-gateway/summary:
-  en: 3ba0957865eace17
-  zh: f8e71e7e425b68aa
+  en: 49eda340c1ac9d6b
+  zh: 821acf66d3188b87
 /game-agent-gateway/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,20 +18,35 @@
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
 /game-agent-gateway/use-this-package/when-to-use-it:
-  en: bf8e93e556e2aec2
-  zh: 88aba77f6a7b1184
+  en: 445f68eb795d1c1b
+  zh: 94f26251fcc5c5b2
 /game-agent-gateway/use-this-package/entry-point:
-  en: 4f1cd90d37aa9daf
-  zh: 7e6f184ed2c15942
+  en: c9c3743bbf81491d
+  zh: 96cbdd009d89dbf4
+/game-agent-gateway/use-this-package/check-action-availability:
+  en: 024439c2b34f009b
+  zh: 7c38ce3427477bc2
+/game-agent-gateway/use-this-package/cancel-an-unsent-command:
+  en: 358316af1057f696
+  zh: 086b9f6d6cd2a2b1
+/game-agent-gateway/use-this-package/merge-observation-patches:
+  en: dbe152224c4dd1ec
+  zh: 2fdbcc70950f9a29
+/game-agent-gateway/use-this-package/expose-action-results:
+  en: 2fcd572efb9e4cbe
+  zh: c462dceef846850d
+/game-agent-gateway/use-this-package/protect-sends-across-handoff-and-restart:
+  en: 75ac3314a31b2f8c
+  zh: 376be9b4869c806c
 /game-agent-gateway/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: ef16c45879a68d62
 /game-agent-gateway/understand-the-implementation/design-concept:
-  en: 87c52db7c958b01c
-  zh: ed1641038335783c
+  en: f6e24d7193524911
+  zh: 3d4b443de7e6e11d
 /game-agent-gateway/understand-the-implementation/source-map:
-  en: d091f45b0c6b0357
-  zh: 19074cda9d7d65f0
+  en: bd55e0182bfc9a4b
+  zh: ab51ba0ac0147e59
 /game-agent-gateway/further-exploration:
   en: 7e453b99944323f1
   zh: 6d5bfd62154a6913
@@ -42,8 +57,8 @@
   en: 7bda34509a83c802
   zh: 73700c485cb82d6b
 /game-agent-gateway/model-experience/ingressgateway-and-egressgateway-actions/what-the-model-sees:
-  en: ac26e7146d8cae53
-  zh: c762930de159c951
+  en: 1f2a1726ff31494b
+  zh: 2566f6dc47f8cab9
 /game-agent-gateway/model-experience/ingressgateway-and-egressgateway-actions/token-effect:
   en: dc24917c13a64480
   zh: 3c8dc19331f6651b
@@ -51,8 +66,8 @@
   en: 087d93304f4b9fec
   zh: fbcb1f08988fcbdf
 /game-agent-gateway/known-limitations-and-deferred-work:
-  en: 96f645cf8ae45ef1
-  zh: d11e5020b4430e93
+  en: dd02e8dd91ad3009
+  zh: f751a51e1f9479e9
 /game-agent-gateway/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

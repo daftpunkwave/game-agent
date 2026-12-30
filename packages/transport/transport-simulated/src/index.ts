@@ -38,6 +38,7 @@ export const SIMULATED_ACTIONS: readonly ActionSpec[] = [
     parameters: { type: 'object', properties: { resource: { type: 'string', enum: ['food', 'wood'] } }, required: ['resource'], additionalProperties: false },
     consumesResources: false,
     tags: ['resource-gain'],
+    semantics: { completion: 'immediate' },
   },
   {
     name: 'upgrade_farm',
@@ -45,6 +46,13 @@ export const SIMULATED_ACTIONS: readonly ActionSpec[] = [
     parameters: { type: 'object', properties: {}, additionalProperties: false },
     consumesResources: true,
     tags: ['spending'],
+    semantics: {
+      preconditions: [{ view: 'city', field: 'upgrading', op: 'eq', value: false }],
+      effects: [{ view: 'city', field: 'farmLevel', op: 'delta', value: 1 }],
+      exclusiveGroup: 'farm-upgrade',
+      completion: 'deferred',
+      completionEvents: ['farm.upgraded'],
+    },
   },
   {
     name: 'say',
@@ -57,6 +65,7 @@ export const SIMULATED_ACTIONS: readonly ActionSpec[] = [
     },
     consumesResources: false,
     tags: ['social'],
+    semantics: { completion: 'immediate' },
   },
 ]
 
@@ -83,7 +92,9 @@ export class SimulatedGameTransport implements TransportAdapter {
   }
 
   async listActions(): Promise<readonly ActionSpec[]> {
-    return SIMULATED_ACTIONS
+    return SIMULATED_ACTIONS.map(action => action.semantics?.completion === 'deferred'
+      ? { ...action, semantics: { ...action.semantics, expectedDurationMs: this.options.upgradeDurationMs } }
+      : action)
   }
 
   async send(intent: GameIntent): Promise<CommandReceipt> {

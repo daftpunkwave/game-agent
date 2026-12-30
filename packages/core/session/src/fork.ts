@@ -19,6 +19,9 @@ import type { SessionEvent, SessionSeq as SessionSeqType } from './types.ts'
  *   closers outside the inherited prefix counted by `inheritedEventCount`.
  */
 export function buildForkSeed(events: readonly SessionEvent[], boundary: SessionSeqType): SessionEvent[] {
+  if (events[0]?.seq !== 0 || events[boundary]?.seq !== boundary) {
+    throw new Error('a fork requires a complete event prefix from sequence zero')
+  }
   const prefix = events.slice(0, boundary + 1)
   prefix.push({
     type: 'session/end-seed', seq: SessionSeq(boundary + 1),

@@ -9,7 +9,7 @@ kind: package-reference
 
 ## 概述
 
-`@game-agent/app` 提供 `createAppContext()`、`AgentScheduler` 与 `GameAgentHost`（`ctx.gameAgents`），用于在 Node.js 进程中托管运行的 agent（智能体）。每个被托管的 agent 拥有独立的单飞调度器：在收到 `wake()` 时立即步进，按 `heartbeatMs` 或 agent 返回的 `wakeAt` 对齐周期调度，在 `step()` 抛出未捕获错误时执行指数退避，并在插件释放时平稳停止所有实例。
+使用 `GameAgentHost`（`ctx.gameAgents`）可在一个 Node.js 进程内运行多个 NPC。各 NPC 共享一个 `ProposalHost`，分别拥有独立的 `Agent`、`Session` 和 `AgentScheduler`。调度器在收到唤醒请求、到达行为树（behavior tree）指定的时间或心跳到期时推进各自的 `AgentRuntime`，出错后执行退避。
 
 ## 目录
 
@@ -58,9 +58,17 @@ ctx.plugin(GameAgentHost, {
 | 符号 | 职责 | 源码 |
 |---|---|---|
 | `createAppContext()` | 创建用于应用托管的全新 kernel `Context` 实例 | [index.ts](src/index.ts) |
-| `GameAgentHost` | 按 ID 追踪已启动 agent 的宿主服务（`spawn`、`get`、`list`、`wake`、`stop`、`stopAll`、`wakeAll`） | [host.ts](src/host.ts) |
+| `GameAgentHost` | 按 ID 管理游戏运行时（`spawn`、`applyFleet`、`takeover`、`wake`、`get`、`list`、`stop`、`stopAll`） | [host.ts](src/host.ts) |
 | `AgentScheduler` | 单飞步进循环，协调 `wake()`、心跳定时器、`wakeAt` 截止时间与指数故障退避 | [scheduler.ts](src/scheduler.ts) |
 | `TimerPort`、`SchedulableAgent`、`SchedulerOptions`、`GameAgentHostConfig` | 时钟、定时器与可调度 agent 实例的结构契约 | [scheduler.ts](src/scheduler.ts) |
+
+托管账号启动时及每次相关变更后，调用 `await ctx.gameAgents.applyFleet(fleet.control(agentId), options)`。提供已认证的传输连接、匹配的 `agentId` 和 `account` 引用，以及除行为树与档案外的运行时选项。[集群档案](../../fleet/fleet/README.zh.md)提供包含作息的行为树、人格与消费限额。部署侧另设上限时必须使用相同币种，每日和累计限额分别取较低值。
+
+人工接管前应等待返回 `FleetAcknowledgement`，核实账号、修订号、目标状态、行为树版本、接管租约和实际连接状态。暂停、接管或释放账号时，宿主撤销派发权限，等待调度器和已发送的指令处理完毕，再断开连接。`takeover(agentId)` 只有在外部操作者令牌和集群修订号都有效时才返回当前隔离租约。恢复自动控制时，宿主重新连接并读取游戏状态。已被新授权替代的切换请求会失败。只有 `applyFleet` 能重新启动托管中的 ID。
+
+宿主每次启动只授权一个运行时实例。调用 `stop`、`stopAll` 或替换实例时，旧实例立即失去权限。即使宿主复用同一份集群授权，保留的旧引用也无法重连或派发。启动完成后，请通过 `get` 获取新实例。
+
+外部接管使用独立的 `FleetRuntimeOptions.takeoverTransport`，运维指令不会复用 NPC 运行时连接。`applyFleet` 确认 `takeover` 后，可用返回的 `ExternalTakeoverLease` 调用 `listTakeoverActions` 与 `sendTakeover`。`takeoverStore` 会持久化 pending、accepted 和 uncertain 命令记录。恢复逻辑只会在租约一致且传输支持幂等时重试 pending 命令；若传输支持状态查询，则会查询 accepted 命令；命令或资源预留处于 uncertain 时会拒绝交还控制权。
 
 -----
 
@@ -92,7 +100,7 @@ ctx.plugin(GameAgentHost, {
 ## 延伸阅读
 
 - [`@game-agent/app-boot`](../app-boot/README.zh.md)：驱动应用启动的进程引导与 profile 组合库。
-- [`@game-agent/agent`](../../core/agent/README.zh.md)：由调度器推动步进的核心 agent 循环与运行时契约。
+- [`@game-agent/agent-runtime`](../../core/agent-runtime/README.zh.md) — 各调度器驱动的游戏生命周期与行为树。
 - [核心子系统](../../../docs/subsystems/core.zh.md)：运行时生命周期与行为树（behavior tree）步进模型。
 
 -----
@@ -113,9 +121,10 @@ ctx.plugin(GameAgentHost, {
 
 `GameAgentHost` 聚焦单进程内的 agent 生命周期协调，跨进程分片或状态恢复由外层编排器负责。
 
-- 仅维护进程内纯内存 agent 注册表；同一宿主中 `spawn()` 会拒绝重复的 `agentId`，且不提供跨进程协同或重启状态恢复。
+- 宿主在单个进程内协调控制权。受托管的运行时默认共享内存检查点存储。跨进程重启时需提供持久化的 `checkpoint`。部署方负责协调跨宿主的账号归属，并将文件修订传递给各宿主。接管传输和命令账本必须能够从运维通道独立访问。
+- dispatch fence 会随命令传递到游戏传输层，游戏服务仍必须用自身的 compare-and-set 状态校验 owner epoch 与隔离令牌。
 - 当 `step()` 出错进入退避状态后，期间收到的 `rerun` 唤醒信号不会提前打断当前退避等待，必须等待退避定时器触发并成功执行。
-- 插件卸载时调用 `void this.stopAll()`，不会在宿主上下文中阻塞等待较慢的异步清理逻辑完成。
+- 应用统一管理智能体注册表。启动 NPC 后，`ctx.gameAgents.get(id)?.agent` 与 `ctx.agents.get(id)` 返回同一个对象。插件释放时会等待 `stopAll()` 完成。
 
 <a id="dev-note"></a>
 

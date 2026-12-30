@@ -18,8 +18,8 @@
   en: c39d3e3934d565c8
   zh: 9973e3aa9a4f4ab1
 /game-agent-agent-loop/use-this-package/when-to-choose-it:
-  en: 5a57f9e7f46ac965
-  zh: a8f8cb77c46ce777
+  en: d32d01ecf9cba041
+  zh: f85fca236680e139
 /game-agent-agent-loop/use-this-package/minimal-configuration:
   en: a32a5d4d38c6ceda
   zh: fc973b03eadcdc50
@@ -27,11 +27,11 @@
   en: 4668576f26838c08
   zh: 2844786dcf8c91a8
 /game-agent-agent-loop/understand-the-implementation/design-concept:
-  en: 30ed3d353c6496ab
-  zh: ea6fc9c0ab07fb99
+  en: 5a5d8393540d8a18
+  zh: 7c76f8a936e5eee8
 /game-agent-agent-loop/understand-the-implementation/source-map:
-  en: e08117b8df3d2c93
-  zh: 5d5094a3a309b65f
+  en: cf13074e7ca2682d
+  zh: 137d42988df2bb16
 /game-agent-agent-loop/further-exploration:
   en: 33494bd7dda9eb91
   zh: 5f2277a414a432c9
@@ -42,11 +42,11 @@
   en: 7196db61026acab5
   zh: ae8c28891cae63e2
 /game-agent-agent-loop/model-experience/reactloopagent-request-reconstruction/what-the-model-sees:
-  en: daca1fdc630f29c4
-  zh: 0154de00c0b3ee11
+  en: 8e7e6c67c2139af5
+  zh: 91e538ba00faad00
 /game-agent-agent-loop/model-experience/reactloopagent-request-reconstruction/token-effect:
-  en: 6aef776f008861d4
-  zh: 0da538fa604ff7a1
+  en: bfe42e86758fdcc1
+  zh: 090b98c1ad1e257d
 /game-agent-agent-loop/model-experience/reactloopagent-request-reconstruction/kv-cache-effect:
   en: 8d04bd227d3805ad
   zh: 6455feec0f84c0c1

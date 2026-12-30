@@ -57,7 +57,8 @@ export interface AgentProfile {
   readonly schedule: { readonly utcOffsetMinutes: number; readonly windows: readonly ActiveWindow[] }
   readonly spending: SpendingLimits
   readonly status: AgentLifecycle
-  readonly takeover?: { readonly operator: string; readonly since: number }
+  /** External control lease. Legacy fleet files may omit the fencing fields. */
+  readonly takeover?: { readonly operator: string; readonly since: number; readonly leaseId?: string; readonly expiresAt?: number }
   readonly createdAt: number
   readonly updatedAt: number
 }

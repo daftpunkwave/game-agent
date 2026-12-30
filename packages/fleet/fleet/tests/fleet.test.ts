@@ -49,13 +49,54 @@ describe('Fleet', () => {
     const [agent] = fleet.create(spec, 1, 'ops')
     const agentId = agent?.agentId as string
     fleet.beginTakeover(agentId, 'gm-1')
-    expect(fleet.get(agentId)).toMatchObject({ status: 'takeover', takeover: { operator: 'gm-1', since: 1000 } })
+    const takeover = fleet.get(agentId)?.takeover
+    expect(takeover).toMatchObject({ operator: 'gm-1', since: 1000, leaseId: 'takeover_1', expiresAt: 601000 })
+    expect(fleet.control(agentId).takeover?.leaseId).toBe('takeover_1')
     expect(() => fleet.setActive([agentId], false, 'ops')).toThrowError(/takeover/)
+    expect(() => fleet.endTakeover(agentId, 'gm-2')).toThrowError(/holder/)
+    expect(() => fleet.endTakeover(agentId, 'gm-1', 'stale')).toThrowError(/Stale takeover lease/)
+    expect(fleet.get(agentId)?.status).toBe('takeover')
+    fleet.renewTakeover(agentId, 'gm-1', 'takeover_1', 20_000)
+    expect(fleet.get(agentId)?.takeover?.expiresAt).toBe(21000)
     fleet.endTakeover(agentId, 'gm-1')
     fleet.release([agentId], 'ops')
     expect(fleet.get(agentId)?.status).toBe('released')
     expect(fleet.get(agentId)?.takeover).toBeUndefined()
     expect(() => fleet.release(['ghost'], 'ops')).toThrowError(/Unknown agents: ghost/)
+  })
+
+  it('revokes grants on same-tick profile and rollout changes and resolves the scheduled version', () => {
+    const fleet = createFleet()
+    const [agent] = fleet.create(spec, 1, 'ops')
+    const id = agent!.agentId
+    const original = fleet.control(id)
+    expect(original.activeNow()).toBe(true)
+    fleet.publishTemplate({ ...treeV1, version: 2 }, 'ops')
+    expect(original.current()).toBe(true)
+    fleet.setRollout('daily', { kind: 'staged', targetVersion: 2, percent: 100 }, 'ops')
+    expect(original.current()).toBe(false)
+    const upgraded = fleet.control(id)
+    expect(upgraded.tree).toMatchObject({ id: 'daily', version: 2, root: { type: 'schedule', ...spec.schedule, child: treeV1.root } })
+    expect(upgraded.revision).toBeGreaterThan(original.revision)
+    fleet.adjustSpending([id], { dailyLimit: 10 }, 'ops')
+    expect(upgraded.current()).toBe(false)
+    expect(fleet.control(id).spending.dailyLimit).toBe(10)
+    fleet.beginTakeover(id, 'gm')
+    fleet.document.templates.length = 0
+    expect(fleet.control(id)).toMatchObject({ status: 'takeover' })
+    fleet.endTakeover(id, 'gm')
+    expect(() => fleet.control(id)).toThrowError(/not published/)
+  })
+
+  it('preserves every active authorization and the audit on a failed batch pause', () => {
+    const fleet = createFleet()
+    const [first, second] = fleet.create(spec, 2, 'ops')
+    const grant = fleet.control(first!.agentId)
+    fleet.beginTakeover(second!.agentId, 'gm')
+    const before = structuredClone(fleet.document)
+    expect(() => fleet.setActive([first!.agentId, second!.agentId], false, 'ops')).toThrowError(/takeover/)
+    expect(fleet.document).toEqual(before)
+    expect(grant.current()).toBe(true)
   })
 
   it('keeps template versions immutable and moves only the staged share of agents', () => {

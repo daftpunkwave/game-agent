@@ -640,10 +640,29 @@ export class SurfaceManager implements SessionSurface {
    */
   constructor(
     private log: readonly SessionEvent[],
-    private readonly baseSeq: SessionLogOffset = SessionLogOffset(0),
+    private baseSeq: SessionLogOffset = SessionLogOffset(0),
     private readonly projections: readonly SessionMessageProjection[] = [],
   ) {
     this._lastProcessedSeq = baseSeq === 0 ? -1 : SessionSeq(baseSeq - 1)
+  }
+
+  /**
+   * Retire a prefix of a plain append surface while keeping its live view.
+   * @param log - exact retained suffix, shared with the owning session.
+   * @param baseSeq - absolute offset of the suffix.
+   * @throws when the suffix differs from the log or earlier nodes were rewritten.
+   */
+  retainSuffix(log: readonly SessionEvent[], baseSeq: SessionLogOffset): void {
+    const offset = baseSeq - this.baseSeq
+    if (offset < 0 || offset + log.length !== this.log.length || log.some((event, i) => event !== this.log[offset + i])) {
+      throw new Error('a surface window requires an exact log suffix')
+    }
+    if (this.contentGeneration !== 0) throw new Error('a surface window cannot retire rewritten history')
+    const nodes = this._state.nodes
+    const first = nodes.findIndex(seq => seq >= baseSeq)
+    nodes.splice(0, first < 0 ? nodes.length : first)
+    this.baseSeq = baseSeq
+    this.log = log
   }
 
   /**

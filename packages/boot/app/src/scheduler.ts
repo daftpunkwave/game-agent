@@ -13,7 +13,7 @@ export interface TimerPort {
 
 /** What the scheduler drives. */
 export interface SchedulableAgent {
-  step(): Promise<{ readonly wakeAt?: number }>
+  step(signal?: AbortSignal): Promise<{ readonly wakeAt?: number }>
   onWake(listener: () => void): () => void
 }
 
@@ -34,6 +34,8 @@ export class AgentScheduler {
   private readonly options: SchedulerOptions
   private timer: unknown
   private running = false
+  private stepController: AbortController | undefined
+  private pending: Promise<void> | undefined
   private rerun = false
   private stopped = true
   private failures = 0
@@ -66,6 +68,13 @@ export class AgentScheduler {
     this.timer = undefined
   }
 
+  /** Quiesce any pending reads before closing a transport or transferring ownership. */
+  async drain(): Promise<void> {
+    this.stop()
+    this.stepController?.abort()
+    await this.pending
+  }
+
   /** Request a step as soon as possible. */
   wake(): void {
     if (this.stopped) return
@@ -81,23 +90,26 @@ export class AgentScheduler {
     if (this.timer !== undefined) this.options.timers.clear(this.timer)
     this.timer = this.options.timers.set(() => {
       this.timer = undefined
-      void this.run()
+      this.pending = this.run()
     }, Math.max(0, delay))
   }
 
   private async run(): Promise<void> {
     if (this.running || this.stopped) return
     this.running = true
+    this.stepController = new AbortController()
     let next = this.options.heartbeatMs
     try {
-      const result = await this.agent.step()
+      const result = await this.agent.step(this.stepController.signal)
       this.failures = 0
       if (result.wakeAt !== undefined) next = Math.min(next, result.wakeAt - this.options.clock.now())
     } catch (error) {
+      if (this.stepController.signal.aborted) return
       this.failures += 1
       this.options.onFault(error, this.failures)
       next = Math.min(this.options.maxBackoffMs, this.options.initialBackoffMs * 2 ** (this.failures - 1))
     } finally {
+      this.stepController = undefined
       this.running = false
     }
     if (this.rerun && this.failures === 0) {

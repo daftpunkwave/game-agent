@@ -43,6 +43,8 @@ await withFileLock('/path/to/state.json', async () => {
 
 `writeFileAtomic` 在重命名完成后返回，并在失败时清理临时文件。`withFileLock` 返回 `operation` 的执行结果并在 `finally` 中移除 `<filename>.lock`；若锁竞争超过 `waitMs`（默认 `2000` ms），则抛出 `FileLockError`（`code: 'FILE_LOCK_TIMEOUT'`）。
 
+长期运行的写入方使用 `withFileLease`。每次获取租约时，系统将 PID 和新的随机标识写入 `<filename>.lock`。若已有持有者，系统立即抛出 `FileLockError`。请在 `lease.runIfOwned` 内执行每次短时提交。持有者变更后，该方法跳过提交并返回 `undefined`。租约获取、提交与清理共用 `<filename>.lock.lock` 短时锁。用 `holdsFileLease(filename, pid, token)` 可同步检查持有者身份。锁文件缺失或不可读时，该函数会抛出异常。
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -61,7 +63,7 @@ await withFileLock('/path/to/state.json', async () => {
 
 | 文件 | 职责 |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `writeFileAtomic`、`WriteFileAtomicOptions`、`withFileLock`、`FileLockOptions` 与 `FileLockError` |
+| [`src/index.ts`](src/index.ts) | 原子写入、PID 锁、写入租约与持有者身份检查 |
 
 </details>
 

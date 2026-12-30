@@ -12,12 +12,16 @@
     }
   },
   "dependencies": {
+    "@game-agent/agent-loop": "workspace:*",
     "@game-agent/agent-runtime": "workspace:*",
+    "@game-agent/contracts": "workspace:*",
+    "@game-agent/error": "workspace:*",
     "@game-agent/kernel": "workspace:*",
     "@game-agent/ports": "workspace:*"
   },
   "devDependencies": {
     "@game-agent/behavior-tree": "workspace:*",
+    "@game-agent/fleet": "workspace:*",
     "@game-agent/trace": "workspace:*",
     "@game-agent/transport-simulated": "workspace:*"
   }

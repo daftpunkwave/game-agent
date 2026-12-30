@@ -41,12 +41,16 @@ import { ManualClock, SeededRng } from '@game-agent/ports'
 
 const base = new ManualClock(0)
 const world = new GameWorld({ clock: new GameClock(base, { rate: 60 }), rng: new SeededRng(1), rules: DEFAULT_GAME_RULES, accounts: DEFAULT_ACCOUNTS })
+world.actions().find(action => action.name === 'upgrade')?.semantics
+// { completion: 'deferred', completionEvents: ['building.upgraded'] }
 world.execute('account-1', 'upgrade', { building: 'farm' }) // { receipt: 'accepted', correlationId, expectedSettleAt }
 base.advance(10_000)
 world.readEvents('account-1', null, 100).events // [building.upgraded with the same correlationId]
 ```
 
-See [`src/world.ts`](src/world.ts), [`src/rules.ts`](src/rules.ts), and [`src/account-data.ts`](src/account-data.ts) for exact contracts.
+The action catalog in [`src/rules.ts`](src/rules.ts) describes expected behavior. For `upgrade`, the event name tells the agent what to expect. The matching `correlationId` identifies which command settled. The game also declares the `training` exclusive group for `train` and derives the costs of the immediate `raise_shield` action from nonzero entries in `rules.shieldCost`.
+
+See [`src/world.ts`](src/world.ts) and [`src/account-data.ts`](src/account-data.ts) for world and account data contracts.
 
 -----
 
@@ -64,6 +68,7 @@ The world keeps one mutable state per account plus one min-heap of future happen
 - **Two time axes**: rules use game time; `expectedSettleAt` and `occurredAt` are converted to the base clock agents share, and game times are reported as `gameTime`.
 - **Visibility**: snapshots hold what a player sees (`clock`, `city`, `costs`, `army`, `alliance`, `threats`); raid strength appears only as `small`, `medium`, or `large`. `snapshot(id, true)` adds an `intel` view with exact values for tests of optional cropping.
 - **Untrusted text**: chat between accounts and from scripted speakers reaches recipients only in `playerText`, never in event fields.
+- **Public chat identity**. The bundled accounts have distinct `AccountProfile.speakerRef` values. Use `player:` followed by 1–64 lowercase letters, digits, underscores, or hyphens. Assign a unique public value independent of private account IDs and credentials. Keep it across renames and directory reloads. Chat from profiles without this field and all scripted lines omit the reference. Display names and message contents never supply identity.
 - **Determinism**: randomness comes only from the injected `Rng`, and names sort with `compareCodeUnits`, so equal seeds and command sequences replay equally.
 - **Account data**: `MemoryAccountDataStore` and `FileAccountDataStore` share one contract: names match `[a-z0-9_.-]`, values are bounded JSON, revisions grow on each write, and `expectedRevision` makes writes compare-and-set (0 means "must not exist").
 

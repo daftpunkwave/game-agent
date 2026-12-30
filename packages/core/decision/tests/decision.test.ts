@@ -58,7 +58,7 @@ describe('DecisionEngine', () => {
         { name: 'relocate', arguments: {} },
         { name: 'scout', arguments: {} },
       ],
-      malformedCalls: [{ name: 'march', raw: '{' }],
+      malformedCalls: [{ name: 'march', raw: '{' }, { name: 'scout', raw: '{"tile":"c9"}' }],
       usage: { inputTokens: 900, outputTokens: 40, cachedInputTokens: 600 },
     }))
     const result = await subject.decide(request())
@@ -67,6 +67,7 @@ describe('DecisionEngine', () => {
       proposals: [{ action: 'march', args: { tile: 'c3' } }],
       rejected: [
         { action: 'march', reason: 'arguments are not valid JSON' },
+        { action: 'scout', reason: 'arguments are not valid JSON' },
         { action: 'scout', reason: 'exceeds maxProposals 1' },
         { action: 'relocate', reason: 'tool was not offered for this decision' },
         { action: 'scout', reason: '$.tile is required' },

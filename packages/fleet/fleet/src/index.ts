@@ -6,3 +6,6 @@
 export * from './fleet.ts'
 export * from './model.ts'
 export * from './storage.ts'
+export * from './resource.ts'
+export * from './resource-remote.ts'
+export * from './takeover-store.ts'

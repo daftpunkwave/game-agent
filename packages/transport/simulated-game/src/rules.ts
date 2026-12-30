@@ -96,6 +96,7 @@ export function gameActions(rules: GameRules): readonly ActionSpec[] {
       parameters: { type: 'object', properties: { resource: { type: 'string', enum: RESOURCE_KINDS } }, required: ['resource'], additionalProperties: false },
       consumesResources: false,
       tags: ['resource-gain'],
+      semantics: { completion: 'immediate' },
     },
     {
       name: 'upgrade',
@@ -103,6 +104,7 @@ export function gameActions(rules: GameRules): readonly ActionSpec[] {
       parameters: { type: 'object', properties: { building: { type: 'string', enum: BUILDING_KINDS } }, required: ['building'], additionalProperties: false },
       consumesResources: true,
       tags: ['spending'],
+      semantics: { completion: 'deferred', completionEvents: ['building.upgraded'] },
     },
     {
       name: 'train',
@@ -110,13 +112,18 @@ export function gameActions(rules: GameRules): readonly ActionSpec[] {
       parameters: { type: 'object', properties: { count: { type: 'integer', minimum: 1, maximum: rules.maxTrainBatch } }, required: ['count'], additionalProperties: false },
       consumesResources: true,
       tags: ['spending', 'combat'],
+      semantics: { completion: 'deferred', completionEvents: ['troops.trained'], exclusiveGroup: 'training' },
     },
     {
       name: 'raise_shield',
-      description: 'Raise a protective shield that stops raids for a while. Spends stone now.',
+      description: 'Raise a protective shield that stops raids for a while. Pay the shield cost immediately.',
       parameters: { type: 'object', properties: {}, additionalProperties: false },
       consumesResources: true,
       tags: ['spending', 'combat'],
+      semantics: {
+        completion: 'immediate',
+        costs: RESOURCE_KINDS.filter(resource => rules.shieldCost[resource] !== 0).map(resource => ({ resource, amount: rules.shieldCost[resource] })),
+      },
     },
     {
       name: 'say',
@@ -129,6 +136,7 @@ export function gameActions(rules: GameRules): readonly ActionSpec[] {
       },
       consumesResources: false,
       tags: ['social'],
+      semantics: { completion: 'immediate' },
     },
   ]
 }

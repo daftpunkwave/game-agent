@@ -38,6 +38,22 @@ export interface ParallelNode extends NodeBase {
   readonly children: readonly NodeDefinition[]
 }
 
+/** Selects eligible tasks by priority. At most one task runs at a time unless configured otherwise. */
+export interface PriorityNode extends NodeBase {
+  readonly type: 'priority'
+  readonly maxConcurrent?: number
+  readonly children: readonly TaskNode[]
+}
+
+/** A direct child of a priority node. Every predicate in `when` must match for the task to be eligible. */
+export interface TaskNode extends NodeBase {
+  readonly type: 'task'
+  readonly priority: number
+  readonly when?: readonly Pick<ConditionNode, 'check' | 'args'>[]
+  readonly interruptible?: boolean
+  readonly child: NodeDefinition
+}
+
 /** Swaps success and failure of its child. */
 export interface InverterNode extends NodeBase {
   readonly type: 'inverter'
@@ -104,6 +120,8 @@ export type NodeDefinition =
   | SequenceNode
   | SelectorNode
   | ParallelNode
+  | PriorityNode
+  | TaskNode
   | InverterNode
   | CooldownNode
   | ScheduleNode
@@ -118,6 +136,8 @@ export const NODE_TYPES = [
   'sequence',
   'selector',
   'parallel',
+  'priority',
+  'task',
   'inverter',
   'cooldown',
   'schedule',
@@ -138,13 +158,15 @@ export interface TreeDefinition {
   readonly root: NodeDefinition
 }
 
-/** Children of a node in evaluation order; decorators have exactly one. */
+/** Children in definition order, preserving paths when priorities change. */
 export function childrenOf(node: NodeDefinition): readonly NodeDefinition[] {
   switch (node.type) {
     case 'sequence':
     case 'selector':
     case 'parallel':
+    case 'priority':
       return node.children
+    case 'task':
     case 'inverter':
     case 'cooldown':
     case 'schedule':

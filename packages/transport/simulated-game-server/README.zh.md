@@ -38,6 +38,8 @@ kind: "package-library"
 | 账号数据 | `GET /service/accounts/{id}/data`、`GET`/`PUT`/`DELETE /service/accounts/{id}/data/{namespace}/{key}` | 服务凭据 |
 | 游戏时钟 | `GET`/`POST /control/clock`，请求体 `{ rate?, paused?, stepMs? }` | 控制凭据 |
 
+[账号目录](../simulated-game/README.zh.md)可为每名玩家分配公开的 `speakerRef`。例如，在 `--accounts` 文件的账号条目中设置 `"speakerRef": "player:fa715b39"`。服务端会在聊天事件的 `playerText` 中附带该标识，MCP 重连后保持不变。将 `visibility.events["chat.message"].exposeSpeakerRef` 设为 `true` 后，智能体才能接收该标识。默认可见性策略会隐藏标识。
+
 ### 调用入口
 
 凭据通过 `Authorization: Bearer <key>` 或 `?key=<key>` 传入，请求头优先。错误以 JSON `{ error: { code, message } }` 返回。
@@ -68,6 +70,7 @@ await server.close()
 - **安全**：只监听回环地址；`Host` 不是回环名时返回 421，防止 DNS 重绑定。凭据至少 16 个字符，按 SHA-256 摘要用 `timingSafeEqual` 比较。未认证的请求在查找账号之前就返回 401，`redactUrl` 从日志 URL 中去掉查询参数里的凭据，请求体上限 1 MB。
 - **单个定时器**：服务端只为世界的下一个到期事项排一个定时器，每次请求与时钟变化后重新排定，不轮询。
 - **时间**：回执与事件按 agent 共享的基准时钟报告时间，因此任何倍率下 agent 都能算出正确的截止时间。
+- 重连时应原样传回 MCP 游标。每个服务实例都会为自己的世界生成新的代际标识。来自上次启动、其他账号或旧版数字日志的游标会触发 `gap: true`，并从仍保留的最早事件开始读取。事件和指令 ID 都包含代际标识，因此即使新世界已结算相同序号的指令，查询旧指令仍返回 `unknown`。幂等记录仅在当前世界运行期间及其保留上限内有效。
 
 ### 源码导航
 

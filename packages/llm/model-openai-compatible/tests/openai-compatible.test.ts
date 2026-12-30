@@ -29,6 +29,23 @@ const request = {
 }
 
 describe('OpenAiCompatibleModelAdapter', () => {
+  it.each([{}, { prompt_tokens: -1, completion_tokens: 5 }, { prompt_tokens: 1, completion_tokens: 1, prompt_cache_hit_tokens: 2 }])(
+    'omits incomplete or inconsistent usage and never fills missing arguments with a valid object', async usage => {
+      const { adapter } = adapterWith(() => Response.json({ usage,
+        choices: [{ message: { tool_calls: [{ function: { name: 'scout' } }, { function: { name: 'scout', arguments: '' } }] } }] }))
+      const response = await adapter.complete(request, new AbortController().signal)
+      expect(response.usage).toBeUndefined()
+      expect(response.toolCalls).toEqual([])
+      expect(response.malformedCalls).toEqual([{ name: 'scout', raw: '' }, { name: 'scout', raw: '' }])
+    })
+
+  it('removes echoed credentials before truncating error details', async () => {
+    const { adapter } = adapterWith(() => new Response('agent secret-key denied: ' + 'a'.repeat(270) + 'secret-key', { status: 403 }))
+    const caught = await adapter.complete(request, new AbortController().signal).catch((error: Error) => error.message)
+    expect(caught).toContain('agent [redacted] denied')
+    expect(caught).not.toContain('secret')
+  })
+
   it('maps text, tool calls, malformed arguments, and cached token usage', async () => {
     const { adapter, calls } = adapterWith(() =>
       Response.json({

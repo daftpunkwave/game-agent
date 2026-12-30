@@ -41,12 +41,16 @@ import { ManualClock, SeededRng } from '@game-agent/ports'
 
 const base = new ManualClock(0)
 const world = new GameWorld({ clock: new GameClock(base, { rate: 60 }), rng: new SeededRng(1), rules: DEFAULT_GAME_RULES, accounts: DEFAULT_ACCOUNTS })
+world.actions().find(action => action.name === 'upgrade')?.semantics
+// { completion: 'deferred', completionEvents: ['building.upgraded'] }
 world.execute('account-1', 'upgrade', { building: 'farm' }) // { receipt: 'accepted', correlationId, expectedSettleAt }
 base.advance(10_000)
 world.readEvents('account-1', null, 100).events // [building.upgraded with the same correlationId]
 ```
 
-完整契约见 [`src/world.ts`](src/world.ts)、[`src/rules.ts`](src/rules.ts) 与 [`src/account-data.ts`](src/account-data.ts)。
+[`src/rules.ts`](src/rules.ts) 中的动作目录描述预期行为。对于 `upgrade`，事件名告诉 agent 应关注哪种事件，匹配的 `correlationId` 则指出具体结算了哪条指令。游戏还为 `train` 声明了互斥组 `training`，并根据 `rules.shieldCost` 中的非零项计算即时动作 `raise_shield` 的资源消耗。
+
+游戏世界与账号数据契约见 [`src/world.ts`](src/world.ts) 和 [`src/account-data.ts`](src/account-data.ts)。
 
 -----
 
@@ -64,6 +68,7 @@ world.readEvents('account-1', null, 100).events // [building.upgraded with the s
 - **两条时间轴**：规则使用游戏时间；`expectedSettleAt` 与 `occurredAt` 换算到 agent 共享的基准时钟，游戏时间放在 `gameTime` 字段。
 - **可见性**：快照只含玩家看得到的内容（`clock`、`city`、`costs`、`army`、`alliance`、`threats`）；来袭强度只以 `small`、`medium`、`large` 呈现。`snapshot(id, true)` 额外提供含确切数值的 `intel` 视图，用于测试可选裁剪。
 - **不可信文本**：账号之间与 NPC 的发言只出现在 `playerText` 中，绝不复制进事件字段。
+- **公开聊天身份**。内置账号各有独立的 `AccountProfile.speakerRef`。以 `player:` 开头，后接 1 至 64 个小写英文字母、数字、下划线或连字符。请分配与私有账号 ID 和凭据无关的唯一公开标识，改名或重新加载目录时保持不变。未配置此字段的账号与脚本发言均省略该标识。系统不会从显示名或消息内容推断身份。
 - **可复现**：随机性只来自注入的 `Rng`，名称排序使用 `compareCodeUnits`，因此相同种子与指令序列演化相同。
 - **账号数据**：`MemoryAccountDataStore` 与 `FileAccountDataStore` 遵循同一契约：名称限 `[a-z0-9_.-]`，值是有大小上限的 JSON，每次写入修订号加一，`expectedRevision` 使写入成为比较并设置（0 表示“必须不存在”）。
 

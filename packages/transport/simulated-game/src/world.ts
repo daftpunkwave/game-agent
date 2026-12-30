@@ -74,6 +74,7 @@ export class GameWorld {
   private readonly accounts = new Map<string, AccountRecord>()
   private readonly queue = new HappeningQueue()
   private sequence = 0
+  private idNamespace: string | undefined
 
   /** @throws GameAgentError `SIM_ACCOUNTS_INVALID` when the account directory has problems. */
   constructor(options: GameWorldOptions) {
@@ -109,6 +110,13 @@ export class GameWorld {
   /** Actions every account can take. */
   actions(): readonly ActionSpec[] {
     return this.catalog
+  }
+
+  /** Prefix generated command and event ids when an outer service owns a generation. */
+  setIdNamespace(namespace: string): void {
+    if (!namespace.trim() || namespace.includes(':')) throw new TypeError('Invalid id namespace')
+    if (this.idNamespace !== undefined && this.idNamespace !== namespace) throw new Error('Game world already belongs to another id namespace')
+    this.idNamespace = namespace
   }
 
   /** Game time of the next scheduled happening, for callers that wake the world on time. */
@@ -254,7 +262,8 @@ export class GameWorld {
 
   private nextId(prefix: string): string {
     this.sequence += 1
-    return `${prefix}-${this.sequence}`
+    const id = `${prefix}-${this.sequence}`
+    return this.idNamespace === undefined ? id : `${this.idNamespace}:${id}`
   }
 
   private require(accountId: string): AccountRecord {

@@ -63,7 +63,7 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 | 配置字段 | 是否必填 | 作用 |
 |---|---|---|
 | `agentId` | 是 | 当前运行 agent 实例的唯一标识 |
-| `tree` | 是 | 相对于配置文件路径解析的行为树 JSON 文件路径 |
+| `tree` | 未使用 `fleet` 时必填 | 相对于配置文件路径解析的行为树 JSON 文件路径 |
 | `visibility` | 是 | 相对于配置文件路径解析的 `VisibilityPolicy` JSON 文件路径 |
 | `game.url` | 是 | Streamable-HTTP MCP 服务端点 URL |
 | `game.snapshotTool` | 是 | 返回原始游戏状态快照的 MCP 工具名 |
@@ -71,6 +71,11 @@ MODEL_API_KEY=... pnpm game-agent run --config examples/local-mcp-game/agent.jso
 | `game.callTimeoutMs` / `canPauseGameTime` | 否 | 工具调用超时（默认 `120000` ms）与是否支持暂停游戏时间（默认 `false`） |
 | `model` | 否 | `{ baseUrl, model, apiKeyEnv }`；API 密钥仅从环境变量 `process.env[apiKeyEnv]` 读取 |
 | `gameRules` / `persona` | 否 | 游戏规则系统提示词与 agent 人格设定文本 |
+| `world` / `profile` | 否 | 可见事实的有效期、记忆和事件失效规则，以及结构化的角色偏好 |
+| `goals` / `members` | 否 | 当前 NPC 的任务步骤、依赖和角色分配 |
+| `decisionBudget` / `quota.spending` | 否 | 模型调用、token 和预估费用上限，以及游戏货币的每日和累计预算 |
+| `fleet` | 否 | `{ file, account, pollMs? }` 持续读取本地 Fleet 文件，获取分配的行为树、档案和控制状态 |
+| `checkpoint` | 否 | 相对于本配置文件解析的私有恢复文件。每个游戏账号使用单独的路径。存储和所有权限制见 [CLI 配置](../../apps/cli/README.zh.md) |
 | `quota` / `jitter` | 否 | 每日配额（默认 `{ dailyTotal: 1000 }`）与出站抖动窗口（默认 `300`-`2500` ms） |
 | `trace` | 否 | 相对于配置文件路径解析的可选 JSON Lines 输出路径 |
 
