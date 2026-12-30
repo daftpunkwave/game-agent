@@ -4,7 +4,7 @@
  * Constraints: Only the composition layer performs file or database I/O. Treat checkpoints as private account data.
  */
 import type { ActionFeedback, EventCheckpoint } from '@game-agent/contracts'
-import type { QuotaCheckpoint } from '@game-agent/gateway'
+import type { QuotaCheckpoint, ResourceRecoveryIntent } from '@game-agent/gateway'
 import type { InboxCheckpoint } from '@game-agent/inbox'
 import type { LedgerCheckpoint } from '@game-agent/intent-ledger'
 import type { BudgetUsage } from './budget.ts'
@@ -32,6 +32,8 @@ export interface RuntimeCheckpoint {
   readonly social?: SocialCheckpoint
   /** Deterministic behavior-tree progress. Older checkpoints may omit this field. */
   readonly runner?: TreeRunnerCheckpoint
+  /** Resource mutations whose coordinator response was not observed. */
+  readonly resourceRecovery?: readonly ResourceRecoveryIntent[]
 }
 
 export interface CheckpointStore {

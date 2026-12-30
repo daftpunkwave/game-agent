@@ -14,7 +14,7 @@ import { FileResourceCoordinator, FileTakeoverCommandStore, Fleet, emptyFleet } 
 import { ManualClock, SeededRng, SequentialIds } from '@game-agent/ports'
 import { MemoryTraceSink } from '@game-agent/trace'
 import { SimulatedGameTransport } from '@game-agent/transport-simulated'
-import { AgentScheduler, GameAgentHost, createAppContext, type SchedulableAgent, type TimerPort } from '../src/index.ts'
+import { AgentScheduler, GameAgentHost, createAppContext, type GameAgentHostConfig, type SchedulableAgent, type TimerPort } from '../src/index.ts'
 
 class ManualTimers implements TimerPort {
   readonly queue: { callback: () => void; delay: number; handle: number }[] = []
@@ -37,12 +37,12 @@ class ManualTimers implements TimerPort {
   }
 }
 
-async function managedAgent() {
+async function managedAgent(hostConfig: Partial<GameAgentHostConfig> = {}) {
   const ctx = createAppContext()
   onTestFinished(() => ctx.fiber.dispose())
   const clock = new ManualClock(0)
   const timers = new ManualTimers()
-  await ctx.plugin(GameAgentHost, { clock, timers })
+  await ctx.plugin(GameAgentHost, { clock, timers, ...hostConfig })
   const ids = new SequentialIds()
   const fleet = new Fleet(emptyFleet(), clock, ids)
   for (const [version, resource] of [[1, 'food'], [2, 'wood']] as const) {
@@ -68,6 +68,10 @@ async function managedAgent() {
   const host = ctx.gameAgents
   const apply = () => host.applyFleet(fleet.control(agentId), options)
   return { agentId, clock, fleet, timers, host, options, transport, send, apply }
+}
+
+function enableDispatchFence(transport: SimulatedGameTransport): void {
+  Object.defineProperty(transport, 'capabilities', { value: { ...transport.capabilities, supportsDispatchFence: true } })
 }
 
 describe('AgentScheduler', () => {
@@ -225,6 +229,9 @@ describe('GameAgentHost', () => {
       const lease = host.takeover(agentId)
       expect(lease).toBeDefined()
       expect(host.listTakeoverActions(lease!)).toEqual(expect.arrayContaining([expect.objectContaining({ name: 'gather' })]))
+      const forgedLease = { ...lease!, current: () => true }
+      await expect(Promise.resolve().then(() => host.listTakeoverActions(forgedLease))).rejects.toMatchObject({ code: 'STALE_TAKEOVER' })
+      await expect(host.sendTakeover(lease!, { action: 'gather', args: { resource: 'invalid' } })).rejects.toMatchObject({ code: 'TAKEOVER_INVALID_ARGS' })
       const receipt = await host.sendTakeover(lease!, { action: 'gather', args: { resource: 'wood' }, idempotencyKey: 'operator-1' })
       expect(receipt.kind).toBe('completed')
       expect((await takeoverTransport.snapshot(agentId)).views.city).toMatchObject({ wood: 85 })
@@ -241,6 +248,7 @@ describe('GameAgentHost', () => {
     try {
       const clock = options.clock as ManualClock
       const coordinator = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 } })
+      enableDispatchFence(transport)
       vi.spyOn(transport, 'connect').mockRejectedValueOnce(new Error('transport unavailable'))
       await expect(host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })).rejects.toThrow('transport unavailable')
       expect(await coordinator.currentOwner(agentId, clock.now())).toBeUndefined()
@@ -256,8 +264,9 @@ describe('GameAgentHost', () => {
     try {
       const clock = options.clock as ManualClock
       const coordinator = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 } })
+      enableDispatchFence(options.transport)
       const takeoverTransport = new SimulatedGameTransport({ clock, agents: [agentId], upgradeDurationMs: 1_000 })
-      Object.defineProperty(takeoverTransport, 'capabilities', { value: { ...takeoverTransport.capabilities, supportsDispatchFence: true } })
+      enableDispatchFence(takeoverTransport)
       const actions = await takeoverTransport.listActions()
       vi.spyOn(takeoverTransport, 'listActions').mockResolvedValue(actions.map(action => action.name === 'gather'
         ? { ...action, semantics: { costs: [{ resource: 'slot', amount: 1 }] } }
@@ -275,6 +284,59 @@ describe('GameAgentHost', () => {
     }
   })
 
+  it('retains a renewed reservation when takeover settlement fails', async () => {
+    const { agentId, host, fleet, options } = await managedAgent()
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-takeover-settlement-'))
+    try {
+      const clock = options.clock as ManualClock
+      const local = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 }, leaseMs: 30_000 })
+      enableDispatchFence(options.transport)
+      const takeoverTransport = new SimulatedGameTransport({ clock, agents: [agentId], upgradeDurationMs: 1_000 })
+      enableDispatchFence(takeoverTransport)
+      const actions = await takeoverTransport.listActions()
+      vi.spyOn(takeoverTransport, 'listActions').mockResolvedValue(actions.map(action => action.name === 'gather'
+        ? { ...action, semantics: { costs: [{ resource: 'slot', amount: 1 }] } }
+        : action))
+      let failCommit = true
+      const coordinator = {
+        acquireOwner: (...args: Parameters<FileResourceCoordinator['acquireOwner']>) => local.acquireOwner(...args),
+        renewOwner: (...args: Parameters<FileResourceCoordinator['renewOwner']>) => local.renewOwner(...args),
+        releaseOwner: (...args: Parameters<FileResourceCoordinator['releaseOwner']>) => local.releaseOwner(...args),
+        currentOwner: (...args: Parameters<FileResourceCoordinator['currentOwner']>) => local.currentOwner(...args),
+        transfer: (...args: Parameters<FileResourceCoordinator['transfer']>) => local.transfer(...args),
+        reserve: (...args: Parameters<FileResourceCoordinator['reserve']>) => local.reserve(...args),
+        renew: (...args: Parameters<FileResourceCoordinator['renew']>) => local.renew(...args),
+        release: (...args: Parameters<FileResourceCoordinator['release']>) => local.release(...args),
+        commit: async (...args: Parameters<FileResourceCoordinator['commit']>) => {
+          if (failCommit) {
+            failCommit = false
+            throw new Error('commit unavailable')
+          }
+          return local.commit(...args)
+        },
+        recover: (...args: Parameters<FileResourceCoordinator['recover']>) => local.recover(...args),
+        inspect: (...args: Parameters<FileResourceCoordinator['inspect']>) => local.inspect(...args),
+      }
+      const takeoverStore = new FileTakeoverCommandStore(join(directory, 'commands.json'))
+      const originalSend = takeoverTransport.send.bind(takeoverTransport)
+      vi.spyOn(takeoverTransport, 'send').mockImplementation(async intent => {
+        clock.advance(100)
+        return originalSend(intent)
+      })
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
+      fleet.beginTakeover(agentId, 'operator', 1_000)
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator, takeoverTransport, takeoverStore })
+      await expect(host.sendTakeover(host.takeover(agentId)!, { action: 'gather', args: { resource: 'wood' } })).rejects.toThrow('commit unavailable')
+      const [record] = await takeoverStore.load(agentId)
+      expect(record?.state).toBe('unknown')
+      expect(record?.resourceReservation?.leaseUntil).toBe(30_100)
+      expect(await local.inspect()).toEqual([{ resource: 'slot', capacity: 1, reserved: 1, available: 0 }])
+    } finally {
+      await host.stop(agentId).catch(() => {})
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('fails closed when takeover transport does not declare dispatch-fence enforcement', async () => {
     const { agentId, host, fleet, options } = await managedAgent()
     const directory = await mkdtemp(join(tmpdir(), 'game-agent-takeover-fence-'))
@@ -282,6 +344,7 @@ describe('GameAgentHost', () => {
       const clock = options.clock as ManualClock
       const coordinator = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 } })
       const takeoverTransport = new SimulatedGameTransport({ clock, agents: [agentId], upgradeDurationMs: 1_000 })
+      enableDispatchFence(options.transport)
       await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
       fleet.beginTakeover(agentId, 'operator', 1_000)
       await expect(host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator, takeoverTransport })).rejects.toMatchObject({ code: 'TAKEOVER_DISPATCH_FENCE_UNSUPPORTED' })
@@ -290,6 +353,156 @@ describe('GameAgentHost', () => {
       await host.stop(agentId)
       await rm(directory, { recursive: true, force: true })
     }
+  })
+
+  it('fails closed when the active runtime transport does not enforce dispatch fences', async () => {
+    const { agentId, host, fleet, options } = await managedAgent()
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-active-fence-'))
+    try {
+      const clock = options.clock as ManualClock
+      const coordinator = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 } })
+      await expect(host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })).rejects.toMatchObject({ code: 'TAKEOVER_DISPATCH_FENCE_UNSUPPORTED' })
+      expect(await coordinator.currentOwner(agentId, clock.now())).toBeUndefined()
+    } finally {
+      await host.stop(agentId)
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('restarts a stable owner identity with a fresh process epoch', async () => {
+    const { agentId, host, fleet, options } = await managedAgent({ ownerId: 'stable-host' })
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-owner-restart-'))
+    try {
+      const clock = options.clock as ManualClock
+      const coordinator = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 }, leaseMs: 1 })
+      await coordinator.acquireOwner({ agentId, ownerId: 'stable-host', epoch: 1 }, clock.now(), 1)
+      clock.advance(2)
+      enableDispatchFence(options.transport)
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
+      const owner = await coordinator.currentOwner(agentId, clock.now())
+      expect(owner?.ownerId).toBe('stable-host')
+      expect(owner?.epoch).toBeGreaterThan(1)
+      clock.advance(2)
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
+      const renewed = await coordinator.currentOwner(agentId, clock.now())
+      expect(renewed?.epoch).toBeGreaterThan(owner?.epoch ?? 0)
+    } finally {
+      await host.stop(agentId)
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('advances the owner epoch after an applied acquire response is lost', async () => {
+    const { agentId, host, fleet, options } = await managedAgent({ ownerId: 'lost-response-host' })
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-owner-response-loss-'))
+    try {
+      const clock = options.clock as ManualClock
+      const local = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 }, leaseMs: 1 })
+      let loseResponse = true
+      const coordinator = {
+        acquireOwner: async (...args: Parameters<FileResourceCoordinator['acquireOwner']>) => {
+          const owner = await local.acquireOwner(...args)
+          if (loseResponse) {
+            loseResponse = false
+            throw new Error('owner response lost')
+          }
+          return owner
+        },
+        renewOwner: (...args: Parameters<FileResourceCoordinator['renewOwner']>) => local.renewOwner(...args),
+        releaseOwner: (...args: Parameters<FileResourceCoordinator['releaseOwner']>) => local.releaseOwner(...args),
+        currentOwner: (...args: Parameters<FileResourceCoordinator['currentOwner']>) => local.currentOwner(...args),
+        transfer: (...args: Parameters<FileResourceCoordinator['transfer']>) => local.transfer(...args),
+        reserve: (...args: Parameters<FileResourceCoordinator['reserve']>) => local.reserve(...args),
+        renew: (...args: Parameters<FileResourceCoordinator['renew']>) => local.renew(...args),
+        release: (...args: Parameters<FileResourceCoordinator['release']>) => local.release(...args),
+        commit: (...args: Parameters<FileResourceCoordinator['commit']>) => local.commit(...args),
+        recover: (...args: Parameters<FileResourceCoordinator['recover']>) => local.recover(...args),
+        inspect: (...args: Parameters<FileResourceCoordinator['inspect']>) => local.inspect(...args),
+      }
+      enableDispatchFence(options.transport)
+      await expect(host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })).rejects.toThrow('owner response lost')
+      clock.advance(2)
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
+      const owner = await local.currentOwner(agentId, clock.now())
+      expect(owner?.ownerId).toBe('lost-response-host')
+      expect(owner?.epoch).toBeGreaterThan(0)
+      await host.stop(agentId)
+    } finally {
+      await host.stop(agentId)
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('retains a resource owner locally when release transport fails', async () => {
+    const { agentId, host, fleet, options } = await managedAgent({ ownerId: 'release-retry-host' })
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-owner-release-retry-'))
+    try {
+      const clock = options.clock as ManualClock
+      const local = new FileResourceCoordinator(join(directory, 'resources.json'), clock, { capacities: { slot: 1 } })
+      let failRelease = true
+      const coordinator = {
+        acquireOwner: (...args: Parameters<FileResourceCoordinator['acquireOwner']>) => local.acquireOwner(...args),
+        renewOwner: (...args: Parameters<FileResourceCoordinator['renewOwner']>) => local.renewOwner(...args),
+        releaseOwner: async (...args: Parameters<FileResourceCoordinator['releaseOwner']>) => { if (failRelease) throw new Error('release transport failed'); return local.releaseOwner(...args) },
+        currentOwner: (...args: Parameters<FileResourceCoordinator['currentOwner']>) => local.currentOwner(...args),
+        transfer: (...args: Parameters<FileResourceCoordinator['transfer']>) => local.transfer(...args),
+        reserve: (...args: Parameters<FileResourceCoordinator['reserve']>) => local.reserve(...args),
+        renew: (...args: Parameters<FileResourceCoordinator['renew']>) => local.renew(...args),
+        release: (...args: Parameters<FileResourceCoordinator['release']>) => local.release(...args),
+        commit: (...args: Parameters<FileResourceCoordinator['commit']>) => local.commit(...args),
+        recover: (...args: Parameters<FileResourceCoordinator['recover']>) => local.recover(...args),
+        inspect: (...args: Parameters<FileResourceCoordinator['inspect']>) => local.inspect(...args),
+      }
+      enableDispatchFence(options.transport)
+      await host.applyFleet(fleet.control(agentId), { ...options, resourceCoordinator: coordinator })
+      await expect(host.stop(agentId)).rejects.toThrow('release transport failed')
+      expect(await local.currentOwner(agentId, clock.now())).toBeDefined()
+      failRelease = false
+      await host.stop(agentId)
+      expect(await local.currentOwner(agentId, clock.now())).toBeUndefined()
+    } finally {
+      await host.stop(agentId).catch(() => {})
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('blocks handback when a persisted takeover command still needs reconciliation', async () => {
+    const { agentId, host, fleet, options } = await managedAgent()
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-handback-recovery-'))
+    try {
+      const takeoverStore = new FileTakeoverCommandStore(join(directory, 'commands.json'))
+      await takeoverStore.save(agentId, [{
+        format: 'game-agent.takeover/v1', agentId, account: options.account, leaseId: 'lease-old', state: 'unknown', issuedAt: 0, updatedAt: 0,
+        intent: { intentId: 'intent-old', agentId, action: 'gather', args: { resource: 'food' }, source: 'operator', issuedAt: 0, idempotencyKey: 'operator-old' },
+      }])
+      await expect(host.applyFleet(fleet.control(agentId), { ...options, takeoverStore })).rejects.toMatchObject({ code: 'TAKEOVER_COMMAND_UNCERTAIN' })
+    } finally {
+      await host.stop(agentId)
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('turns a takeover transport hang into an unknown command within the configured timeout', async () => {
+    const { agentId, host, fleet, options } = await managedAgent({ takeoverSendTimeoutMs: 5 })
+    const takeoverTransport = new SimulatedGameTransport({ clock: options.clock, agents: [agentId], upgradeDurationMs: 1_000 })
+    fleet.beginTakeover(agentId, 'operator', 1_000)
+    await host.applyFleet(fleet.control(agentId), { ...options, takeoverTransport })
+    const lease = host.takeover(agentId)!
+    vi.spyOn(takeoverTransport, 'send').mockImplementation(() => new Promise(() => {}))
+    await expect(host.sendTakeover(lease, { action: 'gather', args: { resource: 'wood' } })).rejects.toMatchObject({ code: 'TAKEOVER_SEND_TIMEOUT' })
+    await host.stop(agentId)
+  })
+
+  it('closes a takeover transport when connection setup fails', async () => {
+    const { agentId, host, fleet, options } = await managedAgent()
+    const takeoverTransport = new SimulatedGameTransport({ clock: options.clock, agents: [agentId], upgradeDurationMs: 1_000 })
+    const close = vi.spyOn(takeoverTransport, 'close')
+    vi.spyOn(takeoverTransport, 'connect').mockRejectedValueOnce(new Error('takeover offline'))
+    fleet.beginTakeover(agentId, 'operator', 1_000)
+    await expect(host.applyFleet(fleet.control(agentId), { ...options, takeoverTransport })).rejects.toThrow('takeover offline')
+    expect(close).toHaveBeenCalledOnce()
+    expect(host.takeover(agentId)).toBeUndefined()
+    await host.stop(agentId)
   })
 
   it('rechecks profile spending after a pause and preserves earlier usage across handback', async () => {

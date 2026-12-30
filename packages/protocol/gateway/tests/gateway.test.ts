@@ -439,6 +439,76 @@ describe('EgressGateway', () => {
     expect(egress.canDispatchResources()).toBe(true)
   })
 
+  it('does not reintroduce a reservation after settlement wins a renewal race', async () => {
+    const reservation: ResourceReservation = { reservationId: 'resource-race', agentId: 'a1', intentId: 'intent_1', costs: [{ resource: 'ore', amount: 1 }], fencingToken: 1, leaseUntil: 1000 }
+    const renewal = Promise.withResolvers<ResourceReservation | undefined>()
+    let commits = 0
+    const coordinator = {
+      reserve: async () => ({ granted: true as const, reservation }),
+      renew: async () => renewal.promise,
+      release: async () => {},
+      commit: async () => { commits += 1 },
+      recover: async () => undefined,
+      inspect: async () => [],
+    }
+    const { egress } = setup(() => ({ kind: 'accepted', correlationId: 'intent_1' }), 10, undefined, async () => {}, { resourceCoordinator: coordinator })
+    egress.setCatalog([{ ...marchSpec, semantics: { costs: [{ resource: 'ore', amount: 1 }] } }])
+    await egress.dispatch({ agentId: 'a1', action: 'march', args: { target: 'x' }, source: 'tree' })
+    const reconcile = egress.reconcileResources()
+    await Promise.resolve()
+    await egress.settleResources({ action: 'march', source: 'tree', at: 1, intentId: 'intent_1', via: 'receipt', state: 'succeeded' })
+    renewal.resolve(undefined)
+    await reconcile
+    expect(commits).toBe(1)
+    expect(egress.canDispatchResources()).toBe(true)
+  })
+
+  it('recovers and releases a reservation when reserve response is lost', async () => {
+    const reservation: ResourceReservation = { reservationId: 'resource-lost', agentId: 'a1', intentId: 'intent_1', costs: [{ resource: 'ore', amount: 1 }], fencingToken: 1, leaseUntil: 1000 }
+    let released = 0
+    const coordinator = {
+      reserve: async () => { throw new Error('response lost') },
+      renew: async (value: ResourceReservation) => value,
+      release: async () => { released += 1 },
+      commit: async () => {},
+      recover: async () => reservation,
+      inspect: async () => [],
+    }
+    const { egress } = setup(() => ({ kind: 'completed', outcome: null }), 10, undefined, async () => {}, { resourceCoordinator: coordinator })
+    egress.setCatalog([{ ...marchSpec, semantics: { costs: [{ resource: 'ore', amount: 1 }] } }])
+    expect(await egress.dispatch({ agentId: 'a1', action: 'march', args: { target: 'x' }, source: 'tree' })).toMatchObject({ kind: 'refused', code: 'RESOURCE_COORDINATOR_FAILED' })
+    expect(released).toBe(1)
+    expect(egress.canDispatchResources()).toBe(true)
+  })
+
+  it('persists an unknown reservation identity for restart recovery', async () => {
+    const reservation: ResourceReservation = { reservationId: 'resource-restart', agentId: 'a1', intentId: 'intent_1', costs: [{ resource: 'ore', amount: 1 }], fencingToken: 1, leaseUntil: 1000 }
+    let released = 0
+    let recoveries = 0
+    let saved: readonly { intentId: string; agentId: string }[] = []
+    const coordinator = {
+      reserve: async () => { throw new Error('response lost') },
+      renew: async (value: ResourceReservation) => value,
+      release: async () => { released += 1 },
+      commit: async () => {},
+      recover: async () => { if (++recoveries === 1) throw new Error('coordinator unavailable during first recovery'); return reservation },
+      inspect: async () => [],
+    }
+    const first = setup(() => ({ kind: 'completed', outcome: null }), 10, undefined, async () => {}, {
+      resourceCoordinator: coordinator,
+      beforeSend: async () => { saved = first.egress.resourceCheckpoint() },
+    })
+    first.egress.setCatalog([{ ...marchSpec, semantics: { costs: [{ resource: 'ore', amount: 1 }] } }])
+    await first.egress.dispatch({ agentId: 'a1', action: 'march', args: { target: 'x' }, source: 'tree' })
+    expect(saved).toEqual([{ intentId: 'intent_1', agentId: 'a1' }])
+    const second = setup(() => ({ kind: 'completed', outcome: null }), 10, undefined, async () => {}, { resourceCoordinator: coordinator })
+    second.egress.setCatalog([{ ...marchSpec, semantics: { costs: [{ resource: 'ore', amount: 1 }] } }])
+    second.egress.restoreResourceCheckpoint(saved, 'a1')
+    await second.egress.reconcileResources()
+    expect(released).toBe(1)
+    expect(second.egress.canDispatchResources()).toBe(true)
+  })
+
   it('transfers a recovered reservation to the current owner before late settlement', async () => {
     const ownerA: ResourceOwnerLease = { agentId: 'a1', ownerId: 'host-a', epoch: 1, fencingToken: 2, leaseUntil: 100 }
     const ownerB: ResourceOwnerLease = { agentId: 'a1', ownerId: 'host-b', epoch: 2, fencingToken: 3, leaseUntil: 1000 }
@@ -464,6 +534,27 @@ describe('EgressGateway', () => {
     await recoveredGateway.egress.settleResources({ action: 'march', source: 'tree', at: 1, intentId: 'intent_1', via: 'receipt', state: 'succeeded' })
     expect(committed).toEqual(transferred)
     expect(recoveredGateway.egress.canDispatchResources()).toBe(true)
+  })
+
+  it('transfers an owner-mismatched unknown reservation during reconciliation', async () => {
+    const ownerB: ResourceOwnerLease = { agentId: 'a1', ownerId: 'host-b', epoch: 2, fencingToken: 3, leaseUntil: 1000 }
+    const transferred: ResourceReservation = { reservationId: 'resource-new', agentId: 'a1', intentId: 'intent_1', costs: [{ resource: 'ore', amount: 1 }], fencingToken: 5, leaseUntil: 1000, owner: ownerB }
+    let releases = 0
+    const coordinator = {
+      reserve: async () => ({ granted: false as const, reason: 'unavailable' as const, resource: 'ore' }),
+      renew: async (value: ResourceReservation) => value,
+      release: async () => { releases += 1 },
+      commit: async () => {},
+      recover: async () => undefined,
+      transfer: async () => transferred,
+      inspect: async () => [],
+    }
+    const { egress } = setup(() => ({ kind: 'completed', outcome: null }), 10, undefined, async () => {}, { resourceCoordinator: coordinator, resourceOwner: ownerB })
+    egress.setCatalog([{ ...marchSpec, semantics: { costs: [{ resource: 'ore', amount: 1 }] } }])
+    egress.restoreResourceCheckpoint([{ intentId: 'intent_1', agentId: 'a1' }], 'a1')
+    await egress.reconcileResources()
+    expect(releases).toBe(1)
+    expect(egress.canDispatchResources()).toBe(true)
   })
 
   it('refuses unknown actions and invalid args without touching the transport', async () => {

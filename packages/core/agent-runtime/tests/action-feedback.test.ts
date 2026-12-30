@@ -5,7 +5,7 @@
  */
 import { describe, expect, it, onTestFinished } from 'vitest'
 import { TREE_FORMAT, type TreeDefinition } from '@game-agent/behavior-tree'
-import type { ActionSpec, CommandReceipt, CommandStatus, GameIntent, RawGameEvent, ResourceCoordinator, ResourceReservation, TransportAdapter } from '@game-agent/contracts'
+import type { ActionSpec, CommandReceipt, CommandStatus, GameIntent, RawGameEvent, ResourceCoordinator, ResourceOwnerLease, ResourceReservation, TransportAdapter } from '@game-agent/contracts'
 import { DecisionEngine, ScriptedModelAdapter } from '@game-agent/decision'
 import { ManualClock, SeededRng, SequentialIds } from '@game-agent/ports'
 import { MemoryTraceSink } from '@game-agent/trace'
@@ -38,6 +38,7 @@ async function setup(options: {
   powered?: boolean
   initialTree?: TreeDefinition
   resourceCoordinator?: ResourceCoordinator
+  resourceOwner?: ResourceOwnerLease
 }) {
   const clock = new ManualClock(0)
   const sent: GameIntent[] = []
@@ -71,6 +72,7 @@ async function setup(options: {
     },
     decision: new DecisionEngine({ model, gameRules: 'Test receiver.' }),
     ...(options.resourceCoordinator === undefined ? {} : { resourceCoordinator: options.resourceCoordinator }),
+    ...(options.resourceOwner === undefined ? {} : { resourceOwner: options.resourceOwner }),
   })
   await runtime.start()
   onTestFinished(() => runtime.stop())
@@ -97,6 +99,19 @@ function interruptibleTree(background: TreeDefinition['root'], urgent: TreeDefin
 }
 
 describe('task interruption at the game boundary', () => {
+  it('rejects direct owner-fenced runtime composition without dispatch-fence transport support', async () => {
+    const coordinator: ResourceCoordinator = {
+      reserve: async () => ({ granted: false as const, reason: 'unavailable' as const }),
+      renew: async () => undefined,
+      release: async () => {},
+      commit: async () => {},
+      recover: async () => undefined,
+      inspect: async () => [],
+    }
+    const owner: ResourceOwnerLease = { agentId: 'a1', ownerId: 'host-a', epoch: 1, fencingToken: 1, leaseUntil: 1_000 }
+    await expect(setup({ resourceCoordinator: coordinator, resourceOwner: owner, send: () => accepted })).rejects.toMatchObject({ code: 'TAKEOVER_DISPATCH_FENCE_UNSUPPORTED' })
+  })
+
   it('holds shared action costs through acceptance and commits them on authoritative settlement', async () => {
     const calls: string[] = []
     const reservation: ResourceReservation = { reservationId: 'resource-1', agentId: 'a1', intentId: 'intent_1', costs: [{ resource: 'charge', amount: 3 }], fencingToken: 1, leaseUntil: 1_000 }

@@ -19,6 +19,12 @@ export interface ProposedCommand {
   readonly source: IntentSource
 }
 
+/** Durable identity for a resource mutation whose response was not observed. */
+export interface ResourceRecoveryIntent {
+  readonly intentId: string
+  readonly agentId: string
+}
+
 const BLOCKED = {
   PRECONDITION_UNKNOWN: 'required player-visible state is unavailable',
   PRECONDITION_UNMET: 'visible state does not satisfy the action preconditions',
@@ -152,6 +158,21 @@ export class EgressGateway {
     return this.unresolvedResources.size === 0 && !this.resourceOwnerLost
   }
 
+  /** Capture unknown resource mutations so a process restart can reconcile them. */
+  resourceCheckpoint(): readonly ResourceRecoveryIntent[] {
+    return [...this.unresolvedResources].map(intentId => ({ intentId, agentId: this.resourceAgents.get(intentId)! }))
+      .filter((entry): entry is ResourceRecoveryIntent => entry.agentId !== undefined)
+  }
+
+  /** Restore unknown resource mutations before the next reconciliation cycle. */
+  restoreResourceCheckpoint(entries: readonly ResourceRecoveryIntent[], agentId: string): void {
+    for (const entry of entries) {
+      if (!entry || entry.agentId !== agentId || typeof entry.intentId !== 'string' || !entry.intentId) throw new TypeError('Invalid resource recovery checkpoint')
+      this.resourceAgents.set(entry.intentId, entry.agentId)
+      this.unresolvedResources.add(entry.intentId)
+    }
+  }
+
   private async refreshResourceOwner(): Promise<void> {
     const coordinator = this.deps.resourceCoordinator
     if (this.resourceOwner === undefined || coordinator === undefined) return
@@ -171,9 +192,34 @@ export class EgressGateway {
     if (coordinator === undefined) return
     for (const [intentId, settlement] of this.resourceSettlements) await this.finishResource(intentId, settlement)
     const now = this.deps.clock.now()
+    for (const [intentId, agentId] of this.resourceAgents) {
+      if (!this.unresolvedResources.has(intentId) || this.resourceReservations.has(intentId) || this.resourceSettlements.has(intentId)) continue
+      let recovered: ResourceReservation | undefined
+      try {
+        recovered = await coordinator.recover(agentId, intentId, now, this.resourceOwner)
+      } catch {
+        continue
+      }
+      if (recovered === undefined && this.resourceOwner !== undefined) {
+        const transfer = (coordinator as { transfer?: (agentId: string, intentId: string, owner: ResourceOwnerLease, now: number) => Promise<ResourceReservation | undefined> }).transfer
+        if (transfer !== undefined) {
+          try { recovered = await transfer.call(coordinator, agentId, intentId, this.resourceOwner, now) } catch { /* Keep the intent unresolved for the next reconciliation pass. */ }
+        }
+      }
+      if (recovered !== undefined) {
+        this.resourceReservations.set(intentId, recovered)
+        try {
+          await this.finishResource(intentId, 'release')
+        } catch {
+          // Keep the unresolved reservation visible for the next reconciliation pass.
+        }
+        continue
+      }
+    }
     for (const [intentId, reservation] of this.resourceReservations) {
       if (this.resourceSettlements.has(intentId)) continue
       const renewed = await coordinator.renew(reservation, now)
+      if (this.resourceSettlements.has(intentId) || this.resourceReservations.get(intentId) !== reservation) continue
       if (renewed === undefined) {
         this.resourceReservations.delete(intentId)
         this.unresolvedResources.add(intentId)
@@ -332,6 +378,22 @@ export class EgressGateway {
         result = await this.deps.resourceCoordinator.reserve({ agentId: command.agentId, intentId, costs, now: this.deps.clock.now(), ...(this.resourceOwner === undefined ? {} : { owner: this.resourceOwner }) })
       } catch (error) {
         quota.release()
+        this.resourceAgents.set(intentId, command.agentId)
+        this.unresolvedResources.add(intentId)
+        try {
+          if (this.deps.beforeSend !== undefined) await this.deps.beforeSend()
+        } catch {
+          // The in-memory uncertainty remains even when the recovery image cannot be written.
+        }
+        try {
+          const recovered = await this.deps.resourceCoordinator.recover(command.agentId, intentId, this.deps.clock.now(), this.resourceOwner)
+          if (recovered !== undefined) {
+            this.resourceReservations.set(intentId, recovered)
+            await this.finishResource(intentId, 'release')
+          }
+        } catch {
+          // Keep the reservation unknown when recovery or release also fails.
+        }
         return this.refuse(command, 'RESOURCE_COORDINATOR_FAILED', `resource coordinator failed: ${error instanceof Error ? error.message : String(error)}`)
       }
       if (!result.granted) {

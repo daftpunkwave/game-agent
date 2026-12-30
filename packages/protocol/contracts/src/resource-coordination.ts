@@ -74,10 +74,13 @@ export interface ResourceAvailability {
 export interface ResourceCoordinator {
   reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult>
   renew(reservation: ResourceReservation, now: number, leaseMs?: number): Promise<ResourceReservation | undefined>
-  release(reservation: ResourceReservation): Promise<void>
-  commit(reservation: ResourceReservation): Promise<void>
+  /** Optional evaluation time is supplied by an authoritative remote handler when available. */
+  release(reservation: ResourceReservation, now?: number): Promise<void>
+  /** Optional evaluation time is supplied by an authoritative remote handler when available. */
+  commit(reservation: ResourceReservation, now?: number): Promise<void>
   recover(agentId: string, intentId: string, now: number, owner?: ResourceOwnerLease): Promise<ResourceReservation | undefined>
-  inspect(): Promise<readonly ResourceAvailability[]>
+  /** Optional evaluation time is supplied by an authoritative remote handler when available. */
+  inspect(now?: number): Promise<readonly ResourceAvailability[]>
 }
 
 /** Optional owner-fencing extension for coordinators shared by multiple hosts. */

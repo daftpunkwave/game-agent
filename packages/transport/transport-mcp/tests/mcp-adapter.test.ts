@@ -125,9 +125,12 @@ describe('McpTransportAdapter', () => {
   it('sends the owner fence alongside the idempotency key', async () => {
     const session = fakeSession({ buy: () => ({ isError: false, text: 'ok' }) })
     const adapter = await adapterFor(session)
+    expect(adapter.capabilities.supportsDispatchFence).toBe(false)
     const fence: ResourceOwnerLease = { agentId: 'farmer', ownerId: 'host-1', epoch: 2, fencingToken: 7, leaseUntil: 500 }
     await adapter.send({ ...intent('buy'), dispatchFence: fence })
     expect(session.calls[0]?.meta).toEqual({ 'game-agent/idempotencyKey': 'farmer:i1', 'game-agent/dispatchFence': fence })
+    const fenced = await adapterFor(fakeSession({ buy: () => ({ isError: false, text: 'ok' }) }), { supportsDispatchFence: true })
+    expect(fenced.capabilities.supportsDispatchFence).toBe(true)
   })
 
   it('maps structured receipts, plain text, and tool errors', async () => {

@@ -6213,6 +6213,9 @@ importers:
       '@game-agent/decision':
         specifier: workspace:*
         version: link:../decision
+      '@game-agent/error':
+        specifier: workspace:*
+        version: link:../../util/error
       '@game-agent/gateway':
         specifier: workspace:*
         version: link:../../protocol/gateway
