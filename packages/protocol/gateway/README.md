@@ -95,7 +95,7 @@ A reused correlation ID yields `in-doubt` and suppresses the acceptance callback
 
 Supply `authorize(command, intentId?)` to check ownership before admission and again before delivery. The optional `beforeSend()` hook lets the host persist the ledger and `egress.quotaCheckpoint()` together before transport starts. A write failure returns `CHECKPOINT_FAILED`. The gateway checks cancellation, visible conditions and ownership again after the write. Revoked authority returns `NOT_AUTHORIZED`.
 
-Restore the ledger and call `egress.restoreQuota(checkpoint, agentId)` before `setCatalog` rebuilds exclusive groups. Until a recovered intent settles, dispatch rejects a matching agent, action and arguments with `ACTION_CONFLICT`, even without a group.
+Restore the ledger and call `egress.restoreQuota(checkpoint, agentId)` before `setCatalog` rebuilds exclusive groups. Resource-consuming intents also carry `resourceRecovery` checkpoint entries with their reservation identity and pending settlement. Reconciliation recovers or transfers those reservations under the current owner, then retries the recorded commit or release. Until a recovered intent settles or is proven safely released, dispatch rejects a matching agent, action and arguments with `ACTION_CONFLICT`, even without a group.
 
 Use `QuotaPolicy.dailyTotal` for all actions, `dailyPerAction` for individual actions and `dailyGroups` for shared limits. For example, `dailyGroups: [{ actions: ['chat', 'mail'], limit: 5 }]` allows five sends per agent per day across both actions. List one or more action names per group without duplicates. Names must be nonempty and have no leading or trailing whitespace. Counts must be nonnegative safe integers. A zero limit blocks the action.
 

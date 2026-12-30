@@ -46,7 +46,7 @@ await saveFleetDocument('fleet.json', fleet.document)
 
 调用 `fleet.control(agentId)` 为[应用宿主](../../boot/app/README.zh.md)解析当前授权。选定的行为树在档案规定的活跃时段内运行。档案或灰度策略发生变化时，同一集群实例内的旧授权立即失效。宿主在启动或停止完成后确认本次变更。只有 `beginTakeover` 记录的运维人员能成功调用 `endTakeover`。部署方负责传入经过认证的运维人员身份。`beginTakeover` 返回租约标识和到期时间，外部控制器可将其传给 `renewTakeover` 或 `endTakeover`，用于隔离旧交接。
 
-`FileResourceCoordinator` 接受不透明的资源容量，并串行化多个本地进程的预留。未续租的占用会过期，旧 owner epoch 与隔离令牌会被拒绝，成功成本会提交，失败或拒绝的成本会释放。`HttpResourceCoordinator` 使用服务端权威时钟，通过同一契约执行单请求变更。跨主机交接必须显式转移 held reservation，再由新宿主结算。HTTP 边界需要部署方认证，游戏服务还必须在接收命令前比较可选的 dispatch fence 与当前 owner。
+`FileResourceCoordinator` 接受不透明的资源容量，并串行化多个本地进程的预留。未续租的占用会过期，旧 owner epoch 与隔离令牌会被拒绝，成功成本会提交，失败或拒绝的成本会释放。`HttpResourceCoordinator` 使用服务端权威时钟，通过同一契约执行单请求变更。跨主机交接必须显式转移 held reservation，再由新宿主结算。运行时检查点会持久化未决预留身份以及待执行的 commit 或 release 决策，对账会先尝试 recover，再尝试 transfer，确认完成前不会放行新的资源消耗动作。HTTP 边界需要部署方认证，游戏服务还必须在接收命令前比较可选的 dispatch fence 与当前 owner。
 
 若传入 `loadFleetDocument` 的文件不存在，会返回 `emptyFleet()`；若文件存在但 `format` 字段不是 `'game-agent.fleet/v1'`，则抛出 `GameAgentError('INVALID_FLEET_FILE')`。所有变更命令都会先校验生命周期流转与模板版本，并在修改状态前抛出 `INVALID_COUNT`、`UNKNOWN_TEMPLATE`、`UNKNOWN_AGENT`、`INVALID_LIFECYCLE`、`INVALID_LIMIT`、`INVALID_TREE`、`VERSION_EXISTS` 或 `INVALID_ROLLOUT`。
 
