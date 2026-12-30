@@ -75,13 +75,14 @@ export async function withRunCheckpoint<T>(
         async save(id, checkpoint) {
           verify(id)
           if (checkpoint.agentId !== id || checkpoint.format !== RUNTIME_FORMAT) throw new CliError('Invalid checkpoint identity or format')
-          const { format, transport, visibility, ledger, quota, inbox, memory, memoryWatermarks, actions, decisions, events, social, goals } = checkpoint
+          const { format, transport, visibility, ledger, quota, inbox, memory, memoryWatermarks, actions, decisions, events, social, goals, resourceRecovery } = checkpoint
           const state: RuntimeCheckpoint = {
             format, agentId, transport, visibility, ledger, quota, inbox, memory, actions, decisions,
             ...(memoryWatermarks === undefined ? {} : { memoryWatermarks }),
             ...(events === undefined ? {} : { events }),
             ...(social === undefined ? {} : { social }),
             ...(goals === undefined ? {} : { goals }),
+            ...(resourceRecovery === undefined ? {} : { resourceRecovery }),
           }
           await whileOwned(id, async () => {
             await writeFileAtomic(path, JSON.stringify({ ...state, endpoint }), { mode: 0o600, dirMode: 0o700 })

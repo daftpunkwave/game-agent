@@ -38,6 +38,67 @@ function stableRemoteMessage(code: string, status: number): string {
   return 'Resource coordinator rejected the request'
 }
 
+type ResponseValidator<T> = (value: unknown) => value is T
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isOwnerLease(value: unknown): value is ResourceOwnerLease {
+  if (!isObject(value)) return false
+  return typeof value['agentId'] === 'string' && !!value['agentId'].trim() && typeof value['ownerId'] === 'string' && !!value['ownerId'].trim() &&
+    (value['instanceId'] === undefined || (typeof value['instanceId'] === 'string' && !!value['instanceId'].trim())) &&
+    Number.isSafeInteger(value['epoch']) && (value['epoch'] as number) >= 0 && Number.isSafeInteger(value['fencingToken']) && (value['fencingToken'] as number) >= 1 &&
+    typeof value['leaseUntil'] === 'number' && Number.isFinite(value['leaseUntil'])
+}
+
+function isReservation(value: unknown): value is ResourceReservation {
+  if (!isObject(value) || typeof value['reservationId'] !== 'string' || !value['reservationId'].trim() || typeof value['agentId'] !== 'string' || !value['agentId'].trim() ||
+      typeof value['intentId'] !== 'string' || !value['intentId'].trim() || !Number.isSafeInteger(value['fencingToken']) || (value['fencingToken'] as number) < 1 ||
+      typeof value['leaseUntil'] !== 'number' || !Number.isFinite(value['leaseUntil']) || !Array.isArray(value['costs'])) return false
+  if (!value['costs'].every(item => isObject(item) && typeof item['resource'] === 'string' && !!item['resource'].trim() && typeof item['amount'] === 'number' && Number.isFinite(item['amount']) && item['amount'] > 0)) return false
+  return value['owner'] === undefined || isOwnerLease(value['owner'])
+}
+
+function isReserveResult(value: unknown): value is ResourceReserveResult {
+  if (!isObject(value) || typeof value['granted'] !== 'boolean') return false
+  if (value['granted']) return isReservation(value['reservation'])
+  return (value['reason'] === 'invalid' || value['reason'] === 'unavailable') && (value['resource'] === undefined || (typeof value['resource'] === 'string' && !!value['resource'].trim()))
+}
+
+function isAvailability(value: unknown): value is ResourceAvailability {
+  return isObject(value) && typeof value['resource'] === 'string' && !!value['resource'].trim() &&
+    typeof value['capacity'] === 'number' && Number.isFinite(value['capacity']) && value['capacity'] >= 0 &&
+    typeof value['reserved'] === 'number' && Number.isFinite(value['reserved']) && value['reserved'] >= 0 &&
+    typeof value['available'] === 'number' && Number.isFinite(value['available']) && value['available'] >= 0
+}
+
+function isAvailabilityList(value: unknown): value is readonly ResourceAvailability[] {
+  return Array.isArray(value) && value.every(isAvailability)
+}
+
+function nullable<T>(validator: ResponseValidator<T>): ResponseValidator<T | null> {
+  return (value: unknown): value is T | null => value === null || validator(value)
+}
+
+function isEmptyResponse(value: unknown): value is undefined {
+  return value === null || value === undefined
+}
+
+function sameOwnerIdentity(left: ResourceOwnerLease | ResourceOwner, right: ResourceOwnerLease | ResourceOwner): boolean {
+  return left.agentId === right.agentId && left.ownerId === right.ownerId && left.epoch === right.epoch && (left.instanceId ?? '') === (right.instanceId ?? '')
+}
+
+function sameCosts(left: readonly { readonly resource: string; readonly amount: number }[], right: readonly { readonly resource: string; readonly amount: number }[]): boolean {
+  if (left.length !== right.length) return false
+  const normalize = (items: readonly { readonly resource: string; readonly amount: number }[]) => [...items].sort((a, b) => a.resource.localeCompare(b.resource))
+  return normalize(left).every((item, index) => item.resource === normalize(right)[index]?.resource && item.amount === normalize(right)[index]?.amount)
+}
+
+function invalidResponse(): GameAgentError {
+  return new GameAgentError('Resource coordinator returned an invalid response', 'RESOURCE_HTTP_INVALID_RESPONSE')
+}
+
 /** Client adapter for a remote ResourceCoordinator HTTP service. */
 export class HttpResourceCoordinator implements FencedResourceCoordinator {
   private readonly requestTimeoutMs: number
@@ -50,51 +111,68 @@ export class HttpResourceCoordinator implements FencedResourceCoordinator {
     this.send = options.fetch ?? globalThis.fetch
   }
 
-  reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult> {
-    return this.call<ResourceReserveResult>('reserve', 'POST', request)
+  async reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult> {
+    const result = await this.call<ResourceReserveResult>('reserve', 'POST', request, isReserveResult)
+    if (result.granted && (result.reservation.agentId !== request.agentId || result.reservation.intentId !== request.intentId || !sameCosts(result.reservation.costs, request.costs) ||
+      (request.owner === undefined ? result.reservation.owner !== undefined : result.reservation.owner === undefined || !sameOwnerIdentity(result.reservation.owner, request.owner)))) throw invalidResponse()
+    return result
   }
 
-  acquireOwner(owner: ResourceOwner, now: number, leaseMs?: number): Promise<ResourceOwnerLease> {
-    return this.call<ResourceOwnerLease>('owner/acquire', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) })
+  async acquireOwner(owner: ResourceOwner, now: number, leaseMs?: number): Promise<ResourceOwnerLease> {
+    const result = await this.call<ResourceOwnerLease>('owner/acquire', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, isOwnerLease)
+    if (!sameOwnerIdentity(result, owner)) throw invalidResponse()
+    return result
   }
 
   renewOwner(owner: ResourceOwnerLease, now: number, leaseMs?: number): Promise<ResourceOwnerLease | undefined> {
-    return this.call<ResourceOwnerLease | null>('owner/renew', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }).then(value => value ?? undefined)
+    return this.call<ResourceOwnerLease | null>('owner/renew', 'POST', { owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isOwnerLease)).then(value => {
+      if (value !== null && !sameOwnerIdentity(value, owner)) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
   async releaseOwner(owner: ResourceOwnerLease): Promise<void> {
-    await this.call<undefined>('owner/release', 'POST', owner)
+    await this.call<undefined>('owner/release', 'POST', owner, isEmptyResponse)
   }
 
   currentOwner(agentId: string, now: number): Promise<ResourceOwnerLease | undefined> {
-    return this.call<ResourceOwnerLease | null>('owner/current', 'POST', { agentId, now }).then(value => value ?? undefined)
+    return this.call<ResourceOwnerLease | null>('owner/current', 'POST', { agentId, now }, nullable(isOwnerLease)).then(value => value ?? undefined)
   }
 
   transfer(agentId: string, intentId: string, owner: ResourceOwnerLease, now: number, leaseMs?: number): Promise<ResourceReservation | undefined> {
-    return this.call<ResourceReservation | null>('owner/transfer', 'POST', { agentId, intentId, owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }).then(value => value ?? undefined)
+    return this.call<ResourceReservation | null>('owner/transfer', 'POST', { agentId, intentId, owner, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isReservation)).then(value => {
+      if (value !== null && (value.agentId !== agentId || value.intentId !== intentId || value.owner === undefined || !sameOwnerIdentity(value.owner, owner))) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
   async renew(reservation: ResourceReservation, now: number, leaseMs?: number): Promise<ResourceReservation | undefined> {
-    return this.call<ResourceReservation | null>('renew', 'POST', { reservation, now, ...(leaseMs === undefined ? {} : { leaseMs }) }).then(value => value ?? undefined)
+    return this.call<ResourceReservation | null>('renew', 'POST', { reservation, now, ...(leaseMs === undefined ? {} : { leaseMs }) }, nullable(isReservation)).then(value => {
+      if (value !== null && (value.reservationId !== reservation.reservationId || value.agentId !== reservation.agentId || value.intentId !== reservation.intentId || !sameCosts(value.costs, reservation.costs))) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
-  async release(reservation: ResourceReservation): Promise<void> {
-    await this.call<undefined>('release', 'POST', reservation)
+  async release(reservation: ResourceReservation, _now?: number): Promise<void> {
+    await this.call<undefined>('release', 'POST', reservation, isEmptyResponse)
   }
 
-  async commit(reservation: ResourceReservation): Promise<void> {
-    await this.call<undefined>('commit', 'POST', reservation)
+  async commit(reservation: ResourceReservation, _now?: number): Promise<void> {
+    await this.call<undefined>('commit', 'POST', reservation, isEmptyResponse)
   }
 
   recover(agentId: string, intentId: string, now: number, owner?: ResourceOwnerLease): Promise<ResourceReservation | undefined> {
-    return this.call<ResourceReservation | null>('recover', 'POST', { agentId, intentId, now, ...(owner === undefined ? {} : { owner }) }).then(value => value ?? undefined)
+    return this.call<ResourceReservation | null>('recover', 'POST', { agentId, intentId, now, ...(owner === undefined ? {} : { owner }) }, nullable(isReservation)).then(value => {
+      if (value !== null && (value.agentId !== agentId || value.intentId !== intentId)) throw invalidResponse()
+      return value ?? undefined
+    })
   }
 
-  inspect(): Promise<readonly ResourceAvailability[]> {
-    return this.call<readonly ResourceAvailability[]>('inspect', 'GET')
+  inspect(_now?: number): Promise<readonly ResourceAvailability[]> {
+    return this.call<readonly ResourceAvailability[]>('inspect', 'GET', undefined, isAvailabilityList)
   }
 
-  private async call<T>(operation: string, method: 'GET' | 'POST', body?: unknown): Promise<T> {
+  private async call<T>(operation: string, method: 'GET' | 'POST', body: unknown | undefined, validate: ResponseValidator<T>): Promise<T> {
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), this.requestTimeoutMs)
     try {
@@ -110,11 +188,12 @@ export class HttpResourceCoordinator implements FencedResourceCoordinator {
         const code = errorCode(detail['code'], `RESOURCE_HTTP_${response.status}`)
         throw new GameAgentError(stableRemoteMessage(code, response.status), code)
       }
-      return payload as T
+      if (!validate(payload)) throw new GameAgentError('Resource coordinator returned an invalid response', 'RESOURCE_HTTP_INVALID_RESPONSE')
+      return payload
     } catch (error) {
       if (error instanceof GameAgentError) throw error
       if (controller.signal.aborted) throw new GameAgentError('Resource coordinator request timed out', 'RESOURCE_COORDINATOR_TIMEOUT')
-      throw new GameAgentError(`Resource coordinator request failed: ${error instanceof Error ? error.message : String(error)}`, 'RESOURCE_COORDINATOR_UNAVAILABLE')
+      throw new GameAgentError('Resource coordinator request failed', 'RESOURCE_COORDINATOR_UNAVAILABLE')
     } finally {
       clearTimeout(timer)
     }
@@ -158,10 +237,16 @@ export function createResourceCoordinatorHttpHandler(coordinator: ResourceCoordi
     return json(status, { code: failure.code, message: stableRemoteMessage(failure.code, status) })
   }
   return async request => {
-    if (options.authorize !== undefined && !await options.authorize(request)) return json(401, { code: 'RESOURCE_HTTP_UNAUTHORIZED', message: 'resource coordinator authorization failed' })
+    if (options.authorize !== undefined) {
+      try {
+        if (!await options.authorize(request)) return json(401, { code: 'RESOURCE_HTTP_UNAUTHORIZED', message: 'resource coordinator authorization failed' })
+      } catch (error) {
+        return failureResponse(error)
+      }
+    }
     const url = new URL(request.url)
     if (url.pathname === `${basePath}/inspect` && request.method === 'GET') {
-      try { return json(200, await coordinator.inspect()) } catch (error) { return failureResponse(error) }
+      try { return json(200, await coordinator.inspect(now())) } catch (error) { return failureResponse(error) }
     }
     if (request.method !== 'POST' || !url.pathname.startsWith(`${basePath}/`)) return json(404, { code: 'RESOURCE_HTTP_NOT_FOUND', message: 'resource coordinator route not found' })
     const operation = url.pathname.slice(`${basePath}/`.length)
@@ -200,8 +285,8 @@ export function createResourceCoordinatorHttpHandler(coordinator: ResourceCoordi
           const reservation = body['reservation'] as ResourceReservation
           return json(200, await coordinator.renew(reservation, now(), body['leaseMs'] as number | undefined))
         }
-        case 'release': await coordinator.release(body as unknown as ResourceReservation); return json(200, null)
-        case 'commit': await coordinator.commit(body as unknown as ResourceReservation); return json(200, null)
+        case 'release': await coordinator.release(body as unknown as ResourceReservation, now()); return json(200, null)
+        case 'commit': await coordinator.commit(body as unknown as ResourceReservation, now()); return json(200, null)
         case 'recover': return json(200, await coordinator.recover(body['agentId'] as string, body['intentId'] as string, now(), body['owner'] as ResourceOwnerLease | undefined))
         default: return json(404, { code: 'RESOURCE_HTTP_NOT_FOUND', message: 'resource coordinator operation not found' })
       }

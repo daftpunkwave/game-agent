@@ -22,6 +22,9 @@
       "path": "../decision"
     },
     {
+      "path": "../../util/error"
+    },
+    {
       "path": "../../protocol/gateway"
     },
     {

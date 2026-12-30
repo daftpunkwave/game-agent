@@ -56,7 +56,8 @@ function normalizeCosts(costs: readonly ResourceCost[]): ResourceCost[] | undefi
 }
 
 function validOwner(owner: ResourceOwner): boolean {
-  return !!owner && typeof owner.agentId === 'string' && !!owner.agentId.trim() && typeof owner.ownerId === 'string' && !!owner.ownerId.trim() && Number.isSafeInteger(owner.epoch) && owner.epoch >= 0
+  return !!owner && typeof owner.agentId === 'string' && !!owner.agentId.trim() && typeof owner.ownerId === 'string' && !!owner.ownerId.trim() &&
+    Number.isSafeInteger(owner.epoch) && owner.epoch >= 0 && (owner.instanceId === undefined || (typeof owner.instanceId === 'string' && !!owner.instanceId.trim()))
 }
 
 function validOwnerLease(owner: ResourceOwnerLease): boolean {
@@ -75,7 +76,14 @@ function validReservation(value: unknown): value is ResourceReservation {
 }
 
 function ownerMatches(current: ResourceOwnerLease | undefined, expected: ResourceOwnerLease): boolean {
-  return current !== undefined && current.agentId === expected.agentId && current.ownerId === expected.ownerId && current.epoch === expected.epoch && current.fencingToken === expected.fencingToken
+  return current !== undefined && current.agentId === expected.agentId && current.ownerId === expected.ownerId && current.epoch === expected.epoch &&
+    (current.instanceId ?? '') === (expected.instanceId ?? '') && current.fencingToken === expected.fencingToken
+}
+
+function costsMatch(left: readonly ResourceCost[], right: readonly ResourceCost[]): boolean {
+  const normalizedLeft = normalizeCosts(left)
+  const normalizedRight = normalizeCosts(right)
+  return normalizedLeft !== undefined && normalizedRight !== undefined && JSON.stringify(normalizedLeft) === JSON.stringify(normalizedRight)
 }
 
 function validateDocument(value: unknown): ResourceCoordinatorDocument {
@@ -91,7 +99,8 @@ function validateDocument(value: unknown): ResourceCoordinatorDocument {
   for (const [resource, capacity] of Object.entries(document.capacities)) if (!resource.trim() || !finiteNonnegative(capacity)) throw invalid('resource capacity')
   for (const [agentId, owner] of Object.entries(owners)) {
     if (!agentId.trim() || !owner || owner.agentId !== agentId || typeof owner.ownerId !== 'string' || !owner.ownerId.trim() ||
-        !Number.isSafeInteger(owner.epoch) || owner.epoch < 0 || !Number.isSafeInteger(owner.fencingToken) || owner.fencingToken < 1 || !Number.isFinite(owner.leaseUntil)) throw invalid('resource owner')
+        (owner.instanceId !== undefined && (typeof owner.instanceId !== 'string' || !owner.instanceId.trim())) || !Number.isSafeInteger(owner.epoch) || owner.epoch < 0 ||
+        !Number.isSafeInteger(owner.fencingToken) || owner.fencingToken < 1 || !Number.isFinite(owner.leaseUntil)) throw invalid('resource owner')
   }
   for (const [agentId, epoch] of Object.entries(ownerEpochs)) if (!agentId.trim() || !Number.isSafeInteger(epoch) || epoch < 0) throw invalid('resource owner epoch')
   for (const claim of document.claims) {
@@ -166,17 +175,22 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
     if (!validOwner(owner) || !Number.isFinite(now) || !Number.isFinite(leaseMs) || leaseMs <= 0) throw new GameAgentError('Invalid resource owner lease', 'RESOURCE_OWNER_INVALID')
     return this.transact(document => {
       const current = document.owners[owner.agentId]
-      if (current !== undefined && current.ownerId === owner.ownerId && current.epoch === owner.epoch && current.leaseUntil > now) {
+      if (current !== undefined && current.ownerId === owner.ownerId && current.epoch === owner.epoch && (current.instanceId ?? '') === (owner.instanceId ?? '') && current.leaseUntil > now) {
         const renewed = { ...current, leaseUntil: now + leaseMs }
         document.owners[owner.agentId] = renewed
         return renewed
       }
       const maxEpoch = document.ownerEpochs[owner.agentId] ?? current?.epoch ?? -1
-      if (owner.epoch <= maxEpoch) throw new GameAgentError('Resource owner epoch is stale', 'RESOURCE_OWNER_STALE')
-      const lease: ResourceOwnerLease = { ...owner, fencingToken: document.nextFencingToken, leaseUntil: now + leaseMs }
+      let epoch = owner.epoch
+      if (epoch <= maxEpoch) {
+        if (current !== undefined && current.leaseUntil > now) throw new GameAgentError('Resource owner epoch is stale', 'RESOURCE_OWNER_STALE')
+        if (maxEpoch >= Number.MAX_SAFE_INTEGER) throw new GameAgentError('Resource owner epoch is stale', 'RESOURCE_OWNER_STALE')
+        epoch = maxEpoch + 1
+      }
+      const lease: ResourceOwnerLease = { ...owner, epoch, fencingToken: document.nextFencingToken, leaseUntil: now + leaseMs }
       document.nextFencingToken += 1
       document.owners[owner.agentId] = lease
-      document.ownerEpochs[owner.agentId] = owner.epoch
+      document.ownerEpochs[owner.agentId] = epoch
       return lease
     })
   }
@@ -239,11 +253,20 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
     if (!costs || typeof request.agentId !== 'string' || !request.agentId.trim() || typeof request.intentId !== 'string' || !request.intentId.trim() || !Number.isFinite(request.now) || !Number.isFinite(leaseMs) || leaseMs <= 0) return { granted: false, reason: 'invalid' }
     return this.transact(document => {
       for (const claim of document.claims) if (claim.state === 'held' && claim.leaseUntil <= request.now) claim.state = 'expired'
-      const currentOwner = document.owners[request.agentId]
+      let currentOwner = document.owners[request.agentId]
+      if (currentOwner !== undefined && currentOwner.leaseUntil <= request.now) {
+        delete document.owners[request.agentId]
+        currentOwner = undefined
+      }
       if (request.owner !== undefined && (!ownerMatches(currentOwner, request.owner) || currentOwner!.leaseUntil <= request.now)) throw new GameAgentError('Resource owner lease is stale', 'RESOURCE_OWNER_STALE')
       if (request.owner === undefined && currentOwner !== undefined) throw new GameAgentError('Resource owner lease is required', 'RESOURCE_OWNER_STALE')
       const existing = [...document.claims].reverse().find(claim => claim.agentId === request.agentId && claim.intentId === request.intentId)
-      if (existing?.state === 'held' && existing.leaseUntil > request.now) return { granted: true, reservation: this.publicClaim(existing) }
+      if (existing?.state === 'held' && existing.leaseUntil > request.now) {
+        const sameOwner = existing.owner === undefined ? request.owner === undefined : request.owner !== undefined && ownerMatches(existing.owner, request.owner)
+        if (!sameOwner) throw new GameAgentError('Resource owner lease is stale', 'RESOURCE_OWNER_STALE')
+        if (!costsMatch(existing.costs, costs)) return { granted: false, reason: 'invalid' }
+        return { granted: true, reservation: this.publicClaim(existing) }
+      }
       if (existing && (existing.state === 'committed' || existing.state === 'released')) return { granted: false, reason: 'invalid' }
       for (const cost of costs) {
         const capacity = document.capacities[cost.resource]
@@ -278,32 +301,34 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
     })
   }
 
-  async release(reservation: ResourceReservation): Promise<void> {
+  async release(reservation: ResourceReservation, now = this.clock.now()): Promise<void> {
     if (!validReservation(reservation)) throw new GameAgentError('Invalid resource reservation', 'INVALID_RESOURCE_RESERVATION')
+    if (!Number.isFinite(now)) throw new GameAgentError('Invalid resource time', 'INVALID_RESOURCE_TIME')
     await this.transact(document => {
       const claim = this.findClaim(document, reservation)
       if (!claim) throw new GameAgentError('Unknown resource reservation', 'RESOURCE_STALE')
-      if (!this.claimOwnerIsCurrent(document, claim, this.clock.now())) throw new GameAgentError('Resource owner lease is stale', 'RESOURCE_OWNER_STALE')
       if (claim.state === 'released' || claim.state === 'expired') return
+      if (!this.claimOwnerIsCurrent(document, claim, now)) throw new GameAgentError('Resource owner lease is stale', 'RESOURCE_OWNER_STALE')
       if (claim.state !== 'held') throw new GameAgentError('Resource reservation is already committed', 'RESOURCE_STALE')
       claim.state = 'released'
-      claim.updatedAt = this.clock.now()
+      claim.updatedAt = now
     })
   }
 
-  async commit(reservation: ResourceReservation): Promise<void> {
+  async commit(reservation: ResourceReservation, now = this.clock.now()): Promise<void> {
     if (!validReservation(reservation)) throw new GameAgentError('Invalid resource reservation', 'INVALID_RESOURCE_RESERVATION')
+    if (!Number.isFinite(now)) throw new GameAgentError('Invalid resource time', 'INVALID_RESOURCE_TIME')
     await this.transact(document => {
       const claim = this.findClaim(document, reservation)
       if (!claim) throw new GameAgentError('Unknown resource reservation', 'RESOURCE_STALE')
       if (claim.state === 'committed') return
-      if (claim.state !== 'held' || claim.leaseUntil <= this.clock.now()) {
+      if (claim.state !== 'held' || claim.leaseUntil <= now) {
         if (claim.state === 'held') claim.state = 'expired'
         throw new GameAgentError('Resource reservation has expired', 'RESOURCE_STALE')
       }
-      if (!this.claimOwnerIsCurrent(document, claim, this.clock.now())) throw new GameAgentError('Resource owner lease is stale', 'RESOURCE_OWNER_STALE')
+      if (!this.claimOwnerIsCurrent(document, claim, now)) throw new GameAgentError('Resource owner lease is stale', 'RESOURCE_OWNER_STALE')
       claim.state = 'committed'
-      claim.updatedAt = this.clock.now()
+      claim.updatedAt = now
     })
   }
 
@@ -314,14 +339,19 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
         if (claim?.state === 'held') claim.state = 'expired'
         return undefined
       }
+      const currentOwner = document.owners[agentId]
+      if (currentOwner !== undefined && currentOwner.leaseUntil <= now) {
+        delete document.owners[agentId]
+      }
       if (claim.owner !== undefined && (owner === undefined || !ownerMatches(claim.owner, owner) || !ownerMatches(document.owners[agentId], owner))) return undefined
+      if (claim.owner === undefined && document.owners[agentId] !== undefined) return undefined
       return this.publicClaim(claim)
     })
   }
 
-  async inspect(): Promise<readonly ResourceAvailability[]> {
-    const document = await loadResourceCoordinator(this.path)
-    const now = this.clock.now()
+  async inspect(now = this.clock.now()): Promise<readonly ResourceAvailability[]> {
+    if (!Number.isFinite(now)) throw new GameAgentError('Invalid resource time', 'INVALID_RESOURCE_TIME')
+    const document = await this.transact(current => structuredClone(current))
     const rows: ResourceAvailability[] = []
     for (const [resource, capacity] of Object.entries(document.capacities).sort(([left], [right]) => left.localeCompare(right))) {
       const reserved = document.claims.filter(claim => claim.state === 'committed' || (claim.state === 'held' && claim.leaseUntil > now)).reduce((sum, claim) => sum + (claim.costs.find(item => item.resource === resource)?.amount ?? 0), 0)

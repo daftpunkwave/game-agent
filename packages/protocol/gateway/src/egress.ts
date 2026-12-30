@@ -19,6 +19,14 @@ export interface ProposedCommand {
   readonly source: IntentSource
 }
 
+/** Durable identity for a resource mutation whose response was not observed. */
+export interface ResourceRecoveryIntent {
+  readonly intentId: string
+  readonly agentId: string
+  /** Terminal resource mutation that must be replayed after recovery. */
+  readonly settlement?: 'commit' | 'release'
+}
+
 const BLOCKED = {
   PRECONDITION_UNKNOWN: 'required player-visible state is unavailable',
   PRECONDITION_UNMET: 'visible state does not satisfy the action preconditions',
@@ -143,13 +151,34 @@ export class EgressGateway {
       }
       if (reservation === undefined) {
         this.unresolvedResources.add(entry.intent.intentId)
-      } else this.resourceReservations.set(entry.intent.intentId, reservation)
+      } else {
+        this.resourceReservations.set(entry.intent.intentId, reservation)
+        if (!this.resourceSettlements.has(entry.intent.intentId)) this.unresolvedResources.delete(entry.intent.intentId)
+      }
     }
   }
 
   /** Whether a lost resource reservation still fences new dispatches. */
   canDispatchResources(): boolean {
     return this.unresolvedResources.size === 0 && !this.resourceOwnerLost
+  }
+
+  /** Capture unknown resource mutations so a process restart can reconcile them. */
+  resourceCheckpoint(): readonly ResourceRecoveryIntent[] {
+    const intentIds = new Set([...this.resourceAgents.keys(), ...this.resourceReservations.keys(), ...this.unresolvedResources, ...this.resourceSettlements.keys()])
+    return [...intentIds].map(intentId => ({ intentId, agentId: this.resourceAgents.get(intentId)!, ...(this.resourceSettlements.has(intentId) ? { settlement: this.resourceSettlements.get(intentId)! } : {}) }))
+      .filter((entry): entry is ResourceRecoveryIntent => entry.agentId !== undefined)
+  }
+
+  /** Restore unknown resource mutations before the next reconciliation cycle. */
+  restoreResourceCheckpoint(entries: readonly ResourceRecoveryIntent[], agentId: string): void {
+    for (const entry of entries) {
+      if (!entry || entry.agentId !== agentId || typeof entry.intentId !== 'string' || !entry.intentId ||
+          (entry.settlement !== undefined && entry.settlement !== 'commit' && entry.settlement !== 'release')) throw new TypeError('Invalid resource recovery checkpoint')
+      this.resourceAgents.set(entry.intentId, entry.agentId)
+      this.unresolvedResources.add(entry.intentId)
+      if (entry.settlement !== undefined) this.resourceSettlements.set(entry.intentId, entry.settlement)
+    }
   }
 
   private async refreshResourceOwner(): Promise<void> {
@@ -169,11 +198,44 @@ export class EgressGateway {
   async reconcileResources(): Promise<void> {
     const coordinator = this.deps.resourceCoordinator
     if (coordinator === undefined) return
-    for (const [intentId, settlement] of this.resourceSettlements) await this.finishResource(intentId, settlement)
     const now = this.deps.clock.now()
+    for (const [intentId, agentId] of this.resourceAgents) {
+      if (!this.unresolvedResources.has(intentId) || this.resourceReservations.has(intentId)) continue
+      let recovered: ResourceReservation | undefined
+      try {
+        recovered = await coordinator.recover(agentId, intentId, now, this.resourceOwner)
+      } catch {
+        continue
+      }
+      if (recovered === undefined && this.resourceOwner !== undefined) {
+        const transfer = (coordinator as { transfer?: (agentId: string, intentId: string, owner: ResourceOwnerLease, now: number) => Promise<ResourceReservation | undefined> }).transfer
+        if (transfer !== undefined) {
+          try { recovered = await transfer.call(coordinator, agentId, intentId, this.resourceOwner, now) } catch { /* Keep the intent unresolved for the next reconciliation pass. */ }
+        }
+      }
+      if (recovered !== undefined) {
+        this.resourceReservations.set(intentId, recovered)
+        const settlement = this.resourceSettlements.get(intentId)
+        if (settlement !== undefined) {
+          try { await this.finishResource(intentId, settlement) } catch { /* Keep the unresolved reservation visible for the next reconciliation pass. */ }
+        } else if (this.deps.ledger.open().some(entry => entry.intent.intentId === intentId)) {
+          this.unresolvedResources.delete(intentId)
+        } else {
+          try { await this.finishResource(intentId, 'release') } catch { /* Keep the unresolved reservation visible for the next reconciliation pass. */ }
+        }
+        continue
+      }
+      if (this.resourceSettlements.get(intentId) === 'release') {
+        this.unresolvedResources.delete(intentId)
+        this.resourceSettlements.delete(intentId)
+        this.resourceAgents.delete(intentId)
+      }
+    }
+    for (const [intentId, settlement] of this.resourceSettlements) await this.finishResource(intentId, settlement)
     for (const [intentId, reservation] of this.resourceReservations) {
       if (this.resourceSettlements.has(intentId)) continue
       const renewed = await coordinator.renew(reservation, now)
+      if (this.resourceSettlements.has(intentId) || this.resourceReservations.get(intentId) !== reservation) continue
       if (renewed === undefined) {
         this.resourceReservations.delete(intentId)
         this.unresolvedResources.add(intentId)
@@ -200,6 +262,9 @@ export class EgressGateway {
     if (intentId === undefined || this.deps.resourceCoordinator === undefined) return
     if (feedback.state === 'succeeded') await this.finishResource(intentId, 'commit')
     else if (feedback.state === 'failed' || feedback.state === 'rejected' || feedback.state === 'refused') await this.finishResource(intentId, 'release')
+    if (this.deps.beforeSend !== undefined) {
+      try { await this.deps.beforeSend() } catch { /* The in-memory settlement is complete and remains observable for a later save. */ }
+    }
   }
 
   private async finishResource(intentId: string, settlement: 'commit' | 'release'): Promise<void> {
@@ -327,11 +392,36 @@ export class EgressGateway {
     const intentId = this.deps.ledger.scopedId(this.deps.ids.next('intent'))
     const costs = spec.semantics?.costs ?? []
     if (costs.length && this.deps.resourceCoordinator !== undefined) {
+      this.resourceAgents.set(intentId, command.agentId)
+      this.unresolvedResources.add(intentId)
+      if (this.deps.beforeSend !== undefined) {
+        try { await this.deps.beforeSend() } catch {
+          this.resourceAgents.delete(intentId)
+          this.unresolvedResources.delete(intentId)
+          quota.release()
+          return this.refuse(command, 'CHECKPOINT_FAILED', 'write-ahead checkpoint failed', intentId)
+        }
+      }
       let result
       try {
         result = await this.deps.resourceCoordinator.reserve({ agentId: command.agentId, intentId, costs, now: this.deps.clock.now(), ...(this.resourceOwner === undefined ? {} : { owner: this.resourceOwner }) })
       } catch (error) {
         quota.release()
+        this.unresolvedResources.add(intentId)
+        try {
+          if (this.deps.beforeSend !== undefined) await this.deps.beforeSend()
+        } catch {
+          // The in-memory uncertainty remains even when the recovery image cannot be written.
+        }
+        try {
+          const recovered = await this.deps.resourceCoordinator.recover(command.agentId, intentId, this.deps.clock.now(), this.resourceOwner)
+          if (recovered !== undefined) {
+            this.resourceReservations.set(intentId, recovered)
+            await this.finishResource(intentId, 'release')
+          }
+        } catch {
+          // Keep the reservation unknown when recovery or release also fails.
+        }
         return this.refuse(command, 'RESOURCE_COORDINATOR_FAILED', `resource coordinator failed: ${error instanceof Error ? error.message : String(error)}`)
       }
       if (!result.granted) {
@@ -339,7 +429,6 @@ export class EgressGateway {
         return this.refuse(command, 'RESOURCE_UNAVAILABLE', result.resource === undefined ? 'shared resource capacity is unavailable' : `shared resource ${result.resource} is unavailable`)
       }
       this.resourceReservations.set(intentId, result.reservation)
-      this.resourceAgents.set(intentId, command.agentId)
     }
 
     let entry: LedgerEntry
@@ -359,6 +448,7 @@ export class EgressGateway {
       if (this.resourceReservations.has(intentId)) await this.finishResource(intentId, 'release')
       throw error
     }
+    if (this.resourceReservations.has(intentId)) this.unresolvedResources.delete(intentId)
 
     // Reserve before the first await. The ledger entry reflects later settlement and reconciliation.
     const group = spec.semantics?.exclusiveGroup

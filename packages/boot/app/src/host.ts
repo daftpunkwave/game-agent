@@ -4,10 +4,11 @@
  * Constraints: Composition only; transports, models, and policies are supplied by the caller in `AgentRuntimeOptions`.
  */
 import { Context, Service } from '@game-agent/kernel'
-import { randomUUID } from 'node:crypto'
+import { randomInt, randomUUID } from 'node:crypto'
 import { AgentRuntime, DecisionBudget, InMemoryCheckpointStore, type AgentRuntimeOptions, type AgentStatus, type DecisionLimits } from '@game-agent/agent-runtime'
 import { ProposalHost } from '@game-agent/agent-loop/proposals'
 import type { ActionSpec, CommandReceipt, FencedResourceCoordinator, GameIntent, JsonObject, ResourceCoordinator, ResourceOwnerLease, ResourceReservation, TakeoverCommandRecord, TakeoverCommandStore, TransportAdapter } from '@game-agent/contracts'
+import { validateJson } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 import type { Clock, IdSource } from '@game-agent/ports'
 import { AgentScheduler, type TimerPort } from './scheduler.ts'
@@ -25,6 +26,8 @@ export interface GameAgentHostConfig {
   readonly heartbeatMs?: number
   readonly initialBackoffMs?: number
   readonly maxBackoffMs?: number
+  /** Maximum time an external command may wait for a transport receipt. */
+  readonly takeoverSendTimeoutMs?: number
   /** Stable process identity used by owner-fenced resource coordinators. */
   readonly ownerId?: string
 }
@@ -46,7 +49,10 @@ interface TakeoverChannel {
   resourceOwner?: ResourceOwnerLease
   readonly resourceCoordinator?: ResourceCoordinator
   readonly unsubscribe: () => void
+  readonly operations: Set<Promise<void>>
+  readonly receiptOperations: Map<string, Promise<void>>
   writes: Promise<void>
+  renewalTimer?: unknown
 }
 
 /** Desired ownership from a deployment's live fleet, resolved without file I/O. */
@@ -102,6 +108,25 @@ const nodeTimers: TimerPort = {
   clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 }
 
+function sameJson(left: unknown, right: unknown): boolean {
+  if (left === right) return true
+  if (typeof left !== typeof right || left === null || right === null || typeof left !== 'object' || typeof right !== 'object') return false
+  if (Array.isArray(left) || Array.isArray(right)) {
+    if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) return false
+    return left.every((value, index) => sameJson(value, right[index]))
+  }
+  const leftRecord = left as Record<string, unknown>
+  const rightRecord = right as Record<string, unknown>
+  const compareKeys = (leftKey: string, rightKey: string): number => leftKey.localeCompare(rightKey)
+  const leftKeys = Object.keys(leftRecord).sort(compareKeys)
+  const rightKeys = Object.keys(rightRecord).sort(compareKeys)
+  return leftKeys.length === rightKeys.length && leftKeys.every((key, index) => key === rightKeys[index] && sameJson(leftRecord[key], rightRecord[key]))
+}
+
+function takeoverNeedsReconciliation(record: TakeoverCommandRecord): boolean {
+  return record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown' || (record.state === 'failed' && record.resourceReservation !== undefined)
+}
+
 /** Hosts many agent runtimes in one process. */
 export class GameAgentHost extends Service {
   private readonly proposals: ProposalHost
@@ -113,9 +138,15 @@ export class GameAgentHost extends Service {
   private readonly checkpoints = new InMemoryCheckpointStore()
   private readonly externalTakeovers = new Map<string, ExternalTakeoverLease>()
   private readonly takeoverChannels = new Map<string, TakeoverChannel>()
+  private readonly takeoverStores = new Map<string, TakeoverCommandStore>()
   private readonly resourceOwners = new Map<string, ResourceOwnerLease>()
+  /** Last owner epoch requested for each agent, including requests whose response was lost. */
+  private readonly resourceEpochs = new Map<string, number>()
   private readonly resourceCoordinators = new Map<string, ResourceCoordinator>()
   private readonly ownerId: string
+  /** Process generation used when a deployment reuses a stable ownerId after restart. */
+  private readonly processEpoch = Date.now() * 1_000 + randomInt(0, 1_000)
+  private readonly ownerInstanceId = randomUUID()
 
   constructor(ctx: Context, config: GameAgentHostConfig) {
     super(ctx, 'gameAgents')
@@ -162,11 +193,45 @@ export class GameAgentHost extends Service {
     }
   }
 
-  private async acquireResourceOwner(control: FleetAuthorization, options: FleetRuntimeOptions): Promise<ResourceOwnerLease | undefined> {
+  private async acquireResourceOwner(control: FleetAuthorization, options: FleetRuntimeOptions, requireRuntimeFence = true): Promise<ResourceOwnerLease | undefined> {
     const coordinator = options.resourceCoordinator as FencedResourceCoordinator | undefined
     if (coordinator?.acquireOwner === undefined) return undefined
-    const owner = await coordinator.acquireOwner({ agentId: control.agentId, ownerId: this.ownerId, epoch: control.revision }, this.config.clock.now())
+    if (requireRuntimeFence && options.transport.capabilities.supportsDispatchFence !== true) throw new GameAgentError('NPC runtime transport does not enforce dispatch fences', 'TAKEOVER_DISPATCH_FENCE_UNSUPPORTED')
+    const previousCoordinator = this.resourceCoordinators.get(control.agentId) as FencedResourceCoordinator | undefined
+    const previousOwner = this.resourceOwners.get(control.agentId)
+    if (previousOwner !== undefined && previousCoordinator !== undefined && previousCoordinator !== coordinator) {
+      try {
+        await previousCoordinator.releaseOwner(previousOwner)
+      } catch (error) {
+        if (!(error instanceof GameAgentError && error.code === 'RESOURCE_OWNER_STALE')) throw error
+      }
+      this.resourceOwners.delete(control.agentId)
+      this.resourceCoordinators.delete(control.agentId)
+    }
+    const now = this.config.clock.now()
+    let previous = this.resourceOwners.get(control.agentId)
+    if (previous !== undefined && this.resourceCoordinators.get(control.agentId) === coordinator && coordinator.currentOwner !== undefined) {
+      const observed = await coordinator.currentOwner(control.agentId, now)
+      if (observed === undefined) {
+        this.resourceOwners.delete(control.agentId)
+        this.resourceCoordinators.delete(control.agentId)
+        previous = undefined
+      } else {
+        previous = observed
+        this.resourceOwners.set(control.agentId, observed)
+      }
+    }
+    const sameHost = previous !== undefined && this.resourceCoordinators.get(control.agentId) === coordinator && previous.ownerId === this.ownerId && previous.instanceId === this.ownerInstanceId
+    const lastRequestedEpoch = this.resourceEpochs.get(control.agentId)
+    const requestedEpoch = sameHost && previous !== undefined && previous.leaseUntil > now
+      ? previous.epoch
+      : sameHost
+        ? Math.max(control.revision, this.processEpoch, previous?.epoch === undefined ? 0 : previous.epoch + 1, (lastRequestedEpoch ?? -1) + 1)
+        : Math.max(control.revision, this.processEpoch, (lastRequestedEpoch ?? -1) + 1)
+    this.resourceEpochs.set(control.agentId, requestedEpoch)
+    const owner = await coordinator.acquireOwner({ agentId: control.agentId, ownerId: this.ownerId, epoch: requestedEpoch, instanceId: this.ownerInstanceId }, now)
     this.resourceOwners.set(control.agentId, owner)
+    this.resourceEpochs.set(control.agentId, owner.epoch)
     this.resourceCoordinators.set(control.agentId, coordinator)
     return owner
   }
@@ -174,15 +239,24 @@ export class GameAgentHost extends Service {
   private async releaseResourceOwner(agentId: string): Promise<void> {
     const owner = this.resourceOwners.get(agentId)
     const coordinator = this.resourceCoordinators.get(agentId) as FencedResourceCoordinator | undefined
-    this.resourceOwners.delete(agentId)
-    this.resourceCoordinators.delete(agentId)
     if (owner !== undefined && coordinator?.releaseOwner !== undefined) {
       try {
         await coordinator.releaseOwner(owner)
-      } catch {
-        // A newer host may already have fenced this owner. The stale lease is safe to discard.
+      } catch (error) {
+        if (error instanceof GameAgentError && error.code === 'RESOURCE_OWNER_STALE') {
+          this.resourceOwners.delete(agentId)
+          this.resourceCoordinators.delete(agentId)
+          this.resourceEpochs.delete(agentId)
+          return
+        }
+        this.resourceOwners.set(agentId, owner)
+        this.resourceCoordinators.set(agentId, coordinator)
+        throw error
       }
     }
+    this.resourceOwners.delete(agentId)
+    this.resourceCoordinators.delete(agentId)
+    this.resourceEpochs.delete(agentId)
   }
 
   private async persistTakeover(channel: TakeoverChannel): Promise<void> {
@@ -193,11 +267,77 @@ export class GameAgentHost extends Service {
     await pending
   }
 
+  private scheduleTakeoverResourceRenewal(channel: TakeoverChannel): void {
+    if (channel.renewalTimer !== undefined) (this.config.timers ?? nodeTimers).clear(channel.renewalTimer)
+    const reservations = [...channel.records.values()].filter(record => (record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown') && record.resourceReservation !== undefined)
+    if (channel.resourceCoordinator === undefined || (reservations.length === 0 && channel.resourceOwner === undefined)) {
+      channel.renewalTimer = undefined
+      return
+    }
+    const leaseUntil = reservations.map(record => record.resourceReservation!.leaseUntil)
+    if (channel.resourceOwner !== undefined) leaseUntil.push(channel.resourceOwner.leaseUntil)
+    const earliest = Math.min(...leaseUntil)
+    const delay = Math.max(1, Math.floor(Math.max(1, earliest - this.config.clock.now()) / 2))
+    const timers = this.config.timers ?? nodeTimers
+    channel.renewalTimer = timers.set(() => {
+      channel.renewalTimer = undefined
+      const operation = this.renewTakeoverResources(channel).catch(async error => {
+        const reason = error instanceof Error ? error.message : String(error)
+        const now = this.config.clock.now()
+        for (const record of channel.records.values()) if (record.resourceReservation !== undefined && (record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown')) channel.records.set(record.intent.intentId, { ...record, state: 'unknown', reason, updatedAt: now })
+        try { await this.persistTakeover(channel) } catch { /* Keep the in-memory uncertainty visible to the current lease. */ }
+        this.scheduleTakeoverResourceRenewal(channel)
+      })
+      channel.operations.add(operation)
+      void operation.finally(() => channel.operations.delete(operation))
+    }, delay)
+  }
+
+  private async renewTakeoverResources(channel: TakeoverChannel): Promise<void> {
+    if (this.takeoverChannels.get(channel.agentId) !== channel || channel.resourceCoordinator === undefined) return
+    const now = this.config.clock.now()
+    const lease = this.externalTakeovers.get(channel.agentId)
+    if (lease === undefined || !lease.current()) {
+      for (const record of channel.records.values()) if (record.resourceReservation !== undefined && (record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown')) channel.records.set(record.intent.intentId, { ...record, state: 'unknown', reason: 'takeover lease expired before resource renewal', updatedAt: now })
+      await this.persistTakeover(channel)
+      return
+    }
+    if (channel.resourceOwner !== undefined && (channel.resourceCoordinator as FencedResourceCoordinator).renewOwner !== undefined) {
+      const owner = await (channel.resourceCoordinator as FencedResourceCoordinator).renewOwner(channel.resourceOwner, now)
+      if (owner === undefined) {
+        for (const record of channel.records.values()) if (record.resourceReservation !== undefined && (record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown')) channel.records.set(record.intent.intentId, { ...record, state: 'unknown', reason: 'resource owner lease could not be renewed', updatedAt: now })
+        await this.persistTakeover(channel)
+        this.scheduleTakeoverResourceRenewal(channel)
+        return
+      }
+      channel.resourceOwner = owner
+      this.resourceOwners.set(channel.agentId, owner)
+    }
+    let changed = false
+    for (const record of [...channel.records.values()]) {
+      if (record.resourceReservation === undefined || (record.state !== 'pending' && record.state !== 'accepted' && record.state !== 'unknown')) continue
+      const current = channel.records.get(record.intent.intentId)
+      if (current === undefined || current.resourceReservation !== record.resourceReservation || (current.state !== 'pending' && current.state !== 'accepted' && current.state !== 'unknown')) continue
+      const reservation = await channel.resourceCoordinator.renew(record.resourceReservation, now)
+      const latest = channel.records.get(record.intent.intentId)
+      if (latest === undefined || latest.resourceReservation !== record.resourceReservation || (latest.state !== 'pending' && latest.state !== 'accepted' && latest.state !== 'unknown')) continue
+      if (reservation === undefined) {
+        channel.records.set(record.intent.intentId, { ...latest, state: 'unknown', reason: 'resource reservation lease could not be renewed', updatedAt: now })
+      } else {
+        channel.records.set(record.intent.intentId, { ...latest, resourceReservation: reservation, ...(channel.resourceOwner === undefined ? {} : { intent: { ...latest.intent, dispatchFence: channel.resourceOwner } }), updatedAt: now })
+      }
+      changed = true
+    }
+    if (changed) await this.persistTakeover(channel)
+    this.scheduleTakeoverResourceRenewal(channel)
+  }
+
   private unresolvedTakeover(channel: TakeoverChannel): boolean {
     return [...channel.records.values()].some(record => record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown')
   }
 
   private async applyTakeoverReceipt(channel: TakeoverChannel, record: TakeoverCommandRecord, receipt: CommandReceipt): Promise<void> {
+    let settlementRecord = record
     if (record.resourceReservation !== undefined && channel.resourceCoordinator !== undefined && receipt.kind !== 'accepted') {
       try {
         if (channel.resourceOwner !== undefined && (channel.resourceCoordinator as FencedResourceCoordinator).renewOwner !== undefined) {
@@ -206,10 +346,15 @@ export class GameAgentHost extends Service {
           channel.resourceOwner = renewed
           this.resourceOwners.set(channel.agentId, renewed)
         }
-        if (receipt.kind === 'completed') await channel.resourceCoordinator.commit(record.resourceReservation)
-        else await channel.resourceCoordinator.release(record.resourceReservation)
+        const reservation = await channel.resourceCoordinator.renew(record.resourceReservation, this.config.clock.now())
+        if (reservation === undefined) throw new GameAgentError('Takeover resource reservation lease is stale', 'RESOURCE_STALE')
+        settlementRecord = { ...record, resourceReservation: reservation, updatedAt: this.config.clock.now() }
+        channel.records.set(record.intent.intentId, settlementRecord)
+        await this.persistTakeover(channel)
+        if (receipt.kind === 'completed') await channel.resourceCoordinator.commit(reservation)
+        else await channel.resourceCoordinator.release(reservation)
       } catch (error) {
-        const uncertain = { ...record, state: 'unknown' as const, reason: error instanceof Error ? error.message : String(error), updatedAt: this.config.clock.now() }
+        const uncertain = { ...settlementRecord, state: 'unknown' as const, reason: error instanceof Error ? error.message : String(error), updatedAt: this.config.clock.now() }
         channel.records.set(record.intent.intentId, uncertain)
         await this.persistTakeover(channel)
         throw error
@@ -217,7 +362,7 @@ export class GameAgentHost extends Service {
     }
     const state = receipt.kind === 'completed' ? 'succeeded' : receipt.kind === 'accepted' ? 'accepted' : 'rejected'
     channel.records.set(record.intent.intentId, {
-      ...record,
+      ...settlementRecord,
       state,
       receipt,
       ...(receipt.kind === 'accepted' ? { correlationId: receipt.correlationId } : {}),
@@ -225,6 +370,24 @@ export class GameAgentHost extends Service {
       updatedAt: this.config.clock.now(),
     })
     await this.persistTakeover(channel)
+    this.scheduleTakeoverResourceRenewal(channel)
+  }
+
+  private async applyTakeoverReceiptOnce(channel: TakeoverChannel, record: TakeoverCommandRecord, receipt: CommandReceipt): Promise<void> {
+    const intentId = record.intent.intentId
+    const previous = channel.receiptOperations.get(intentId) ?? Promise.resolve()
+    const operation = previous.then(async () => {
+      const current = channel.records.get(intentId)
+      if (current?.state === 'succeeded' || current?.state === 'rejected') return
+      if (receipt.kind === 'accepted' && current?.state === 'accepted') return
+      await this.applyTakeoverReceipt(channel, current ?? record, receipt)
+    })
+    channel.receiptOperations.set(intentId, operation)
+    try {
+      await operation
+    } finally {
+      if (channel.receiptOperations.get(intentId) === operation) channel.receiptOperations.delete(intentId)
+    }
   }
 
   private async recoverTakeover(channel: TakeoverChannel): Promise<void> {
@@ -234,10 +397,23 @@ export class GameAgentHost extends Service {
       channel.resourceOwner = renewed
     }
     for (const record of [...channel.records.values()]) {
+      const recoverable = record.state === 'pending' || record.state === 'accepted' || record.state === 'unknown'
+      if (!recoverable) {
+        if (record.state === 'failed' && record.resourceReservation !== undefined) {
+          channel.records.set(record.intent.intentId, { ...record, state: 'unknown', reason: 'failed takeover record still owns a resource reservation', updatedAt: this.config.clock.now() })
+          await this.persistTakeover(channel)
+        }
+        continue
+      }
       let recoveredRecord = record
+      if (record.resourceReservation !== undefined && channel.resourceCoordinator === undefined) {
+        channel.records.set(record.intent.intentId, { ...record, state: 'unknown', reason: 'resource reservation cannot be recovered without its coordinator', updatedAt: this.config.clock.now() })
+        await this.persistTakeover(channel)
+        continue
+      }
       if (record.resourceReservation !== undefined && channel.resourceCoordinator !== undefined) {
         const owner = channel.resourceOwner
-        let reservation = owner === undefined ? undefined : await channel.resourceCoordinator.recover(record.agentId, record.intent.intentId, this.config.clock.now(), owner)
+        let reservation = await channel.resourceCoordinator.recover(record.agentId, record.intent.intentId, this.config.clock.now(), owner)
         if (reservation === undefined && owner !== undefined) {
           const transfer = (channel.resourceCoordinator as { transfer?: (agentId: string, intentId: string, owner: ResourceOwnerLease, now: number) => Promise<ResourceReservation | undefined> }).transfer
           if (transfer !== undefined) reservation = await transfer.call(channel.resourceCoordinator, record.agentId, record.intent.intentId, owner, this.config.clock.now())
@@ -255,10 +431,24 @@ export class GameAgentHost extends Service {
         }
         channel.records.set(record.intent.intentId, recoveredRecord)
       }
-      if (recoveredRecord.state === 'accepted' && recoveredRecord.correlationId && channel.transport.queryCommand !== undefined) {
-        const status = await channel.transport.queryCommand(recoveredRecord.correlationId)
-        if (status.kind === 'succeeded') await this.applyTakeoverReceipt(channel, recoveredRecord, { kind: 'completed', outcome: status.outcome })
-        else if (status.kind === 'failed') await this.applyTakeoverReceipt(channel, recoveredRecord, { kind: 'rejected', reason: status.reason })
+      if (channel.resourceOwner !== undefined) {
+        recoveredRecord = {
+          ...recoveredRecord,
+          intent: { ...recoveredRecord.intent, dispatchFence: channel.resourceOwner },
+          updatedAt: this.config.clock.now(),
+        }
+        channel.records.set(record.intent.intentId, recoveredRecord)
+      }
+      if (recoveredRecord.state === 'accepted' && recoveredRecord.correlationId && channel.transport.capabilities.canQueryCommand === true && channel.transport.queryCommand !== undefined) {
+        try {
+          const status = await channel.transport.queryCommand(recoveredRecord.correlationId)
+          if (status.kind === 'succeeded') await this.applyTakeoverReceiptOnce(channel, recoveredRecord, { kind: 'completed', outcome: status.outcome })
+          else if (status.kind === 'failed') await this.applyTakeoverReceiptOnce(channel, recoveredRecord, { kind: 'rejected', reason: status.reason })
+        } catch (error) {
+          const uncertain = { ...recoveredRecord, state: 'unknown' as const, reason: error instanceof Error ? error.message : String(error), updatedAt: this.config.clock.now() }
+          channel.records.set(recoveredRecord.intent.intentId, uncertain)
+          await this.persistTakeover(channel)
+        }
       } else if (recoveredRecord.state === 'pending') {
         if (recoveredRecord.leaseId !== channel.leaseId || !channel.transport.capabilities.honorsIdempotencyKey) {
           channel.records.set(recoveredRecord.intent.intentId, { ...recoveredRecord, state: 'unknown', updatedAt: this.config.clock.now() })
@@ -266,7 +456,7 @@ export class GameAgentHost extends Service {
           continue
         }
         try {
-          await this.applyTakeoverReceipt(channel, recoveredRecord, await channel.transport.send(recoveredRecord.intent))
+          await this.applyTakeoverReceiptOnce(channel, recoveredRecord, await this.sendTakeoverIntent(channel, recoveredRecord.intent))
         } catch (error) {
           channel.records.set(recoveredRecord.intent.intentId, { ...recoveredRecord, state: 'unknown', reason: error instanceof Error ? error.message : String(error), updatedAt: this.config.clock.now() })
           await this.persistTakeover(channel)
@@ -278,32 +468,38 @@ export class GameAgentHost extends Service {
   private async openTakeoverChannel(agentId: string, account: string, leaseId: string, options: FleetRuntimeOptions, resourceOwner?: ResourceOwnerLease): Promise<void> {
     const transport = options.takeoverTransport
     if (transport === undefined) return
+    const takeoverStore = options.takeoverStore ?? this.takeoverStores.get(agentId)
     if (transport === options.transport) throw new GameAgentError('Takeover transport must be independent from the NPC runtime transport', 'TAKEOVER_TRANSPORT_REUSED')
     if (resourceOwner !== undefined && transport.capabilities.supportsDispatchFence !== true) throw new GameAgentError('Takeover transport does not enforce dispatch fences', 'TAKEOVER_DISPATCH_FENCE_UNSUPPORTED')
-    await transport.connect()
     try {
+      await transport.connect()
       const actions = new Map((await transport.listActions()).map(action => [action.name, action] as const))
       const records = new Map<string, TakeoverCommandRecord>()
-      for (const record of await options.takeoverStore?.load(agentId) ?? []) if (record.agentId === agentId && record.account === account) records.set(record.intent.intentId, structuredClone(record))
+      for (const record of await takeoverStore?.load(agentId) ?? []) if (record.agentId === agentId && record.account === account) records.set(record.intent.intentId, structuredClone(record))
       const channel: TakeoverChannel = {
-        transport, ...(options.takeoverStore === undefined ? {} : { store: options.takeoverStore }), records,
+        transport, ...(takeoverStore === undefined ? {} : { store: takeoverStore }), records,
         actions, agentId, account, leaseId, ids: options.ids, ...(resourceOwner === undefined ? {} : { resourceOwner }),
         ...(options.resourceCoordinator === undefined ? {} : { resourceCoordinator: options.resourceCoordinator }),
-        unsubscribe: () => {}, writes: Promise.resolve(),
+        unsubscribe: () => {}, operations: new Set(), receiptOperations: new Map(), writes: Promise.resolve(),
       }
       const unsubscribe = transport.subscribe(raw => {
-        if (raw.correlationId === undefined || raw.settlement === undefined) return
+        if (raw.agentId !== channel.agentId || raw.correlationId === undefined || raw.settlement === undefined) return
         const record = [...channel.records.values()].find(item => item.correlationId === raw.correlationId)
         if (record === undefined) return
         const receipt: CommandReceipt = raw.settlement === 'succeeded'
           ? { kind: 'completed', outcome: raw.fields }
           : { kind: 'rejected', reason: 'game server reported command failure' }
-        void this.applyTakeoverReceipt(channel, record, receipt).catch(() => {})
+        const operation = this.applyTakeoverReceiptOnce(channel, record, receipt).catch(() => {})
+        channel.operations.add(operation)
+        void operation.finally(() => channel.operations.delete(operation))
       })
       ;(channel as { unsubscribe: () => void }).unsubscribe = unsubscribe
       this.takeoverChannels.set(agentId, channel)
       await this.recoverTakeover(channel)
+      this.scheduleTakeoverResourceRenewal(channel)
     } catch (error) {
+      this.takeoverChannels.delete(agentId)
+      this.externalTakeovers.delete(agentId)
       await transport.close()
       throw error
     }
@@ -314,24 +510,48 @@ export class GameAgentHost extends Service {
     if (channel === undefined) return
     this.takeoverChannels.delete(agentId)
     channel.unsubscribe()
+    if (channel.renewalTimer !== undefined) (this.config.timers ?? nodeTimers).clear(channel.renewalTimer)
+    await Promise.allSettled([...channel.operations])
+    await Promise.allSettled([...channel.receiptOperations.values()])
     await channel.writes.catch(() => {})
     await channel.transport.close()
   }
 
   /** List actions available to an external operator under a live takeover lease. */
   listTakeoverActions(lease: ExternalTakeoverLease): readonly ActionSpec[] {
-    if (!lease.current()) throw new GameAgentError('Takeover lease is stale or expired', 'STALE_TAKEOVER')
+    this.assertTakeoverLease(lease)
     const channel = this.takeoverChannels.get(lease.agentId)
     if (channel === undefined || channel.leaseId !== lease.leaseId) throw new GameAgentError('No takeover transport is connected', 'TAKEOVER_CHANNEL_UNAVAILABLE')
-    return [...channel.actions.values()]
+    return structuredClone([...channel.actions.values()])
   }
 
   /** Send one operator command through the independent takeover transport and persist its recovery record before sending. */
   async sendTakeover(lease: ExternalTakeoverLease, command: ExternalTakeoverCommand): Promise<CommandReceipt> {
-    if (!lease.current()) throw new GameAgentError('Takeover lease is stale or expired', 'STALE_TAKEOVER')
+    return this.serialize(lease.agentId, () => this.sendTakeoverSerialized(lease, command))
+  }
+
+  private async sendTakeoverIntent(channel: TakeoverChannel, intent: GameIntent): Promise<CommandReceipt> {
+    const timeoutMs = this.config.takeoverSendTimeoutMs ?? 30_000
+    if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) throw new GameAgentError('Takeover send timeout must be positive', 'TAKEOVER_SEND_TIMEOUT_INVALID')
+    const controller = new AbortController()
+    const pendingSend = channel.transport.send(intent, controller.signal)
+    return new Promise<CommandReceipt>((resolve, reject) => {
+      const timeoutHandle = setTimeout(() => {
+        controller.abort()
+        reject(new GameAgentError('Takeover command send timed out', 'TAKEOVER_SEND_TIMEOUT'))
+      }, timeoutMs)
+      pendingSend.then(value => { clearTimeout(timeoutHandle); resolve(value) }, error => { clearTimeout(timeoutHandle); reject(error) })
+    })
+  }
+
+  private async sendTakeoverSerialized(lease: ExternalTakeoverLease, command: ExternalTakeoverCommand): Promise<CommandReceipt> {
+    this.assertTakeoverLease(lease)
     const channel = this.takeoverChannels.get(lease.agentId)
     if (channel === undefined || channel.leaseId !== lease.leaseId) throw new GameAgentError('No takeover transport is connected', 'TAKEOVER_CHANNEL_UNAVAILABLE')
-    if (!channel.actions.has(command.action)) throw new GameAgentError(`Action ${command.action} is not exposed to the takeover channel`, 'TAKEOVER_ACTION_UNAVAILABLE')
+    const action = channel.actions.get(command.action)
+    if (action === undefined) throw new GameAgentError(`Action ${command.action} is not exposed to the takeover channel`, 'TAKEOVER_ACTION_UNAVAILABLE')
+    const violations = validateJson(action.parameters, command.args)
+    if (violations.length > 0) throw new GameAgentError('Takeover command arguments are invalid', 'TAKEOVER_INVALID_ARGS')
     if (this.unresolvedTakeover(channel)) throw new GameAgentError('An earlier takeover command requires reconciliation', 'TAKEOVER_COMMAND_UNCERTAIN')
     if (channel.resourceOwner !== undefined && (channel.resourceCoordinator as FencedResourceCoordinator | undefined)?.renewOwner !== undefined) {
       const renewed = await (channel.resourceCoordinator as FencedResourceCoordinator).renewOwner(channel.resourceOwner, this.config.clock.now())
@@ -341,6 +561,8 @@ export class GameAgentHost extends Service {
     const intentId = command.intentId ?? channel.ids.next('takeover-intent')
     const existing = [...channel.records.values()].find(record => record.intent.intentId === intentId || record.intent.idempotencyKey === command.idempotencyKey)
     if (existing !== undefined) {
+      const sameIdentity = existing.intent.agentId === lease.agentId && existing.intent.action === command.action && existing.intent.idempotencyKey === (command.idempotencyKey ?? `${lease.agentId}:${intentId}`) && sameJson(existing.intent.args, command.args)
+      if (!sameIdentity) throw new GameAgentError('Takeover command identity conflicts with an existing record', 'TAKEOVER_COMMAND_CONFLICT')
       if (existing.receipt !== undefined) return existing.receipt
       throw new GameAgentError('Takeover command is already in flight', 'TAKEOVER_COMMAND_PENDING')
     }
@@ -373,14 +595,21 @@ export class GameAgentHost extends Service {
       throw error
     }
     try {
-      const receipt = await channel.transport.send(intent)
-      await this.applyTakeoverReceipt(channel, record, receipt)
+      await this.applyTakeoverReceiptOnce(channel, record, await this.sendTakeoverIntent(channel, intent))
+      const receipt = channel.records.get(intentId)?.receipt
+      if (receipt === undefined) throw new GameAgentError('Takeover command did not produce a receipt', 'TAKEOVER_RECEIPT_MISSING')
       return receipt
     } catch (error) {
-      channel.records.set(intentId, { ...record, state: 'unknown', reason: error instanceof Error ? error.message : String(error), updatedAt: this.config.clock.now() })
+      const latest = channel.records.get(intentId) ?? record
+      channel.records.set(intentId, { ...latest, state: 'unknown', reason: error instanceof Error ? error.message : String(error), updatedAt: this.config.clock.now() })
       await this.persistTakeover(channel)
       throw error
     }
+  }
+
+  private assertTakeoverLease(lease: ExternalTakeoverLease): void {
+    const current = this.externalTakeovers.get(lease.agentId)
+    if (current === undefined || current !== lease || current.account !== lease.account || current.leaseId !== lease.leaseId || !current.current()) throw new GameAgentError('Takeover lease is stale or expired', 'STALE_TAKEOVER')
   }
 
   /**
@@ -397,6 +626,13 @@ export class GameAgentHost extends Service {
     if (status === 'active' && previous?.status === 'takeover' && this.takeoverChannels.get(agentId) !== undefined && this.unresolvedTakeover(this.takeoverChannels.get(agentId)!)) {
       throw new GameAgentError('Cannot hand back an agent with unresolved takeover commands', 'TAKEOVER_COMMAND_UNCERTAIN')
     }
+    if (status === 'active') {
+      const takeoverStore = options.takeoverStore ?? this.takeoverStores.get(agentId)
+      const records = takeoverStore === undefined ? [] : await takeoverStore.load(agentId)
+      if (records.some(record => record.account === account && takeoverNeedsReconciliation(record))) {
+        throw new GameAgentError('Cannot hand back an agent with unresolved takeover commands', 'TAKEOVER_COMMAND_UNCERTAIN')
+      }
+    }
     if (!previous && (this.agents.has(agentId) || this.transitions.has(agentId))) throw new Error(`Agent ${agentId} is already running`)
     for (const owner of this.authorizations.values()) {
       if (owner.agentId !== agentId && owner.account === account && (owner.status !== 'released' || this.transitions.has(owner.agentId) || this.agents.has(owner.agentId))) {
@@ -404,11 +640,21 @@ export class GameAgentHost extends Service {
       }
     }
     this.authorizations.set(agentId, control)
+    if (status === 'takeover' && options.takeoverStore !== undefined) this.takeoverStores.set(agentId, options.takeoverStore)
     const stale = () => new Error(`Fleet authorization superseded for ${agentId}`)
     return this.replace(agentId, async live => {
       const current = () => live() && control.current()
       let acquiredOwner: ResourceOwnerLease | undefined
       try {
+        if (status === 'active') {
+          const channel = this.takeoverChannels.get(agentId)
+          if (channel !== undefined && this.unresolvedTakeover(channel)) throw new GameAgentError('Cannot hand back an agent with unresolved takeover commands', 'TAKEOVER_COMMAND_UNCERTAIN')
+          const takeoverStore = options.takeoverStore ?? this.takeoverStores.get(agentId)
+          const records = takeoverStore === undefined ? [] : await takeoverStore.load(agentId)
+          if (records.some(record => record.account === account && takeoverNeedsReconciliation(record))) {
+            throw new GameAgentError('Cannot hand back an agent with unresolved takeover commands', 'TAKEOVER_COMMAND_UNCERTAIN')
+          }
+        }
         if (!current()) throw stale()
         await this.disconnect(agentId)
         if (!current()) throw stale()
@@ -416,13 +662,13 @@ export class GameAgentHost extends Service {
         if (status === 'takeover') {
           const takeover = control.takeover
           if (takeover?.leaseId) {
-            acquiredOwner = await this.acquireResourceOwner(control, options)
-            const lease: ExternalTakeoverLease = {
+            acquiredOwner = await this.acquireResourceOwner(control, options, false)
+            const lease: ExternalTakeoverLease = Object.freeze({
               agentId, account, operator: takeover.operator, leaseId: takeover.leaseId,
               ...(takeover.expiresAt === undefined ? {} : { expiresAt: takeover.expiresAt }),
               current: () => this.externalTakeovers.get(agentId) === lease && control.current() &&
                 (lease.expiresAt === undefined || this.config.clock.now() < lease.expiresAt),
-            }
+            })
             this.externalTakeovers.set(agentId, lease)
             await this.openTakeoverChannel(agentId, account, takeover.leaseId, options, acquiredOwner)
           } else {
@@ -475,6 +721,7 @@ export class GameAgentHost extends Service {
         return { agentId, account, status, revision, treeVersion, ...(control.takeover === undefined ? {} : { takeover: structuredClone(control.takeover) }), connected: this.agents.has(agentId) }
       } catch (error) {
         if (acquiredOwner !== undefined) await this.releaseResourceOwner(agentId)
+        this.externalTakeovers.delete(agentId)
         throw error
       }
     })
@@ -539,6 +786,7 @@ export class GameAgentHost extends Service {
       await this.disconnect(agentId)
       await this.closeTakeoverChannel(agentId)
       this.externalTakeovers.delete(agentId)
+      this.takeoverStores.delete(agentId)
       await this.releaseResourceOwner(agentId)
     })
   }
@@ -553,7 +801,7 @@ export class GameAgentHost extends Service {
 
   /** Stop every hosted agent. */
   async stopAll(): Promise<void> {
-    const ids = new Set([...this.agents.keys(), ...this.transitions.keys(), ...this.takeoverChannels.keys(), ...this.resourceOwners.keys()])
+    const ids = new Set([...this.agents.keys(), ...this.transitions.keys(), ...this.takeoverChannels.keys(), ...this.resourceOwners.keys(), ...this.externalTakeovers.keys()])
     await Promise.all([...ids].map((agentId) => this.stop(agentId)))
   }
 }

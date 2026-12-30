@@ -35,6 +35,49 @@ describe('remote resource coordination', () => {
     }
   })
 
+  it('uses the handler clock for terminal settlement as well as reservation', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-resource-http-clock-'))
+    try {
+      const coordinatorClock = new ManualClock(1_000)
+      const serverClock = new ManualClock(100)
+      const local = new FileResourceCoordinator(join(directory, 'remote.json'), coordinatorClock, { capacities: { ore: 1 }, leaseMs: 50 })
+      const handler = createResourceCoordinatorHttpHandler(local, { now: () => serverClock.now() })
+      const remote = new HttpResourceCoordinator({ baseUrl: 'https://coordinator.invalid', fetch: async (url, init) => handler(new Request(String(url), init)) })
+      const reserved = await remote.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 9999 })
+      expect(reserved.granted).toBe(true)
+      if (!reserved.granted) return
+      expect(await remote.inspect()).toEqual([{ resource: 'ore', capacity: 1, reserved: 1, available: 0 }])
+      await remote.commit(reserved.reservation)
+      serverClock.advance(100)
+      expect(await remote.inspect()).toEqual([{ resource: 'ore', capacity: 1, reserved: 1, available: 0 }])
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('transfers a held reservation through HTTP and fences the old token', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'game-agent-resource-http-transfer-'))
+    const clock = new ManualClock(100)
+    try {
+      const local = new FileResourceCoordinator(join(directory, 'remote.json'), clock, { capacities: { ore: 1 }, leaseMs: 100 })
+      const handler = createResourceCoordinatorHttpHandler(local, { now: () => clock.now() })
+      const remote = new HttpResourceCoordinator({ baseUrl: 'https://coordinator.invalid', fetch: async (url, init) => handler(new Request(String(url), init)) })
+      const ownerA = await remote.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, 0)
+      const reserved = await remote.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 0, owner: ownerA })
+      expect(reserved.granted).toBe(true)
+      if (!reserved.granted) return
+      const ownerB = await remote.acquireOwner({ agentId: 'npc-a', ownerId: 'host-b', epoch: 2 }, 0)
+      const transferred = await remote.transfer('npc-a', 'intent-a', ownerB, 0)
+      expect(transferred?.owner).toEqual(ownerB)
+      await expect(remote.commit(reserved.reservation)).rejects.toMatchObject({ code: 'RESOURCE_STALE' })
+      await remote.commit(transferred!)
+      clock.advance(100)
+      expect(await remote.inspect()).toEqual([{ resource: 'ore', capacity: 1, reserved: 1, available: 0 }])
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
   it('turns a remote timeout into a coordinator error without retrying', async () => {
     let calls = 0
     const remote = new HttpResourceCoordinator({
@@ -71,5 +114,46 @@ describe('remote resource coordination', () => {
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
+  })
+
+  it('rejects malformed successful owner and availability responses', async () => {
+    const responses = new Map<string, unknown>([
+      ['owner/acquire', { agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }],
+      ['inspect', [{ resource: 'ore', capacity: 1, reserved: 'one', available: 1 }]],
+    ])
+    const remote = new HttpResourceCoordinator({
+      baseUrl: 'https://coordinator.invalid',
+      fetch: async (url) => {
+        const path = new URL(String(url)).pathname
+        const operation = path.endsWith('/inspect') ? 'inspect' : path.split('/').slice(-2).join('/')
+        return Response.json(responses.get(operation))
+      },
+    })
+    await expect(remote.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, 100)).rejects.toMatchObject({ code: 'RESOURCE_HTTP_INVALID_RESPONSE' })
+    await expect(remote.inspect()).rejects.toMatchObject({ code: 'RESOURCE_HTTP_INVALID_RESPONSE' })
+  })
+
+  it('rejects malformed successful reservation responses', async () => {
+    const remote = new HttpResourceCoordinator({
+      baseUrl: 'https://coordinator.invalid',
+      fetch: async () => Response.json({ granted: true, reservation: { reservationId: 'missing-fields' } }),
+    })
+    await expect(remote.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [], now: 100 })).rejects.toMatchObject({ code: 'RESOURCE_HTTP_INVALID_RESPONSE' })
+  })
+
+  it('converts authorization hook failures into a sanitized response', async () => {
+    const diagnostics: unknown[] = []
+    const handler = createResourceCoordinatorHttpHandler({
+      reserve: async () => ({ granted: false as const, reason: 'invalid' as const }),
+      renew: async () => undefined,
+      release: async () => {},
+      commit: async () => {},
+      recover: async () => undefined,
+      inspect: async () => [],
+    }, { authorize: async () => { throw new Error('private auth backend') }, onError: error => diagnostics.push(error) })
+    const response = await handler(new Request('https://coordinator.invalid/v1/resources/inspect'))
+    expect(response.status).toBe(500)
+    expect(await response.json()).toEqual({ code: 'RESOURCE_COORDINATOR_FAILED', message: 'Resource coordinator request failed' })
+    expect(diagnostics).toHaveLength(1)
   })
 })

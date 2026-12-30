@@ -7,6 +7,7 @@
 import { ConditionRegistry, TreeRunner, treeRunnerSignature, type DecisionSpec, type HandleStatus, type TreeDefinition, type TreeHost } from '@game-agent/behavior-tree'
 import type { ActionFeedback, FencedResourceCoordinator, JsonObject, JsonValue, ProposalOrigin, ResourceCoordinator, ResourceOwnerLease, TransportAdapter } from '@game-agent/contracts'
 import type { DecisionEngine, ModelUsage } from '@game-agent/decision'
+import { GameAgentError } from '@game-agent/error'
 import { ProposalHost, raceAbort, type ProposalSession } from '@game-agent/agent-loop/proposals'
 import { EgressGateway, IngressGateway, QuotaLimiter, type JitterPolicy, type QuotaPolicy, type VisibilityPolicy } from '@game-agent/gateway'
 import { EventInbox } from '@game-agent/inbox'
@@ -148,6 +149,11 @@ export class AgentRuntime {
   private resourceOwnerLost = false
 
   constructor(options: AgentRuntimeOptions, private readonly sharedHost?: ProposalHost) {
+    if (options.resourceOwner !== undefined) {
+      if (options.transport.capabilities.supportsDispatchFence !== true) throw new GameAgentError('NPC runtime transport does not enforce dispatch fences', 'TAKEOVER_DISPATCH_FENCE_UNSUPPORTED')
+      const coordinator = options.resourceCoordinator as Partial<FencedResourceCoordinator> | undefined
+      if (coordinator?.renewOwner === undefined || coordinator.releaseOwner === undefined) throw new GameAgentError('Owner-fenced runtime requires a fenced resource coordinator', 'RESOURCE_OWNER_UNSUPPORTED')
+    }
     this.options = options
     this.social = new SocialMemory(options.clock, options.socialCapacity)
     this.localBudget = new DecisionBudget(options.decisionBudget ?? {})
@@ -265,6 +271,7 @@ export class AgentRuntime {
       } })
     }
     this.world.restore(saved.memory, saved.memoryWatermarks)
+    this.egress.restoreResourceCheckpoint(saved.resourceRecovery ?? [], agentId)
     if (saved.social) this.social.restore(saved.social)
     if (saved.goals) {
       if (!this.options.goals) throw new Error('Checkpoint requires its goal board')
@@ -295,6 +302,7 @@ export class AgentRuntime {
       runner: this.runner.checkpoint(),
       actions: this.recentActions, decisions: this.localBudget.checkpoint(),
       social: this.social.checkpoint(),
+      resourceRecovery: this.egress.resourceCheckpoint(),
       ...(this.options.goals ? { goals: this.options.goals.checkpoint(agentId) } : {}),
       ...(events === undefined ? {} : { events: structuredClone(events) }),
     }

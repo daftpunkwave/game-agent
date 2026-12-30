@@ -36,6 +36,11 @@ describe('file resource coordination', () => {
     expect(await first.inspect()).toEqual([{ resource: 'ore', capacity: 3, reserved: 2, available: 1 }])
   })
 
+  it('reports configured capacities before the first mutation', async () => {
+    const { first } = await fixture()
+    expect(await first.inspect()).toEqual([{ resource: 'ore', capacity: 3, reserved: 0, available: 3 }])
+  })
+
   it('is idempotent for a live intent and releases capacity after refusal', async () => {
     const { first } = await fixture()
     const request = { agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 2 }], now: 100 } as const
@@ -45,6 +50,13 @@ describe('file resource coordination', () => {
     expect(repeated).toEqual(original)
     if (original.granted) await first.release(original.reservation)
     expect(await first.reserve({ ...request, agentId: 'npc-b', intentId: 'intent-b' })).toMatchObject({ granted: true })
+  })
+
+  it('rejects a live intent retry when its costs change', async () => {
+    const { first } = await fixture()
+    const original = await first.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 1 }], now: 100 })
+    expect(original).toMatchObject({ granted: true })
+    await expect(first.reserve({ agentId: 'npc-a', intentId: 'intent-a', costs: [{ resource: 'ore', amount: 2 }], now: 100 })).resolves.toEqual({ granted: false, reason: 'invalid' })
   })
 
   it('recovers a live claim, fences stale tokens, and expires an abandoned claim', async () => {
@@ -93,20 +105,77 @@ describe('file resource coordination', () => {
     expect(await second.inspect()).toEqual([{ resource: 'ore', capacity: 3, reserved: 1, available: 2 }])
   })
 
-  it('does not revive an expired owner with the same epoch', async () => {
+  it('promotes an expired owner with the same epoch to a new generation', async () => {
     const { first, clock } = await fixture()
     await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)
     clock.advance(11)
-    await expect(first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
+    const replacement = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)
+    expect(replacement.epoch).toBe(2)
   })
 
-  it('requires a new owner epoch after the previous lease expires', async () => {
+  it('fences a same-epoch process incarnation while the first lease is live', async () => {
+    const { first, clock } = await fixture()
+    const owner = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'stable-host', epoch: 1, instanceId: 'process-a' }, clock.now(), 10)
+    await expect(first.acquireOwner({ agentId: 'npc-a', ownerId: 'stable-host', epoch: 1, instanceId: 'process-b' }, clock.now(), 10)).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
+    expect(owner.instanceId).toBe('process-a')
+  })
+
+  it('clears an expired owner before allowing legacy reservations and promotes a replacement epoch', async () => {
     const { first, clock } = await fixture()
     await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)
     clock.advance(11)
-    await expect(first.reserve({ agentId: 'npc-a', intentId: 'legacy-after-expiry', costs: [{ resource: 'ore', amount: 1 }], now: clock.now() })).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
-    const ownerB = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-b', epoch: 2 }, clock.now(), 10)
+    await expect(first.reserve({ agentId: 'npc-a', intentId: 'legacy-after-expiry', costs: [{ resource: 'ore', amount: 1 }], now: clock.now() })).resolves.toMatchObject({ granted: true })
+    const ownerB = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-b', epoch: 1 }, clock.now(), 10)
+    expect(ownerB.ownerId).toBe('host-b')
     expect(ownerB.epoch).toBe(2)
+  })
+
+  it('rejects ownerless recovery while a current owner is active', async () => {
+    const { first, clock } = await fixture()
+    const claim = await first.reserve({ agentId: 'npc-a', intentId: 'legacy-recovery', costs: [{ resource: 'ore', amount: 1 }], now: clock.now() })
+    expect(claim.granted).toBe(true)
+    await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now())
+    expect(await first.recover('npc-a', 'legacy-recovery', clock.now())).toBeUndefined()
+  })
+
+  it('does not replay an owner-fenced claim after its owner lease expires', async () => {
+    const { first, clock } = await fixture()
+    const owner = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now(), 10)
+    const claim = await first.reserve({ agentId: 'npc-a', intentId: 'fenced-replay', costs: [{ resource: 'ore', amount: 1 }], now: clock.now(), owner })
+    expect(claim.granted).toBe(true)
+    clock.advance(11)
+    await expect(first.reserve({ agentId: 'npc-a', intentId: 'fenced-replay', costs: [{ resource: 'ore', amount: 1 }], now: clock.now() })).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
+  })
+
+  it('does not return an old owner claim when a new owner retries the same intent', async () => {
+    const { first, clock } = await fixture()
+    const ownerA = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now())
+    const claim = await first.reserve({ agentId: 'npc-a', intentId: 'handoff-retry', costs: [{ resource: 'ore', amount: 1 }], now: clock.now(), owner: ownerA })
+    expect(claim.granted).toBe(true)
+    await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-b', epoch: 2 }, clock.now())
+    const ownerB = await first.currentOwner('npc-a', clock.now())
+    expect(ownerB).toBeDefined()
+    if (ownerB === undefined) return
+    await expect(first.reserve({ agentId: 'npc-a', intentId: 'handoff-retry', costs: [{ resource: 'ore', amount: 1 }], now: clock.now(), owner: ownerB })).rejects.toMatchObject({ code: 'RESOURCE_OWNER_STALE' })
+  })
+
+  it('keeps release idempotent after an owner has changed', async () => {
+    const { first, clock } = await fixture()
+    const ownerA = await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 1 }, clock.now())
+    const claim = await first.reserve({ agentId: 'npc-a', intentId: 'release-retry', costs: [{ resource: 'ore', amount: 1 }], now: clock.now(), owner: ownerA })
+    expect(claim.granted).toBe(true)
+    if (!claim.granted) return
+    await first.release(claim.reservation)
+    await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-b', epoch: 2 }, clock.now())
+    await expect(first.release(claim.reservation)).resolves.toBeUndefined()
+  })
+
+  it('lets a restarted host acquire a fenced owner after the previous lease expires', async () => {
+    const { first, second, clock } = await fixture()
+    await first.acquireOwner({ agentId: 'npc-a', ownerId: 'host-a', epoch: 7 }, clock.now(), 10)
+    clock.advance(11)
+    const restarted = await second.acquireOwner({ agentId: 'npc-a', ownerId: 'host-b', epoch: 7 }, clock.now(), 10)
+    expect(restarted).toMatchObject({ ownerId: 'host-b', epoch: 8 })
   })
 
   it('does not allow an ownerless legacy claim to settle after owner fencing begins', async () => {
