@@ -412,6 +412,6 @@ export class FileResourceCoordinator implements FencedResourceCoordinator, CasRe
         await saveResourceCoordinator(this.path, document)
       }
       return result
-    }, { waitMs: this.waitMs })
+    }, { waitMs: this.waitMs, crossHost: true })
   }
 }

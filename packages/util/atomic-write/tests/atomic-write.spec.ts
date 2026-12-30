@@ -338,6 +338,18 @@ describe('withFileLock', () => {
     expect(await readdir(dir)).toEqual([])
   })
 
+  it('does not reclaim a shared-filesystem lock from a remote PID namespace', async () => {
+    probeExited()
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const lockPath = `${target}.lock`
+    await writeFile(lockPath, record(EXITED_PID))
+
+    await expect(withFileLock(target, async () => 'acquired', { waitMs: 50, crossHost: true }))
+      .rejects.toBeInstanceOf(FileLockError)
+    expect(await readFile(lockPath, 'utf8')).toBe(record(EXITED_PID))
+  })
+
   // Windows reissues an exited PID almost at once, so the real probe runs on POSIX only.
   it.skipIf(process.platform === 'win32')('takes over the lock of a process that really exited', async () => {
     const dir = await scratch()
