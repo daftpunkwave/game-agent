@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/inbox` stores processed `AgentEvent` records for a single agent behind a monotonic cursor so behavior trees and decision runtimes can resume cleanly without reprocessing duplicates. `IngressGateway` appends events via `EventInbox.append`, while consumers query `readAfter(cursor, limit)` and free buffer slots with `acknowledge(cursor)`. Memory stays strictly bounded by `capacity` and `dedupeWindow`, dropping the oldest entry on overflow and incrementing `dropped`. Because persistence lives outside this library, callers must serialize or replay external logs across restarts.
+`@game-agent/inbox` stores processed `AgentEvent` records for a single agent behind a monotonic cursor so behavior trees and decision runtimes can resume cleanly without reprocessing duplicates. `IngressGateway` appends events via `EventInbox.append`, while consumers query `readAfter(cursor, limit)` and free buffer slots with `acknowledge(cursor)`. Memory stays strictly bounded by `capacity` and `dedupeWindow`, dropping the oldest entry on overflow and incrementing `dropped`. Callers can save a JSON checkpoint to resume after a restart.
 
 ## Table of Contents
 
@@ -43,6 +43,8 @@ if (batch.length > 0) inbox.acknowledge(batch.at(-1)!.cursor)
 ```
 
 `append` returns `undefined` without advancing `lastCursor` if `event.eventId` is within the `dedupeWindow`; when `size` exceeds `capacity`, the oldest retained entry is shifted out and `dropped` increments by `1`.
+
+Save `inbox.checkpoint()` as JSON. Use `inbox.restore(checkpoint, agentId)` on a new inbox to recover the cursor, unacknowledged entries, drop count and recent IDs, including IDs of acknowledged events. Reducing `capacity` on restore discards older entries and increments `dropped`. The current `dedupeWindow` limits the restored ID history.
 
 -----
 
@@ -92,7 +94,7 @@ This package has no direct KV Cache impact; acknowledging processed entries and 
 
 Current constraints reflect the intentionally small in-memory ring-buffer design.
 
-- **In-memory only**: `EventInbox` has no built-in persistence; `lastCursor`, buffered entries, `dropped` counts, and the `dedupeWindow` reset when a process restarts.
+- **Local continuity**. A checkpoint preserves the local event window. The host must handle any gaps in the upstream event stream.
 - **Bounded deduplication window**: Once more than `dedupeWindow` unique events arrive, the oldest `eventId` values are evicted from `recentIdSet`, so a very late duplicate can be accepted again.
 - **Head-drop on capacity overflow**: When unacknowledged entries exceed `capacity`, `append` drops the oldest entry (`entries.shift()`) silently aside from incrementing `inbox.dropped`.
 

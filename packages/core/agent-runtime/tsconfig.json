@@ -10,6 +10,9 @@
   ],
   "references": [
     {
+      "path": "../agent-loop"
+    },
+    {
       "path": "../../behavior/behavior-tree"
     },
     {
@@ -26,6 +29,9 @@
     },
     {
       "path": "../../protocol/intent-ledger"
+    },
+    {
+      "path": "../../kernel/kit"
     },
     {
       "path": "../../util/ports"

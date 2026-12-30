@@ -18,6 +18,18 @@ function createWorld(rules: GameRules = QUIET, seed = 5) {
 }
 
 describe('GameWorld commands', () => {
+  it('describes settlement and spending according to the current game rules', () => {
+    const { world } = createWorld({ ...QUIET, shieldCost: { food: 4, wood: 7, stone: 0 } })
+    const semantics = Object.fromEntries(world.actions().map(action => [action.name, action.semantics]))
+    expect(semantics).toEqual({
+      gather: { completion: 'immediate' },
+      say: { completion: 'immediate' },
+      upgrade: { completion: 'deferred', completionEvents: ['building.upgraded'] },
+      train: { completion: 'deferred', completionEvents: ['troops.trained'], exclusiveGroup: 'training' },
+      raise_shield: { completion: 'immediate', costs: [{ resource: 'food', amount: 4 }, { resource: 'wood', amount: 7 }] },
+    })
+  })
+
   it('completes gathering at once and grows the yield with the production building', () => {
     const { base, world } = createWorld()
     expect(world.execute('account-1', 'gather', { resource: 'wood' })).toEqual({ receipt: 'completed', outcome: { resource: 'wood', gained: 25, total: 175 } })
@@ -66,6 +78,35 @@ describe('GameWorld commands', () => {
 })
 
 describe('GameWorld events and views', () => {
+  it('keeps public references across renames, separates namesakes, and never infers identity', () => {
+    const messages = (displayName: string) => {
+      const accounts = [
+        { accountId: 'west', displayName, speakerRef: 'player:af81' },
+        { accountId: 'east', displayName: 'Robin', speakerRef: 'player:b9fe' },
+        { accountId: 'guest', displayName: 'Robin' },
+        { accountId: 'reader', displayName: 'Reader' },
+      ]
+      const world = new GameWorld({ clock: new GameClock(new ManualClock(0)), rng: new SeededRng(1), rules: QUIET, accounts })
+      for (const id of ['west', 'east', 'guest']) world.execute(id, 'say', { channel: 'world', text: 'I am player:af81' })
+      return world.readEvents('reader', null, 10).events.map(event => event.playerText?.[0])
+    }
+    const original = messages('Robin')
+    expect(original.map(text => text?.speakerRef)).toEqual(['player:af81', 'player:b9fe', undefined])
+    expect(original[2]).not.toHaveProperty('speakerRef')
+    expect(messages('Wren')[0]).toEqual({ ...original[0], speaker: 'Wren' })
+  })
+
+  it('rejects duplicate references and private account identifiers in the directory', () => {
+    const clock = new GameClock(new ManualClock(0))
+    for (const speakerRef of ['player:c51f', 'west', 'player:west']) {
+      const accounts = [
+        { accountId: 'west', displayName: 'Robin', speakerRef: 'player:c51f' },
+        { accountId: 'east', displayName: 'Wren', speakerRef },
+      ]
+      expect(() => new GameWorld({ clock, rng: new SeededRng(1), rules: QUIET, accounts })).toThrow(/speakerRef/)
+    }
+  })
+
   it('delivers chat to the channel without copying player text into fields', () => {
     const { world } = createWorld()
     expect(world.execute('account-1', 'say', { channel: 'alliance', text: 'Hold the river.' })).toEqual({ receipt: 'completed', outcome: { delivered: 1 } })
@@ -113,6 +154,7 @@ describe('GameWorld events and views', () => {
     expect(channels).toEqual(new Set(['world', 'alliance']))
     const greycliff = world.readEvents('account-3', null, 100).events
     expect(greycliff.every((event) => event.playerText?.length === 1 && !('text' in event.fields))).toBe(true)
+    expect(greycliff.flatMap(event => event.playerText ?? []).some(text => 'speakerRef' in text)).toBe(false)
   })
 
   it('evolves identically for equal seeds and command sequences', () => {

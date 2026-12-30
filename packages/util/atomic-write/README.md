@@ -43,6 +43,8 @@ await withFileLock('/path/to/state.json', async () => {
 
 `writeFileAtomic` resolves after renaming the temp file and removes the temp file on failure. `withFileLock` returns the `operation` result and removes `<filename>.lock` in `finally`, or throws `FileLockError` (`code: 'FILE_LOCK_TIMEOUT'`) when contention outlasts `waitMs` (default `2000` ms).
 
+Use `withFileLease` for a long-running writer. Each acquisition records the PID and a fresh token in `<filename>.lock`. An existing owner causes an immediate `FileLockError`. Wrap each short commit in `lease.runIfOwned`. It returns `undefined` without calling the commit if ownership has changed. Lease acquisition, commits and cleanup share a short lock at `<filename>.lock.lock`. Use `holdsFileLease(filename, pid, token)` for a synchronous ownership check. A missing or unreadable lock throws.
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -61,7 +63,7 @@ This section explains how atomic commits, Windows retries, and stale-lock takeov
 
 | File | Role |
 |---|---|
-| [`src/index.ts`](src/index.ts) | `writeFileAtomic`, `WriteFileAtomicOptions`, `withFileLock`, `FileLockOptions`, and `FileLockError` |
+| [`src/index.ts`](src/index.ts) | Atomic writes, PID locks, writer leases and ownership checks |
 
 </details>
 

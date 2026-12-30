@@ -1,5 +1,5 @@
 /**
- * Responsibilities: Keep `examples/simulated-game-server` runnable: its tree validates against server actions, its configs authenticate with environment-backed headers and mark resource-consuming tools, and the tree settles an upgrade.
+ * Responsibilities: Check example authentication, tree validation, upgrade settlement, and priority defense during an upgrade.
  * Contracts: Reads the example files from the repository; runs the agent against an in-process server with a ManualClock.
  * Constraints: No external network and no model.
  */
@@ -9,8 +9,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { AgentRuntime } from '@game-agent/agent-runtime'
 import { ConditionRegistry, validateTreeDefinition } from '@game-agent/behavior-tree'
 import type { VisibilityPolicy } from '@game-agent/gateway'
-import { ManualClock, SeededRng, SequentialIds } from '@game-agent/ports'
-import { DEFAULT_GAME_RULES } from '@game-agent/simulated-game'
+import { ManualClock, SeededRng, SequentialIds, type Rng } from '@game-agent/ports'
+import { DEFAULT_GAME_RULES, type GameRules } from '@game-agent/simulated-game'
 import { MemoryTraceSink } from '@game-agent/trace'
 import { McpTransportAdapter } from '@game-agent/transport-mcp'
 import { startSimulatedGameServer, type SimulatedGameServer } from '../src/index.ts'
@@ -48,15 +48,15 @@ describe('examples/simulated-game-server', () => {
     }
   })
 
-  it('drives an agent through a farm upgrade with the example tree and visibility policy', async () => {
+  async function startRoutine(raid: GameRules['raid'], rng: Rng) {
     const clock = new ManualClock(Date.UTC(2026, 0, 1, 8))
     const credential = 'example-test-credential'
     const server = await startSimulatedGameServer({
       serviceCredential: credential,
       baseClock: clock,
-      rng: new SeededRng(1),
+      rng,
       timers: { set: () => undefined, clear: () => undefined },
-      rules: { ...DEFAULT_GAME_RULES, raid: { ...DEFAULT_GAME_RULES.raid, meanIntervalMs: 0 }, ambientChatIntervalMs: 0 },
+      rules: { ...DEFAULT_GAME_RULES, raid, ambientChatIntervalMs: 0 },
     })
     servers.push(server)
     const validation = validateTreeDefinition(await readJson('tree.json'))
@@ -95,8 +95,16 @@ describe('examples/simulated-game-server', () => {
       trace,
     })
     await runtime.start()
+    return { clock, server, runtime, transport, trace }
+  }
+
+  it('drives an agent through a farm upgrade with the example tree and visibility policy', async () => {
+    const { clock, server, runtime, transport, trace } = await startRoutine({ ...DEFAULT_GAME_RULES.raid, meanIntervalMs: 0 }, new SeededRng(1))
     const actions = await transport.listActions()
-    expect(actions.filter((action) => action.consumesResources).map((action) => action.name).sort()).toEqual(['train', 'upgrade'])
+    expect(actions.filter((action) => action.consumesResources).map((action) => action.name).sort()).toEqual(['raise_shield', 'train', 'upgrade'])
+    expect(actions.find(action => action.name === 'raise_shield')?.semantics).toEqual({
+      completion: 'immediate', costs: [{ resource: 'stone', amount: 50 }],
+    })
     // account-1 starts with 150 wood: the first session upgrades the farm to level 2 (40 wood, ten minutes), the
     // session after it settles upgrades to level 3 (80 wood, twenty minutes), and the remaining 30 wood is below
     // the tree's threshold, so later sessions gather. Like the agent host, step when work finished, at the tree's
@@ -123,5 +131,48 @@ describe('examples/simulated-game-server', () => {
     expect(intents.slice(0, 3)).toEqual(['intent.accepted:upgrade', 'intent.accepted:upgrade', 'intent.completed:gather'])
     expect(trace.records().filter((record) => record.category === 'settlement').map((record) => record.name)).toEqual(['building.upgraded', 'building.upgraded'])
     expect(server.world.snapshot('account-1').views['city']).toMatchObject({ farm: 3, upgrading: [] })
+  })
+
+  it('shields against a raid and resumes the same pending upgrade without issuing another command', async () => {
+    const minute = 60_000
+    // A fixed draw schedules a warning between minutes four and five, before the ten-minute upgrade finishes.
+    const { clock, server, runtime, trace } = await startRoutine(
+      { ...DEFAULT_GAME_RULES.raid, meanIntervalMs: 6 * minute, warningMs: 2 * minute },
+      { next: () => 0.5 },
+    )
+    const step = async (minutes = 0) => {
+      clock.advance(minutes * minute)
+      server.tick()
+      const result = await runtime.step()
+      await runtime.settle()
+      return result.status
+    }
+    try {
+      expect(await step()).toBe('running')
+      const [upgrade] = runtime.ledger.open()
+      expect(upgrade).toMatchObject({ state: 'accepted', intent: { action: 'upgrade' } })
+      const intentId = upgrade!.intent.intentId
+
+      expect(await step(5)).toBe('running')
+      expect(runtime.blackboard.get('threats.incomingCount')).toBe(1)
+      expect(server.world.snapshot('account-1').views['army']?.['shieldActive']).toBe(true)
+      expect(server.world.snapshot('account-1').views['city']).toMatchObject({ farm: 1, upgrading: ['farm'], stone: 10, wood: 110 })
+      await step()
+      expect(await step(2)).toBe('running')
+      expect(runtime.inbox.readAfter(0).find(entry => entry.event.type === 'raid.resolved')?.event.fields['result']).toBe('shielded')
+      expect(runtime.ledger.open().map(entry => entry.intent.intentId)).toEqual([intentId])
+
+      expect(await step(3)).toBe('success')
+      expect(runtime.ledger.open()).toEqual([])
+      expect(runtime.recentActions.find(action => action.intentId === intentId)).toMatchObject({
+        action: 'upgrade', via: 'event', state: 'succeeded', fields: { building: 'farm', level: 2 },
+      })
+      expect(server.world.snapshot('account-1').views['city']).toMatchObject({ farm: 2, upgrading: [], stone: 10, wood: 110 })
+      expect(trace.records().filter(record => record.category === 'intent').map(record => [record.name, record.detail['action']])).toEqual([
+        ['intent.accepted', 'upgrade'], ['intent.completed', 'raise_shield'],
+      ])
+    } finally {
+      await runtime.stop()
+    }
   })
 })

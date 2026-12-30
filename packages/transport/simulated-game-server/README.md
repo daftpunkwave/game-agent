@@ -38,6 +38,8 @@ Use it to exercise agents end to end over MCP: several accounts, settlements tha
 | Account data | `GET /service/accounts/{id}/data`, `GET`/`PUT`/`DELETE /service/accounts/{id}/data/{namespace}/{key}` | service |
 | Game clock | `GET`/`POST /control/clock` with `{ rate?, paused?, stepMs? }` | control |
 
+The [account directory](../simulated-game/README.md) can assign a public `speakerRef` to each player. For example, an account in the `--accounts` file can carry `"speakerRef": "player:fa715b39"`. The server includes this value in the chat event's `playerText` across MCP reconnects. Set `visibility.events["chat.message"].exposeSpeakerRef` to `true` to let the agent receive it. The default visibility policy withholds the reference.
+
 ### Entry point
 
 Credentials arrive as `Authorization: Bearer <key>` or `?key=<key>`; the header wins. Errors are JSON `{ error: { code, message } }`.
@@ -68,6 +70,7 @@ See [`src/server.ts`](src/server.ts) for options and [`src/routes.ts`](src/route
 - **Security**: the listener binds loopback only and answers 421 when `Host` is not a loopback name, which blocks DNS rebinding. Credentials must be at least 16 characters and are compared by SHA-256 digest with `timingSafeEqual`. Unauthenticated requests get 401 before any account lookup, `redactUrl` removes query credentials from logged URLs, and bodies are capped at 1 MB.
 - **One timer**: the server arms one timer for the world's next due happening and re-arms it after every request and clock change, instead of polling.
 - **Time**: receipts and events report times on the base clock agents share, so agents compute correct deadlines at any rate.
+- Keep the opaque MCP cursor intact across reconnects. Each service instance gives its world a new generation ID. A cursor from a previous generation, another account or a legacy numeric log restarts at the oldest retained event and reports `gap: true`. Event and command IDs include the generation, so an earlier command reads as `unknown` even if the new world has settled a command at the same position. Idempotency records last only within the running world and its retention limit.
 
 ### Source map
 

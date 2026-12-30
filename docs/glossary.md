@@ -18,7 +18,7 @@ This glossary defines canonical domain and runtime terms used across **game-agen
 
 ## Cognition and fleet
 
-- **behavior tree** — versioned `game-agent.tree/v1` JSON (`@game-agent/behavior-tree`) executing composites (`sequence`, `selector`, `parallel`), decorators (`inverter`, `cooldown`, `schedule`), and leaves (`condition`, `action`, `decision`, `wait-event`, `set`) synchronously per tick while polling async handles. <a id="behavior-tree"></a>
+- **behavior tree** — versioned `game-agent.tree/v1` JSON (`@game-agent/behavior-tree`) executing composites (`sequence`, `selector`, `parallel`), task scheduling (`priority`, `task`), decorators (`inverter`, `cooldown`, `schedule`), and leaves (`condition`, `action`, `decision`, `wait-event`, `set`) synchronously per tick while polling async handles. <a id="behavior-tree"></a>
 - **blackboard** — the agent's cropped state view mirrored as `<view>.<field>` keys, read identically by behavior tree rules and bounded AI `decision` nodes. <a id="blackboard"></a>
 - **`DecisionEngine`** — the bounded AI coordinator (`@game-agent/decision`) invoked once per `decision` node wake-up with a prefix-stable system prompt, sorted tool subset, cropped observation, recent inbox events, and isolated untrusted player text. <a id="decision-engine"></a>
 - **fleet** — an operator-managed JSON collection (`@game-agent/fleet`) of agent profiles, immutable tree templates, pinned or hash-bucketed `staged` rollouts, takeover leases, spending limits, and an append-only audit log. <a id="fleet"></a>

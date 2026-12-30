@@ -12,6 +12,7 @@
  */
 
 import { createHash, randomBytes } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { lstat, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -109,11 +110,11 @@ async function isLockContention(error: unknown, lockPath: string): Promise<boole
   }
 }
 
-/** Whether the holder a `<pid>\n` record names is proven gone: a signal probe finds no such process. */
+/** Only a complete PID record, optionally carrying a lease token, can prove an exit. */
 function holderExited(record: string): boolean {
-  // Any other content is being written or was cut short, which proves nothing about its holder.
-  if (!/^\d+\n$/.test(record)) return false
-  const pid = Number(record.trim())
+  const match = /^(\d+)(?: [0-9a-f]{32})?\n$/.exec(record)
+  if (!match) return false
+  const pid = Number(match[1])
   // PID 0 addresses the caller's process group, and the probe accepts only positive int32 PIDs.
   if (pid === 0 || pid > 0x7fffffff) return false
   // This process is running; a runtime whose probe cannot see itself must not take over its own lock.
@@ -261,14 +262,24 @@ export async function withFileLock<T>(
   options?: FileLockOptions,
 ): Promise<T> {
   const lockPath = `${filename}.lock`
+  await acquireLock(lockPath, `${process.pid}\n`, options)
+  try {
+    options?.signal?.throwIfAborted()
+    return await operation()
+  } finally {
+    await rm(lockPath, { force: true })
+  }
+}
+
+async function acquireLock(lockPath: string, record: string, options?: FileLockOptions): Promise<void> {
   const deadline = Date.now() + (options?.waitMs ?? DEFAULT_LOCK_WAIT_MS)
   let delay = LOCK_RETRY_INITIAL_MS
   let retriedUnconfirmedPermissionError = false
   for (;;) {
     options?.signal?.throwIfAborted()
     try {
-      await writeFile(lockPath, `${process.pid}\n`, { mode: 0o600, flag: 'wx' })
-      break
+      await writeFile(lockPath, record, { mode: 0o600, flag: 'wx' })
+      return
     } catch (error) {
       if (!await isLockContention(error, lockPath)) {
         // Windows can release the competing lock between exclusive create and lstat.
@@ -284,10 +295,41 @@ export async function withFileLock<T>(
     await wait(delay, undefined, { signal: options?.signal })
     delay = Math.min(delay * 2, LOCK_RETRY_MAX_MS)
   }
+}
+
+/** A long-lived writer can lose its lock while waiting for an external event. */
+export interface FileLease {
+  readonly token: string
+  /** Serialize a short commit with lease replacement. A lost lease skips the commit and returns undefined. */
+  runIfOwned<T>(commit: () => Promise<T>): Promise<T | undefined>
+}
+
+/** Check a local lease at a synchronous admission boundary. Missing or unreadable files throw. */
+export function holdsFileLease(filename: string, pid: number, token: string): boolean {
+  return /^[0-9a-f]{32}$/.test(token) && readFileSync(`${filename}.lock`, 'utf8') === `${pid} ${token}\n`
+}
+
+/**
+ * Acquire one local writer lease without waiting for an existing owner.
+ * Each acquisition gets a fresh identity even when a PID is reused. The
+ * short inner lock keeps a successor from acquiring between an ownership
+ * check and the previous owner's commit or cleanup.
+ */
+export async function withFileLease<T>(filename: string, operation: (lease: FileLease) => Promise<T>): Promise<T> {
+  const lockPath = `${filename}.lock`
+  const token = randomBytes(16).toString('hex')
+  const record = `${process.pid} ${token}\n`
+  await withFileLock(lockPath, () => acquireLock(lockPath, record, { waitMs: 0 }), { waitMs: 0 })
+  const lease: FileLease = {
+    token,
+    runIfOwned: commit => withFileLock(lockPath, async () => {
+      if (await readLockRecord(lockPath) !== record) return undefined
+      return commit()
+    }),
+  }
   try {
-    options?.signal?.throwIfAborted()
-    return await operation()
+    return await operation(lease)
   } finally {
-    await rm(lockPath, { force: true })
+    await lease.runIfOwned(() => rm(lockPath, { force: true }))
   }
 }

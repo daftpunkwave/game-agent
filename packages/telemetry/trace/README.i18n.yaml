@@ -21,8 +21,11 @@
   en: 8e0de89783766139
   zh: 8fca54edc9a5bf9a
 /game-agent-trace/use-this-package/entry-point:
-  en: 36cbec7b15318f11
-  zh: 91f8725c5bab18fd
+  en: 2774b1aef617eada
+  zh: 209ae89205a9d35a
+/game-agent-trace/use-this-package/replay-and-evaluate-one-agent:
+  en: 7b5de9501d97c2fa
+  zh: f4446281ebe7b4ac
 /game-agent-trace/understand-the-implementation:
   en: 10e94c7516070737
   zh: 3418ac8bb04519a7
@@ -30,8 +33,8 @@
   en: 71dca5d6028136b1
   zh: e55e579f5fe01c94
 /game-agent-trace/understand-the-implementation/source-map:
-  en: cb04307a0b024605
-  zh: 5812149c0493b3f8
+  en: bba26a80a8a68f2b
+  zh: 56d0fe35e21ef322
 /game-agent-trace/further-exploration:
   en: bc097a2fd0f813f9
   zh: 0beb3336b6a78f09

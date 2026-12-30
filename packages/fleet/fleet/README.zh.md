@@ -1,5 +1,5 @@
 ---
-description: "多 agent 集群档案、不可变行为树模板、FNV-1a 灰度发布、运维人员接管租约、审计日志与原子 JSON 存储。"
+description: "多 agent 集群档案、不可变行为树模板、FNV-1a 灰度发布、带隔离令牌的接管租约、共享资源协调、审计日志与原子 JSON 存储。"
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-library"
 
 ## 概述
 
-`@game-agent/fleet` 用于在 `game-agent.fleet/v1` JSON 文件中管理批量 agent（智能体）档案、不可变行为树（behavior tree）模板版本、灰度发布、接管租约（takeover lease）与消费上限。`apps/cli`（`game-agent fleet`）和集群（fleet）编排脚本通过注入 `Clock` 与 `IdSource` 端口构建 `Fleet`，并用 `loadFleetDocument` 和 `saveFleetDocument` 持久化变更。每次变更命令都会先追加带运维人员署名的审计记录，再原子落盘。由于不提供跨进程锁或游戏专有指令，同一时刻只能由一个运维进程持有单个集群文件。
+`@game-agent/fleet` 用于在 `game-agent.fleet/v1` JSON 文件中管理批量 agent（智能体）档案、不可变行为树（behavior tree）模板版本、灰度发布、接管租约（takeover lease）与消费上限。本包还通过本地文件或 HTTP `ResourceCoordinator` 边界提供带 owner 隔离的非透明资源预留。`apps/cli`（`game-agent fleet`）和集群（fleet）编排脚本通过注入 `Clock` 与 `IdSource` 端口构建 `Fleet`，并用 `loadFleetDocument` 和 `saveFleetDocument` 持久化变更。每次变更命令都会先追加带运维人员署名的审计记录，再原子落盘。
 
 ## 目录
 
@@ -27,7 +27,7 @@ kind: "package-library"
 
 ### 何时选用
 
-当需要在 kernel（插件内核）插件运行时之外批量管理 agent 群体、发布经过校验的行为树版本、计算灰度发布目标版本（`effectiveTreeVersion`），或协调人工运维接管时，应选用 `@game-agent/fleet`。本包是纯 TypeScript 库，不暴露 kernel 服务入口；单个 agent 的执行循环由 `@game-agent/agent-runtime` 与 `@game-agent/behavior-tree` 承担。
+当需要在 kernel（插件内核）插件运行时之外批量管理 agent 群体、发布经过校验的行为树版本、计算灰度发布目标版本（`effectiveTreeVersion`）、协调人工运维接管，或预留不透明的共享动作资源时，应选用 `@game-agent/fleet`。本包是纯 TypeScript 库，不暴露 kernel 服务入口；单个 agent 的执行循环由 `@game-agent/agent-runtime` 与 `@game-agent/behavior-tree` 承担。
 
 ### 入口用法
 
@@ -43,6 +43,10 @@ fleet.publishTemplate(treeDefinition, 'ops-alice')
 fleet.setRollout('simulated-farm', { kind: 'staged', targetVersion: 2, percent: 25 }, 'ops-alice')
 await saveFleetDocument('fleet.json', fleet.document)
 ```
+
+调用 `fleet.control(agentId)` 为[应用宿主](../../boot/app/README.zh.md)解析当前授权。选定的行为树在档案规定的活跃时段内运行。档案或灰度策略发生变化时，同一集群实例内的旧授权立即失效。宿主在启动或停止完成后确认本次变更。只有 `beginTakeover` 记录的运维人员能成功调用 `endTakeover`。部署方负责传入经过认证的运维人员身份。`beginTakeover` 返回租约标识和到期时间，外部控制器可将其传给 `renewTakeover` 或 `endTakeover`，用于隔离旧交接。
+
+`FileResourceCoordinator` 接受不透明的资源容量，并串行化多个本地进程的预留。未续租的占用会过期，旧 owner epoch 与隔离令牌会被拒绝，成功成本会提交，失败或拒绝的成本会释放。`HttpResourceCoordinator` 使用服务端权威时钟，通过同一契约执行单请求变更。跨主机交接必须显式转移 held reservation，再由新宿主结算。HTTP 边界需要部署方认证，游戏服务还必须在接收命令前比较可选的 dispatch fence 与当前 owner。
 
 若传入 `loadFleetDocument` 的文件不存在，会返回 `emptyFleet()`；若文件存在但 `format` 字段不是 `'game-agent.fleet/v1'`，则抛出 `GameAgentError('INVALID_FLEET_FILE')`。所有变更命令都会先校验生命周期流转与模板版本，并在修改状态前抛出 `INVALID_COUNT`、`UNKNOWN_TEMPLATE`、`UNKNOWN_AGENT`、`INVALID_LIFECYCLE`、`INVALID_LIMIT`、`INVALID_TREE`、`VERSION_EXISTS` 或 `INVALID_ROLLOUT`。
 
@@ -68,6 +72,9 @@ await saveFleetDocument('fleet.json', fleet.document)
 | [`src/model.ts`](src/model.ts) | `FLEET_FORMAT`、`AgentProfile`、`TreeTemplateRecord`、`RolloutPolicy`、`AuditEntry`、`FleetDocument` 与 `emptyFleet` |
 | [`src/fleet.ts`](src/fleet.ts) | `Fleet` 运维命令类、生命周期守卫、`rolloutBucket` FNV-1a 哈希与审计记录 |
 | [`src/storage.ts`](src/storage.ts) | `loadFleetDocument` 格式校验与 `saveFleetDocument` 原子持久化（`0o600`/`0o700`） |
+| [`src/resource.ts`](src/resource.ts) | 文件型 `ResourceCoordinator`、资源文档校验与原子预留存储 |
+| [`src/resource-remote.ts`](src/resource-remote.ts) | 服务端权威资源协调的 HTTP 客户端与框架无关处理器 |
+| [`src/takeover-store.ts`](src/takeover-store.ts) | 外部接管恢复使用的原子命令账本 |
 
 </details>
 
@@ -97,9 +104,10 @@ await saveFleetDocument('fleet.json', fleet.document)
 
 当前限制主要集中在并发控制、变更传播边界与凭证隔离方面。
 
-- **无跨进程文件锁**：`storage.ts` 仅保证单次写入的原子性，不提供文件锁；多个运维进程同时写入同一集群文件会导致彼此覆盖。
+- CLI 会串行执行本机的修改操作。直接调用 `storage.ts` 时需自行协调并发写入。
+- `FileResourceCoordinator` 只在同一主机 PID 命名空间内协调写者。`HttpResourceCoordinator` 提供共享服务客户端与处理器，但部署认证、服务可用性与游戏侧 dispatch fence 校验仍由外层负责。
 - **审计数组持续增长**：每次变更都会直接向单个 JSON 文档内的 `FleetDocument.audit` 追加条目，未内置压缩（compaction）、轮转或裁剪机制。
-- **不主动通知运行时且不存凭证**：`Fleet` 仅更新档案元数据（`status`、`takeover`、`spending`、`rollouts`）；运行中的 agent 需自行重载文档或由部署控制器通知，且 `AgentProfile.account` 仅保存不透明引用，不存储密钥。
+- 启用 CLI 监控后，用 [`game-agent fleet status`](../../../docs/subsystems/fleet.zh.md) 确认本机控制权交接。最近一条相关审计记录的位置决定授权修订号，因此需保留完整的审计历史。`AgentProfile.account` 保存不透明的账号引用。
 - **灰度发布仅向上兼容版本**：`effectiveTreeVersion` 仅在 `policy.targetVersion > agent.tree.version` 时升级版本；若需回滚，必须更新已固定版本的档案或重新发布更高版本号的模板。
 
 <a id="dev-note"></a>

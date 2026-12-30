@@ -12,12 +12,14 @@
     }
   },
   "dependencies": {
+    "@game-agent/agent-loop": "workspace:*",
     "@game-agent/behavior-tree": "workspace:*",
     "@game-agent/contracts": "workspace:*",
     "@game-agent/decision": "workspace:*",
     "@game-agent/gateway": "workspace:*",
     "@game-agent/inbox": "workspace:*",
     "@game-agent/intent-ledger": "workspace:*",
+    "@game-agent/kit": "workspace:*",
     "@game-agent/ports": "workspace:*",
     "@game-agent/trace": "workspace:*"
   },

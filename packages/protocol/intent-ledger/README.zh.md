@@ -45,6 +45,14 @@ const match = ledger.settleFromEvent(rawEvent) // { kind: 'settled' | 'duplicate
 
 重复记录、未知意图标识或非法状态跃迁会抛出带错误码 `DUPLICATE_INTENT`、`UNKNOWN_INTENT` 或 `ILLEGAL_TRANSITION` 的 `GameAgentError`。`settleFromEvent` 会忽略缺少 `correlationId` 或 `settlement` 的事件，直接返回 `{ kind: 'external' }` 而不抛错。
 
+### 恢复指令状态
+
+同一 agent 的新回执若复用账本仍保留的 `correlationId`，账本会保留原来的映射，将新指令标为 `in-doubt`。迟到事件只能匹配原来的意图。请用可信的单条指令结果核对新意图。
+
+将 `ledger.checkpoint()` 保存为 JSON。加载动作目录前，在新账本上调用 `ledger.restore(checkpoint, agentId)`。`recorded` 指令以 `rejected` 关闭，未收到回执的 `sent` 指令转为 `in-doubt`。检查点也将经过 `prepareSend` 的指令视为已发送。恢复时不会重发指令。
+
+`open()` 和 `collectOverdue()` 只遍历未决意图。账本默认保留最近结束的 1,000 条记录，可通过 `terminalCapacity` 调整上限。即使宿主重启后从头分配 ID，`scopedId` 仍可依据累计记账数 `recordedCount` 区分新意图。
+
 -----
 
 <a id="understand-the-implementation"></a>
@@ -57,7 +65,7 @@ const match = ledger.settleFromEvent(rawEvent) // { kind: 'settled' | 'duplicate
 
 ### 设计概念
 
-`IntentLedger` 对九种状态（`recorded`、`sent`、`accepted`、`overdue`、`succeeded`、`failed`、`rejected`、`in-doubt`、`unknown`）强制执行显式状态转移表，其中 `succeeded`、`failed`、`rejected` 与 `unknown` 为终态（`IntentLedger.isTerminal`）。`applyReceipt` 处理 `accepted` 回执时，会建立 `correlationId -> intentId` 索引，并将截止时间 `deadline` 计算为 `expectedSettleAt + max(graceMs, expectedDuration * graceRatio)`（若无 `expectedSettleAt`，则取 `now + defaultSettleMs`）。`collectOverdue()` 将超时的 `accepted` 条目迁至 `overdue`，供运行时调用 `TransportAdapter.queryCommand` 并把状态交由 `resolveReconciliation` 处理。若对 `in-doubt` 条目对账返回 `pending`，由于缺少先前的已受理基线，`resolveReconciliation` 会将其转为 `unknown`。每次状态跃迁都会向 `entry.history` 追加带时间戳的历史条目。
+`IntentLedger` 对九种状态（`recorded`、`sent`、`accepted`、`overdue`、`succeeded`、`failed`、`rejected`、`in-doubt`、`unknown`）强制执行显式状态转移表，其中 `succeeded`、`failed`、`rejected` 与 `unknown` 为终态（`IntentLedger.isTerminal`）。`applyReceipt` 处理 `accepted` 回执时，会建立 `(agentId, correlationId) -> intentId` 索引，并将截止时间 `deadline` 计算为 `expectedSettleAt + max(graceMs, expectedDuration * graceRatio)`（若无 `expectedSettleAt`，则取 `now + defaultSettleMs`）。`collectOverdue()` 将超时的 `accepted` 条目迁至 `overdue`，供运行时调用 `TransportAdapter.queryCommand` 并把状态交由 `resolveReconciliation` 处理。若对 `in-doubt` 条目对账返回 `pending`，由于缺少先前的已受理基线，`resolveReconciliation` 会将其转为 `unknown`。`entry.history` 保留首次受理和最近一轮超期后仍在等待的记录。`pendingChecks` 累计统计返回 `pending` 的查询次数。加载旧检查点时也会压缩重复轮次。
 
 ### 源码映射
 
@@ -91,11 +99,11 @@ const match = ledger.settleFromEvent(rawEvent) // { kind: 'settled' | 'duplicate
 <a id="known-limitations-and-deferred-work"></a>
 ## 已知限制与延期工作
 
-当前限制源于纯内存单账本模型。
+宿主负责保存检查点和查询指令状态。
 
-- **仅存于内存且不自动清理**：`IntentLedger` 将全部 `entries` 与 `byCorrelation` 映射保存在内存中，未提供内置持久化或在长会话中裁剪终态 `LedgerEntry` 的机制。
+- **历史有界**。淘汰终态条目时，账本也会清理对应的关联记录。此后再收到匹配事件会按外部事件处理。
 - **严格依赖关联 id 匹配**：`settleFromEvent` 仅在事件同时携带 `correlationId` 与 `settlement` 且该 `correlationId` 曾由 `accepted` 回执注册时才触发结算；未获回执的 `in-doubt` 指令无法仅靠事件结算，必须依赖 `resolveReconciliation`。
-- **将 `in-doubt` 对账为 `pending` 时的降级处理**：对非 `overdue` 状态（如 `in-doubt`）传入 `{ kind: 'pending' }` 调用 `resolveReconciliation` 会将其迁移至 `unknown`（见 `IntentLedger` 第 172 行）。
+- **将 `in-doubt` 对账为 `pending` 时的降级处理**：对非 `overdue` 状态（如 `in-doubt`）传入 `{ kind: 'pending' }` 调用 `resolveReconciliation` 会将其迁移至 `unknown`。
 
 <a id="dev-note"></a>
 ### 开发备注

@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/session` provides `ctx.sessions` (`SessionStore`), the in-memory event-sourced session log and derived LLM message-history engine. Every session is an append-only sequence of `SessionEvent` records paired with a folded `SessionSurface` view (`deriveMessages()`) and `request/header` / `tool-history` reconstruction. Persistence plugins subscribe to `session/event` and `session/flush` rather than living inside this package. Choose `@game-agent/session` for every kernel-loop deployment or tool/projection plugin that reads or appends session events. Subpath exports `./surface` and `./types` keep browser clients decoupled from Node internals.
+`@game-agent/session` provides `ctx.sessions` (`SessionStore`), the in-memory event-sourced session log and derived LLM message-history engine. By default, each session keeps an append-only sequence of `SessionEvent` records paired with a folded `SessionSurface` view (`deriveMessages()`) and `request/header` / `tool-history` reconstruction. Persistence plugins subscribe to `session/event` and `session/flush` rather than living inside this package. Choose `@game-agent/session` for every kernel-loop deployment or tool/projection plugin that reads or appends session events. Subpath exports `./surface` and `./types` keep browser clients decoupled from Node internals.
 
 ## Table of Contents
 
@@ -30,6 +30,10 @@ Mount `@game-agent/session` once per deployment (with no configuration fields) s
 ### When to choose it
 
 Choose `@game-agent/session` whenever storing, replaying, forking, repairing, or projecting conversation events into LLM messages. Import `@game-agent/session/surface` or `@game-agent/session/types` in browser/client code to avoid Node-only `node:path` validation imports.
+
+For independent proposals, [`ProposalHost.open()`](../agent-loop/README.md#use-this-package) can enable a turn window on a fresh live memory session. `Session.retainedTurns` then limits closed turns. The active turn remains available until it closes. Windows reject persistence, forks, reattachment, plugin message projections, surface replacement and references to earlier turns. Use a host without compaction.
+
+After publication of `turn/end`, the session drops expired events and their derived messages and tool definitions. `session.seq` stays absolute. A snapshot may begin above zero, and reads of expired positions return no events. The window retains the fixed system message as a prefix to `deriveMessages()` after its event expires. Consumers holding earlier snapshots still own those references.
 
 ### Minimal configuration
 
@@ -94,7 +98,7 @@ This section explains how append-only logs, `SessionSurface` folding, fork seeds
 
 #### What the model sees
 
-`deriveMessages()` projects the active `SessionSurface` into ordered LLM messages (`system`, `developer`, `user`, `assistant`, and `toolResult`), skipping compacted or replaced source events while preserving `ToolHistory` and canonical `request/header` alignment.
+`deriveMessages()` projects the active `SessionSurface` into ordered LLM messages (`system`, `developer`, `user`, `assistant`, and `tool`), skipping compacted or replaced source events while preserving `ToolHistory` and canonical `request/header` alignment.
 
 #### Token effect
 

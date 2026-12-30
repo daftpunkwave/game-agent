@@ -1,5 +1,5 @@
 ---
-description: "Multi-agent fleet profiles, immutable behavior tree templates, FNV-1a staged rollouts, operator takeover leases, audit logging, and atomic JSON storage."
+description: "Multi-agent fleet profiles, immutable behavior tree templates, FNV-1a staged rollouts, fenced takeover leases, shared resource coordination, audit logging, and atomic JSON storage."
 kind: "package-library"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`@game-agent/fleet` manages pools of agent profiles, immutable behavior tree template versions, staged rollouts, takeover leases, and spending limits inside `game-agent.fleet/v1` JSON files. `apps/cli` (`game-agent fleet`) and fleet orchestration scripts construct a `Fleet` with injected `Clock` and `IdSource` ports and persist changes via `loadFleetDocument` and `saveFleetDocument`. Every mutating command appends an operator-attributed audit entry before saving atomically. Because it contains no process locking or game-specific actions, one operator process must own each fleet file at a time.
+`@game-agent/fleet` manages pools of agent profiles, immutable behavior tree template versions, staged rollouts, takeover leases, and spending limits inside `game-agent.fleet/v1` JSON files. It also provides owner-fenced opaque resource reservations through local files or an HTTP `ResourceCoordinator` boundary. `apps/cli` (`game-agent fleet`) and fleet orchestration scripts construct a `Fleet` with injected `Clock` and `IdSource` ports and persist changes via `loadFleetDocument` and `saveFleetDocument`. Every mutating command appends an operator-attributed audit entry before saving atomically.
 
 ## Table of Contents
 
@@ -27,7 +27,7 @@ English | [中文](README.zh.md)
 
 ### When to use it
 
-Use `@game-agent/fleet` to manage multi-agent populations, publish validated tree versions, compute staged template rollouts (`effectiveTreeVersion`), or coordinate human operator takeovers outside the kernel plugin runtime. It is a plain TypeScript library with no kernel service entry; per-agent execution lives in `@game-agent/agent-runtime` and `@game-agent/behavior-tree`.
+Use `@game-agent/fleet` to manage multi-agent populations, publish validated tree versions, compute staged template rollouts (`effectiveTreeVersion`), coordinate human operator takeovers outside the kernel plugin runtime, or reserve opaque shared action resources. It is a plain TypeScript library with no kernel service entry; per-agent execution lives in `@game-agent/agent-runtime` and `@game-agent/behavior-tree`.
 
 ### Entry point
 
@@ -43,6 +43,10 @@ fleet.publishTemplate(treeDefinition, 'ops-alice')
 fleet.setRollout('simulated-farm', { kind: 'staged', targetVersion: 2, percent: 25 }, 'ops-alice')
 await saveFleetDocument('fleet.json', fleet.document)
 ```
+
+Call `fleet.control(agentId)` to resolve the current authorization for [the application host](../../boot/app/README.md). The selected tree runs inside the profile's active windows. Profile or rollout changes invalidate prior grants in the same fleet immediately. The host acknowledges each application after startup or shutdown. Only the operator recorded by `beginTakeover` can call `endTakeover` successfully. Supply the operator identity from the authenticated deployment. `beginTakeover` returns a lease id and expiry that external controllers can pass to `renewTakeover` or `endTakeover` for fencing.
+
+`FileResourceCoordinator` accepts opaque resource capacities and serializes claims from multiple local processes. It expires unrenewed holds, rejects stale owner epochs and fencing tokens, commits successful costs, and releases failed or refused costs. `HttpResourceCoordinator` uses a server-authoritative clock and the same contract over one-request mutations. Owner transfer is explicit, so a new host can adopt a held reservation before settling it. The HTTP boundary requires deployment authentication, and the game service must compare the optional dispatch fence with its current owner before accepting a command.
 
 A missing file passed to `loadFleetDocument` returns `emptyFleet()`, while a file whose `format` field is not `'game-agent.fleet/v1'` throws `GameAgentError('INVALID_FLEET_FILE')`. Mutating commands validate lifecycle transitions and template versions, throwing `INVALID_COUNT`, `UNKNOWN_TEMPLATE`, `UNKNOWN_AGENT`, `INVALID_LIFECYCLE`, `INVALID_LIMIT`, `INVALID_TREE`, `VERSION_EXISTS`, or `INVALID_ROLLOUT` before mutating state.
 
@@ -68,6 +72,9 @@ This section explains how the package realizes the behavior above; the observabl
 | [`src/model.ts`](src/model.ts) | `FLEET_FORMAT`, `AgentProfile`, `TreeTemplateRecord`, `RolloutPolicy`, `AuditEntry`, `FleetDocument`, `emptyFleet` |
 | [`src/fleet.ts`](src/fleet.ts) | `Fleet` operator command class, lifecycle guards, `rolloutBucket` FNV-1a hash, and audit trail |
 | [`src/storage.ts`](src/storage.ts) | `loadFleetDocument` format check and `saveFleetDocument` atomic persistence (`0o600`/`0o700`) |
+| [`src/resource.ts`](src/resource.ts) | File-backed `ResourceCoordinator`, resource document validation, and atomic reservation storage |
+| [`src/resource-remote.ts`](src/resource-remote.ts) | HTTP client and framework-neutral handler for server-authoritative resource coordination |
+| [`src/takeover-store.ts`](src/takeover-store.ts) | Atomic command journal used by external takeover recovery |
 
 </details>
 
@@ -97,9 +104,10 @@ This package has no direct KV Cache impact; rolling out a new `TreeTemplateRecor
 
 Current constraints center on concurrency, mutation boundaries, and credential isolation.
 
-- **No cross-process file locking**: `storage.ts` writes atomically per save but uses no advisory lock; concurrent operator processes writing the same fleet file can overwrite each other's updates.
+- The CLI serializes local edits. Direct callers of `storage.ts` must coordinate concurrent writers.
+- `FileResourceCoordinator` coordinates writers in one host PID namespace. `HttpResourceCoordinator` supplies the shared-service client and handler, but deployment authentication, service availability, and game-side dispatch-fence enforcement remain outside this package.
 - **In-memory audit growth**: Every mutating command appends to `FleetDocument.audit` inside the single JSON document without built-in compaction, rotation, or pruning.
-- **No direct runtime signaling or credentials**: `Fleet` updates profile metadata (`status`, `takeover`, `spending`, `rollouts`) only; live agent processes must re-read the document or be notified by deployment controllers, and `AgentProfile.account` stores an opaque reference rather than secrets.
+- Use [`game-agent fleet status`](../../../docs/subsystems/fleet.md) to confirm a local handoff to a configured CLI watcher. Keep the audit history intact because the latest applicable entry's position supplies the authorization revision. `AgentProfile.account` holds an opaque account reference.
 - **Staged rollout monotonic version gate**: `effectiveTreeVersion` upgrades an agent only when `policy.targetVersion > agent.tree.version`; rolling back to a lower version requires updating pinned profile versions or publishing a higher version number.
 
 <a id="dev-note"></a>

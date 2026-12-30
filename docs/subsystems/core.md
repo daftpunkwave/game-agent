@@ -2,7 +2,7 @@
 
 English | [中文](core.zh.md)
 
-`packages/core/` houses two cooperating pillars: the game-client orchestration engine ([`@game-agent/agent-runtime`](../../packages/core/agent-runtime/README.md) + [`@game-agent/decision`](../../packages/core/decision/README.md)) and the modular kernel agent loop (`@game-agent/agent`, `@game-agent/agent-loop`, `@game-agent/tools`, `@game-agent/system-prompt`, `@game-agent/scope`).
+`packages/core/` uses one `AgentLoop` for conversational agents and game NPCs. [`@game-agent/agent-runtime`](../../packages/core/agent-runtime/README.md) binds each NPC's `Agent` and `Session` to a game connection and behavior tree. [`@game-agent/decision`](../../packages/core/decision/README.md) prepares each model request and validates the proposed actions.
 
 ## Packages
 
@@ -12,7 +12,7 @@ English | [中文](core.zh.md)
 | [`@game-agent/decision`](../../packages/core/decision/README.md) | `DecisionEngine`, `ModelAdapter` | Bounded single-shot decision engine for behavior-tree `decision` leaves (see [Decision subsystem](decision.md)) |
 | [`@game-agent/agent`](../../packages/core/agent/README.md) | `ctx.agents` (`AgentRegistry`) | Live agent handle registry, factory delegation, initiator scope, and `agent/*` lifecycle events |
 | [`@game-agent/agent-default-model`](../../packages/core/agent-default-model/README.md) | `ctx.agentDefaultModel` | Shared fallback model selection across agent entry points |
-| [`@game-agent/agent-loop`](../../packages/core/agent-loop/README.md) | `ctx.agentLoop` (`AgentLoop`) | Concrete kernel React-loop agent driver coordinating sessions, model requests, and tool dispatch |
+| [`@game-agent/agent-loop`](../../packages/core/agent-loop/README.md) | `ctx.agentLoop` (`AgentLoop`), `ProposalHost` (`./proposals`) | Drives sessions, model requests, and tool dispatch. NPC turns collect proposals for game-side validation. |
 | [`@game-agent/scope`](../../packages/core/scope/README.md) | `Scope`, `ScopedLayers` | Opaque per-agent/per-preset scope identity tagging and scope-filtered event routing |
 | [`@game-agent/session`](../../packages/core/session/README.md) | `ctx.sessions` (`SessionStore`) | Append-only event-sourced session log and derived LLM message history |
 | [`@game-agent/system-prompt`](../../packages/core/system-prompt/README.md) | `ctx.systemPrompt` | Ordered section registry, dynamic context injection, and tool schema assembly |
@@ -24,6 +24,7 @@ English | [中文](core.zh.md)
 
 In headless game-client mode (used by `game-agent simulate`, `game-agent run`, and [`GameAgentHost`](../../packages/boot/app/README.md)), each `step()` performs:
 
-1. Poll the transport when `transport.poll` is present and reconcile overdue or `in-doubt` intents via `queryCommand`.
-2. Capture a fresh cropped `Observation` when `observeEveryStep` is enabled (or on explicit `observe` calls) and update the `city.*` / view blackboard mirror.
-3. Advance `TreeRunner.tick()`, dispatch accepted commands through `EgressGateway`, compute the earliest `nextWakeAt` across timers and active handles, and return cleanly without polling loops.
+1. Poll the transport when `transport.poll` is present. Reconcile overdue intents through `queryCommand` where supported. An event gap invalidates current facts and forces a fresh observation and early reconciliation. A query failure leaves the command eligible for another query.
+2. By default, task admission and concurrent decisions share one cropped `Observation` per step. Refreshing the `<view>.<field>` mirror removes vanished fields. With `observeEveryStep: false`, decisions request observations on demand. A cancelled or superseded read cannot overwrite a newer observation.
+3. Tick `TreeRunner` and return the tree status and optional `wakeAt`. Rule actions go through `EgressGateway`. A configured `decision` leaf requests one turn on the NPC's agent and routes validated proposals through the same gateway.
+4. When configured, [checkpoint the NPC](../../packages/core/agent-runtime/README.md) with deterministic tree progress, local blackboard values, recoverable evidence, and event position. Each command has a separate write before delivery. A matching tree identity resumes deterministic node state before the first tick. Process-local handles remain protected by the ledger instead of being serialized, and a tree replacement discards only incompatible tree progress.

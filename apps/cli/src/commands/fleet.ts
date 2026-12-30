@@ -1,15 +1,19 @@
 /**
- * Responsibilities: `game-agent fleet ...`: operator commands over a fleet file (list, create, release, pause, resume, takeover, handback, spending, publish, rollout).
+ * Responsibilities: Manage a local fleet document and inspect runtime handoff receipts.
  * Contracts: Every mutating command saves the file atomically and is recorded in the fleet audit log with the operator name.
- * Constraints: Operates on the fleet file only; running agents pick up changes through their host, not through this command.
+ * Constraints: A successful edit expresses intent. Only a fresh matching acknowledgement confirms it.
  */
+import { mkdir, realpath } from 'node:fs/promises'
 import { userInfo } from 'node:os'
+import { dirname, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
+import { withFileLock } from '@game-agent/atomic-write'
 import { Fleet, loadFleetDocument, saveFleetDocument, type AgentLifecycle, type AgentProfile, type RiskAppetite } from '@game-agent/fleet'
 import { systemClock, systemIds } from '@game-agent/ports'
 import { CliError, listOption, numberOption, readJsonFile, requireOption, type Output } from '../io.ts'
+import { fleetStatus } from '../managed.ts'
 
-const USAGE = 'usage: game-agent fleet list|create|release|pause|resume|takeover|handback|spending|publish|rollout --file <fleet.json> [options]'
+const USAGE = 'usage: game-agent fleet list|status|create|release|pause|resume|takeover|handback|spending|publish|rollout --file <fleet.json> [options]'
 const RISKS: readonly RiskAppetite[] = ['aggressive', 'balanced', 'conservative']
 
 function parseWindows(value: string | undefined): { start: string; end: string }[] {
@@ -33,9 +37,8 @@ function describe(agent: AgentProfile): string {
   return `${agent.agentId}  ${agent.displayName}  ${agent.realm.region}/${agent.realm.server}  ${agent.status}  tree ${agent.tree.templateId}@${agent.tree.version}  ${agent.persona.risk}  ${agent.spending.currency} ${agent.spending.dailyLimit}/day`
 }
 
-/** Run a `fleet` subcommand. */
-export async function fleetCommand(argv: readonly string[], out: Output): Promise<number> {
-  const { values, positionals } = parseArgs({
+function parseFleetArgs(argv: readonly string[]) {
+  return parseArgs({
     args: [...argv],
     allowPositionals: true,
     options: {
@@ -63,15 +66,39 @@ export async function fleetCommand(argv: readonly string[], out: Output): Promis
       'target-version': { type: 'string' },
       percent: { type: 'string' },
       pinned: { type: 'boolean' },
+      'lease-ms': { type: 'string' },
+      'lease-id': { type: 'string' },
     },
   })
-  const [action] = positionals
-  const path = requireOption(values.file, 'file')
+}
+
+/** Run a fleet subcommand, serializing file edits and status checks on the same local document. */
+export async function fleetCommand(argv: readonly string[], out: Output): Promise<number> {
+  const { values, positionals: [action] } = parseFleetArgs(argv)
+  if (action === undefined) throw new CliError(USAGE)
+  const path = resolve(requireOption(values.file, 'file'))
+  if (action === 'list') return execute(action, path, values, out)
+  await mkdir(await realpath(dirname(path)), { recursive: true, mode: 0o700 }) // NOSONAR — the fleet CLI intentionally accepts an operator-selected local file.
+  return withFileLock(path, () => execute(action, path, values, out))
+}
+
+async function execute(action: string, path: string, values: ReturnType<typeof parseFleetArgs>['values'], out: Output): Promise<number> {
   const operator = values.operator ?? userInfo().username
   const fleet = new Fleet(await loadFleetDocument(path), systemClock, systemIds)
   const save = async (): Promise<void> => saveFleetDocument(path, fleet.document)
 
   switch (action) {
+    case 'status': {
+      const report = await fleetStatus(path, fleet, requireOption(values.agent, 'agent'))
+      if (values.json === true) out.json(report)
+      else {
+        const { agentId, status, revision, treeVersion } = report.desired
+        const applied = 'applied' in report ? report.applied : undefined
+        const latest = applied ? `${applied.status} revision ${applied.revision} tree ${applied.treeVersion}` : 'none'
+        out.line(`${agentId}  desired ${status} revision ${revision} tree ${treeVersion}  applied ${latest}  ${report.reason}`)
+      }
+      return report.confirmed ? 0 : 1
+    }
     case 'list': {
       const agents = fleet.list({
         ...(values.region === undefined ? {} : { region: values.region }),
@@ -115,7 +142,9 @@ export async function fleetCommand(argv: readonly string[], out: Output): Promis
     case 'takeover':
     case 'handback': {
       const agentId = requireOption(values.agent, 'agent')
-      const agent = action === 'takeover' ? fleet.beginTakeover(agentId, operator) : fleet.endTakeover(agentId, operator)
+      const agent = action === 'takeover'
+        ? fleet.beginTakeover(agentId, operator, numberOption(values['lease-ms'], 'lease-ms', 10 * 60_000))
+        : fleet.endTakeover(agentId, operator, values['lease-id'])
       await save()
       out.line(`${action} ${describe(agent)}`)
       return 0

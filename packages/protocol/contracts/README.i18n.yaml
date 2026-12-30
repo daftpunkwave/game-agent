@@ -9,8 +9,8 @@
   en: 70ea7474a2315745
   zh: 70ea7474a2315745
 /game-agent-contracts/summary:
-  en: a3076067b8af20ed
-  zh: a30f1451aa02b72e
+  en: dade3aabc8bfeaae
+  zh: e1e653480fb64cd6
 /game-agent-contracts/table-of-contents:
   en: d152484eb41ac6b4
   zh: 09388d293f9be9cb
@@ -18,32 +18,41 @@
   en: bbff250eba0f1b89
   zh: 0a618f05cc88ee2b
 /game-agent-contracts/use-this-package/when-to-use-it:
-  en: 059ad445462ebf71
-  zh: 227645b91d12e578
+  en: 8ec61a5e2f9a0c22
+  zh: 8959333bbc9cc68f
 /game-agent-contracts/use-this-package/entry-point:
-  en: 43b50a98c632875b
-  zh: df6b813aee0e1b57
+  en: 69e403366d1b35e4
+  zh: 48ce081c033fa9c7
+/game-agent-contracts/use-this-package/report-changing-visibility:
+  en: f2822c116290c9a0
+  zh: 823b5dadb34409c9
+/game-agent-contracts/use-this-package/describe-action-semantics:
+  en: eae21a1797cf592e
+  zh: 022e452a2188a690
+/game-agent-contracts/use-this-package/coordinate-shared-action-costs:
+  en: 5280cef6ebb359e4
+  zh: aa269cbfea44bf8a
 /game-agent-contracts/understand-the-implementation:
   en: ce7e776e9d516bdb
   zh: ef16c45879a68d62
 /game-agent-contracts/understand-the-implementation/design-concept:
-  en: a8958745a559a257
-  zh: babccbb7844609be
+  en: f4075128688a52da
+  zh: 73a96fc9758b8239
 /game-agent-contracts/understand-the-implementation/source-map:
-  en: f5002e217ce45c4f
-  zh: 81a9a4b0ff5dfa49
+  en: 647ce8ed9679bb17
+  zh: 130dc102a464cbe4
 /game-agent-contracts/further-exploration:
   en: 4602e709814b132b
   zh: bd11f9fc6acbf864
 /game-agent-contracts/model-experience:
-  en: 4a88992c6e8762ba
-  zh: 61eeb91edd1cf3bd
+  en: 82eaecf00733151c
+  zh: f4aa23d42045d63e
 /game-agent-contracts/model-experience/kv-cache-effect:
   en: e08e9f23ebc96f75
   zh: 6e5de2eff49b5557
 /game-agent-contracts/known-limitations-and-deferred-work:
-  en: 5e04fa3fbb600a95
-  zh: eec3d72ac0292c73
+  en: 12b05b431038cf13
+  zh: daddf9056fac4e5b
 /game-agent-contracts/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

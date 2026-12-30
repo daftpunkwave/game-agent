@@ -11,6 +11,7 @@ import { fleetCommand } from './commands/fleet.ts'
 import { runCommand } from './commands/run.ts'
 import { simServerCommand } from './commands/sim-server.ts'
 import { simulateCommand } from './commands/simulate.ts'
+import { traceCommand } from './commands/trace.ts'
 import { treeCommand } from './commands/tree.ts'
 import { processOutput, type Output } from './io.ts'
 
@@ -22,9 +23,15 @@ Usage:
   game-agent simulate --tree <file> [--hours 8] [--step-minutes 1] [--seed 1]
                      [--category intent,decision] [--tag spending] [--trace out.jsonl] [--json]
                                             Run one agent against the simulated game on an accelerated clock
+  game-agent trace replay|report --file <run.jsonl> --agent <id> [--json]
+                                            Inspect one agent's timeline or evaluation metrics
+  game-agent trace diff --file <baseline.jsonl> --against <candidate.jsonl> --agent <id> [--json]
+                                            Show the first difference between two projected timelines
   game-agent fleet <command> --file <fleet.json> [options]
                                             Manage agents: list, create, release, pause, resume,
                                             takeover, handback, spending, publish, rollout
+  game-agent fleet status --file <fleet.json> --agent <id> [--json]
+                                            Check whether the local runtime applied this revision
   game-agent run --config <agent.json>      Run one agent against a game over MCP
   game-agent sim-server [--port 18090] [--rate 1] [--accounts <file>] [--data-dir <dir>] [--hidden-view]
                                             Serve the simulated game to agents over MCP on a loopback port
@@ -57,6 +64,8 @@ export async function main(argv: readonly string[], out: Output = processOutput)
         return await treeCommand(rest, out)
       case 'simulate':
         return await simulateCommand(rest, out)
+      case 'trace':
+        return await traceCommand(rest, out)
       case 'fleet':
         return await fleetCommand(rest, out)
       case 'run':
