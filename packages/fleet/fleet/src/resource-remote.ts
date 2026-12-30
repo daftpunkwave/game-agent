@@ -3,7 +3,7 @@
  * Contracts: Every mutation is one request with the full reservation or intent identity. The remote server remains the sole authority for capacity and fencing.
  * Constraints: The client does not retry mutations, cache reservations, or interpret resource names. Authentication is supplied by the caller.
  */
-import type { FencedResourceCoordinator, ResourceCoordinator, ResourceOwner, ResourceOwnerLease, ResourceReservation, ResourceReservationRequest, ResourceReserveResult, ResourceAvailability } from '@game-agent/contracts'
+import type { CasResourceCoordinator, FencedResourceCoordinator, ResourceCoordinator, ResourceOwner, ResourceOwnerLease, ResourceReservation, ResourceReservationRequest, ResourceReserveResult, ResourceAvailability } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 
 const DEFAULT_TIMEOUT_MS = 10_000
@@ -32,6 +32,8 @@ function errorCode(value: unknown, fallback: string): string {
 function stableRemoteMessage(code: string, status: number): string {
   if (code === 'RESOURCE_STALE') return 'Resource reservation is stale'
   if (code === 'RESOURCE_OWNER_STALE') return 'Resource owner lease is stale'
+  if (code === 'RESOURCE_CAS_CONFLICT') return 'Resource coordinator revision is stale'
+  if (code === 'RESOURCE_CAS_UNSUPPORTED') return 'Resource coordinator does not support compare-and-swap'
   if (code === 'RESOURCE_UNAVAILABLE') return 'Resource capacity is unavailable'
   if (code === 'RESOURCE_CAPACITY_CONFLICT') return 'Resource capacity conflicts with current usage'
   if (status >= 500) return 'Resource coordinator request failed'
@@ -77,6 +79,10 @@ function isAvailabilityList(value: unknown): value is readonly ResourceAvailabil
   return Array.isArray(value) && value.every(isAvailability)
 }
 
+function isRevision(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
+}
+
 function nullable<T>(validator: ResponseValidator<T>): ResponseValidator<T | null> {
   return (value: unknown): value is T | null => value === null || validator(value)
 }
@@ -100,7 +106,7 @@ function invalidResponse(): GameAgentError {
 }
 
 /** Client adapter for a remote ResourceCoordinator HTTP service. */
-export class HttpResourceCoordinator implements FencedResourceCoordinator {
+export class HttpResourceCoordinator implements FencedResourceCoordinator, CasResourceCoordinator {
   private readonly requestTimeoutMs: number
   private readonly send: FetchLike
 
@@ -113,6 +119,17 @@ export class HttpResourceCoordinator implements FencedResourceCoordinator {
 
   async reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult> {
     const result = await this.call<ResourceReserveResult>('reserve', 'POST', request, isReserveResult)
+    if (result.granted && (result.reservation.agentId !== request.agentId || result.reservation.intentId !== request.intentId || !sameCosts(result.reservation.costs, request.costs) ||
+      (request.owner === undefined ? result.reservation.owner !== undefined : result.reservation.owner === undefined || !sameOwnerIdentity(result.reservation.owner, request.owner)))) throw invalidResponse()
+    return result
+  }
+
+  async readRevision(): Promise<number> {
+    return this.call<number>('revision', 'GET', undefined, isRevision)
+  }
+
+  async reserveAtRevision(request: ResourceReservationRequest, expectedRevision: number): Promise<ResourceReserveResult> {
+    const result = await this.call<ResourceReserveResult>('cas/reserve', 'POST', { request, expectedRevision }, isReserveResult)
     if (result.granted && (result.reservation.agentId !== request.agentId || result.reservation.intentId !== request.intentId || !sameCosts(result.reservation.costs, request.costs) ||
       (request.owner === undefined ? result.reservation.owner !== undefined : result.reservation.owner === undefined || !sameOwnerIdentity(result.reservation.owner, request.owner)))) throw invalidResponse()
     return result
@@ -220,8 +237,8 @@ function asObject(value: unknown): Record<string, unknown> {
 }
 
 function failureStatus(code: string): number {
-  if (code === 'RESOURCE_STALE' || code === 'RESOURCE_OWNER_STALE' || code === 'RESOURCE_UNAVAILABLE' || code === 'RESOURCE_CAPACITY_CONFLICT') return 409
-  if (code === 'RESOURCE_OWNER_UNSUPPORTED') return 501
+  if (code === 'RESOURCE_STALE' || code === 'RESOURCE_OWNER_STALE' || code === 'RESOURCE_UNAVAILABLE' || code === 'RESOURCE_CAPACITY_CONFLICT' || code === 'RESOURCE_CAS_CONFLICT') return 409
+  if (code === 'RESOURCE_OWNER_UNSUPPORTED' || code === 'RESOURCE_CAS_UNSUPPORTED') return 501
   if (code.startsWith('INVALID_') || code.startsWith('RESOURCE_OWNER_INVALID') || code.startsWith('RESOURCE_HTTP_INVALID')) return 400
   return 500
 }
@@ -248,6 +265,13 @@ export function createResourceCoordinatorHttpHandler(coordinator: ResourceCoordi
     if (url.pathname === `${basePath}/inspect` && request.method === 'GET') {
       try { return json(200, await coordinator.inspect(now())) } catch (error) { return failureResponse(error) }
     }
+    if (url.pathname === `${basePath}/revision` && request.method === 'GET') {
+      try {
+        const readRevision = (coordinator as Partial<CasResourceCoordinator>).readRevision
+        if (readRevision === undefined) throw new GameAgentError('Coordinator does not support compare-and-swap revisions', 'RESOURCE_CAS_UNSUPPORTED')
+        return json(200, await readRevision.call(coordinator))
+      } catch (error) { return failureResponse(error) }
+    }
     if (request.method !== 'POST' || !url.pathname.startsWith(`${basePath}/`)) return json(404, { code: 'RESOURCE_HTTP_NOT_FOUND', message: 'resource coordinator route not found' })
     const operation = url.pathname.slice(`${basePath}/`.length)
     let body: Record<string, unknown>
@@ -255,6 +279,14 @@ export function createResourceCoordinatorHttpHandler(coordinator: ResourceCoordi
     try {
       switch (operation) {
         case 'reserve': return json(200, await coordinator.reserve({ ...(body as unknown as ResourceReservationRequest), now: now() }))
+        case 'cas/reserve': {
+          const reserveAtRevision = (coordinator as Partial<CasResourceCoordinator>).reserveAtRevision
+          if (reserveAtRevision === undefined) throw new GameAgentError('Coordinator does not support compare-and-swap reservations', 'RESOURCE_CAS_UNSUPPORTED')
+          const request = asObject(body['request']) as unknown as ResourceReservationRequest
+          const expectedRevision = body['expectedRevision']
+          if (!isRevision(expectedRevision)) throw new GameAgentError('Resource coordinator revision is invalid', 'RESOURCE_HTTP_INVALID_REQUEST')
+          return json(200, await reserveAtRevision.call(coordinator, { ...request, now: now() }, expectedRevision))
+        }
         case 'owner/acquire': {
           const acquire = (coordinator as Partial<FencedResourceCoordinator>).acquireOwner
           if (acquire === undefined) throw new GameAgentError('Coordinator does not support owner fencing', 'RESOURCE_OWNER_UNSUPPORTED')

@@ -46,7 +46,9 @@ await saveFleetDocument('fleet.json', fleet.document)
 
 调用 `fleet.control(agentId)` 为[应用宿主](../../boot/app/README.zh.md)解析当前授权。选定的行为树在档案规定的活跃时段内运行。档案或灰度策略发生变化时，同一集群实例内的旧授权立即失效。宿主在启动或停止完成后确认本次变更。只有 `beginTakeover` 记录的运维人员能成功调用 `endTakeover`。部署方负责传入经过认证的运维人员身份。`beginTakeover` 返回租约标识和到期时间，外部控制器可将其传给 `renewTakeover` 或 `endTakeover`，用于隔离旧交接。
 
-`FileResourceCoordinator` 接受不透明的资源容量，并串行化多个本地进程的预留。未续租的占用会过期，旧 owner epoch 与隔离令牌会被拒绝，成功成本会提交，失败或拒绝的成本会释放。`HttpResourceCoordinator` 使用服务端权威时钟，通过同一契约执行单请求变更。跨主机交接必须显式转移 held reservation，再由新宿主结算。运行时检查点会持久化未决预留身份以及待执行的 commit 或 release 决策，对账会先尝试 recover，再尝试 transfer，确认完成前不会放行新的资源消耗动作。HTTP 边界需要部署方认证，游戏服务还必须在接收命令前比较可选的 dispatch fence 与当前 owner。
+`FileTakeoverCommandStore.save` 会在文件锁内按 `intentId` 对记录执行 upsert。不同宿主的独立快照会保留彼此的 intent，已经进入终态的命令也不会被较旧的非终态快照回退。该存储仍是本地文件实现，主机不共享可信文件系统时需要接入共享持久化服务。
+
+`FileResourceCoordinator` 接受不透明的资源容量，并串行化多个本地进程的预留。未续租的占用会过期，旧 owner epoch 与隔离令牌会被拒绝，成功成本会提交，失败或拒绝的成本会释放。`CasResourceCoordinator` 增加持久化 revision 读取和预留准入 compare-and-swap，`HttpResourceCoordinator` 通过服务端权威时钟暴露这项扩展。跨主机交接必须显式转移 held reservation，再由新宿主结算。运行时检查点会持久化未决预留身份以及待执行的 commit 或 release 决策，对账会先尝试 recover，再尝试 transfer，确认完成前不会放行新的资源消耗动作。HTTP 边界需要部署方认证，游戏服务还必须在接收命令前比较可选的 dispatch fence 与当前 owner。
 
 若传入 `loadFleetDocument` 的文件不存在，会返回 `emptyFleet()`；若文件存在但 `format` 字段不是 `'game-agent.fleet/v1'`，则抛出 `GameAgentError('INVALID_FLEET_FILE')`。所有变更命令都会先校验生命周期流转与模板版本，并在修改状态前抛出 `INVALID_COUNT`、`UNKNOWN_TEMPLATE`、`UNKNOWN_AGENT`、`INVALID_LIFECYCLE`、`INVALID_LIMIT`、`INVALID_TREE`、`VERSION_EXISTS` 或 `INVALID_ROLLOUT`。
 
@@ -105,7 +107,7 @@ await saveFleetDocument('fleet.json', fleet.document)
 当前限制主要集中在并发控制、变更传播边界与凭证隔离方面。
 
 - CLI 会串行执行本机的修改操作。直接调用 `storage.ts` 时需自行协调并发写入。
-- `FileResourceCoordinator` 只在同一主机 PID 命名空间内协调写者。`HttpResourceCoordinator` 提供共享服务客户端与处理器，但部署认证、服务可用性与游戏侧 dispatch fence 校验仍由外层负责。
+- `FileResourceCoordinator` 使用本地文件锁，因此要求参与方位于同一可信文件系统和 PID 命名空间。跨主机部署应使用 `HttpResourceCoordinator` 或其他共享实现。需要对旧快照做失败即停的准入判断时，调用 `reserveAtRevision`。部署认证、服务可用性与游戏侧 dispatch fence 校验仍由外层负责。
 - **审计数组持续增长**：每次变更都会直接向单个 JSON 文档内的 `FleetDocument.audit` 追加条目，未内置压缩（compaction）、轮转或裁剪机制。
 - 启用 CLI 监控后，用 [`game-agent fleet status`](../../../docs/subsystems/fleet.zh.md) 确认本机控制权交接。最近一条相关审计记录的位置决定授权修订号，因此需保留完整的审计历史。`AgentProfile.account` 保存不透明的账号引用。
 - **灰度发布仅向上兼容版本**：`effectiveTreeVersion` 仅在 `policy.targetVersion > agent.tree.version` 时升级版本；若需回滚，必须更新已固定版本的档案或重新发布更高版本号的模板。

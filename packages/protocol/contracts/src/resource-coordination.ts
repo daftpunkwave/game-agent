@@ -86,6 +86,12 @@ export interface ResourceCoordinator {
   inspect(now?: number): Promise<readonly ResourceAvailability[]>
 }
 
+/** Optional compare-and-swap extension for coordinators shared by multiple hosts. */
+export interface CasResourceCoordinator extends ResourceCoordinator {
+  readRevision(): Promise<number>
+  reserveAtRevision(request: ResourceReservationRequest, expectedRevision: number): Promise<ResourceReserveResult>
+}
+
 /** Optional owner-fencing extension for coordinators shared by multiple hosts. */
 export interface FencedResourceCoordinator extends ResourceCoordinator {
   acquireOwner(owner: ResourceOwner, now: number, leaseMs?: number): Promise<ResourceOwnerLease>

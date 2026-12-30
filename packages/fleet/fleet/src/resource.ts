@@ -6,7 +6,7 @@
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 import { withFileLock, writeFileAtomic } from '@game-agent/atomic-write'
-import type { FencedResourceCoordinator, ResourceAvailability, ResourceCost, ResourceOwner, ResourceOwnerLease, ResourceReservation, ResourceReservationRequest, ResourceReserveResult } from '@game-agent/contracts'
+import type { CasResourceCoordinator, FencedResourceCoordinator, ResourceAvailability, ResourceCost, ResourceOwner, ResourceOwnerLease, ResourceReservation, ResourceReservationRequest, ResourceReserveResult } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 import type { Clock, IdSource } from '@game-agent/ports'
 import { systemIds } from '@game-agent/ports'
@@ -30,11 +30,13 @@ export interface ResourceCoordinatorDocument {
   owners: Record<string, ResourceOwnerLease>
   ownerEpochs: Record<string, number>
   nextFencingToken: number
+  /** Monotonic document revision used by the optional admission CAS extension. */
+  revision: number
 }
 
 /** Create an empty durable resource document. */
 export function emptyResourceCoordinator(capacities: Readonly<Record<string, number>> = {}): ResourceCoordinatorDocument {
-  return { format: RESOURCE_COORDINATOR_FORMAT, capacities: { ...capacities }, claims: [], owners: {}, ownerEpochs: {}, nextFencingToken: 1 }
+  return { format: RESOURCE_COORDINATOR_FORMAT, capacities: { ...capacities }, claims: [], owners: {}, ownerEpochs: {}, nextFencingToken: 1, revision: 0 }
 }
 
 function invalid(path: string): GameAgentError {
@@ -103,6 +105,8 @@ function validateDocument(value: unknown): ResourceCoordinatorDocument {
         !Number.isSafeInteger(owner.fencingToken) || owner.fencingToken < 1 || !Number.isFinite(owner.leaseUntil)) throw invalid('resource owner')
   }
   for (const [agentId, epoch] of Object.entries(ownerEpochs)) if (!agentId.trim() || !Number.isSafeInteger(epoch) || epoch < 0) throw invalid('resource owner epoch')
+  const revision = document.revision ?? 0
+  if (!Number.isSafeInteger(revision) || revision < 0) throw invalid('resource revision')
   for (const claim of document.claims) {
     if (!claim || typeof claim !== 'object' || !['held', 'committed', 'released', 'expired'].includes(claim.state) ||
         typeof claim.reservationId !== 'string' || typeof claim.agentId !== 'string' || typeof claim.intentId !== 'string' ||
@@ -111,7 +115,7 @@ function validateDocument(value: unknown): ResourceCoordinatorDocument {
         (claim.owner !== undefined && (!claim.owner || typeof claim.owner.ownerId !== 'string' || !claim.owner.ownerId.trim() || claim.owner.agentId !== claim.agentId ||
           !Number.isSafeInteger(claim.owner.epoch) || claim.owner.epoch < 0 || !Number.isSafeInteger(claim.owner.fencingToken) || claim.owner.fencingToken < 1 || !Number.isFinite(claim.owner.leaseUntil)))) throw invalid('resource claim')
   }
-  return { ...structuredClone(document), owners: structuredClone(owners), ownerEpochs: structuredClone(ownerEpochs), nextFencingToken } as ResourceCoordinatorDocument
+  return { ...structuredClone(document), owners: structuredClone(owners), ownerEpochs: structuredClone(ownerEpochs), nextFencingToken, revision } as ResourceCoordinatorDocument
 }
 
 /** Load a resource document, creating an empty document when the path is absent. */
@@ -145,7 +149,7 @@ export interface FileResourceCoordinatorOptions {
 }
 
 /** Cross-process resource coordinator backed by one atomically replaced JSON document. */
-export class FileResourceCoordinator implements FencedResourceCoordinator {
+export class FileResourceCoordinator implements FencedResourceCoordinator, CasResourceCoordinator {
   private readonly leaseMs: number
   private readonly waitMs: number
   private readonly ids: IdSource
@@ -247,11 +251,25 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
     })
   }
 
+  async readRevision(): Promise<number> {
+    return this.transact(document => document.revision, false)
+  }
+
+  async reserveAtRevision(request: ResourceReservationRequest, expectedRevision: number): Promise<ResourceReserveResult> {
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) return { granted: false, reason: 'invalid' }
+    return this.reserveInternal(request, expectedRevision)
+  }
+
   async reserve(request: ResourceReservationRequest): Promise<ResourceReserveResult> {
+    return this.reserveInternal(request)
+  }
+
+  private async reserveInternal(request: ResourceReservationRequest, expectedRevision?: number): Promise<ResourceReserveResult> {
     const costs = normalizeCosts(request.costs)
     const leaseMs = request.leaseMs ?? this.leaseMs
     if (!costs || typeof request.agentId !== 'string' || !request.agentId.trim() || typeof request.intentId !== 'string' || !request.intentId.trim() || !Number.isFinite(request.now) || !Number.isFinite(leaseMs) || leaseMs <= 0) return { granted: false, reason: 'invalid' }
     return this.transact(document => {
+      if (expectedRevision !== undefined && document.revision !== expectedRevision) throw new GameAgentError('Resource coordinator revision is stale', 'RESOURCE_CAS_CONFLICT')
       for (const claim of document.claims) if (claim.state === 'held' && claim.leaseUntil <= request.now) claim.state = 'expired'
       let currentOwner = document.owners[request.agentId]
       if (currentOwner !== undefined && currentOwner.leaseUntil <= request.now) {
@@ -351,7 +369,7 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
 
   async inspect(now = this.clock.now()): Promise<readonly ResourceAvailability[]> {
     if (!Number.isFinite(now)) throw new GameAgentError('Invalid resource time', 'INVALID_RESOURCE_TIME')
-    const document = await this.transact(current => structuredClone(current))
+    const document = await this.transact(current => structuredClone(current), false)
     const rows: ResourceAvailability[] = []
     for (const [resource, capacity] of Object.entries(document.capacities).sort(([left], [right]) => left.localeCompare(right))) {
       const reserved = document.claims.filter(claim => claim.state === 'committed' || (claim.state === 'held' && claim.leaseUntil > now)).reduce((sum, claim) => sum + (claim.costs.find(item => item.resource === resource)?.amount ?? 0), 0)
@@ -388,7 +406,11 @@ export class FileResourceCoordinator implements FencedResourceCoordinator {
         }
       }
       const result = operation(document)
-      if (write) await saveResourceCoordinator(this.path, document)
+      if (write) {
+        if (document.revision >= Number.MAX_SAFE_INTEGER) throw new GameAgentError('Resource coordinator revision is exhausted', 'RESOURCE_CAS_CONFLICT')
+        document.revision += 1
+        await saveResourceCoordinator(this.path, document)
+      }
       return result
     }, { waitMs: this.waitMs })
   }

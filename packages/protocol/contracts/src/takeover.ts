@@ -31,5 +31,6 @@ export interface TakeoverCommandRecord {
 /** Durable store used by the host to recover external commands after a process fault. */
 export interface TakeoverCommandStore {
   load(agentId: string): Promise<readonly TakeoverCommandRecord[]>
+  /** Persist a host snapshot without regressing terminal records from another host. */
   save(agentId: string, records: readonly TakeoverCommandRecord[]): Promise<void>
 }

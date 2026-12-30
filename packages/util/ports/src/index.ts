@@ -20,6 +20,11 @@ export interface IdSource {
   next(prefix: string): string
 }
 
+/** Source of strictly increasing process generations for fencing hints. */
+export interface MonotonicGenerationSource {
+  next(scope: string): number | Promise<number>
+}
+
 /** Clock backed by `Date.now()`. */
 export const systemClock: Clock = { now: () => Date.now() }
 
@@ -28,6 +33,28 @@ export const systemRng: Rng = { next: () => Math.random() }
 
 /** Identifier source backed by random UUIDs. */
 export const systemIds: IdSource = { next: (prefix) => `${prefix}_${randomUUID()}` }
+
+/** Monotonic generation source that remains ordered when the wall clock moves backward. */
+export class ProcessGenerationSource implements MonotonicGenerationSource {
+  private readonly latest = new Map<string, number>()
+
+  constructor(private readonly wallClock: () => number = Date.now) {}
+
+  next(scope: string): number {
+    if (!scope.trim()) throw new RangeError('generation scope must be non-empty')
+    const wall = this.wallClock()
+    if (!Number.isFinite(wall)) throw new RangeError('generation clock must be finite')
+    const candidate = Math.max(0, Math.floor(wall)) * 1_000
+    const previous = this.latest.get(scope) ?? -1
+    if (previous >= Number.MAX_SAFE_INTEGER) throw new RangeError('generation source exhausted')
+    const generation = Math.max(candidate, previous + 1)
+    this.latest.set(scope, generation)
+    return generation
+  }
+}
+
+/** Default process-local generation source used when a deployment supplies no external source. */
+export const systemGenerationSource: MonotonicGenerationSource = new ProcessGenerationSource()
 
 /** Clock that only moves when told to; used by tests and accelerated simulations. */
 export class ManualClock implements Clock {

@@ -50,6 +50,7 @@ ctx.plugin(GameAgentHost, {
 | `heartbeatMs` | `number` | `60000` | Maximum delay between scheduled ticks when an agent sets no earlier `wakeAt` |
 | `initialBackoffMs` | `number` | `1000` | Initial retry delay after `step()` rejects |
 | `maxBackoffMs` | `number` | `300000` | Exponential backoff cap across consecutive step failures |
+| `processGeneration` | `MonotonicGenerationSource` | process-local source | Generation source used for owner-fenced resource acquisition when a stable `ownerId` is reused |
 
 ### Public API
 
@@ -121,7 +122,7 @@ This package introduces no prompt text or model schema entries, so it has no eff
 
 `GameAgentHost` focuses on single-process agent lifecycle coordination and leaves cluster-wide sharding or persistence to outer orchestrators.
 
-- The host coordinates one process. Managed runtimes share an in-memory checkpoint store by default. Supply a durable `checkpoint` for process restarts. The deployment must coordinate account ownership across hosts and propagate new file revisions to each owner. The takeover transport and command store must be independently reachable by the operator path.
+- The host coordinates one process. Managed runtimes share an in-memory checkpoint store by default. Supply a durable `checkpoint` for process restarts. The default `processGeneration` is monotonic within one process. Deployments that need a durable cross-host generation should inject a source backed by their coordination service. The deployment must coordinate account ownership across hosts and propagate new file revisions to each owner. The takeover transport and command store must be independently reachable by the operator path.
 - A dispatch fence is carried to the game transport, while the game service must enforce the owner epoch and fencing token with its own compare-and-set state.
 - During fault backoff after a failed `step()`, pending `rerun` wake signals do not immediately trigger another step until the active backoff timer fires and succeeds.
 - The application owns the Agent registry. After a spawn, `ctx.gameAgents.get(id)?.agent` and `ctx.agents.get(id)` return the same object. Plugin disposal awaits `stopAll()`.

@@ -14,10 +14,10 @@
 
 ## 运维操作（`fleet.ts` 与 `storage.ts`）
 
-- **原子文件持久化**：`loadFleetDocument` 拒绝不匹配的格式（`INVALID_FLEET_FILE`），`saveFleetDocument` 通过 `@game-agent/atomic-write` 以 `0o600` 文件权限与 `0o700` 目录权限原子落盘。
+- **原子文件持久化**：`loadFleetDocument` 拒绝不匹配的格式（`INVALID_FLEET_FILE`），`saveFleetDocument` 通过 `@game-agent/atomic-write` 以 `0o600` 文件权限与 `0o700` 目录权限原子落盘。`FileTakeoverCommandStore.save` 会在文件锁内按 `intentId` upsert 命令记录，保留不同宿主的独立快照和已进入终态的命令。
 - **全量审计记录**：所有变更方法（`create`、`release`、`pause`、`resume`、`beginTakeover`、`endTakeover`、`adjustSpending`、`publishTemplate`、`setRollout`）均会按注入 `Clock` 记录操作者（operator）审计条目。
 - CLI 在读取、修改、保存期间持有本地写锁。直接使用存储 API 的调用方需自行串行化写入。
-- `FileResourceCoordinator` 为不透明动作成本提供通用跨进程预留存储，使用 owner epoch、隔离令牌、续租、确认成功后提交和失败后释放。`HttpResourceCoordinator` 使用服务端权威时钟暴露相同契约。新 owner 必须显式转移旧 owner 的 held reservation 后才能结算。游戏服务仍负责执行可选 dispatch fence 的校验。
+- `FileResourceCoordinator` 为不透明动作成本提供通用的同一文件系统预留存储，使用 owner epoch、隔离令牌、续租、确认成功后提交、失败后释放，并为 `CasResourceCoordinator.reserveAtRevision` 持久化 revision。`HttpResourceCoordinator` 使用服务端权威时钟暴露 owner fence 与 revision CAS。新 owner 必须显式转移旧 owner 的 held reservation 后才能结算。游戏服务仍负责执行可选 dispatch fence 的校验。
 
 ## 确认本机控制权交接
 
