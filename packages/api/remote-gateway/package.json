@@ -50,7 +50,7 @@
     "@game-agent/timeout": "workspace:*",
     "@game-agent/typert-protocol": "workspace:*",
     "@game-agent/util-crypto": "workspace:*",
-    "ws": "^8.21.3"
+    "ws": "^8.23.4"
   },
   "peerDependencies": {
     "@game-agent/kernel": "workspace:*"

@@ -7,7 +7,7 @@
  * writers of one file through a `wx`-created `<file>.lock` sibling, so a
  * read-modify-write cycle can never resurrect a state another writer just
  * replaced; readers stay lock-free because the rename commit is atomic. A lock
- * whose recorded holder process no longer exists is taken over.
+ * whose recorded local holder process no longer exists is taken over.
  * @module @game-agent/atomic-write
  */
 
@@ -139,10 +139,25 @@ async function readLockRecord(lockPath: string): Promise<string | undefined> {
   }
 }
 
+/** Read a lock record while preserving permission and I/O failures for operators. */
+async function readLockRecordStrict(lockPath: string): Promise<string | undefined> {
+  try {
+    return await readFile(lockPath, 'utf8')
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return undefined
+    throw error
+  }
+}
+
+function lockFingerprint(record: string): string {
+  return createHash('sha256').update(record).digest('hex')
+}
+
 /**
  * Remove the lock when its recorded holder exited. Contenders that read the
- * same record serialize on a claim file named after it. Under the claim, the
- * claimant re-reads the lock and probes its PID again, and removes it only
+ * same record serialize on a claim file named after it and a cleanup mutex
+ * shared with operator cleanup and normal release. Under those boundaries,
+ * the claimant re-reads the lock and probes its PID again, and removes it only
  * when it still holds that record and that PID is still gone: the record's
  * holder can no longer release it, and no other contender can remove it
  * without the claim, so a removal never deletes a lock another contender
@@ -162,15 +177,23 @@ async function takeOverExitedLock(lockPath: string): Promise<boolean> {
     throw error
   }
   try {
-    if (await readLockRecord(lockPath) !== record || !holderExited(record)) return false
+    const cleanupMutexFilename = `${lockPath}.cleanup`
     try {
-      await rm(lockPath, { force: true })
+      return await withFileLock(cleanupMutexFilename, async () => {
+        if (await readLockRecord(lockPath) !== record || !holderExited(record)) return false
+        try {
+          await rm(lockPath, { force: true })
+        } catch (error) {
+          // Windows can refuse the removal while other software briefly holds the file; the next attempt retries.
+          void error
+          return false
+        }
+        return true
+      }, { waitMs: 0, crossHost: true })
     } catch (error) {
-      // Windows can refuse the removal while other software briefly holds the file; the next attempt retries.
-      void error
-      return false
+      if (error instanceof FileLockError) return false
+      throw error
     }
-    return true
   } finally {
     await rm(claim, { force: true }).catch((error: unknown) => {
       // A claim left behind names a record that is no longer the lock, so it blocks no later takeover.
@@ -237,6 +260,72 @@ export class FileLockError extends GameAgentError {
   }
 }
 
+/** A lock snapshot returned to an operator before explicit cleanup. */
+export interface FileLockInspection {
+  readonly lockPath: string
+  readonly cleanupLockPath: string
+  readonly record?: string
+  readonly fingerprint?: string
+}
+
+/** Result of an explicit operator cleanup attempt. */
+export interface FileLockCleanupResult {
+  readonly status: 'removed' | 'unchanged' | 'contended'
+  readonly lockPath: string
+  readonly expectedFingerprint: string
+  readonly observedFingerprint?: string
+}
+
+/** Inspect a writer lock without changing it. */
+export async function inspectFileLock(filename: string): Promise<FileLockInspection> {
+  const lockPath = `${filename}.lock`
+  const record = await readLockRecordStrict(lockPath)
+  return {
+    lockPath,
+    cleanupLockPath: `${lockPath}.cleanup.lock`,
+    ...(record === undefined ? {} : { record, fingerprint: lockFingerprint(record) }),
+  }
+}
+
+/**
+ * Explicitly remove one known lock record after an operator has established
+ * that the holder is no longer active. The expected record is compared again
+ * while a separate shared-filesystem cleanup mutex is held. No PID, mtime, or
+ * TTL inference is performed. A cleanup mutex already held by another
+ * operator returns `contended` and leaves the target lock untouched.
+ */
+export async function clearFileLock(filename: string, expectedRecord: string): Promise<FileLockCleanupResult> {
+  if (!expectedRecord || !expectedRecord.endsWith('\n')) throw new GameAgentError('Expected file lock record is invalid', 'INVALID_FILE_LOCK_RECORD')
+  const lockPath = `${filename}.lock`
+  const cleanupMutexFilename = `${lockPath}.cleanup`
+  const cleanupLockPath = `${cleanupMutexFilename}.lock`
+  const expectedFingerprint = lockFingerprint(expectedRecord)
+  try {
+    return await withFileLock(cleanupMutexFilename, async () => {
+      const current = await readLockRecordStrict(lockPath)
+      if (current === undefined || current !== expectedRecord) {
+        return {
+          status: 'unchanged',
+          lockPath,
+          expectedFingerprint,
+          ...(current === undefined ? {} : { observedFingerprint: lockFingerprint(current) }),
+        }
+      }
+      try {
+        await rm(lockPath, { force: true })
+      } catch (error) {
+        throw new GameAgentError('Could not remove the requested file lock', 'FILE_LOCK_CLEANUP_FAILED', { cause: error })
+      }
+      return { status: 'removed', lockPath, expectedFingerprint, observedFingerprint: expectedFingerprint }
+    }, { waitMs: 0, crossHost: true })
+  } catch (error) {
+    if (error instanceof FileLockError && error.lockPath === cleanupLockPath) {
+      return { status: 'contended', lockPath, expectedFingerprint }
+    }
+    throw error
+  }
+}
+
 /**
  * Hold the cross-process writer lock for `filename` around one operation. The
  * lock is a `wx`-created sibling (`<filename>.lock`); paired with the
@@ -245,7 +334,8 @@ export class FileLockError extends GameAgentError {
  * contention only when a fresh `lstat` confirms the lock path exists, covering
  * Windows exclusive-create behavior. Windows retries one unconfirmed EPERM
  * because the holder can release before the probe; a repeated unconfirmed
- * permission error is rethrown. The lock records its holder's PID. A contender
+ * permission error is rethrown. The lock records its holder's PID and random
+ * token. A contender
  * removes the lock and retries at once when no process with that PID exists
  * (`ESRCH`); any other lock, including one whose holder exists under another
  * user (`EPERM`) or whose record is incomplete, is waited for. Contention backs
@@ -269,12 +359,13 @@ export async function withFileLock<T>(
   options?: FileLockOptions,
 ): Promise<T> {
   const lockPath = `${filename}.lock`
-  await acquireLock(lockPath, `${process.pid}\n`, options)
+  const record = `${process.pid} ${randomBytes(16).toString('hex')}\n`
+  await acquireLock(lockPath, record, options)
   try {
     options?.signal?.throwIfAborted()
     return await operation()
   } finally {
-    await rm(lockPath, { force: true })
+    await releaseFileLock(filename, record)
   }
 }
 
@@ -301,6 +392,20 @@ async function acquireLock(lockPath: string, record: string, options?: FileLockO
     }
     await wait(delay, undefined, { signal: options?.signal })
     delay = Math.min(delay * 2, LOCK_RETRY_MAX_MS)
+  }
+}
+
+/** Release a lock only while holding a mutex that serializes operator cleanup. */
+async function releaseFileLock(filename: string, record: string): Promise<void> {
+  const lockPath = `${filename}.lock`
+  const cleanupMutexFilename = `${lockPath}.cleanup`
+  const cleanupLockPath = `${cleanupMutexFilename}.lock`
+  const cleanupRecord = `${process.pid} ${randomBytes(16).toString('hex')}\n`
+  await acquireLock(cleanupLockPath, cleanupRecord, { waitMs: DEFAULT_LOCK_WAIT_MS, crossHost: true })
+  try {
+    if (await readLockRecordStrict(lockPath) === record) await rm(lockPath, { force: true })
+  } finally {
+    if (await readLockRecordStrict(cleanupLockPath) === cleanupRecord) await rm(cleanupLockPath, { force: true })
   }
 }
 

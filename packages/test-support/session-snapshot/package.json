@@ -23,7 +23,7 @@
     "@game-agent/llm-replay": "workspace:*",
     "@game-agent/loader-smoke": "workspace:*",
     "@game-agent/session-format": "workspace:*",
-    "js-yaml": "^4.3.2",
+    "js-yaml": "^4.3.3",
     "vitest": "^4.1.11"
   },
   "peerDependencies": {

@@ -74,5 +74,11 @@ describe('FileTakeoverCommandStore', () => {
 
     await expect(store.save('agent-a', [record('intent-a')])).rejects.toBeInstanceOf(FileLockError)
     await expect(readFile(`${path}.lock`, 'utf8')).resolves.toBe('2000000000\n')
+    const inspection = await store.inspectLock()
+    expect(inspection.record).toBe('2000000000\n')
+    await expect(store.clearLock('1999999999\n')).resolves.toMatchObject({ status: 'unchanged' })
+    await expect(store.clearLock(inspection.record!)).resolves.toMatchObject({ status: 'removed' })
+    await expect(store.save('agent-a', [record('intent-a')])).resolves.toBeUndefined()
+    await expect(store.load('agent-a')).resolves.toEqual([expect.objectContaining({ intent: expect.objectContaining({ intentId: 'intent-a' }) })])
   })
 })
