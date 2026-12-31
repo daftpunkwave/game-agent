@@ -1,11 +1,11 @@
 /**
  * Responsibilities: Persist external takeover command records for recovery across host restarts.
  * Contracts: Records are atomically upserted by intent identity under one file lock and retain the lease identity and original intent.
- * Constraints: The store does not send commands, authenticate operators, or interpret game actions. It is local persistence and needs a shared durable store for multi-host deployments.
+ * Constraints: The store does not send commands, authenticate operators, or interpret game actions. Shared filesystems must provide atomic exclusive create, and remote lock cleanup requires explicit operator proof.
  */
 import { mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { withFileLock, writeFileAtomic } from '@game-agent/atomic-write'
+import { clearFileLock, inspectFileLock, withFileLock, writeFileAtomic, type FileLockCleanupResult, type FileLockInspection } from '@game-agent/atomic-write'
 import { TAKEOVER_COMMAND_FORMAT, type TakeoverCommandRecord, type TakeoverCommandStore } from '@game-agent/contracts'
 import { GameAgentError } from '@game-agent/error'
 
@@ -98,6 +98,16 @@ export async function saveTakeoverCommandDocument(path: string, document: Takeov
 export class FileTakeoverCommandStore implements TakeoverCommandStore {
   constructor(private readonly path: string, private readonly waitMs = 2_000) {
     if (!Number.isFinite(waitMs) || waitMs < 0) throw new RangeError('waitMs must be non-negative')
+  }
+
+  /** Inspect the command journal lock for an operator or recovery service. */
+  async inspectLock(): Promise<FileLockInspection> {
+    return inspectFileLock(this.path)
+  }
+
+  /** Remove exactly the lock record previously inspected by an operator. */
+  async clearLock(expectedRecord: string): Promise<FileLockCleanupResult> {
+    return clearFileLock(this.path, expectedRecord)
   }
 
   async load(agentId: string): Promise<readonly TakeoverCommandRecord[]> {

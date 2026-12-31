@@ -9,8 +9,8 @@
   en: 686b5b01f88ad5ba
   zh: 686b5b01f88ad5ba
 /game-agent-atomic-write/summary:
-  en: 652779ab32df0229
-  zh: 86a30dfe1d899e59
+  en: 56735b415d66aa82
+  zh: ae34253ba8fe6dee
 /game-agent-atomic-write/table-of-contents:
   en: d152484eb41ac6b4
   zh: f14f34fce35a8d90
@@ -21,14 +21,14 @@
   en: b0358c91fccb4298
   zh: b73175006a253ffd
 /game-agent-atomic-write/use-this-package/entry-point:
-  en: 2524b762fe195746
-  zh: 476b6be48b01eee1
+  en: e0bb012515c49c2e
+  zh: f474cab3841cbbd1
 /game-agent-atomic-write/understand-the-implementation:
   en: 744de51c1884cecf
   zh: 8d648823ae7e7351
 /game-agent-atomic-write/understand-the-implementation/design-concept:
-  en: 8a3d4c90fd1509cf
-  zh: d4cb4d2c1fefaa66
+  en: b48677b5dc62e48c
+  zh: 575542352ab54cf5
 /game-agent-atomic-write/understand-the-implementation/source-map:
   en: fa1fcea12233d4a5
   zh: 03261eff874ee408
@@ -42,8 +42,8 @@
   en: c9e93cbd3b36f68e
   zh: 202acfa085389cb8
 /game-agent-atomic-write/known-limitations-and-deferred-work:
-  en: a2f9116fdc8a0ad1
-  zh: f56a54231e2be2b4
+  en: 1c380cf92b0ebe27
+  zh: 01c07816a5a51d3d
 /game-agent-atomic-write/known-limitations-and-deferred-work/dev-note:
   en: e67f633dc6fe7773
   zh: 19552bf86462c38f

@@ -48,6 +48,8 @@ await saveFleetDocument('fleet.json', fleet.document)
 
 `FileTakeoverCommandStore.save` 会在文件锁内按 `intentId` 对记录执行 upsert。不同宿主的独立快照会保留彼此的 intent，已经进入终态的命令也不会被较旧的非终态快照回退。文件位于共享路径时，存储使用锁的 `crossHost` 模式，不会根据其他 PID 命名空间中的 PID 删除锁。远端持有者崩溃后可能在 `FILE_LOCK_TIMEOUT` 之前阻塞写入，需要运维人员或恢复服务清理锁。主机不共享可信文件系统时仍需要接入共享持久化服务。
 
+运维方可以调用 `inspectLock()` 获取当前锁记录和 fingerprint。确认记录中的持有者已经停止后，把该记录传给 `clearLock(record)`，由精确记录清理协议处理，并返回 `removed`、`unchanged` 或 `contended`。它不会根据 PID、mtime 或 TTL 推断失效。
+
 `FileResourceCoordinator` 接受不透明的资源容量，并串行化多个本地进程的预留。未续租的占用会过期，旧 owner epoch 与隔离令牌会被拒绝，成功成本会提交，失败或拒绝的成本会释放。`CasResourceCoordinator` 增加持久化 revision 读取和预留准入 compare-and-swap，`HttpResourceCoordinator` 通过服务端权威时钟暴露这项扩展。跨主机交接必须显式转移 held reservation，再由新宿主结算。运行时检查点会持久化未决预留身份以及待执行的 commit 或 release 决策，对账会先尝试 recover，再尝试 transfer，确认完成前不会放行新的资源消耗动作。HTTP 边界需要部署方认证，游戏服务还必须在接收命令前比较可选的 dispatch fence 与当前 owner。
 
 若传入 `loadFleetDocument` 的文件不存在，会返回 `emptyFleet()`；若文件存在但 `format` 字段不是 `'game-agent.fleet/v1'`，则抛出 `GameAgentError('INVALID_FLEET_FILE')`。所有变更命令都会先校验生命周期流转与模板版本，并在修改状态前抛出 `INVALID_COUNT`、`UNKNOWN_TEMPLATE`、`UNKNOWN_AGENT`、`INVALID_LIFECYCLE`、`INVALID_LIMIT`、`INVALID_TREE`、`VERSION_EXISTS` 或 `INVALID_ROLLOUT`。

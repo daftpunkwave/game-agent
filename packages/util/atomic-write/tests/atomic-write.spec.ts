@@ -5,13 +5,14 @@ import { lstat, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FileLockError, holdsFileLease, withFileLease, withFileLock, writeFileAtomic } from '../src/index.ts'
+import { clearFileLock, FileLockError, holdsFileLease, inspectFileLock, withFileLease, withFileLock, writeFileAtomic } from '../src/index.ts'
 
 const state = vi.hoisted(() => ({
   afterClaim: undefined as ((claim: string) => Promise<void>) | undefined,
   claimFailure: undefined as string | undefined,
   claimRemovalFails: false,
   lockRemovalFails: false,
+  afterLockRemoval: undefined as ((lockPath: string) => Promise<void>) | undefined,
   lockPermissionFailures: 0,
   releaseLockBeforeProbe: false,
   renameAttempts: 0,
@@ -35,10 +36,14 @@ vi.mock('node:fs/promises', async (importOriginal) => {
       if (state.claimRemovalFails && String(args[0]).includes('.lock.takeover-')) {
         throw Object.assign(new Error('EBUSY: injected claim removal failure'), { code: 'EBUSY' })
       }
-      if (state.lockRemovalFails && String(args[0]).endsWith('.lock')) {
+      if (state.lockRemovalFails && String(args[0]).endsWith('.lock') && !String(args[0]).endsWith('.lock.cleanup.lock')) {
         throw Object.assign(new Error('EBUSY: injected lock removal failure'), { code: 'EBUSY' })
       }
-      return actual.rm(...args)
+      const result = await actual.rm(...args)
+      if (state.afterLockRemoval !== undefined && String(args[0]).endsWith('.lock') && !String(args[0]).endsWith('.lock.cleanup.lock')) {
+        await state.afterLockRemoval(String(args[0]))
+      }
+      return result
     }),
     writeFile: (async (path: unknown, ...rest: never[]) => {
       if (String(path).includes('.lock.takeover-')) {
@@ -68,6 +73,7 @@ afterEach(async () => {
   state.claimFailure = undefined
   state.claimRemovalFails = false
   state.lockRemovalFails = false
+  state.afterLockRemoval = undefined
   state.lockPermissionFailures = 0
   state.releaseLockBeforeProbe = false
   state.renameAttempts = 0
@@ -107,6 +113,10 @@ function probeExited(pids: readonly number[] = [EXITED_PID], responses = Infinit
 /** The lock record a holder writes. */
 function record(pid: number): string {
   return `${String(pid)}\n`
+}
+
+function runtimeRecordPattern(pid = process.pid): RegExp {
+  return new RegExp(`^${pid} [0-9a-f]{32}\\n$`)
 }
 
 /** Resolve once the lockfile exists, so contention is measured against a held lock. */
@@ -149,12 +159,17 @@ describe('writeFileAtomic', () => {
     if (process.platform !== 'win32') expect((await stat(target)).mode & 0o777).toBe(0o600)
   })
 
-  it('replaces a symlinked target itself without writing through to the referent', async () => {
+  it('replaces a symlinked target itself without writing through to the referent', async ({ skip }) => {
     const dir = await scratch()
     const victim = join(dir, 'victim')
     await writeFile(victim, 'victim-content')
     const target = join(dir, 'doc.yaml')
-    await symlink(victim, target)
+    try {
+      await symlink(victim, target)
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'EPERM') return skip()
+      throw error
+    }
     await writeFileAtomic(target, 'replaced', { mode: 0o600 })
     expect((await lstat(target)).isSymbolicLink()).toBe(false)
     expect(await readFile(target, 'utf8')).toBe('replaced')
@@ -268,7 +283,7 @@ describe('withFileLock', () => {
       controller.abort()
       await rejected
       expect(operation).not.toHaveBeenCalled()
-      expect(await readFile(`${target}.lock`, 'utf8')).toBe(record(process.pid))
+      expect(await readFile(`${target}.lock`, 'utf8')).toMatch(runtimeRecordPattern())
       await expect(withFileLock(target, operation, { signal: controller.signal })).rejects.toThrow()
     } finally { release.resolve(); await holder }
     await expect(stat(`${target}.lock`)).rejects.toMatchObject({ code: 'ENOENT' })
@@ -334,7 +349,7 @@ describe('withFileLock', () => {
     await writeFile(`${target}.lock`, record(EXITED_PID))
 
     await expect(withFileLock(target, async () => await readFile(`${target}.lock`, 'utf8'), { waitMs: 0 }))
-      .resolves.toBe(record(process.pid))
+      .resolves.toMatch(runtimeRecordPattern())
     expect(await readdir(dir)).toEqual([])
   })
 
@@ -495,6 +510,39 @@ describe('withFileLock', () => {
     expect(await readdir(dir)).toEqual(['document.lock'])
   })
 
+  it('does not let local takeover delete a successor after operator cleanup', async () => {
+    probeExited()
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const held = record(EXITED_PID)
+    await writeFile(`${target}.lock`, held)
+    const successorRelease = Promise.withResolvers<void>()
+    let successor: Promise<void> | undefined
+    let active = 0
+    let overlapped = false
+    state.afterClaim = async () => {
+      state.afterClaim = undefined
+      await expect(clearFileLock(target, held)).resolves.toMatchObject({ status: 'removed' })
+      successor = withFileLock(target, async () => {
+        active += 1
+        await successorRelease.promise
+        active -= 1
+      }, { waitMs: 1_000, crossHost: true })
+      await waitForLock(`${target}.lock`)
+      setTimeout(() => successorRelease.resolve(), 30)
+    }
+
+    await expect(withFileLock(target, async () => {
+      overlapped ||= active > 0
+      active += 1
+      active -= 1
+      return 'acquired'
+    }, { waitMs: 100 })).resolves.toBe('acquired')
+    await successor
+    expect(overlapped).toBe(false)
+    expect(await readdir(dir)).toEqual([])
+  })
+
   it('retries after a claim is refused with EPERM', async () => {
     probeExited()
     const dir = await scratch()
@@ -555,5 +603,98 @@ describe('withFileLock', () => {
     release()
     await holder
     expect(await patient).toBe('patient')
+  })
+})
+
+describe('file lock maintenance', () => {
+  it('inspects a lock and refuses a mismatched cleanup record', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const held = record(EXITED_PID)
+    await writeFile(`${target}.lock`, held)
+
+    const inspection = await inspectFileLock(target)
+    expect(inspection.record).toBe(held)
+    expect(inspection.fingerprint).toMatch(/^[0-9a-f]{64}$/)
+    await expect(clearFileLock(target, record(EXITED_PID - 1))).resolves.toMatchObject({ status: 'unchanged' })
+    await expect(readFile(`${target}.lock`, 'utf8')).resolves.toBe(held)
+  })
+
+  it('clears the exact record and allows a successor to acquire the lock', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const held = record(EXITED_PID)
+    await writeFile(`${target}.lock`, held)
+
+    await expect(clearFileLock(target, held)).resolves.toMatchObject({ status: 'removed' })
+    await expect(withFileLock(target, async () => 'success', { waitMs: 0, crossHost: true })).resolves.toBe('success')
+  })
+
+  it('reports a cleanup mutex contention without touching the target lock', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const held = record(EXITED_PID)
+    await writeFile(`${target}.lock`, held)
+    const release = Promise.withResolvers<void>()
+    const cleanupHolder = withFileLock(`${target}.lock.cleanup`, () => release.promise, { crossHost: true })
+    await waitForLock(`${target}.lock.cleanup.lock`)
+
+    await expect(clearFileLock(target, held)).resolves.toMatchObject({ status: 'contended' })
+    await expect(readFile(`${target}.lock`, 'utf8')).resolves.toBe(held)
+    release.resolve()
+    await cleanupHolder
+  })
+
+  it('preserves the target lock when removal fails', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const held = record(EXITED_PID)
+    await writeFile(`${target}.lock`, held)
+    state.lockRemovalFails = true
+
+    await expect(clearFileLock(target, held)).rejects.toMatchObject({ code: 'FILE_LOCK_CLEANUP_FAILED' })
+    await expect(readFile(`${target}.lock`, 'utf8')).resolves.toBe(held)
+  })
+
+  it('does not remove a successor lock acquired after cleanup removes the expected record', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const held = record(EXITED_PID)
+    await writeFile(`${target}.lock`, held)
+    const successorRelease = Promise.withResolvers<void>()
+    let successor: Promise<void> | undefined
+    state.afterLockRemoval = async () => {
+      state.afterLockRemoval = undefined
+      successor = withFileLock(target, () => successorRelease.promise, { waitMs: 1_000, crossHost: true })
+      await waitForLock(`${target}.lock`)
+    }
+
+    await expect(clearFileLock(target, held)).resolves.toMatchObject({ status: 'removed' })
+    await expect(readFile(`${target}.lock`, 'utf8')).resolves.toMatch(runtimeRecordPattern())
+    successorRelease.resolve()
+    await successor
+  })
+
+  it('does not let an old holder release delete a successor lock', async () => {
+    const dir = await scratch()
+    const target = join(dir, 'document')
+    const entered = Promise.withResolvers<void>()
+    const holderRelease = Promise.withResolvers<void>()
+    const holder = withFileLock(target, async () => {
+      entered.resolve()
+      await holderRelease.promise
+    }, { crossHost: true })
+    await entered.promise
+    const inspection = await inspectFileLock(target)
+    const successorRelease = Promise.withResolvers<void>()
+
+    await expect(clearFileLock(target, inspection.record!)).resolves.toMatchObject({ status: 'removed' })
+    const successor = withFileLock(target, () => successorRelease.promise, { waitMs: 1_000, crossHost: true })
+    await waitForLock(`${target}.lock`)
+    holderRelease.resolve()
+    await holder
+    await expect(readFile(`${target}.lock`, 'utf8')).resolves.toMatch(runtimeRecordPattern())
+    successorRelease.resolve()
+    await successor
   })
 })
